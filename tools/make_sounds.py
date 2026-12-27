@@ -1,0 +1,59 @@
+"""Generates the placeholder sounds. Run from the project folder: python3 tools/make_sounds.py"""
+import wave
+import numpy as np
+
+RATE = 44100
+rng = np.random.default_rng(3)
+
+
+def save(name, sound, peak=0.85):
+    sound = sound / np.max(np.abs(sound)) * peak
+    with wave.open(f"sounds/{name}.wav", "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(RATE)
+        f.writeframes((sound * 32767).astype("<i2").tobytes())
+
+
+def times(seconds):
+    return np.arange(int(RATE * seconds)) / RATE
+
+
+def lowpass(sound, hz):
+    spectrum = np.fft.rfft(sound)
+    freqs = np.fft.rfftfreq(len(sound), 1 / RATE)
+    return np.fft.irfft(spectrum / (1 + (freqs / hz) ** 2), len(sound))
+
+
+for i, pitch in enumerate([210, 280, 360]):
+    t = times(0.35)
+    sound = rng.normal(size=len(t)) * np.exp(-t * 45)
+    for start in rng.uniform(0, 0.12, 5):
+        late = np.clip(t - start, 0, None)
+        sound += (t > start) * np.exp(-late * 70) * (np.sin(late * 6.283 * pitch * rng.uniform(1, 3)) + rng.normal(size=len(t)) * 0.6)
+    save(f"crack{i + 1}", lowpass(sound, 5000))
+
+t = times(1.1)
+boom = np.sin(6.283 * (45 * t + 5.5 * (1 - np.exp(-t * 16)))) * np.exp(-t * 6)
+save("boom", boom * 1.6 + lowpass(rng.normal(size=len(t)), 1300) * np.exp(-t * 7) * 2.2, 0.95)
+
+# Noise repeats cleanly because the filter works on the whole loop at once.
+t = times(1.5)
+save("rumble", lowpass(rng.normal(size=len(t)), 160) * (1 + 0.35 * np.sin(t * 6.283 * 14)), 0.6)
+
+t = times(0.7)
+save("yelp", np.sign(np.sin(6.283 * np.cumsum(520 + 480 * np.sin(t * 4.2) + 40 * np.sin(t * 60)) / RATE)) * 0.3 * np.exp(-t * 2.5)
+     + np.sin(6.283 * np.cumsum(520 + 480 * np.sin(t * 4.2) + 40 * np.sin(t * 60)) / RATE) * np.exp(-t * 2.5), 0.5)
+
+
+def tune(name, notes, length):
+    t = times(length * len(notes) + 0.4)
+    sound = np.zeros(len(t))
+    for i, hz in enumerate(notes):
+        late = np.clip(t - i * length, 0, None)
+        sound += (t >= i * length) * np.sin(late * 6.283 * hz) * np.exp(-late * 6)
+    save(name, sound, 0.5)
+
+
+tune("win", [523, 659, 784, 1047], 0.12)
+tune("lose", [392, 330, 262, 196], 0.18)
