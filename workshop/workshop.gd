@@ -107,7 +107,8 @@ func let_go() -> void:
 
 ## Uses the mouse again after let_go().
 func take_back() -> void:
-	_builder.take_control()
+	if not _panel.is_open():
+		_builder.take_control()
 
 
 ## What the plan would be with the held part in it, for judging balance.
@@ -186,10 +187,6 @@ func _use_key(event: InputEvent) -> bool:
 			if _is_host:
 				_builder.release_control()
 				done_pressed.emit()
-		KEY_ESCAPE:
-			if not _builder.has_control:
-				return false
-			_builder.release_control()
 		_:
 			return false
 	return true

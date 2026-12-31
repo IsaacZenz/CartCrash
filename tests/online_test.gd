@@ -80,6 +80,12 @@ func follow(run: CrashRun) -> void:
 	_run = run
 	_last_place = Vector3.ZERO
 	run.finished.connect(_on_finished)
+	# With a friend, the pause menu may not stop anything.
+	run.started.connect(_game.pause.open)
+	run.decided.connect(func(_crashed: bool) -> void:
+		if not _game.pause.menu.visible or get_tree().paused:
+			print("ERROR: the pause menu stopped the game, or closed by itself")
+		_game.pause.close())
 	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
 	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	if not _join_address:

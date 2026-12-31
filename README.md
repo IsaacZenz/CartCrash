@@ -15,7 +15,9 @@ be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and 
 game everyone is someone else, so a person who is taken can't be picked. The game remembers
 who you were.
 
-Esc brings you back to the menu. Your cart, materials and unlocked parts are kept. The rival isn't.
+Esc opens the pause menu. Alone, the game stops until you go on. With a friend it keeps going, but
+your keys and mouse do nothing until you close the menu. From there you can exit to the start
+menu. Your cart, materials and unlocked parts are kept. The rival isn't.
 
 ## Building
 
@@ -52,7 +54,7 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | X | Throw the part away |
 | Z | Undo |
 | Enter | Done building |
-| Esc | Free the mouse. Press it again for the menu |
+| Esc | Pause menu |
 
 A cart has exactly one steering wheel, and whoever drives sits behind it. To drive from another
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
@@ -83,7 +85,7 @@ tip over. A red part carries more than its join can hold in a crash.
 | O | Play with a friend |
 | R | Give up and start over with a clean cart and a new rival |
 | K | Switch whether the rival keeps its damage between runs (starts off) |
-| F11 / Esc | Full screen / back to the menu |
+| F11 / Esc | Full screen / pause menu |
 
 ## Grabbing scrap
 
