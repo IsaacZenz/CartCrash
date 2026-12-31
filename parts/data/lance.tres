@@ -11,3 +11,6 @@ strength = 700.0
 color = Color(0.788, 0.659, 0.471, 1)
 finish = "wood"
 look = ExtResource("2")
+family = 5
+about = "Reaches them before they reach you"
+points_out = true

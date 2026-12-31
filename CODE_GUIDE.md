@@ -9,7 +9,7 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  12 runs by itself, and 6 more between pairs of game copies.
+  24 runs by itself, tests the workshop and odd carts, and plays 6 runs between pairs of copies.
 
 ## Folders
 
@@ -18,7 +18,9 @@
 | `fight_flow` | The run: go, ride, crash, result, next run. Who steers | `crash_run.gd` |
 | `cart` | One cart: rolling, damage, parts and people coming off | `cart.gd` |
 | `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
-| `building` | Starter carts, and patching a cart up between runs | `starter_carts.gd` |
+| `building` | The rules of building: changing a plan, where parts go, what fits, balance, patching up | `blueprint.gd` |
+| `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
+| `saving` | Keeping your cart between sessions | `cart_file.gd` |
 | `rivals` | Making up a rival cart | `rival_carts.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, arms coming off | `body_plan.gd` |
@@ -39,7 +41,9 @@
 1. Copy a file in `parts/data` and rename it. The file name is the part's name.
 2. Set its size, mass, strength, color and finish. Finishes are listed in `shared/finishes.gd`.
 3. Pick a model from `parts/looks`, or copy `block.gd` there and change `build()`.
-4. Add the name to a cart in `starter_carts.gd`, or to a spot in `scrap_bolter.gd`.
+4. Set `family` and `about`. That puts it in the parts list, picture included.
+5. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
+   harder it wears what it hits, `steering` for steering parts.
 
 **Make crashes gentler or wilder.**
 
@@ -50,6 +54,7 @@
 | `FLING`: how far broken parts fly | `cart/cart_breakage.gd` | 0.6 |
 | `PERSON_LIFT`: how high people fly | `cart/cart_riders.gd` | 0.75 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.55 |
+| `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
 | `MOST_CARGO`: containers on a fresh rival | `fight_flow/duel.gd` | 7 |
 
 **Change how much the driver can steer.** `steering` in a part's data file, from 0 to 1. The
@@ -57,6 +62,22 @@ best one on the cart counts. `stool.tres` and `bucket.tres` are the weak start, 
 `steering_stool.tres` is full control. To add an upgrade, make a part with a value in between.
 
 **Change how much every cart wanders by itself.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
+
+## How building works
+
+A cart plan is a list of `PlannedPart`. Each knows its type, place, turn, and which part it
+hangs from. The first three rows are the deck and never move. Never remember a part by its
+place in the list, because that changes. Use its `id`.
+
+Nothing changes a plan directly. The workshop asks for one small edit, such as "move part 12
+here", and `Blueprint` on the host checks it and does it. Then everyone is shown the new plan.
+That is why two people can build at once. The shop can later refuse an edit that costs too much.
+
+`Placement` works out where a held part goes, `FitRules` says why it can't, and `CartCheck`
+gives the warnings. Those three are plain sums and know nothing about the screen.
+
+A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
+holds up its share and rolls the way it faces.
 
 ## How a hit works
 
@@ -78,6 +99,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | The run: both carts and the cargo | Once per run, always arrives | `run_codec.gd` |
 | Happenings: a part broke, someone was thrown | In order, always arrives | `happenings.gd` writes, `replay.gd` repeats |
 | Poses: where everything is | 30 times a second, may get lost | `pose_packet.gd`, `pose_history.gd` |
+| The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | The friend's lean | 30 times a second, may get lost | `game_line.gd` |
 
 - The friend sees everything about a tenth of a second late, which hides lost packets.
@@ -94,12 +116,16 @@ same run (`RunSetup`), then repeats what the host tells it.
 | Flag | Does |
 | --- | --- |
 | `--rounds=20` | How many runs to play |
-| `--cart=Brick` | Soapbox, Brick or Lancer |
+| `--cart=Brick` | Box, Soapbox, Brick or Lancer |
+| `--build=8` | Sticks this many random parts on before each run |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |
+
+`-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
+the hill, such as one with 24 wheels. Both replace the flags above.
 
 `python3 tools/check_online.py` plays runs between pairs of game copies, through a pretend
 slow connection, and fails if they disagree on a result. `--runs 4` plays more, and `--good`

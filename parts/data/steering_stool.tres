@@ -13,3 +13,4 @@ finish = "wood"
 look = ExtResource("2")
 basic_version = "bucket"
 steering = 1.0
+is_seat = true

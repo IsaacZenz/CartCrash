@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/board.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.24, 0.06, 1.6)
+mass = 5.0
+strength = 420.0
+color = Color(0.769, 0.604, 0.4, 1)
+finish = "wood"
+look = ExtResource("2")
+family = 1
+about = "Good for reaching out"

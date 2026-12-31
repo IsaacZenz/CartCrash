@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/knobby_wheel.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+role = 1
+size = Vector3(0.42, 1.1, 1.1)
+mass = 26.0
+strength = 900.0
+color = Color(0.125, 0.122, 0.118, 1)
+finish = "rubber"
+look = ExtResource("2")
+family = 2
+about = "Huge, heavy and grippy"
+basic_version = "wood_wheel"
+grip = 1.35

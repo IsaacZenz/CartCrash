@@ -6,6 +6,10 @@ extends Node
 signal crew_changed(size: int)
 ## You joined a friend, and this is what to show now.
 signal run_ready(run: ReplayRun)
+## You are in a friend's game, and this is the cart being built.
+signal build_told(plan: Array[PlannedPart])
+## A friend in your game wants to change the cart. See Blueprint.
+signal edit_asked(edit: Array)
 ## You are back in your own game.
 signal went_home(reason: String)
 ## News about connecting, for the player.
@@ -25,6 +29,8 @@ func _init(duel: Duel) -> void:
 	_feed = HostFeed.new(connection, _line)
 	for node: Node in [connection, _line, show, _feed]:
 		add_child(node)
+	_line.build_told.connect(func(rows: Array) -> void: build_told.emit(PlannedPart.from_rows(rows)))
+	_line.edit_asked.connect(_on_edit_asked)
 	connection.friend_joined.connect(_on_friend_joined)
 	connection.friend_left.connect(_on_friend_left)
 	connection.joined.connect(func() -> void: said.emit("You're in! You ride along from the next run."))
@@ -65,6 +71,16 @@ func share(run: CrashRun, duel: Duel) -> void:
 		_feed.follow(run, duel)
 
 
+## Shows the cart being built to whoever has joined.
+func share_build(plan: Array[PlannedPart]) -> void:
+	_line.tell_build(connection.friends(), PlannedPart.to_rows(plan))
+
+
+## Asks the host for a change to the cart.
+func ask_edit(edit: Array) -> void:
+	_line.ask_edit(edit)
+
+
 func leave() -> void:
 	var was_guest := is_guest()
 	var had_friend := not connection.friends().is_empty()
@@ -75,6 +91,11 @@ func leave() -> void:
 		went_home.emit("You left.")
 	elif had_friend:
 		crew_changed.emit(1)
+
+
+func _on_edit_asked(friend: int, edit: Array) -> void:
+	if friend in connection.friends():
+		edit_asked.emit(edit)
 
 
 func _on_friend_joined(_id: int) -> void:

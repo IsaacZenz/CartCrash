@@ -5,7 +5,8 @@ extends RigidBody3D
 ##
 ## This file holds the cart together. The work is done by CartWheels (rolling),
 ## CartDamage (what a hit does), CartBreakage (parts coming off), CartRiders
-## (people coming off), CartLean (the passenger's weight) and CartBalance (weight).
+## (people coming off), CartLean (the passenger's weight), CartDig (scraping the
+## ground) and CartBalance (weight).
 
 signal crashed(at: Vector3, strength: float)
 signal part_broke(at: Vector3, color: Color)
@@ -86,3 +87,4 @@ func _physics_process(delta: float) -> void:
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	_damage.check(state)
+	CartDig.scrape(self, state)

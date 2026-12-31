@@ -5,7 +5,7 @@ extends RefCounted
 const MOST_CARGO := 7
 const LEAST_CARGO := 2
 
-var cart_name := "Soapbox"
+var cart_name := "Box"
 var rival_name := ""
 ## The rival is good as new each run. That is a "for now" decision, so K switches it
 ## while playing: on means the rival comes back as battered as you left it.
@@ -36,15 +36,15 @@ func start_over() -> void:
 ## Gets both carts ready for another run. Broken parts stay broken, so carts get
 ## stranger every time.
 func next_run(last: CrashRun) -> void:
-	var patch := PatchUp.of(last.player, true, rng)
+	var patch := PatchUp.of(last.player, rng)
 	player_plan = patch.plan
-	note = "Patched with: " + ", ".join(patch.added)
+	note = _describe(patch.added)
 	if last.is_won():
 		rivals_beaten += 1
 		_meet_rival()
 		return
 	run_number += 1
-	rival_plan = PatchUp.of(last.rival, false, rng).plan if rival_keeps_damage else _new_rival_plan
+	rival_plan = PatchUp.of(last.rival, rng).plan if rival_keeps_damage else _new_rival_plan
 
 
 func make_run() -> CrashRun:
@@ -63,6 +63,17 @@ func _make_setup() -> RunSetup:
 	setup.cargo_size = _cargo_size()
 	setup.cargo_seed = rng.randi()
 	return setup
+
+
+func _describe(added: Array[String]) -> String:
+	if added.is_empty():
+		return "Nothing needed replacing"
+	var counts := {}
+	for type in added:
+		var title := PartLibrary.find(type).name_shown()
+		counts[title] = counts.get(title, 0) + 1
+	var words := counts.keys().map(func(title: String) -> String: return "%d %s" % [counts[title], title])
+	return "Free replacements: " + ", ".join(words)
 
 
 ## The first crash against a rival pays best, so nobody keeps an easy one around.

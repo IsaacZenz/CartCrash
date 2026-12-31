@@ -1,13 +1,14 @@
 class_name StarterCarts
 ## The carts you can pick at the start.
-## Each row is [part name, position, index of the part it is attached to].
+## Each row is [part name, position, index of the part it is attached to], and may end with
+## how it is turned.
 
-const NAMES: Array[String] = ["Soapbox", "Brick", "Lancer"]
+const NAMES: Array[String] = ["Box", "Soapbox", "Brick", "Lancer"]
+## The Box is where players start. It is too plain for a rival.
+const RIVAL_NAMES: Array[String] = ["Soapbox", "Brick", "Lancer"]
 
-## Rows of BASE that other files need.
+## Row of BASE that other files need.
 const BACK_DECK := 2
-const DRIVER_SEAT := 9
-const DRIVER := 10
 
 ## Shared by every cart: three deck pieces, four wheels, two seats, two riders.
 ## Row 0 is the middle of the deck, which everything else hangs off.
@@ -26,6 +27,14 @@ const BASE := [
 ]
 
 const EXTRAS := {
+	"Box": [
+		["low_board", Vector3(-0.77, 0.26, -0.8), 1],
+		["low_board", Vector3(0.77, 0.26, -0.8), 1],
+		["low_board", Vector3(-0.77, 0.26, 0.8), 2],
+		["low_board", Vector3(0.77, 0.26, 0.8), 2],
+		["low_board", Vector3(0, 0.26, -1.62), 1, Vector3(0, PI / 2.0, 0)],
+		["low_board", Vector3(0, 0.26, 1.62), 2, Vector3(0, PI / 2.0, 0)],
+	],
 	"Soapbox": [
 		["plank_wall", Vector3(0, 0.49, -1.55), 1],
 		["log_ram", Vector3(0, 0.1, -2.4), 1],
@@ -51,4 +60,8 @@ static func rows(cart_name: String) -> Array:
 
 
 static func plan(cart_name: String) -> Array[PlannedPart]:
-	return PlannedPart.from_rows(rows(cart_name))
+	var parts := PlannedPart.from_rows(rows(cart_name))
+	if cart_name == "Box":
+		for part in parts:
+			part.type = part.def().basic_version if part.type == "wheel" else part.type
+	return parts

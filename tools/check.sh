@@ -6,13 +6,30 @@ status=0
 python3 tools/check_sizes.py || status=1
 gdlint . || status=1
 godot --headless --import >/dev/null 2>&1
-for cart in Soapbox Brick Lancer; do
-	log=$(godot --headless --fixed-fps 60 -- --rounds=4 --cart=$cart 2>&1)
-	runs=$(grep -c "^ROUND" <<<"$log")
-	echo "$cart: $runs of 4 runs finished"
-	[ "$runs" = 4 ] || status=1
-	if grep -E "SCRIPT ERROR|Parse Error|handle_crash|is_finite" <<<"$log"; then status=1; fi
+logs=$(mktemp -d)
+# Each of these is a game that plays by itself. They run side by side to save time.
+godot --headless --fixed-fps 60 -- --workshop >"$logs/workshop" 2>&1 &
+for cart in Box Soapbox Brick; do
+	godot --headless --fixed-fps 60 -- --rounds=4 --cart=$cart >"$logs/$cart" 2>&1 &
 done
+wait
+godot --headless --fixed-fps 60 -- --rides >"$logs/rides" 2>&1 &
+godot --headless --fixed-fps 60 -- --rounds=4 --cart=Lancer >"$logs/Lancer" 2>&1 &
+for number in 1 2; do
+	godot --headless --fixed-fps 60 -- --rounds=4 --build=12 --seed=$number >"$logs/random$number" 2>&1 &
+done
+wait
+for log in Box Soapbox Brick Lancer random1 random2; do
+	runs=$(grep -c "^ROUND" "$logs/$log")
+	echo "$log: $runs of 4 runs finished"
+	[ "$runs" = 4 ] || status=1
+done
+for log in workshop rides; do
+	grep -E "^(FAILED|WORKSHOP|RIDES)" "$logs/$log" || echo "The $log test stopped halfway."
+	grep -q "all good" "$logs/$log" || status=1
+done
+if grep -hE "SCRIPT ERROR|Parse Error|handle_crash|is_finite" "$logs"/*; then status=1; fi
+rm -r "$logs"
 python3 tools/check_online.py --runs 2 || status=1
 [ $status = 0 ] && echo "All checks passed." || echo "Something needs fixing."
 exit $status

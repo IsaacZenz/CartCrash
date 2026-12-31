@@ -1,6 +1,6 @@
 class_name PatchUp
-## Turns what is left of a cart into its next plan. Broken parts stay gone, except that
-## anything it needs to roll comes back as a basic part.
+## Turns what is left of a cart into its next plan. Broken parts stay gone, except that the
+## deck, wheels and seats come back as basic parts, which are free.
 
 ## How much wear is repaired on the parts that survived (1 is good as new).
 const REPAIR := 0.3
@@ -10,53 +10,63 @@ var plan: Array[PlannedPart] = []
 ## Names of the parts that were added.
 var added: Array[String] = []
 
+var _cart: Cart
+var _rng: RandomNumberGenerator
 
-static func of(cart: Cart, add_scrap: bool, rng: RandomNumberGenerator) -> PatchUp:
+
+static func of(cart: Cart, rng: RandomNumberGenerator) -> PatchUp:
 	var patch := PatchUp.new()
-	patch._keep_survivors(cart, rng)
-	if add_scrap:
-		var scrap := ScrapBolter.add_to(patch.plan, rng)
-		if scrap:
-			patch.added.append(scrap.replace("_", " "))
+	patch._cart = cart
+	patch._rng = rng
+	patch._keep_survivors()
 	return patch
 
 
-func _keep_survivors(cart: Cart, rng: RandomNumberGenerator) -> void:
-	var new_index := {}
-	for i in cart.parts.size():
-		var old := cart.parts[i]
-		var is_base := i < StarterCarts.BASE.size()
-		if not old.attached and not is_base:
-			continue
-		var part := _survivor(old)
-		if not is_base:
-			part.parent = new_index[old.parent]
-		if not old.attached:
-			_replace(part, old, rng)
-		new_index[i] = plan.size()
-		plan.append(part)
+func _keep_survivors() -> void:
+	var kept := range(_cart.parts.size()).filter(_stays)
+	for i: int in kept:
+		plan.append(_next_version(_cart.parts[i]))
+		plan[-1].parent = kept.find(_cart.parts[i].parent)
+	# A seat whose support broke off needs a new place. It has no parent any more.
+	for i in range(1, plan.size()):
+		if plan[i].parent < 0:
+			FreeSpot.give(plan, i)
 
 
-func _survivor(old: CartPart) -> PlannedPart:
+## A free part only comes back if what held it is still there. People and their seats
+## always come back.
+func _stays(index: int) -> bool:
+	var part := _cart.parts[index]
+	if part.attached or part.is_rider() or index == 0:
+		return true
+	if part.def.basic_version == "":
+		return false
+	return _has_rider(index) or _stays(part.parent)
+
+
+func _has_rider(seat: int) -> bool:
+	return _cart.parts.any(func(p: CartPart) -> bool: return p.is_rider() and p.parent == seat)
+
+
+func _next_version(old: CartPart) -> PlannedPart:
 	var part := PlannedPart.new()
 	part.type = old.type
 	part.at = old.at
-	part.parent = old.parent
+	part.tilt = old.tilt
 	part.hold = old.hold
 	if old.is_rider():
-		# A loosened rider stays as loose as they were.
-		part.health = old.health
-	else:
+		# A loosened rider stays as loose as they were, and a thrown one climbs back on.
+		part.health = old.health if old.attached else 1.0
+	elif old.attached:
 		part.health = minf(old.health + REPAIR, 1.0)
-		part.tilt = old.tilt
+	else:
+		part.type = old.def.basic_version
+		# A wheel only leans. If it also pointed sideways, the cart would never go straight.
+		part.tilt += _crooked() * (Vector3.BACK if old.is_wheel() else Vector3.ONE)
+		added.append(old.def.basic_version)
 	return part
 
 
-func _replace(part: PlannedPart, old: CartPart, rng: RandomNumberGenerator) -> void:
-	part.health = 1.0
-	# Riders just climb back on.
-	if old.is_rider():
-		return
-	part.type = old.def.basic_version
-	part.tilt = ScrapBolter.crooked(rng, MOST_CROOKED)
-	added.append(part.type.replace("_", " "))
+func _crooked() -> Vector3:
+	var most := MOST_CROOKED
+	return Vector3(_rng.randf_range(-most, most), _rng.randf_range(-most, most), _rng.randf_range(-most, most))

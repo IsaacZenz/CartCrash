@@ -63,8 +63,12 @@ func _wear_struck_parts(contacts: CartContacts, momentum: float, worn_out: Array
 			load = minf(load, touch.other.joins.holding_strength(touch.other_part) * EVEN_MATCH)
 		passed += minf(load, _cart.joins.holding_strength(touch.part))
 		_cart.riders.check_arm(touch.part, load, _last_velocity)
-		_wear_down_to_deck(touch.part, load, worn_out)
+		_wear_down_to_deck(touch.part, load * _sharpness(touch), worn_out)
 	return passed
+
+
+func _sharpness(touch: CartContacts.Touch) -> float:
+	return touch.other.parts[touch.other_part].def.sharpness if touch.other and touch.other_part >= 0 else 1.0
 
 
 ## The push travels from the part that was hit through each join to the middle of the cart.

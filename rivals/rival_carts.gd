@@ -18,13 +18,9 @@ const JUNK := [
 ]
 
 
-## Patching up also restores this much wear on the parts that survived (1 is good as new).
-const REPAIR := 0.3
-
-
 ## Returns {name, plan}.
 static func make(rng: RandomNumberGenerator) -> Dictionary:
-	var cart_name := StarterCarts.NAMES[rng.randi() % StarterCarts.NAMES.size()]
+	var cart_name := StarterCarts.RIVAL_NAMES[rng.randi() % StarterCarts.RIVAL_NAMES.size()]
 	var rows := StarterCarts.rows(cart_name)
 	for junk in JUNK:
 		# The Lancer's pole is already in the way at the front.

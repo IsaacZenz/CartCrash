@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/spare_tire.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.72, 0.72, 0.4)
+mass = 13.0
+strength = 850.0
+color = Color(0.149, 0.145, 0.137, 1)
+finish = "rubber"
+look = ExtResource("2")
+family = 4
+about = "Two old tires, tied on"
+points_out = true

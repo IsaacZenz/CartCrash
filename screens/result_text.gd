@@ -1,8 +1,8 @@
 class_name ResultText
 ## What to say when a run is over.
 
-const AGAIN := "Space: patch up and go again     R: give up and start over     Esc: quit"
-const NEXT := "Space: patch up and face a new rival     R: start over     Esc: quit"
+const AGAIN := "Space: patch up and rebuild     R: give up and start over     Esc: quit"
+const NEXT := "Space: patch up, rebuild and face a new rival     R: start over     Esc: quit"
 
 
 ## Returns the headline, the line under it, and what to press.

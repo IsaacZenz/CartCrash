@@ -13,7 +13,7 @@ RUNS = int(sys.argv[sys.argv.index("--runs") + 1]) if "--runs" in sys.argv else 
 GOOD = "--good" in sys.argv
 # Delay one way (ms), extra delay at random (ms), packets lost (%).
 LINES = {"Soapbox": (30, 10, 1), "Brick": (60, 30, 3), "Lancer": (100, 60, 8)}
-TIME_LIMIT = 60 + RUNS * 30
+TIME_LIMIT = 60 + RUNS * 35
 
 
 def start(*flags):
@@ -52,6 +52,10 @@ for cart, line, host, friend, network in pairs:
     problems = re.findall(r"^(?:SCRIPT ERROR|ERROR|DISAGREED).*", host_log + friend_log, re.M)
     # Quitting while a sound plays leaves a harmless note about resources.
     problems = [line for line in problems if "in use at exit" not in line]
+    # Before each run both sides stick three parts on the cart.
+    asked = host_log.count("FRIEND ASKED")
+    if asked < RUNS * 2:
+        problems.append(f"The friend only built {asked} times")
     good = host_results == friend_results and len(host_results) == RUNS and not problems
     failed = failed or not good
     steps = re.findall(r"^SMOOTH worst step (.*)", friend_log, re.M)

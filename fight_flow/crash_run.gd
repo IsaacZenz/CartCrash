@@ -11,6 +11,10 @@ enum Phase { READY, RIDE, CRASH, RESULT }
 
 const START_Z := 84.0
 const START_SPEED := 6.0
+const PLAYER_TRIM := Color("a8713f")
+const RIVAL_TRIM := Color("7d6f78")
+## A cart starts with its lowest point this far above the road.
+const DROP := 0.13
 const RIDE_LIMIT := 16.0
 const CRASH_TIME := 5.5
 ## A softer touch than this (m/s) doesn't count as the crash.
@@ -35,10 +39,10 @@ func _init(from: RunSetup) -> void:
 	setup = from
 	# Steering has to be decided before the carts move in the same step.
 	process_physics_priority = -2
-	player = Cart.new(setup.player_plan, "blue", Color("a8713f"))
-	rival = Cart.new(setup.rival_plan, "red", Color("7d6f78"))
-	_place(player, 0.0, START_Z, 0.0)
-	_place(rival, setup.rival_x, -START_Z, PI)
+	player = Cart.new(setup.player_plan, "blue", PLAYER_TRIM)
+	rival = Cart.new(setup.rival_plan, "red", RIVAL_TRIM)
+	_place(player, setup.player_plan, 0.0, START_Z, 0.0)
+	_place(rival, setup.rival_plan, setup.rival_x, -START_Z, PI)
 	cargo = CargoLoad.new(rival, setup.cargo_size, setup.cargo_seed)
 
 
@@ -62,8 +66,8 @@ func outcome() -> String:
 		"in" if rival.has_little_guy() else "out", rival.attached_count()]
 
 
-func _place(cart: Cart, x: float, z: float, facing: float) -> void:
-	cart.position = Vector3(x, Hill.height(x, z) + 0.6, z)
+func _place(cart: Cart, plan: Array[PlannedPart], x: float, z: float, facing: float) -> void:
+	cart.position = Vector3(x, Hill.height(x, z) + DROP - CartCheck.of(plan).lowest, z)
 	cart.basis = Basis(Vector3.RIGHT, Hill.slope(x, z)) * Basis(Vector3.UP, facing)
 	cart.freeze = true
 	cart.crashed.connect(_on_hit)

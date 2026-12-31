@@ -11,3 +11,6 @@ strength = 380.0
 color = Color(0.659, 0.125, 0.110, 1)
 finish = "paint"
 look = ExtResource("2")
+family = 8
+about = "They won't"
+points_out = true

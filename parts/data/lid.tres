@@ -11,3 +11,7 @@ strength = 300.0
 color = Color(0.655, 0.671, 0.678, 1)
 finish = "metal"
 look = ExtResource("2")
+family = 6
+about = "A trash can lid"
+title = "trash can lid"
+points_out = true
