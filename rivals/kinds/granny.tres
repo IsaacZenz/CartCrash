@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RivalKind" format=3]
+
+[ext_resource type="Script" path="res://rivals/rival_kind.gd" id="1"]
+[ext_resource type="Script" path="res://rivals/looks/granny.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "granny"
+plural = "grannies"
+about = "Grannies are slow, but they throw purses."
+people = Array[String](["granny_1", "granny_2"])
+weapons = Array[String](["purse"])
+pace = Array[float]([0.72])
+shot = "purse"
+shot_range = Vector2(2.2, 9)
+shot_rest = 4.5
+shot_miss = 0.09
+look = ExtResource("2")

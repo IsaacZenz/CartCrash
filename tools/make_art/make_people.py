@@ -49,11 +49,11 @@ RIVALS={
  'granny_1':dict(shape=macro('female','old','caucasian'),height=1.55,skin='old_caucasian_female',eyes='blue',brow='eyebrow010',
     hair='rehmanpolanski_hair_bun_brown',grey=True,outfit='toigo_dress_with_tiered_skirt',shoes='shoes04',shade=(1,1,1)),
  'granny_2':dict(shape=macro('female','old','african','averagemuscle-maxweight'),height=1.52,skin='old_african_female',eyes='brown',brow='eyebrow010',
-    hair='toigo_curled_under_bob',grey=True,outfit='aethelraed_flapper_dress',shoes='shoes04',shade=(1,1,1)),
+    hair='toigo_curled_under_bob',grey=True,outfit='toigo_dress_with_tiered_skirt',shoes='shoes04',shade=(.62,.72,1)),
  'businessman_1':dict(shape=macro('male','young','caucasian'),height=1.84,skin='middleage_caucasian_male',eyes='green',brow='eyebrow006',
     hair='short02',outfit='male_elegantsuit01',shoes='shoes02',shade=(1.5,1.5,1.6)),
  'businessman_2':dict(shape=macro('female','young','asian'),height=1.70,skin='middleage_asian_female',eyes='darkbrown',brow='eyebrow010',
-    hair='toigo_blunt_bob',outfit='toigo_female_suit',shoes='shoes02',shade=(1.6,1.6,1.7)),
+    hair='toigo_blunt_bob',outfit='toigo_female_double-breasted_suit',shoes='shoes02',shade=(.6,.6,.62)),
  'builder_1':dict(shape=macro('male','old','african','maxmuscle-averageweight'),height=1.86,skin='middleage_african_male',eyes='brown',brow='eyebrow001',
     hair='short03',outfit='male_casualsuit04',shoes='shoes01',paint=(HIVIS,SILVER,6,None),**SHIRT),
  'builder_2':dict(shape=macro('female','young','caucasian'),height=1.72,skin='middleage_caucasian_female',eyes='green',brow='eyebrow010',
@@ -106,8 +106,13 @@ def painted(p,a,grey):
     top,second,count,legs=p['paint']; grey=grey/np.median(grey[:380])
     l,t,r,b=[int(k*1024) for k in p['logo']]; grey[t:b,l:r]=np.median(grey[t:b,l:r],axis=(0,1))
     rows=(np.arange(1024)*count*2//1024)%2; rows=rows[:,None,None]
-    c=grey*np.where(rows,np.array(second),np.array(top))/255
-    l,t,r,b=[int(k*1024) for k in p['jeans']]; jeans=a[t:b,l:r]
+    # The women's shirt lies on its side in the picture.
+    way=rows.transpose(1,0,2) if p['jeans'][1]==WOMANS['jeans'][1] else rows
+    c=grey*np.where(way,np.array(second),np.array(top))/255
+    l,t,r,b=[int(k*1024) for k in p['jeans']]; jeans=a[t:b,l:r].copy()
+    # The cloth doesn't quite reach its edges, and the paper behind it would show as holes.
+    hem=np.arange(t,b)[:,None]>.9*1024
+    jeans[hem&(np.ptp(jeans,axis=2)<.13)&(jeans.mean(2)>.55)]=np.median(jeans[jeans.mean(2)<.6],axis=0)
     if legs:
         cloth=jeans.mean(2,keepdims=True); cloth=.55+.45*cloth/np.median(cloth)
         jeans=cloth*(np.where(rows[t:b],np.array(second),np.array(legs)) if legs==top else np.array(legs))/255

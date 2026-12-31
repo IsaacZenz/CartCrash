@@ -8,6 +8,7 @@ signal assembled(rows: Array)
 signal swung(who: int, has_club: bool)
 signal bonked(at: Vector3, strength: float)
 signal knocked(who: int, ragdoll: Ragdoll)
+signal hat_lost(who: int)
 signal got_up(who: int, at: Vector3, yaw: float)
 signal grabbed(at: Vector3)
 ## See WalkPose.Hold.
@@ -17,9 +18,6 @@ signal carried(who: int, things: Array)
 ## `amount` went into a team's bin. `perfect` is a part to use again, or "".
 signal banked(team: String, bodies: Array, amount: Dictionary, perfect: String)
 signal hinted(who: int, words: String)
-
-## People get up at least this far from each other, in metres.
-const ROOM := 0.8
 
 var walkers: Array[Walker] = []
 ## The last floppy body of each walker, or null.
@@ -73,23 +71,8 @@ func assemble(rows: Array) -> void:
 	assembled.emit(rows)
 
 
-## Where everyone gets up: next to the cart they sat on, or where they landed.
 func starting_rows() -> Array:
-	var rows := []
-	var carts: Array[Cart] = [_run.player, _run.rival]
-	for number in 2:
-		for part in carts[number].parts.filter(func(p: CartPart) -> bool: return p.is_rider() and not p.is_little_guy()):
-			var at := _beside(carts[number], carts[1 - number], part)
-			var missing: Array[String] = []
-			if part.type == "driver":
-				missing = carts[number].arms_off
-			if _thrown.has(part):
-				at = _thrown[part].torso.global_position
-				missing = _thrown[part].missing
-			at = _make_room(at, rows)
-			var yaw := atan2(at.x, at.z)
-			rows.append([number, carts[number].parts.find(part), Hill.on_ground(at.x, at.z), yaw, missing.duplicate()])
-	return rows
+	return StartingSpots.rows([_run.player, _run.rival], _thrown)
 
 
 func find(team: String, type: String) -> Walker:
@@ -136,10 +119,24 @@ func knock(who: int, velocity: Vector3) -> Ragdoll:
 		places[piece] = walker.global_transform * places[piece]
 	ragdoll.take_pose(places)
 	ragdoll.arm(walker.weapon)
+	if not walker.has_hat:
+		ragdoll.lose_hat()
 	walker.go_down()
 	fallen[who] = ragdoll
 	knocked.emit(who, ragdoll)
 	return ragdoll
+
+
+## Their hat flies off for good, and whatever it protected them from isn't stopped any more.
+func knock_hat_off(who: int) -> void:
+	walkers[who].has_hat = false
+	var hat := walkers[who].body.model.copy_hat()
+	walkers[who].body.model.lose_hat()
+	if hat:
+		var lost := LostHat.new(hat)
+		add_child(lost)
+		lost.fly_from(walkers[who].middle() + Vector3.UP * 0.85)
+	hat_lost.emit(who)
 
 
 func rise(who: int, at: Vector3, yaw: float) -> void:
@@ -169,20 +166,3 @@ func _leave_wreck(walker: Walker, part: CartPart) -> void:
 		_thrown[part].stand_up()
 	else:
 		part.visual.visible = false
-
-
-## Moves back along the road until nobody else gets up in the same place.
-func _make_room(at: Vector3, rows: Array) -> Vector3:
-	while rows.any(func(row: Array) -> bool: return Vector2(row[2].x - at.x, row[2].z - at.z).length() < ROOM):
-		at.z += signf(at.z if at.z else 1.0) * ROOM / 2.0
-	return at
-
-
-## On the side of the cart that is further from the other one.
-func _beside(cart: Cart, other: Cart, part: CartPart) -> Vector3:
-	var spots: Array[Vector3] = []
-	for x: float in [-2.1, 2.1]:
-		spots.append(cart.to_global(Vector3(x, 0, part.at.z)))
-	spots.sort_custom(func(a: Vector3, b: Vector3) -> bool:
-		return a.distance_to(other.global_position) > b.distance_to(other.global_position))
-	return spots[0]

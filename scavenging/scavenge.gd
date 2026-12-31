@@ -45,9 +45,12 @@ func start(seconds: float, feet: Dictionary) -> void:
 		var person := Scavenger.new(who, self)
 		people.append(person)
 		if not walker.is_mine():
-			walker.pace = ScavengerBrain.PACE
-		if not walker.is_mine() or walker.type in bots:
-			person.brain = ScavengerBrain.new(person, self)
+			var kind := RivalKind.of(walker.member)
+			walker.pace = ScavengerBrain.PACE * kind.pace_of(RivalKind.number_of(walker.member))
+			person.brawler.toughness = kind.toughness
+			person.brain = ScavengerBrain.new(person, self, kind)
+		elif walker.type in bots:
+			person.brain = ScavengerBrain.new(person, self, RivalKind.find("townsfolk"))
 	set_physics_process(true)
 
 

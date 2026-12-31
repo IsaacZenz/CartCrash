@@ -20,6 +20,9 @@ var input := FootInput.new()
 var body: WalkerBody
 ## A name from fighting/weapons, or "" for bare hands. Set it with arm().
 var weapon := ""
+## What kind of rival this is, such as "granny/3". "" for your team. See RivalKind.
+var member := ""
+var has_hat := true
 ## Knocked out. Their floppy body takes over until they get up.
 var is_down := false
 ## Set by what they carry: 1 is not slowed at all.
@@ -46,6 +49,9 @@ func _init(team_name: String, seat: String, lost: Array[String]) -> void:
 	body = WalkerBody.new(def, team, lost)
 	add_child(body)
 	lose(lost)
+	if not is_mine():
+		member = Crew.rival_in(seat)
+		arm(RivalKind.of(member).weapon_of(RivalKind.number_of(member)))
 
 
 ## `from` keeps counting between runs, so old presses are ignored.

@@ -15,11 +15,8 @@ var pause := PauseSwitch.new(online)
 var _tests: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, HarmTest,
 	UnlockTest, SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest,
-<<<<<<< HEAD
-	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, WeaponTest,
-=======
 	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, CrewTest,
->>>>>>> 5dbaf01
+	WeaponTest, RivalTest,
 ]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()

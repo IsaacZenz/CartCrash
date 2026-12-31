@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://fighting/weapon.gd" id="1"]
+[ext_resource type="Script" path="res://fighting/looks/swung_purse.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "purse"
+reach = 1.45
+power = 0.6
+push = 3.5
+is_overhead = true
+look = ExtResource("2")

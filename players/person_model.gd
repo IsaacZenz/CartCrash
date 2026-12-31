@@ -11,6 +11,9 @@ var _plan: Dictionary
 var _scale: float
 var _bones: Skeleton3D
 var _hidden: Array[String] = []
+## Pieces that something else took the place of, such as a wooden leg.
+var _replaced: Array[String] = []
+var _hat: Node3D
 var _weapon := ""
 var _held: HeldWeapon
 
@@ -28,6 +31,29 @@ func _init(person: String, body_scale: float) -> void:
 
 func add_to_head(thing: Node3D) -> void:
 	add_to("head", thing)
+
+
+func put_on_hat(hat: Node3D) -> void:
+	_hat = add_to("head", hat)
+
+
+func lose_hat() -> void:
+	if _hat:
+		_hat.visible = false
+
+
+## Null when they have none.
+func copy_hat() -> Node3D:
+	return _hat.get_child(0).duplicate() if _hat else null
+
+
+## Puts something else where a foot was. It hangs from the knee.
+func replace_foot(foot: String, thing: Node3D) -> void:
+	var leg: String = _plan[foot].to
+	thing.position = (_plan[foot].pin - _joint(leg)) / _scale
+	add_to(leg, thing)
+	_replaced.append(foot)
+	take_off([foot])
 
 
 ## Puts a weapon in their hand, by its name in fighting/weapons, or takes it away with "".
@@ -76,7 +102,7 @@ func put_back(piece: String) -> void:
 
 
 func put_all_back() -> void:
-	_hidden.clear()
+	_hidden = _replaced.duplicate()
 
 
 ## True when no piece is showing.

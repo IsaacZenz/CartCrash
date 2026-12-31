@@ -18,6 +18,7 @@ func _init(run: CrashRun, movers: Movers, note: Callable) -> void:
 	crowd.assembled.connect(_on_assembled)
 	crowd.knocked.connect(_on_knocked)
 	crowd.got_up.connect(func(who: int, at: Vector3, yaw: float) -> void: _note.call("rise", [who, at, yaw]))
+	crowd.hat_lost.connect(func(who: int) -> void: _note.call("hat", [who]))
 	crowd.swung.connect(func(who: int, has_club: bool) -> void: _note.call("swing", [who, has_club]))
 	crowd.bonked.connect(func(at: Vector3, strength: float) -> void: _note.call("bonk", [at, strength]))
 	crowd.grabbed.connect(func(at: Vector3) -> void: _note.call("grab", [at]))

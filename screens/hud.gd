@@ -27,7 +27,7 @@ func _ready() -> void:
 	Words.put(_root, _detail, 0.0, 176, 216)
 	Words.put(_root, _bottom, 1.0, -86, -20)
 	Words.put(_root, _speed, 1.0, -70, -20)
-	Words.put(_root, _news, 0.0, 226, 262)
+	Words.put(_root, _news, 0.0, 262, 298)
 	Words.put(_root, _rule, 1.0, -112, -88)
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
@@ -91,7 +91,7 @@ func _show_ready() -> void:
 		_duel.run_number, _duel.rivals_beaten, _run.setup.prize]
 	_big.text = ""
 	_rule.text = ""
-	_detail.text = _duel.note
+	_detail.text = RivalCast.announce(_run.setup.rivals) + "\n" + _duel.note
 	if _is_guest:
 		_bottom.text = (
 			"Your friend drives. A and D: %s     V: first or third person     O: play with friends     Esc: pause\n"

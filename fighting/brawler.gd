@@ -34,6 +34,11 @@ func is_swinging() -> bool:
 	return _clock >= 0.0
 
 
+## How far they can hit right now, in metres.
+func reach() -> float:
+	return _pick_style(_me.carrying.ready_one()).reach
+
+
 func recover() -> void:
 	wits = 1.0
 	_clock = -1.0
@@ -73,6 +78,9 @@ func take_hit(power: float, push: Vector3, by: Scavenger, limbs: Array[String] =
 		if _me.carrying.loot:
 			_me.carrying.put_down(push * 0.5 + Vector3.UP * 2.0)
 		return
+	if toughness > 1.0:
+		toughness = 1.0
+		_scavenge.crowd.knock_hat_off(_me.number)
 	var body := _me.go_down(push + Vector3.UP * push.length() * 0.6, _scavenge.crowd)
 	var left := limbs.filter(func(limb: String) -> bool: return limb not in body.missing)
 	if left:

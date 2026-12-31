@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RivalKind" format=3]
+
+[ext_resource type="Script" path="res://rivals/rival_kind.gd" id="1"]
+[ext_resource type="Script" path="res://rivals/looks/police.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "police officer"
+plural = "police officers"
+about = "Police officers come after you with batons. Keep your distance."
+people = Array[String](["police_1", "police_2"])
+weapons = Array[String](["baton"])
+temper = 7.0
+grudge = 10.0
+look = ExtResource("2")

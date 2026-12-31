@@ -55,6 +55,8 @@ func _init(game: Node, options: Dictionary) -> void:
 	_swivel = options.get("turret", "")
 	if _swivel:
 		game.duel.cast.assign(Crew.PLAYABLE.keys().slice(0, 2))
+	game.duel.starts_at = int(options.get("beaten", "0"))
+	game.duel.rival_kinds.assign(options.get("kinds", "").split(",", false))
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")

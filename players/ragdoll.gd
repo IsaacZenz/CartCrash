@@ -69,6 +69,10 @@ func arm(weapon: String) -> void:
 	_body_model.hold(weapon)
 
 
+func lose_hat() -> void:
+	_body_model.lose_hat()
+
+
 ## Where each piece is in the world.
 func lying() -> Dictionary:
 	var places := {}
