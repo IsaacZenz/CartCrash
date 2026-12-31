@@ -54,9 +54,12 @@
 
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
 the cash it takes and `comes_after` to the part before it. That is all: the shop draws the branch
-by itself. Every part but the free ones has to be unlocked, and needs a `comes_after` from the
-same family. Two parts can come after the same one, and then the cheaper one gets a row of its
-own. Every family starts with a free part, so nobody gets stuck without money. A new family also
+by itself. Parts with the same `comes_after` split the branch into paths, and `screens/branch_tree.gd`
+draws the lines. Three paths side by side fit without scrolling. Taking one path doesn't close
+the other. If that should change, `is_next()` in `shop/shop.gd` is the only place.
+
+The first part of a family has no `unlock_price`. It is free if a cart can't roll without it
+(wheels, steering, bases, seats), and otherwise costs 1 or 2 of a material. A new family also
 needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is

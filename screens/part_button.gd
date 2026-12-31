@@ -5,10 +5,10 @@ extends Button
 
 signal pointed_at(words: String)
 
-const SIZE := Vector2(154, 146)
+const SIZE := Vector2(136, 112)
 const WIDE := Vector2(290, 84)
-const SMALL_PRINT := 14
-const PRICE_TAG := 22
+const SMALL_PRINT := 13
+const PRICE_TAG := 20
 
 var type: String
 
