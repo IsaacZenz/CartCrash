@@ -32,13 +32,13 @@ func line(crashed: bool) -> String:
 	var mine := _run.player
 	var theirs := _run.rival
 	return " ".join([
-		"ROUND run=%d limbs=%d" % [_duel.run_number, _limbs_lost()],
+		"ROUND run=%d arms/legs lost=%s" % [_duel.run_number, _limbs_lost()],
 		"cond=%.2f/%.2f" % [mine.condition(), theirs.condition()],
 		"%s vs %s crash=%s top=%.1f" % [_duel.cart_name, _duel.rival_name, crashed, _top_speed],
 		"hit=%.1f/%.1f" % [mine.hardest_hit, theirs.hardest_hit],
 		"lost=%d/%d %d/%d" % [_lost(mine), mine.parts.size(), _lost(theirs), theirs.parts.size()],
 		"little=%s/%s" % [mine.has_little_guy(), theirs.has_little_guy()],
-		"cargo=%d" % _run.cargo.spilled,
+		"cargo=%d beaten=%d dropped=%d" % [_run.cargo.spilled, _duel.rivals_beaten, _run.purse.lost],
 		"home=(%s) knockouts=%d" % [Materials.words(_run.crowd.earned), knockouts],
 		"driver=%s/%s" % [mine.has_driver(), theirs.has_driver()],
 		"at=%s,%s" % [_place(mine), _place(theirs)],
@@ -55,9 +55,12 @@ func _place(cart: Cart) -> Vector3:
 	return cart.global_position.snapped(Vector3.ONE * 0.1)
 
 
-func _limbs_lost() -> int:
-	var lost := _run.player.arms_off.size() + _run.rival.arms_off.size()
+## Such as "1/0 2/1": first your side, then the rival's.
+func _limbs_lost() -> String:
+	var lost := {_run.player: [_run.player.arms_off.size(), 0], _run.rival: [_run.rival.arms_off.size(), 0]}
 	for node in _run.get_children():
 		if node is Ragdoll:
-			lost += node.limbs_popped
-	return lost
+			var whose: Array = lost[_run.player if node.is_mine() else _run.rival]
+			for limb: String in node.popped:
+				whose[int(limb.begins_with("leg"))] += 1
+	return " ".join(lost.values().map(func(pair: Array) -> String: return "%d/%d" % pair))

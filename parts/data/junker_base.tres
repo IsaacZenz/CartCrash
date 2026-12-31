@@ -19,5 +19,5 @@ about = "What is left of somebody's car"
 holds = 380.0
 toughness = 1.7
 cost = Dictionary[String, int]({"metal": 34, "electrical": 6})
-unlock_price = 120
+unlock_price = 260
 comes_after = "aluminum_base"

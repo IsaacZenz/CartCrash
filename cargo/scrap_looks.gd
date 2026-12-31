@@ -12,17 +12,20 @@ const MONEY := Color("6fae72")
 const CASH_CHANCE := 0.07
 
 
-## The same number always gives the same piece.
-static func pick(number: int) -> Dictionary:
+## The same number always gives the same piece. `electrical` is the share of the materials that
+## is electrical. The rest is half wood and half metal.
+static func pick(number: int, electrical: float) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = number
 	if rng.randf() < CASH_CHANCE:
-		return _cash()
-	var makers: Array[Callable] = [_plank, _plank, _pipe, _gear, _battery, _coil]
+		return cash()
+	var makers: Array[Callable] = [_plank, _plank, _pipe, _gear]
+	if rng.randf() < electrical:
+		makers = [_battery, _coil]
 	return makers[rng.randi() % makers.size()].call(rng)
 
 
-static func _cash() -> Dictionary:
+static func cash() -> Dictionary:
 	var size := Vector3(0.3, 0.08, 0.15)
 	var wad := Meshes.box(size, MONEY, Vector3.ZERO, "plain", 0.006)
 	wad.add_child(Meshes.box(Vector3(0.07, 0.086, 0.156), BONE, Vector3.ZERO, "plain", 0.004))

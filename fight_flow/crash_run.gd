@@ -31,6 +31,8 @@ var player: Cart
 var rival: Cart
 ## Scrap the rival is carrying.
 var cargo: CargoLoad
+## Cash your Little Guy may drop.
+var purse: Purse
 ## Chickens that got out of their cage.
 var coop: Coop
 ## Everyone who runs around after the crash.
@@ -56,9 +58,13 @@ func _init(from: RunSetup) -> void:
 	Crew.cast = setup.cast
 	player = Cart.new(setup.player_plan, "blue", PLAYER_TRIM)
 	rival = Cart.new(setup.rival_plan, "red", RIVAL_TRIM)
+	rival.driver_skill = RivalCarts.DRIVER_SKILL
 	_place(player, setup.player_plan, 0.0, START_Z, 0.0)
 	_place(rival, setup.rival_plan, setup.rival_x, -START_Z, PI)
 	cargo = CargoLoad.new(rival, setup.cargo_size, setup.cargo_seed)
+	cargo.electrical = setup.electrical
+	purse = Purse.new(self)
+	add_child(purse)
 	coop = Coop.new(self)
 	add_child(coop)
 	crowd = Crowd.new(self)

@@ -5,7 +5,8 @@ extends Node3D
 
 signal burst(at: Vector3, color: Color)
 ## `number` is which container it was, counted from the first one loaded.
-signal opened(number: int, pieces: Array[LooseScrap])
+## `looks` is what open_number() was given.
+signal opened(number: int, looks: Array[int], pieces: Array[LooseScrap])
 
 ## Places on the deck, and which deck piece is underneath (its index in the cart's parts).
 const SPOTS := [
@@ -22,6 +23,8 @@ const PIECES_EACH := 5
 
 ## Off when another computer decides what bursts.
 var decides := true
+## The share of the scrap that is electrical.
+var electrical := 0.0
 ## How many loose pieces have come out so far.
 var spilled := 0
 
@@ -83,12 +86,13 @@ func open_number(number: int, looks: Array[int], violence: float) -> void:
 	var container := _loaded[number]
 	var at := container.global_position + Vector3.UP * 0.25
 	var pieces: Array[LooseScrap] = []
-	for look in looks:
-		var piece := LooseScrap.new(look)
+	for number_drawn in looks:
+		var look := ScrapLooks.pick(number_drawn, electrical)
+		var piece := LooseScrap.new(look, ScrapValue.of_piece(look.material))
 		_cart.get_parent().add_child(piece)
 		piece.fling(at, _cart.linear_velocity, violence)
 		pieces.append(piece)
 	spilled += pieces.size()
 	burst.emit(at, container.dust)
-	opened.emit(number, pieces)
+	opened.emit(number, looks, pieces)
 	container.queue_free()

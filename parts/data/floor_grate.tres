@@ -17,4 +17,4 @@ about = "Floor you can see the road through"
 stays_straight = true
 cost = Dictionary[String, int]({"metal": 18})
 unlock_price = 75
-comes_after = "scrap_deck"
+comes_after = "steel_plank"

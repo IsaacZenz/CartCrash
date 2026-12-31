@@ -5,8 +5,11 @@ class_name Limbs
 const ALL: Array[String] = ["arm_l", "arm_r", "leg_l", "leg_r"]
 ## The lower piece that goes along with each limb.
 const ENDS := {"arm_l": "hand_l", "arm_r": "hand_r", "leg_l": "foot_l", "leg_r": "foot_r"}
-## Metres per second, by how many legs are left: crawling, hopping, running.
-const SPEEDS := [1.5, 3.2, 4.8]
+## Metres per second with one leg, which is hopping, and with two.
+const HOP := 3.2
+const RUN := 4.8
+## Without legs, by how many arms are left: rolling, dragging along on one arm, crawling.
+const CRAWL := [0.8, 1.1, 1.5]
 
 
 static func arms(missing: Array[String]) -> int:
@@ -18,7 +21,7 @@ static func legs(missing: Array[String]) -> int:
 
 
 static func speed(missing: Array[String]) -> float:
-	return SPEEDS[legs(missing)]
+	return [CRAWL[arms(missing)], HOP, RUN][legs(missing)]
 
 
 ## What someone can hold things with, best one first. Each holds one thing. The names are
@@ -33,9 +36,9 @@ static func grips(missing: Array[String]) -> Array[String]:
 	return hands
 
 
-## Without any arms or legs there is nothing left to do but lie there.
-static func can_get_up(missing: Array[String]) -> bool:
-	return arms(missing) + legs(missing) > 0
+## With nothing left, all you can do is roll over and over on your side.
+static func has_none(missing: Array[String]) -> bool:
+	return arms(missing) + legs(missing) == 0
 
 
 ## Every piece that is gone, upper and lower.

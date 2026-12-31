@@ -4,8 +4,6 @@ class_name GrabWords
 
 static func describe(person: Scavenger) -> String:
 	var missing := person.walker.missing
-	if person.is_out():
-		return "There isn't much left of you. You'll be fine next run"
 	if person.walker.is_down:
 		return "You're seeing birds..."
 	var lines: Array[String] = []

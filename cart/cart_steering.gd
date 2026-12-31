@@ -38,7 +38,8 @@ func update(delta: float) -> void:
 	_hands = move_toward(_hands, _cart.steer, HANDS * delta)
 	# The post only moves once the hands have taken up the slop on that side.
 	_post = clampf(_post, _hands - slop, _hands + slop)
-	var wanted := _post / (1.0 - slop) * wheel.steering if wheel and _cart.has_driver() else 0.0
+	var control := minf(wheel.steering * _cart.driver_skill, 1.0) if wheel and _cart.has_driver() else 0.0
+	var wanted := _post / (1.0 - slop) * control
 	var follow := 1.0 - exp(-delta * _pick(RESPONSE, steadiness))
 	angle = lerpf(angle, wanted, follow)
 	drift = lerpf(drift, _pull(delta) * _pick(PULL, steadiness), follow)

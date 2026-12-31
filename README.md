@@ -125,11 +125,14 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 - Rivals collect scrap for their red bin. They swing if you get close, and hold a grudge.
 - A knockout lasts 5 seconds, and you drop everything. Hits land on friends too.
 - With one leg you hop, with none you crawl, and with no arms your teeth hold
-  one thing.
+  one thing. With no arms or legs at all you can still roll slowly on your side.
   Everything grows back for the next run.
 - Bones only come from loose arms and legs, so carry those home. They buy things nothing else can.
-- Now and then a green wad of cash lies between the scrap. Each is worth $10.
-- Beating a rival pays a prize: $60 for the first, $10 more for each one after that, up to $150.
+- Now and then a green wad of cash lies between the scrap. Each is worth $8.
+- When a crash knocks your Little Guy off, a quarter of your team's cash falls out. Grab it back before
+  the rivals do, because what stays behind is gone.
+- The first rivals leave hardly any electrical scrap. You find more of it as they get more advanced.
+- Beating a rival pays a prize: $50 for the first, $8 more for each one after that, up to $120.
   Cash belongs to the whole team.
 
 ## Playing with a friend

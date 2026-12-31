@@ -28,7 +28,7 @@
 | `saving` | Saved games: one for playing alone, one for hosting. And who you were | `progress.gd` |
 | `rivals` | Making up a rival cart, and how rivals think on foot | `rival_carts.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
-| `cargo` | Loose scrap that bursts out of the rival's cart | `cargo_load.gd` |
+| `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
 | `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
@@ -57,7 +57,7 @@
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
 the cash it takes and `comes_after` to the part before it. That is all: the shop draws the branch
 by itself. Parts with the same `comes_after` split the branch into paths, and `screens/branch_tree.gd`
-draws the lines. Three paths side by side and six steps in a row fit without scrolling. Taking one path doesn't close
+draws the lines. Three paths side by side and seven steps in a row fit without scrolling. Taking one path doesn't close
 the other. If that should change, `is_next()` in `shop/shop.gd` is the only place.
 
 The first part of a family has no `comes_after`, and costs $5 and 1 or 2 of a material. Only what
@@ -229,11 +229,16 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
 | `START`: what you start with | `shop/shop.gd` | $30, 14 wood, 10 metal |
 | `ON_SALE`, `UNLOCKED_ODDS`: special buys, and how often one is unlocked | `shop/special_buys.gd` | 0.5, 6 |
-| `LIMB`: bones for a limb. About one limb comes off per run, and nothing else gives bones | `shop/scrap_value.gd` | 4 |
-| `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 60, 10, 150 |
+| `LIMB`: bones for a limb. About two limbs come off per run, and nothing else gives bones | `shop/scrap_value.gd` | 3 |
+| `ARM_POP`, `LEG_POP`: the jolt that takes a limb off someone thrown. Lower comes off more easily | `players/ragdoll.gd` | 9.5, 10.5 |
+| `CRAWL`, `HOP`, `RUN`: speed with the limbs that are left | `players/limbs.gd` | 0.8 to 1.5, 3.2, 4.8 |
+| `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 50, 8, 120 |
 | `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
 | `PART`: the share of the price you get for selling | `shop/scrap_value.gd` | 0.5 |
-| `CASH`: what one wad is worth | `shop/scrap_value.gd` | 10 |
+| `CASH`: what one wad is worth | `shop/scrap_value.gd` | 8 |
+| `SHARE`: the part of your cash that falls out with your Little Guy. 0 turns it off | `cargo/purse.gd` | 0.25 |
+| `LEAST_ELECTRICAL`, `MOST_ELECTRICAL`, `RIVALS_TO_MOST`: the share of loose scrap that is electrical, and how many rivals you beat before it is the most | `rivals/rival_carts.gd` | 0.04, 0.3, 10 |
+| `ELECTRIC_PARTS_FROM`: rivals beaten before they have electrical parts | `rivals/rival_carts.gd` | 3 |
 
 `Coop` opens the cages in a crash and picks whom each chicken chases. A pecked rival drops
 everything and runs: `get_pecked()` in `scavenger_brain.gd`.
@@ -295,7 +300,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
 the hill, such as one with 24 wheels. `-- --menu` goes
-through the start menu and the choice of person. `-- --junk` crashes with a gnome and a caged chicken. `-- --parts` tries
+through the start menu and the choice of person. `-- --junk` crashes with a gnome and a caged chicken. `-- --purse` checks
+electrical scrap and the cash that falls out. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 

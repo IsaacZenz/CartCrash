@@ -19,5 +19,5 @@ stays_straight = true
 holds = 800.0
 toughness = 2.0
 cost = Dictionary[String, int]({"metal": 60, "electrical": 14})
-unlock_price = 260
+unlock_price = 600
 comes_after = "bathtub_base"

@@ -6,15 +6,15 @@ const PART := 0.5
 ## One small piece of loose scrap.
 const PIECE := 2
 ## One wad of cash.
-const CASH := 10
+const CASH := 8
 ## Nothing else gives bones, apart from broken parts that were made of them.
-const LIMB := {"bone": 4}
+const LIMB := {"bone": 3}
 const FREE_WOOD := {"wood": 1}
 const FREE_METAL := {"metal": 1}
 
 
-static func of_piece(material: String) -> Dictionary:
-	return {material: CASH if material == "cash" else PIECE}
+static func of_piece(material: String) -> int:
+	return CASH if material == "cash" else PIECE
 
 
 ## A broken piece of a base comes back for free, so its scrap can't be worth much either.

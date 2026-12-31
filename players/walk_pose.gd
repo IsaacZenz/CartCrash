@@ -1,6 +1,6 @@
 class_name WalkPose
 ## Works out where every piece of a body goes when someone is on their feet: standing,
-## walking, hopping, crawling, carrying and swinging. All plain sums.
+## walking, hopping, crawling, rolling, carrying and swinging. All plain sums.
 ##
 ## A positive angle lifts something that points forward. BodyPlan describes people sitting,
 ## so a thigh has to turn a quarter down before it hangs straight.
@@ -11,6 +11,10 @@ enum Hold { NOTHING, ONE_HAND, BOTH_HANDS, OVERHEAD }
 
 const QUARTER := PI / 2.0
 const STRIDE := 0.75
+## How often someone without arms or legs turns over for each step, and how far their hips are from
+## the middle of them, in metres.
+const ROLL := 2.0
+const HALF_TRUNK := 0.3
 
 ## How far through a step, in radians. It goes up with the distance walked.
 var step := 0.0
@@ -30,13 +34,18 @@ var _turns := {}
 func places(plan: Dictionary) -> Dictionary:
 	var legs := Limbs.legs(missing)
 	_turns = {hips = 0.0, chest = -0.08 * effort, head = 0.0}
-	if legs == 0:
+	if Limbs.has_none(missing):
+		_lie_flat()
+	elif legs == 0:
 		_crawl()
 	else:
 		_walk(legs)
 	if swing >= 0.0:
 		_swing()
-	return _stand_on_ground(plan, _chain(plan), legs)
+	var found := _chain(plan)
+	if Limbs.has_none(missing):
+		_roll(found)
+	return _stand_on_ground(plan, found, legs)
 
 
 func _walk(legs: int) -> void:
@@ -66,6 +75,22 @@ func _crawl() -> void:
 		_turns["foot_" + side] = 0.0
 		var way := sin(step + (0.0 if side == "l" else PI))
 		_set_arm(side, 1.1 + 0.6 * way * effort, 0.1)
+
+
+func _lie_flat() -> void:
+	_turns.chest = 0.0
+	for side: String in ["l", "r"]:
+		_turns["leg_" + side] = 0.0
+		_turns["foot_" + side] = 0.0
+		_set_arm(side, 0.0, 0.0)
+
+
+## Lays them across the way they are going, and turns them over like a log.
+func _roll(found: Dictionary) -> void:
+	var over := Basis(Vector3.RIGHT, -step * ROLL) * Basis(Vector3.BACK, -QUARTER)
+	for piece: String in found:
+		var at: Vector3 = over * found[piece].origin + Vector3.LEFT * HALF_TRUNK
+		found[piece] = Transform3D(over * found[piece].basis, at)
 
 
 func _set_arm(side: String, upper: float, lower: float) -> void:

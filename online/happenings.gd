@@ -19,6 +19,7 @@ func _init(run: CrashRun, movers: Movers) -> void:
 	run.started.connect(func() -> void: _note("go", []))
 	run.finished.connect(_on_finished)
 	run.cargo.opened.connect(_on_cargo_opened)
+	run.purse.spilled.connect(_on_cash_spilled)
 	run.coop.let_out.connect(_on_chicken_out)
 	run.coop.pecked.connect(func(at: Vector3) -> void: _note("peck", [at]))
 	_foot = FootHappenings.new(run, movers, _note)
@@ -84,9 +85,14 @@ func _on_arm_torn(arm: LooseArm, number: int) -> void:
 	_movers.add(arm.pieces.values())
 
 
-func _on_cargo_opened(container: int, pieces: Array[LooseScrap]) -> void:
-	_note("cargo", [container, pieces.map(func(piece: LooseScrap) -> int: return piece.look_number)])
+func _on_cargo_opened(container: int, looks: Array[int], pieces: Array[LooseScrap]) -> void:
+	_note("cargo", [container, looks])
 	_movers.add(pieces)
+
+
+func _on_cash_spilled(at: Vector3, _amount: int, wads: Array[LooseScrap]) -> void:
+	_note("purse", [at])
+	_movers.add(wads)
 
 
 ## The result goes along so the friend's computer can check that it agrees.

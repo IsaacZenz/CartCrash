@@ -11,5 +11,9 @@ var rival_x := 0.0
 var cargo_size := 0
 ## Cash for getting their Little Guy while yours stays on.
 var prize := 0
+## Cash that falls out when your Little Guy is knocked off.
+var at_stake := 0
+## The share of the rival's loose scrap that is electrical.
+var electrical := 0.0
 ## Decides which containers the rival carries.
 var cargo_seed := 0
