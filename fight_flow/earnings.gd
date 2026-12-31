@@ -14,6 +14,7 @@ func _init(run: CrashRun, shop: Shop, progress: Progress) -> void:
 	_progress = progress
 	run.crowd.banked.connect(_on_banked)
 	run.purse.spilled.connect(_on_cash_spilled)
+	run.course.struck.connect(_on_struck.bind(run.course))
 	run.decided.connect(_on_decided.bind(run))
 
 
@@ -25,6 +26,14 @@ func _on_banked(team: String, _bodies: Array, amount: Dictionary, perfect: Strin
 func _on_cash_spilled(_at: Vector3, amount: int, _wads: Array[LooseScrap]) -> void:
 	_shop.lose_cash(amount)
 	_save()
+
+
+## Some things on the road belong to someone.
+func _on_struck(number: int, _at: Vector3, is_mine: bool, course: Course) -> void:
+	var bill := course.things[number].def.bill
+	if is_mine and bill:
+		_shop.lose_cash(bill)
+		_save()
 
 
 func _on_decided(crashed: bool, run: CrashRun) -> void:

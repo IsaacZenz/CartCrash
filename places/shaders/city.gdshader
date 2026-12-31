@@ -21,10 +21,10 @@ void fragment() {
 	float zebra = step(abs(nearest(at.y - 26.0, 52.0)), 1.6) * step(abs(aside), track - 1.5);
 	asphalt = mix(asphalt, vec3(0.75), zebra * step(0.5, fract(aside / 1.5)) * worn);
 
-	vec3 paving = vec3(0.47, 0.46, 0.44) * (0.62 + 0.4 * fine + 0.45 * big);
+	vec3 paving = vec3(0.25, 0.245, 0.235) * (0.62 + 0.4 * fine + 0.45 * big);
 	paving *= 1.0 - 0.45 * max(line(nearest(aside, 1.6), 0.05), line(nearest(at.y, 1.6), 0.05));
 	float is_paved = step(track, abs(aside));
-	paving = mix(paving, vec3(0.6, 0.59, 0.56), line(abs(aside) - track - 0.15, 0.3));
+	paving = mix(paving, vec3(0.36, 0.355, 0.34), line(abs(aside) - track - 0.15, 0.3));
 
 	ALBEDO = mix(asphalt, paving, is_paved);
 	NORMAL_MAP = texture(dirt_normal, at * 0.8).rgb;

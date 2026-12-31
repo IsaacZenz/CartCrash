@@ -104,7 +104,7 @@ func _check_solo() -> void:
 
 func _check_turning() -> void:
 	var plan := add_turret(_crew_plan(2))
-	var cart := _put(plan, Vector3(0, 0, CrashRun.START_Z - 20.0), 0.0)
+	var cart := _put(plan, Vector3(0, 0, Hill.start_z() - 20.0), 0.0)
 	var pole := _part(cart, POLE)
 	var friend := _part(cart, "passenger")
 	var stool := _part(cart, "stool")

@@ -2,7 +2,7 @@ extends Node3D
 ## Fields of ripe wheat along both sides of the road.
 
 const PATCH := 24.0
-const PER_PATCH := 1500
+const PER_PATCH := 950
 const VISIBLE := 110.0
 const NEAREST := 2.4
 const DEEP := 26.0
@@ -27,7 +27,7 @@ func _make_field(rng: RandomNumberGenerator, stalks: Mesh, side: float, z: float
 	for i in PER_PATCH:
 		var deep := z + rng.randf() * (PATCH - 1.5)
 		var x := Hill.road_x(deep) + side * (Hill.TRACK + NEAREST + DEEP * rng.randf())
-		var size := Vector3(1.5, rng.randf_range(1.5, 2.1), 1.5)
+		var size := Vector3(1.9, rng.randf_range(1.5, 2.1), 1.9)
 		var turn := Basis(Vector3.UP, rng.randf() * TAU).scaled(size)
 		places.append(Transform3D(turn, Hill.on_ground(x, deep) - middle))
 	var field := Scatter.make(stalks, places)
@@ -44,5 +44,5 @@ func _make_stalks() -> Mesh:
 		var side := Vector3.RIGHT.rotated(Vector3.UP, PI * i / 2.0) * 0.4
 		var up := Vector3.UP * 0.6
 		Scatter.add_card(tool, [-side, side, side + up, -side + up], Vector3.UP)
-	tool.set_material(Scatter.cut_out("grass_blades", Color(2.6, 1.75, 0.9)))
+	tool.set_material(Scatter.cut_out("grass_blades", Color(1.45, 0.82, 0.6)))
 	return tool.commit()

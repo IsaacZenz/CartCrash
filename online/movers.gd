@@ -2,7 +2,7 @@ class_name Movers
 ## Numbers everything that moves in a run. Both computers use the same numbers, so
 ## "number 12 is here now" means the same thing on each.
 ##
-## The carts and their wheels come first. Whatever comes off is added as it happens.
+## The carts and their wheels come first, then what is on the road. Whatever comes off is added as it happens.
 
 var _things: Array[Node3D] = []
 
@@ -12,6 +12,7 @@ func _init(run: CrashRun) -> void:
 		add([cart])
 		add(cart.parts.filter(func(p: CartPart) -> bool: return _moves(p)).map(
 			func(p: CartPart) -> Node3D: return p.visual))
+	add(run.course.things)
 
 
 ## Returns the number of the first thing added.

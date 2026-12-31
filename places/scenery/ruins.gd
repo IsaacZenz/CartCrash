@@ -34,13 +34,16 @@ func _make_temple(spot: Vector3) -> Node3D:
 	var tall := spot.z * 0.1
 	for i in steps:
 		var wide := spot.z * (1.0 - 0.115 * i)
-		temple.add_child(Meshes.box(Vector3(wide, tall, wide), STONE.darkened(0.04 * (i % 2)), Vector3(0, tall * (i + 0.5), 0), "bark", 0.08))
+		var shade := STONE.darkened(0.04 * (i % 2))
+		temple.add_child(Meshes.box(Vector3(wide, tall, wide), shade, Vector3(0, tall * (i + 0.5), 0), "bark", 0.08))
 	var stairs := Meshes.box(Vector3(spot.z * 0.2, 0.6, spot.z * 0.9), STONE.lightened(0.1), Vector3.ZERO, "bark")
 	stairs.position = Vector3(0, tall * steps * 0.5, spot.z * 0.33)
 	stairs.rotation.x = 1.03
 	temple.add_child(stairs)
-	temple.add_child(Meshes.box(Vector3(spot.z * 0.2, tall * 1.6, spot.z * 0.2), STONE, Vector3(0, tall * (steps + 0.8), 0), "bark"))
-	temple.add_child(Meshes.box(Vector3(spot.z * 0.26, 0.4, spot.z * 0.26), STONE, Vector3(0, tall * (steps + 1.7), 0), "bark"))
+	var house := Vector3(spot.z * 0.2, tall * 1.6, spot.z * 0.2)
+	temple.add_child(Meshes.box(house, STONE, Vector3(0, tall * (steps + 0.8), 0), "bark"))
+	var roof := Vector3(spot.z * 0.26, 0.4, spot.z * 0.26)
+	temple.add_child(Meshes.box(roof, STONE, Vector3(0, tall * (steps + 1.7), 0), "bark"))
 	temple.position = Hill.on_ground(spot.x, spot.y * Hill.level.length) + Vector3.DOWN * 2.5
 	temple.rotation.y = -PI / 2.0 * signf(spot.x)
 	return temple

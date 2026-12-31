@@ -42,7 +42,8 @@ func describe() -> String:
 	var shop := Shop.new()
 	load_shop(shop)
 	var count := shop.unlocked.size()
-	return "$%d and %d unlocked %s" % [shop.pile.get("cash", 0), count, "part" if count == 1 else "parts"]
+	var where := Level.new(load_beaten()).place.title
+	return where + ", $%d and %d unlocked %s" % [shop.pile.get("cash", 0), count, "part" if count == 1 else "parts"]
 
 
 func save_cart(plan: Array[PlannedPart]) -> void:
@@ -61,6 +62,24 @@ func load_cart_or(otherwise: Array[PlannedPart]) -> Array[PlannedPart]:
 
 func load_shop(shop: Shop) -> void:
 	ShopFile.load_into(shop, _shop_path())
+
+
+## How many rivals were beaten.
+func save_beaten(beaten: int) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(_journey_path(), FileAccess.WRITE)
+	if file:
+		file.store_string(str(beaten))
+
+
+## 0 when it was saved before there were places.
+func load_beaten() -> int:
+	var path := _journey_path()
+	return maxi(int(FileAccess.get_file_as_string(path)), 0) if FileAccess.file_exists(path) else 0
+
+
+func _journey_path() -> String:
+	return folder.path_join(kind + "_journey.save")
 
 
 func _cart_path() -> String:

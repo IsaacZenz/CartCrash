@@ -47,6 +47,8 @@ extends Resource
 @export_group("Rivals")
 ## Who you meet here for the first time. File names in rivals/kinds.
 @export var new_kinds: Array[String] = []
+## What their carts are built on.
+@export var rival_base := "deck"
 @export var boss := ""
 ## The boss's base, and what is bolted to the front of it.
 @export var boss_base := "aluminum_base"

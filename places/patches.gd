@@ -5,10 +5,10 @@ class_name Patches
 ## grip: how much of a wheel's grip is left. drag: how hard it slows a cart, 0 not at all.
 ## size: half the width and half the length, in metres.
 const KINDS := {
-	"ice": {grip = 0.1, drag = 0.0, size = Vector2(3.2, 6.0), color = Color("a9d4ec"), shine = 0.95},
-	"sand": {grip = 0.6, drag = 0.32, size = Vector2(3.4, 4.0), color = Color("e8c98f"), shine = 0.0},
-	"mud": {grip = 0.35, drag = 0.22, size = Vector2(3.0, 4.5), color = Color("3f2d1c"), shine = 0.75},
-	"slick": {grip = 0.12, drag = 0.0, size = Vector2(3.0, 5.0), color = Color("39e08a"), shine = 0.95},
+	"ice": {grip = 0.3, drag = 0.0, size = Vector2(3.2, 6.0), color = Color("8fb9d2", 0.8), shine = 0.95},
+	"sand": {grip = 0.6, drag = 0.25, size = Vector2(3.4, 4.0), color = Color("e8c98f"), shine = 0.0},
+	"mud": {grip = 0.5, drag = 0.2, size = Vector2(3.0, 4.5), color = Color("3f2d1c"), shine = 0.75},
+	"slick": {grip = 0.35, drag = 0.0, size = Vector2(3.0, 5.0), color = Color("1f7a4d", 0.7), shine = 0.95},
 }
 
 ## Each is {kind, at: Vector2, half: Vector2}.
@@ -26,7 +26,7 @@ static func lay(level: Level) -> void:
 	for side: float in [1.0, -1.0]:
 		for i in wanted.size():
 			var share := (i + rng.randf_range(0.2, 0.8)) / wanted.size()
-			var z := side * lerpf(Hill.STRAIGHT + 4.0, level.length - 26.0, share)
+			var z := side * lerpf(Course.LAST - 8.0, level.length - 26.0, share)
 			var kind: Dictionary = KINDS[wanted[i]]
 			all.append({
 				kind = kind, at = Vector2(Hill.road_x(z) + rng.randf_range(-3.5, 3.5), z),

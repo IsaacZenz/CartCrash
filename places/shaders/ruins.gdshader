@@ -20,10 +20,10 @@ void fragment() {
 	float along = aside + mod(row, 2.0) * 1.1;
 	vec2 stone = vec2(floor(along / 2.2), row);
 	float shade = fract(sin(dot(stone, vec2(12.9, 78.2))) * 437.5);
-	vec3 slab = vec3(0.5, 0.48, 0.4) * (0.45 + 0.35 * fine + 0.3 * shade + 0.25 * big);
+	vec3 slab = vec3(0.62, 0.58, 0.47) * (0.45 + 0.35 * fine + 0.3 * shade + 0.25 * big);
 	float edge = min(1.1 - abs(fract(along / 2.2) - 0.5) * 2.2, 0.95 - abs(fract(at.y / 1.9) - 0.5) * 1.9);
-	float gap = 1.0 - smoothstep(0.03, 0.12, edge - 0.12 * (wide - 0.4));
-	float moss = max(gap, smoothstep(0.5, 0.62, wide + 0.12 * shade));
+	float gap = 1.0 - smoothstep(0.03, 0.14, edge - 0.12 * (wide - 0.3));
+	float moss = max(gap, 0.8 * smoothstep(0.6, 0.72, wide + 0.12 * shade));
 	slab = mix(slab, green * 0.85, moss * 0.85);
 
 	float ragged = (wide - 0.5) * 4.0;

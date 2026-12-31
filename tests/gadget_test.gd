@@ -58,7 +58,7 @@ func _check_turning() -> void:
 	plan.append_array(PlannedPart.from_rows([
 		["spike", Vector3(-1.2, 0.05, -1.2), FRONT_LEFT, Vector3(0, PI / 2.0, 0)],
 		["plank", Vector3(1.2, 0.05, -1.2), FRONT_LEFT + 1]]))
-	var cart := _put(plan, Vector3(0, 0, CrashRun.START_Z - 20.0), 0.0)
+	var cart := _put(plan, Vector3(0, 0, Hill.start_z() - 20.0), 0.0)
 	var spike := cart.parts[-2]
 	var before := spike.visual.position - cart.parts[FRONT_LEFT].visual.position
 	cart.launch(CrashRun.START_SPEED)

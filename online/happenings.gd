@@ -20,6 +20,8 @@ func _init(run: CrashRun, movers: Movers) -> void:
 	run.finished.connect(_on_finished)
 	run.cargo.opened.connect(_on_cargo_opened)
 	run.purse.spilled.connect(_on_cash_spilled)
+	run.course.struck.connect(func(number: int, at: Vector3, is_mine: bool) -> void:
+		_note("struck", [number, at, is_mine]))
 	run.coop.let_out.connect(_on_chicken_out)
 	run.coop.pecked.connect(func(at: Vector3) -> void: _note("peck", [at]))
 	_foot = FootHappenings.new(run, movers, _note)

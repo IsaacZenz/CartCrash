@@ -15,7 +15,9 @@ static func grow(rng: RandomNumberGenerator) -> ArrayMesh:
 	for i in PIECES:
 		var share := float(i + 1) / PIECES
 		var next := Vector3(bend * share * share, TALL * share, 0)
-		var piece := Meshes.cylinder(0.2 - 0.09 * i / PIECES, top.distance_to(next) + 0.05, TRUNK, (top + next) / 2.0, 0.17 - 0.09 * i / PIECES, "bark")
+		var thick := 0.2 - 0.09 * i / PIECES
+		var long := top.distance_to(next) + 0.05
+		var piece := Meshes.cylinder(thick, long, TRUNK, (top + next) / 2.0, thick - 0.03, "bark")
 		piece.quaternion = Quaternion(Vector3.UP, (next - top).normalized())
 		palm.add_child(piece)
 		top = next

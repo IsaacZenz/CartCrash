@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Who plays each seat on your cart. See Crew.cast.
 var cast: Array[String] = []
+## Rivals beaten before this one. It decides which hill this is, see Level.
+var beaten := 0
 var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## How far to the side the rival starts, in metres.

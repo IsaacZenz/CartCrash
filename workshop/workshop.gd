@@ -10,7 +10,8 @@ signal done_pressed
 ## You step up to the stand, or away from it.
 signal counter_wanted(wants_in: bool)
 
-const PLACE := Vector2(0, 106)
+## How far behind the top of the slope it is.
+const BEHIND := 12.0
 ## How high the deck stands, so you can reach under it.
 const DECK_HEIGHT := 1.0
 const START := Vector3(2.4, 0, 3.6)
@@ -41,14 +42,18 @@ func _init(is_host: bool, from: Shop) -> void:
 	_is_host = is_host
 	shop = from
 	_panel = ShopPanel.new(shop)
-	position = Hill.on_ground(PLACE.x, PLACE.y)
+	position = Hill.on_ground(0, place_z())
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
 	_balance.position.y = DECK_HEIGHT
 	_builder.position = START
-	_stand.position = Hill.on_ground(PLACE.x + STAND.x, PLACE.y + STAND.z) - position
+	_stand.position = Hill.on_ground(STAND.x, place_z() + STAND.z) - position
 	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
 	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller]:
 		add_child(node)
+
+
+static func place_z() -> float:
+	return Hill.level.length + BEHIND
 
 
 func _ready() -> void:

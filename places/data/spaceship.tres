@@ -22,6 +22,7 @@ has_stars = true
 obstacles = {"space_crate": 3, "robot": 3, "laser_gate": 3}
 patches = {"slick": 3}
 new_kinds = Array[String](["trooper"])
+rival_base = "banana_base"
 boss = "The Admiral"
 boss_base = "banana_base"
 boss_weapon = "big_saw"

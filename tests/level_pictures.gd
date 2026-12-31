@@ -1,0 +1,66 @@
+class_name LevelPictures
+extends Node
+## Takes pictures of every place, to look at. Needs a screen, or xvfb-run.
+## godot --fixed-fps 30 -- --level-pictures=/tmp/pictures --places=farmland,city
+
+var _game: Node
+var _folder: String
+var _names: Array[String] = Level.ORDER.duplicate()
+var _camera := Camera3D.new()
+
+
+static func from_command_line(game: Node) -> LevelPictures:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--level-pictures="):
+			return LevelPictures.new(game, arg.get_slice("=", 1))
+	return null
+
+
+func _init(game: Node, folder: String) -> void:
+	_game = game
+	_folder = folder
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--places="):
+			_names.assign(arg.get_slice("=", 1).split(","))
+
+
+func follow(_run: CrashRun) -> void:
+	pass
+
+
+func _ready() -> void:
+	_camera.far = 800.0
+	add_child(_camera)
+	await get_tree().process_frame
+	_game._hud.visible = false
+	for name in _names:
+		_game.duel.go_to(Level.ORDER.find(name) * Level.RIVALS_EACH + 2)
+		_game.begin_run()
+		_game._hud.visible = false
+		_camera.make_current()
+		await _show_place(name)
+	get_tree().quit()
+
+
+func _show_place(name: String) -> void:
+	var top := Hill.level.length - 18.0
+	await _shoot(name + "_road", Hill.on_ground(Hill.road_x(top), top) + Vector3.UP * 3.0, Hill.on_ground(0, 20))
+	await _shoot(name + "_valley", Hill.on_ground(6, 26) + Vector3.UP * 3.0, Hill.on_ground(-6, -30) + Vector3.UP * 3.0)
+	var seen := {}
+	for thing in _game.run.course.things + _game.run.course.traps:
+		if not seen.has(thing.def.title) and thing is not Shopper:
+			seen[thing.def.title] = true
+			if thing is Trap:
+				thing.set_process(false)
+				thing._look.show_danger(true, 1.0)
+			var at: Vector3 = thing.global_position
+			var eye := Vector3(at.x + 2.6 * (-1.0 if at.x > 0 else 1.0), 0, at.z + 4.0)
+			eye.y = Hill.height(eye.x, eye.z) + 1.8
+			await _shoot("%s_%s" % [name, thing.def.look], eye, at)
+
+
+func _shoot(name: String, from: Vector3, to: Vector3) -> void:
+	_camera.look_at_from_position(from, to)
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [_folder, name])

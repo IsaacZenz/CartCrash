@@ -46,5 +46,4 @@ func _make_paint(kind: Dictionary) -> StandardMaterial3D:
 	paint.roughness = 1.0 - kind.shine
 	paint.metallic_specular = 0.3 + 0.6 * kind.shine
 	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	paint.albedo_texture = load("res://textures/paint.jpg")
 	return paint

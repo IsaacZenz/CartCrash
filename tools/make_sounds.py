@@ -98,3 +98,20 @@ save("shatter", shatter, 0.7)
 t = times(0.22)
 buzz = sum(np.sin(6.283 * hz * t + 2 * np.sin(6.283 * 70 * t)) / n for n, hz in enumerate([940, 1870, 2830, 4100], 1))
 save("saw", (buzz + lowpass(rng.normal(size=len(t)), 6000) * 0.8) * np.minimum(t * 80, 1) * np.exp(-t * 11), 0.6)
+
+t = times(1.3)
+voice = 6.283 * np.cumsum(128 + 34 * np.sin(np.minimum(t * 3.2, 2.6)) + 3 * np.sin(t * 40)) / RATE
+save("moo", lowpass(sum(np.sin(voice * k) / k ** 0.8 for k in range(1, 9)), 620) * np.minimum(t * 9, 1) * np.clip((1.3 - t) * 4, 0, 1), 0.6)
+
+t = times(0.9)
+voice = 6.283 * np.cumsum(82 + 26 * np.sin(t * 3.5)) / RATE
+save("growl", lowpass(np.sign(np.sin(voice)) * (1 + 0.8 * np.sin(t * 6.283 * 27)) + rng.normal(size=len(t)) * 0.8, 900)
+     * np.minimum(t * 12, 1) * np.clip((0.9 - t) * 4, 0, 1), 0.7)
+
+t = times(0.4)
+save("thud", np.sin(6.283 * np.cumsum(70 + 90 * np.exp(-t * 30)) / RATE) * np.exp(-t * 14)
+     + lowpass(rng.normal(size=len(t)), 700) * np.exp(-t * 25) * 2, 0.9)
+
+t = times(0.45)
+save("beep", np.sin(6.283 * np.cumsum(np.where(t < 0.12, 880, np.where(t < 0.22, 1320, 700 - 900 * (t - 0.22)))) / RATE)
+     * np.exp(-t * 4), 0.4)

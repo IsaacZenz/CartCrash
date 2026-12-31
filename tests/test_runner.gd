@@ -18,6 +18,8 @@ var _aim: float
 var _base: String
 ## The same for what your people sit on.
 var _seat: String
+## And for the steering wheel.
+var _steering: String
 ## Only set to put this booster on the rear before each run, and fire it.
 var _boost: String
 ## Only set to put this part on the front before each run. A scoop fires when the carts meet.
@@ -50,6 +52,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	_aim = float(options.get("aim", "0"))
 	_base = options.get("base", "")
 	_seat = options.get("seat", "")
+	_steering = options.get("wheel", "")
 	_boost = options.get("boost", "")
 	_front = options.get("front", "")
 	_swivel = options.get("turret", "")
@@ -61,6 +64,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	game.duel.is_mirrored = options.has("mirror")
 	game.duel.rival_keeps_damage = options.has("worn-rival")
 	game.camera.is_first_person = options.has("first-person")
+	game.duel.first_rival = int(options.get("level", "0"))
 	game.duel.rng.seed = int(options.get("seed", "1"))
 	seed(int(options.get("seed", "1")))
 
@@ -69,6 +73,7 @@ func follow(run: CrashRun) -> void:
 	_run = run
 	_report = RunReport.new(run, _game.duel)
 	run.player_pilot = AimingPilot.new(run.rival, _aim)
+	run.player_pilot.course = run.course
 	if _game.duel.is_mirrored:
 		run.rival_pilot = AimingPilot.new(run.player, -_aim)
 	if _swivel:
@@ -106,6 +111,11 @@ func _start() -> void:
 		for i in plan.size():
 			if _is_other_seat(plan[i]):
 				SeatSwap.change(plan, i, _seat)
+		_game.build.finished.emit(plan)
+	elif _steering and PlanTree.find_type(_game.duel.player_plan, _steering) < 0:
+		var plan: Array[PlannedPart] = _game.duel.player_plan
+		for part in plan.filter(func(p: PlannedPart) -> bool: return p.def().is_steering()):
+			part.type = _steering
 		_game.build.finished.emit(plan)
 	elif _boost and PlanTree.find_type(_game.duel.player_plan, _boost) < 0:
 		_game.build.finished.emit(BoosterTest.add_booster(_game.duel.player_plan, _boost))

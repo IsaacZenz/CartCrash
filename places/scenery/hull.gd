@@ -30,10 +30,10 @@ func _init() -> void:
 ## Half an arch that reaches over the road.
 func _make_rib() -> Node3D:
 	var rib := Node3D.new()
-	rib.add_child(Meshes.box(Vector3(1.0, TALL, 0.9), STEEL, Vector3(0, TALL / 2.0, 0), "metal", 0.1))
+	rib.add_child(Meshes.box(Vector3(1.0, TALL, 0.9), STEEL, Vector3(0, TALL / 2.0, 0), "plain", 0.1))
 	var from := Vector3(0, TALL - 0.3, 0)
 	for to: Vector3 in [Vector3(3.4, TALL + 3.4, 0), Vector3(9.0, TALL + 5.4, 0), Vector3(WALL + 0.2, TALL + 5.9, 0)]:
-		var beam := Meshes.box(Vector3(from.distance_to(to) + 0.5, 0.9, 0.9), STEEL, (from + to) / 2.0, "metal", 0.1)
+		var beam := Meshes.box(Vector3(from.distance_to(to) + 0.5, 0.9, 0.9), STEEL, (from + to) / 2.0, "plain", 0.1)
 		beam.rotation.z = (to - from).angle_to(Vector3.RIGHT)
 		rib.add_child(beam)
 		from = to
@@ -44,14 +44,14 @@ func _make_rib() -> Node3D:
 func _make_panel() -> Node3D:
 	var panel := Node3D.new()
 	var long := GAP * 1.12
-	panel.add_child(Meshes.box(Vector3(0.4, 3.8, long), DARK, Vector3(0, 1.9, 0), "metal", 0.04))
-	panel.add_child(Meshes.box(Vector3(0.6, 0.4, long), STEEL, Vector3(0, 3.8, 0), "metal", 0.04))
-	panel.add_child(Meshes.box(Vector3(0.5, 1.6, long), DARK, Vector3(0, TALL - 0.6, 0), "metal", 0.04))
+	panel.add_child(Meshes.box(Vector3(0.4, 3.8, long), DARK, Vector3(0, 1.9, 0), "plain", 0.04))
+	panel.add_child(Meshes.box(Vector3(0.6, 0.4, long), STEEL, Vector3(0, 3.8, 0), "plain", 0.04))
+	panel.add_child(Meshes.box(Vector3(0.5, 1.6, long), DARK, Vector3(0, TALL - 0.6, 0), "plain", 0.04))
 	for i in 3:
-		var pipe := Meshes.cylinder(0.13, long, PIPE if i == 1 else STEEL, Vector3(0.4, 1.5 + i * 0.42, 0), -1.0, "metal")
+		var pipe := Meshes.cylinder(0.13, long, PIPE if i == 1 else STEEL, Vector3(0.4, 1.5 + i * 0.42, 0), -1.0, "plain")
 		pipe.rotation.x = PI / 2.0
 		panel.add_child(pipe)
-	panel.add_child(Meshes.box(Vector3(0.3, 0.9, 1.5), STEEL, Vector3(0.3, 3.0, 2.2), "metal", 0.05))
+	panel.add_child(Meshes.box(Vector3(0.3, 0.9, 1.5), STEEL, Vector3(0.3, 3.0, 2.2), "plain", 0.05))
 	panel.add_child(_glowing(Vector3(0.1, 0.3, 0.9), Vector3(0.46, 3.05, 2.2)))
 	return panel
 

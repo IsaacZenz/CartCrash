@@ -48,6 +48,6 @@ func _add_house(rng: RandomNumberGenerator, side: float, z: float, wide: float) 
 
 func _add_awning(rng: RandomNumberGenerator, side: float, y: float, z: float, wide: float) -> void:
 	var color := Color.from_hsv(rng.randf(), 0.6, 0.55)
-	var awning := Meshes.box(Vector3(1.6, 0.08, wide * 0.7), color, Vector3(side * (FRONT - 0.7), y, z), "fabric")
+	var awning := Meshes.box(Vector3(1.6, 0.08, wide * 0.7), color, Vector3(side * (FRONT - 0.7), y, z), "plain")
 	awning.rotation.z = -side * -0.35
 	add_child(awning)
