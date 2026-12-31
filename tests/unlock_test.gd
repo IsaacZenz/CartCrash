@@ -26,12 +26,14 @@ func _check_branches() -> void:
 	_expect(wheels[0] == ["wood_wheel", "bicycle_wheel", "wheel", "tractor_tire"], "the wheels: %s" % [wheels])
 	var steering := Branches.lines(PartDef.Family.STEERING)
 	_expect(steering == [["pot_lid_wheel", "handlebars", "steering_wheel", "race_wheel"]], "the steering: %s" % [steering])
-	_expect(not Branches.has(PartDef.Family.SEATS), "seats have no branch yet")
+	for family: PartDef.Family in ShopPanel.FAMILIES:
+		var starter := PartLibrary.find(Branches.lines(family)[0][0])
+		_expect(starter.unlock_price == 0 and starter.cost.is_empty(), "%s start free" % ShopPanel.FAMILIES[family])
 	for type in PartLibrary.for_building():
 		var def := PartLibrary.find(type)
-		if Branches.has(def.family):
-			var shown := Branches.lines(def.family).filter(func(line: Array) -> bool: return type in line).size()
-			_expect(shown == 1, type + " is in its branch once")
+		var shown := Branches.lines(def.family).filter(func(line: Array) -> bool: return type in line).size()
+		_expect(shown == 1 and ShopPanel.FAMILIES.has(def.family), type + " is in the shop once")
+		_expect((def.unlock_price > 0) != def.cost.is_empty(), type + " is either free or has to be unlocked")
 		if def.unlock_price > 0:
 			_expect(PartLibrary.find(def.comes_after).family == def.family, type + " comes after something")
 
@@ -53,6 +55,7 @@ func _check_steps() -> void:
 	_expect(shop.is_unlocked("bicycle_wheel"), "and leaves the step before alone")
 	for i in 20:
 		shop.restock(RandomNumberGenerator.new())
+		_expect_quietly(shop.specials == ["bicycle_wheel"], "clearance has what you unlocked")
 		_expect_quietly(shop.specials.all(shop.is_unlocked), "clearance has nothing that is locked")
 
 
@@ -70,7 +73,7 @@ func _check_rival_part() -> void:
 func _check_old_save() -> void:
 	var shop := Shop.new()
 	shop.unpack({"pile": {"wood": 3}, "owned": {"wheel": true}, "spares": {}, "specials": ["wheel", "fridge"]})
-	_expect(shop.pile == {"wood": 3} and shop.specials == ["fridge"], "materials from an older version are kept")
+	_expect(shop.pile == {"wood": 3} and shop.specials.is_empty(), "materials from an older version are kept")
 	_expect(not shop.can_unlock("bicycle_wheel"), "and there is no cash yet")
 
 
@@ -108,13 +111,17 @@ func _check_stand() -> void:
 	await _wait(3)
 	await _key(KEY_E)
 	_expect(workshop._panel.is_open(), "the shop is open")
-	await _shoot("branches_before")
+	workshop._panel._tabs.open(workshop._panel._spares.get_parent())
+	await _shoot("deals")
+	workshop._panel._tabs.open(workshop._panel._branches[0])
 	await _press("wheel")
 	_expect(not shop.is_unlocked("wheel"), "a locked step does nothing")
 	await _press("bicycle_wheel")
 	_expect(shop.is_unlocked("bicycle_wheel") and shop.pile.cash == 45, "a click unlocks the next step")
 	_expect(workshop._panel.is_open(), "and the shop stays open")
 	await _shoot("branches_after")
+	await _press("beam")
+	await _shoot("building")
 	await _press("handlebars")
 	_expect(shop.pile.cash == 5, "the other branch shares the cash")
 	await _press("bicycle_wheel")
@@ -126,6 +133,8 @@ func _press(type: String) -> void:
 	for branch: BranchShelf in _game.build.workshop._panel._branches:
 		for button in branch._buttons:
 			if button.type == type:
+				_game.build.workshop._panel._tabs.open(branch)
+				await _wait(2)
 				_game.build.workshop._panel._scroll.ensure_control_visible(button)
 				await _wait(2)
 				var at := button.get_global_rect().get_center()

@@ -16,3 +16,5 @@ family = 3
 about = "Comfort, more or less"
 is_seat = true
 cost = Dictionary[String, int]({"wood": 6})
+unlock_price = 20
+comes_after = "stool"

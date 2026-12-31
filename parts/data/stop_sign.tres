@@ -15,3 +15,5 @@ family = 8
 about = "They won't"
 points_out = true
 cost = Dictionary[String, int]({"metal": 6})
+unlock_price = 15
+comes_after = "barrel"

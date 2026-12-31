@@ -16,3 +16,5 @@ about = "A whole row of bad news"
 points_out = true
 sharpness = 1.7
 cost = Dictionary[String, int]({"metal": 16})
+unlock_price = 50
+comes_after = "spike"

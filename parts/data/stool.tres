@@ -15,3 +15,4 @@ basic_version = "bucket"
 family = 3
 about = "A place for one more"
 is_seat = true
+comes_after = "bucket"

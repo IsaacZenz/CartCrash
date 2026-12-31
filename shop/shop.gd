@@ -6,12 +6,12 @@ extends RefCounted
 ## You pay when a part goes on the cart, not when you take it from the stand. So carrying it
 ## around, changing your mind or losing the connection never costs anything.
 
-const START := {"wood": 14, "metal": 10}
+## The cash is enough for a first step or two, so there is something to choose right away.
+const START := {"cash": 30, "wood": 14, "metal": 10}
 ## The share of the price you pay for a clearance special.
 const CLEARANCE := 0.5
-## How many odd things and how many ordinary things are on clearance.
-const ODD_SPECIALS := 2
-const PLAIN_SPECIALS := 1
+## How many things are on clearance.
+const SPECIALS := 3
 
 var pile := START.duplicate()
 ## Parts you paid cash for, as {name: true}. From then on they are for sale for materials.
@@ -23,24 +23,13 @@ var spares := {}
 var specials: Array[String] = []
 
 
-## Puts new things on clearance.
+## Puts new things on clearance, out of what you unlocked.
 func restock(rng: RandomNumberGenerator) -> void:
 	specials.clear()
-	var odd: Array[String] = []
-	var plain: Array[String] = []
-	for type in PartLibrary.for_building():
-		var def := PartLibrary.find(type)
-		if def.family == PartDef.Family.JUNK:
-			odd.append(type)
-		elif not def.cost.is_empty() and is_unlocked(type):
-			plain.append(type)
-	_pick(odd, ODD_SPECIALS, rng)
-	_pick(plain, PLAIN_SPECIALS, rng)
-
-
-## Junk only turns up on clearance. Everything else is always there.
-func is_in_stock(type: String) -> bool:
-	return PartLibrary.find(type).family != PartDef.Family.JUNK or type in specials or spares.get(type, 0) > 0
+	var choice := PartLibrary.for_building().filter(func(type: String) -> bool:
+		return is_unlocked(type) and not PartLibrary.find(type).cost.is_empty())
+	for i in mini(SPECIALS, choice.size()):
+		specials.append(choice.pop_at(rng.randi() % choice.size()))
 
 
 func is_unlocked(type: String) -> bool:
@@ -74,7 +63,7 @@ func price(type: String) -> Dictionary:
 func can_take(type: String) -> bool:
 	if spares.get(type, 0) > 0:
 		return true
-	return is_in_stock(type) and is_unlocked(type) and Materials.can_pay(pile, price(type))
+	return is_unlocked(type) and Materials.can_pay(pile, price(type))
 
 
 func take(type: String) -> void:
@@ -130,8 +119,3 @@ func _known(parts: Dictionary) -> Dictionary:
 		if type is String and PartLibrary.has(type):
 			known[type] = parts[type]
 	return known
-
-
-func _pick(from: Array[String], count: int, rng: RandomNumberGenerator) -> void:
-	for i in mini(count, from.size()):
-		specials.append(from.pop_at(rng.randi() % from.size()))

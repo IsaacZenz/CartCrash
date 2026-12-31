@@ -15,3 +15,5 @@ family = 1
 about = "Long, with a point"
 points_out = true
 cost = Dictionary[String, int]({"metal": 9})
+unlock_price = 25
+comes_after = "pipe"

@@ -14,3 +14,5 @@ look = ExtResource("2")
 family = 1
 about = "Half a plank"
 cost = Dictionary[String, int]({"wood": 2})
+unlock_price = 10
+comes_after = "low_board"

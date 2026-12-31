@@ -1,6 +1,6 @@
 class_name ShopPanel
 extends CanvasLayer
-## What the shopkeeper has to offer, with prices. What you unlock step by step comes first.
+## What the shopkeeper has to offer, with prices. Each family has its own page.
 
 signal part_picked(type: String)
 signal unlock_wanted(type: String)
@@ -8,12 +8,10 @@ signal closed
 signal shown(is_shown: bool)
 
 const FAMILIES := {
-	PartDef.Family.WHEELS: "Wheels",
-	PartDef.Family.STEERING: "Steering wheels (one for each cart, on the driver's seat)",
-	PartDef.Family.BUILDING: "Building pieces",
-	PartDef.Family.SEATS: "Seats", PartDef.Family.BUMPERS: "Bumpers",
-	PartDef.Family.WEAPONS: "Weapons", PartDef.Family.ARMOR: "Armor",
-	PartDef.Family.BALANCE: "Weight", PartDef.Family.JUNK: "Junk",
+	PartDef.Family.WHEELS: "Wheels", PartDef.Family.STEERING: "Steering",
+	PartDef.Family.BUILDING: "Building", PartDef.Family.SEATS: "Seats",
+	PartDef.Family.BUMPERS: "Bumpers", PartDef.Family.WEAPONS: "Weapons",
+	PartDef.Family.ARMOR: "Armor", PartDef.Family.BALANCE: "Weight", PartDef.Family.JUNK: "Junk",
 }
 const HELP := "Click a part to take it. You pay when you stick it on. Cash unlocks new parts. E or Esc: leave"
 
@@ -23,11 +21,11 @@ var _about := Words.make(20)
 var _pile := PileRow.new()
 var _pictures := PartPictures.new()
 var _spares := ShopShelf.new("Yours already, free to use")
+var _nothing := Words.make(20, "Nothing yet. What you unlock and what rivals lose without a scratch ends up here")
 var _specials := ShopShelf.new("Clearance until your next run")
-## Every part there is, by family.
-var _shelves: Array[ShopShelf] = []
-## The families that have to be unlocked step by step.
+## One for each family.
 var _branches: Array[BranchShelf] = []
+var _tabs := ShopTabs.new()
 var _shop: Shop
 
 
@@ -54,6 +52,7 @@ func _ready() -> void:
 	edge.add_child(rows)
 	rows.add_child(Words.make(26, "Scrap shop"))
 	rows.add_child(_pile)
+	rows.add_child(_tabs)
 	_fill_scroll()
 	rows.add_child(_scroll)
 	rows.add_child(_about)
@@ -76,10 +75,12 @@ func refresh() -> void:
 	_pile.show_pile(_shop.pile)
 	_spares.fill(_shop.spares.keys().filter(func(type: String) -> bool: return _shop.spares[type] > 0), _pictures)
 	_specials.fill(_shop.specials, _pictures)
-	for shelf: ShopShelf in [_spares, _specials] + _shelves:
+	_nothing.visible = not _spares.visible and not _specials.visible
+	for shelf: ShopShelf in [_spares, _specials]:
 		shelf.show_prices(_shop)
 	for branch in _branches:
 		branch.show_steps(_shop)
+		_tabs.mark(branch, branch.has_offer())
 
 
 func close() -> void:
@@ -96,33 +97,23 @@ func _input(event: InputEvent) -> void:
 
 
 func _fill_scroll() -> void:
-	var all := VBoxContainer.new()
-	all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# The branches never change size, so they stay where they are when you unlock something.
+	var pages := VBoxContainer.new()
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for family: PartDef.Family in FAMILIES:
-		if Branches.has(family):
-			var branch := BranchShelf.new(FAMILIES[family], Branches.lines(family), _pictures)
-			branch.unlock_wanted.connect(func(type: String) -> void: unlock_wanted.emit(type))
-			_branches.append(branch)
-			_put_up(branch, all)
-	_put_up(_spares, all)
-	_put_up(_specials, all)
-	for family: PartDef.Family in FAMILIES:
-		if not Branches.has(family):
-			_shelves.append(_make_shelf(family))
-			_put_up(_shelves[-1], all)
+		var branch := BranchShelf.new(Branches.lines(family), _pictures)
+		branch.unlock_wanted.connect(func(type: String) -> void: unlock_wanted.emit(type))
+		_branches.append(branch)
+		_put_up(branch, pages)
+		_tabs.add(FAMILIES[family], branch)
+	var deals := VBoxContainer.new()
+	deals.add_child(_nothing)
+	_put_up(_spares, deals)
+	_put_up(_specials, deals)
+	pages.add_child(deals)
+	_tabs.add("Yours and clearance", deals)
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.add_child(all)
-
-
-func _make_shelf(family: PartDef.Family) -> ShopShelf:
-	var shelf := ShopShelf.new(FAMILIES[family])
-	shelf.fill(PartLibrary.for_building().filter(func(type: String) -> bool:
-		return PartLibrary.find(type).family == family), _pictures)
-	# Junk is only sold on clearance. It is here for the pictures.
-	shelf.visible = family != PartDef.Family.JUNK
-	return shelf
+	_scroll.add_child(pages)
 
 
 ## Either kind of shelf.

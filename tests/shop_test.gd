@@ -28,13 +28,13 @@ func _ready() -> void:
 
 func _check_prices() -> void:
 	var shop := Shop.new()
+	RichShop.fill(shop)
 	shop.pile = {"wood": 0, "metal": 20}
 	_expect(shop.price("spike") == {"metal": 5}, "a new part has its full price")
 	_expect(shop.can_take("spike") and not shop.can_take("plank"), "you need the right material")
 	_expect(shop.can_take("wood_wheel"), "a wooden wheel is free")
 	shop.take("spike")
 	_expect(shop.pile.metal == 15 and shop.price("spike") == {"metal": 5}, "the next one costs the same")
-	_expect(not shop.is_in_stock("fridge"), "junk isn't always for sale")
 	shop.specials = ["fridge"]
 	_expect(shop.price("fridge") == {"metal": 6, "electrical": 2}, "clearance is half price")
 	shop.earn({}, "saw_blade")
@@ -42,11 +42,12 @@ func _check_prices() -> void:
 	shop.take("saw_blade")
 	_expect(not shop.can_take("saw_blade"), "but only once")
 	shop.restock(RandomNumberGenerator.new())
-	_expect(shop.specials.size() == Shop.ODD_SPECIALS + Shop.PLAIN_SPECIALS, "clearance is restocked")
+	_expect(shop.specials.size() == Shop.SPECIALS, "clearance is restocked")
 
 
 func _check_building() -> void:
 	var shop := Shop.new()
+	RichShop.fill(shop)
 	shop.pile = {"wood": 9}
 	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
 	var deck := blueprint.plan[0].id
