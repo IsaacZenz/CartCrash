@@ -10,14 +10,15 @@ free models and textures it uses.
 
 ## Starting
 
-The game opens on a menu: play alone, host a game, join a game, or quit. Then you choose who to
-be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and D. In an online
+The game opens on a menu: play alone, host a game, join a game, or quit. Playing alone and hosting
+each have their own saved game, with Continue and New Game. New Game asks before it erases
+anything. When you join a friend, the game is saved on their computer. Then you choose who to be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and D. In an online
 game everyone is someone else, so a person who is taken can't be picked. The game remembers
 who you were.
 
 Esc opens the pause menu. Alone, the game stops until you go on. With a friend it keeps going, but
 your keys and mouse do nothing until you close the menu. From there you can exit to the start
-menu. Your cart, materials and unlocked parts are kept. The rival isn't.
+menu. Your cart, materials and unlocked parts are kept, dents included. The rival isn't.
 
 ## Building
 

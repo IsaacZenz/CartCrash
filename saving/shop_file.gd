@@ -1,17 +1,15 @@
 class_name ShopFile
-## Keeps your materials and spare parts between sessions.
-
-const PATH := "user://shop.save"
+## Writes what the team owns to a file and reads it back. SaveSlot knows which file.
 
 
-static func save(shop: Shop) -> void:
-	var file := FileAccess.open(PATH, FileAccess.WRITE)
+static func save(shop: Shop, path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file:
 		file.store_var(shop.pack())
 
 
 ## Starts from nothing when there is no save yet.
-static func load_into(shop: Shop) -> void:
+static func load_into(shop: Shop, path: String) -> void:
 	shop.unpack(Shop.new().pack())
-	if FileAccess.file_exists(PATH):
-		shop.unpack(FileAccess.open(PATH, FileAccess.READ).get_var())
+	if FileAccess.file_exists(path):
+		shop.unpack(FileAccess.open(path, FileAccess.READ).get_var())
