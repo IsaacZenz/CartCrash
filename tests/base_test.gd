@@ -100,6 +100,7 @@ func _check_breaking() -> void:
 
 func _check_selling() -> void:
 	var shop := Shop.new()
+	RichShop.fill(shop)
 	shop.pile = {"wood": 20, "metal": 20}
 	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
 	var plan := blueprint.plan
@@ -123,7 +124,7 @@ func _check_stand() -> void:
 	_shop().edit_wanted.emit(["add", "fridge", Vector3(0, 0.71, 0.5), Vector3.ZERO, _plan()[0].id])
 	await _wait(4)
 	shop.pile = {"metal": 0, "electrical": 0}
-	# On clearance it would be worth less.
+	# As a special buy it would be worth less.
 	shop.specials = []
 	await _look(Vector3(2.4, 0, 0.5), Vector3(0, 0.71, 0.5))
 	await _click(MOUSE_BUTTON_RIGHT)
@@ -139,7 +140,7 @@ func _check_stand() -> void:
 	await _shoot("sold")
 	await _key(KEY_E)
 	_expect(_shop()._panel.is_open(), "with empty hands, E opens the list")
-	_shop()._panel._scroll.ensure_control_visible(_shop()._panel._branches[2])
+	_shop()._panel._tabs.open(_shop()._panel._branches[2])
 	await _shoot("bases_in_shop")
 	await _key(KEY_ESCAPE)
 	await _look(Vector3(2.4, 0, 0.4), _find(_plan(), "little_guy").at)

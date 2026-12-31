@@ -16,3 +16,5 @@ about = "Nobody asks what they came from"
 points_out = true
 sharpness = 2.6
 cost = Dictionary[String, int]({"bone": 10})
+unlock_price = 70
+comes_after = "lance"

@@ -2,22 +2,26 @@ extends Node3D
 ## Starts the game and connects its pieces. It should stay short: anything with rules of
 ## its own belongs in another file.
 
-## Seconds before a result can be left, so that a last jump doesn't skip it.
-const BREATHER := 0.8
-
 var duel := Duel.new()
 var run: CrashRun
 var camera := CameraRig.new()
 var online := Online.new(duel)
 var build := BuildTime.new(online, duel.shop)
+var door := FrontDoor.new(online)
 
+## One of these takes over when its flag is on the command line.
+var _tests: Array[Script] = [
+	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest,
+	UnlockTest, BaseTest, FootTest, MenuTest,
+	BoosterTest, TriggerTest,
+]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
 var _hud := Hud.new()
 var _scavenge_hud := ScavengeHud.new()
 var _feet := LocalFeet.new(camera)
-var _panel := OnlinePanel.new()
 var _triggers := TriggerKeys.new(online)
+var _keys := HostKeys.new(self, _controls)
 var _earnings: Earnings
 ## Only set when a test plays the game.
 var _test: Node
@@ -25,28 +29,29 @@ var _test: Node
 
 func _ready() -> void:
 	duel.rng.randomize()
-	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, _panel]
+	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, door]
 	for node: Node in [Daylight.new(), Hill.new(), camera, _effects, _feet, online, _controls] + screens + [build]:
 		add_child(node)
-	_controls.go.connect(_on_go)
-	_controls.enough.connect(_on_enough)
-	_controls.start_over.connect(_on_start_over)
-	_controls.build.connect(_on_build)
 	build.finished.connect(_on_built)
-	_controls.rival_rule_switched.connect(_on_rival_rule_switched)
+	build.opened.connect(func() -> void:
+		run.player.visible = false
+		_hud.visible = false)
+	_controls.menu_pressed.connect(_on_menu)
 	_controls.view_switched.connect(camera.switch_view)
 	camera.showing.connect(_hud.name_cart)
 	_connect_online()
-	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, UnlockTest, BaseTest, FootTest,
-		BoosterTest, TriggerTest]:
+	for kind: Script in _tests:
 		_test = kind.from_command_line(self) if not _test else _test
 	if _test:
 		add_child(_test)
 	else:
 		build.changed.connect(_save)
-		ShopFile.load_into(duel.shop)
-	start_over()
-	_open_saved_cart()
+		online.casting.pick(PersonFile.load_last())
+	door.saves = not _test
+	if _test:
+		start_over()
+	else:
+		go_home()
 
 
 ## A clean cart and a new rival.
@@ -55,10 +60,21 @@ func start_over() -> void:
 	_begin_run()
 
 
+## Back to the start menu, with the cart and materials you saved.
+func go_home(news := "") -> void:
+	build.close()
+	duel.cast = online.casting.roster.cast()
+	ShopFile.load_into(duel.shop)
+	duel.start_over()
+	# Tests play with plain carts.
+	if not _test:
+		duel.player_plan = CartFile.load_or(duel.player_plan)
+	_begin_run()
+	door.open(news)
+
+
 ## Opens the workshop for the cart you will ride next.
 func open_build() -> void:
-	run.player.visible = false
-	_hud.visible = false
 	build.open(duel.player_plan)
 
 
@@ -71,28 +87,23 @@ func start_ride() -> void:
 	run.start_ride()
 
 
+func switch_rival_rule() -> void:
+	duel.rival_keeps_damage = not duel.rival_keeps_damage
+	_hud.show_rival_rule(duel.rival_keeps_damage)
+
+
 func _connect_online() -> void:
 	online.show.feet = _feet.input
-	_controls.online_pressed.connect(_panel.toggle)
-	_panel.switched.connect(func(is_open: bool) -> void:
+	_controls.online_pressed.connect(door.panel.toggle)
+	door.panel.switched.connect(func(is_open: bool) -> void:
 		camera.look.pause(is_open)
 		if is_open:
 			build.let_go())
-	_panel.host_pressed.connect(online.host)
-	_panel.join_pressed.connect(online.join)
-	_panel.leave_pressed.connect(online.leave)
-	online.said.connect(_panel.say)
-	online.crew_changed.connect(_on_crew_changed)
+	online.casting.changed.connect(_on_cast_changed)
+	door.switched.connect(_on_door_switched)
+	door.entered.connect(_on_entered)
 	online.run_ready.connect(_on_friends_run)
-	online.went_home.connect(_on_went_home)
-
-
-## Tests play with plain carts and build for themselves.
-func _open_saved_cart() -> void:
-	if not _test:
-		duel.player_plan = CartFile.load_or(duel.player_plan)
-		_begin_run()
-		open_build()
+	online.went_home.connect(go_home)
 
 
 func _begin_run() -> void:
@@ -103,7 +114,7 @@ func _begin_run() -> void:
 ## Swaps in a run, whether it is ours or a friend's.
 func _show(next: CrashRun) -> void:
 	build.close()
-	_hud.visible = true
+	_hud.visible = not door.is_open()
 	if run:
 		run.queue_free()
 	run = next
@@ -122,35 +133,9 @@ func _show(next: CrashRun) -> void:
 		_test.follow(run)
 
 
-func _on_go() -> void:
-	if online.is_guest():
-		return
-	if run.phase == CrashRun.Phase.READY:
-		start_ride()
-	elif run.phase == CrashRun.Phase.RESULT and run.clock > BREATHER:
-		next_run()
-		open_build()
-
-
-func _on_build() -> void:
-	if not online.is_guest() and run.phase == CrashRun.Phase.READY:
-		open_build()
-
-
 func _on_built(plan: Array[PlannedPart]) -> void:
 	duel.player_plan = plan
 	_begin_run()
-
-
-func _on_start_over() -> void:
-	if not online.is_guest():
-		start_over()
-		open_build()
-
-
-func _on_enough() -> void:
-	if not online.is_guest() and run.phase == CrashRun.Phase.SCAVENGE:
-		run.scavenge.finish()
 
 
 func _save(plan: Array[PlannedPart]) -> void:
@@ -158,34 +143,49 @@ func _save(plan: Array[PlannedPart]) -> void:
 	ShopFile.save(duel.shop)
 
 
-func _on_rival_rule_switched() -> void:
-	if not online.is_guest():
-		duel.rival_keeps_damage = not duel.rival_keeps_damage
-		_hud.show_rival_rule(duel.rival_keeps_damage)
-
-
-## A friend who joins during a ride gets on at the next run.
-func _on_crew_changed(size: int) -> void:
-	duel.crew = size
+## Someone joined, left, or plays someone else. Whoever joins during a ride gets on at the
+## next run.
+func _on_cast_changed() -> void:
+	var cast := online.casting.roster.cast()
+	# There is no run yet when the game starts up and finds who you played last time.
+	if not run or online.is_guest() or run is ReplayRun or cast == duel.cast:
+		return
+	if cast.size() != duel.cast.size():
+		door.panel.close()
+		_hud.tell_news("Your friend is in!" if cast.size() > duel.cast.size() else "Your friend left.")
+	duel.cast = cast
 	var was_building := build.is_open()
 	if was_building:
 		duel.player_plan = build.plan_now()
-	_panel.close()
-	_hud.tell_news("Your friend is in!" if size > 1 else "You're riding alone again.")
 	if run.phase == CrashRun.Phase.READY:
 		_begin_run()
 	if was_building:
 		open_build()
 
 
+func _on_door_switched(is_open: bool) -> void:
+	if is_open:
+		build.close()
+	camera.look.pause(is_open)
+	build.hold_back(is_open)
+	_hud.visible = not is_open and not build.is_open()
+
+
+func _on_entered() -> void:
+	if not online.is_guest():
+		open_build()
+	elif run is not ReplayRun:
+		_hud.wait_for_host()
+
+
+func _on_menu() -> void:
+	var was_guest := online.is_guest()
+	online.leave()
+	# A guest is sent home by leaving.
+	if not was_guest:
+		go_home()
+
+
 func _on_friends_run(friends_run: ReplayRun) -> void:
-	_panel.close()
+	door.panel.close()
 	_show(friends_run)
-
-
-func _on_went_home(reason: String) -> void:
-	if run is ReplayRun:
-		ShopFile.load_into(duel.shop)
-		start_over()
-		_open_saved_cart()
-	_panel.say(reason)

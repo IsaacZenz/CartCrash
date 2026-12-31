@@ -3,6 +3,8 @@ extends Node
 ## The part of the game between crashes, when the cart is built. Opens the workshop, and
 ## makes sure everyone who is building sees the same cart.
 
+## The workshop is on screen now, for the host or for a friend.
+signal opened
 ## The host is done, and this is the cart.
 signal finished(plan: Array[PlannedPart])
 ## Someone changed the cart. Only on the host.
@@ -12,6 +14,8 @@ signal changed(plan: Array[PlannedPart])
 var workshop: Workshop
 
 var _online: Online
+## A menu covers the game, so the mouse belongs to that.
+var _is_held_back := false
 var _shop: Shop
 var _counter := Counter.new()
 ## Only the host has one, because the host makes the changes.
@@ -66,9 +70,21 @@ func let_go() -> void:
 		workshop.let_go()
 
 
+## Keeps the workshop from using the mouse while a menu is open, and gives it back after.
+func hold_back(is_held: bool) -> void:
+	_is_held_back = is_held
+	if is_held:
+		let_go()
+	elif workshop:
+		workshop.take_back()
+
+
 func _open_workshop(is_host: bool) -> void:
 	workshop = Workshop.new(is_host, _shop)
 	add_child(workshop)
+	if _is_held_back:
+		workshop.let_go()
+	opened.emit()
 
 
 func _on_changed() -> void:

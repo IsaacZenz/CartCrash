@@ -7,14 +7,11 @@ signal join_pressed(address: String)
 signal leave_pressed
 signal switched(is_open: bool)
 
-const LAST_ADDRESS := "user://last_address.txt"
-
 var _box := PanelContainer.new()
 var _news := _words("", 20)
-var _address := LineEdit.new()
-var _host := _button("Host a game", func() -> void: host_pressed.emit())
-var _join := _button("Join", _on_join)
-var _leave := _button("Stop playing together", func() -> void: leave_pressed.emit())
+var _address := AddressBox.new()
+var _host := Words.button("Host a game", func() -> void: host_pressed.emit())
+var _leave := Words.button("Stop playing together", func() -> void: leave_pressed.emit())
 
 
 func _ready() -> void:
@@ -33,14 +30,8 @@ func _ready() -> void:
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 14)
 	edge.add_child(rows)
-	_address.placeholder_text = "The host's address, like 192.168.1.20"
-	_address.text = FileAccess.get_file_as_string(LAST_ADDRESS) if FileAccess.file_exists(LAST_ADDRESS) else ""
-	_address.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_address.text_submitted.connect(func(_text: String) -> void: _on_join())
-	var joining := HBoxContainer.new()
-	joining.add_child(_address)
-	joining.add_child(_join)
-	for row: Control in [_words("Play with a friend", 30), _host, joining, _leave, _news, _words("O or Esc: close", 16)]:
+	_address.join_pressed.connect(func(address: String) -> void: join_pressed.emit(address))
+	for row: Control in [_words("Play with a friend", 30), _host, _address, _leave, _news, _words("O or Esc: close", 16)]:
 		rows.add_child(row)
 
 
@@ -73,15 +64,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _on_join() -> void:
-	var address := _address.text.strip_edges()
-	if address:
-		var file := FileAccess.open(LAST_ADDRESS, FileAccess.WRITE)
-		if file:
-			file.store_string(address)
-		join_pressed.emit(address)
-
-
 func _words(text: String, size: int) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -89,11 +71,3 @@ func _words(text: String, size: int) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", size)
 	return label
-
-
-func _button(text: String, action: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.add_theme_font_size_override("font_size", 22)
-	button.pressed.connect(action)
-	return button

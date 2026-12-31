@@ -15,3 +15,5 @@ family = 5
 about = "Sharp all the way around"
 sharpness = 2.2
 cost = Dictionary[String, int]({"metal": 14, "electrical": 8})
+unlock_price = 90
+comes_after = "spike_row"

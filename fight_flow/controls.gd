@@ -10,6 +10,7 @@ signal build
 signal rival_rule_switched
 signal view_switched
 signal online_pressed
+signal menu_pressed
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -34,7 +35,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F11:
 			_switch_full_screen()
 		KEY_ESCAPE:
-			get_tree().quit()
+			menu_pressed.emit()
 
 
 func _switch_full_screen() -> void:

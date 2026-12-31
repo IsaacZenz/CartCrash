@@ -1,5 +1,5 @@
 class_name Words
-## Labels that stay readable on top of the game.
+## Labels that stay readable on top of the game, and plain buttons.
 
 
 static func make(size: int, text := "") -> Label:
@@ -31,3 +31,11 @@ static func layer() -> Control:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return root
+
+
+static func button(text: String, action: Callable, size := 22) -> Button:
+	var made := Button.new()
+	made.text = text
+	made.add_theme_font_size_override("font_size", size)
+	made.pressed.connect(action)
+	return made

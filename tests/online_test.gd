@@ -12,6 +12,10 @@ const PARTS_EACH := 3
 const SCAVENGE_TIME := 12.0
 ## The friend unlocks this for the team.
 const TO_UNLOCK := "tractor_tire"
+## The friend picks this person, after asking for one who may be taken.
+const FRIEND_PLAYS := "dolores"
+## Seconds into the ride that the friend fires the first booster.
+const FIRE_AT := 1.5
 
 var _game: Node
 var _runs: int
@@ -59,6 +63,9 @@ func _ready() -> void:
 	_game.duel.shop.unlocked.erase(TO_UNLOCK)
 	if _join_address:
 		_game.online.join.call_deferred(_join_address)
+		_game.online.joined.connect(func() -> void:
+			_game.door.pick(_game.online.casting.roster.person_of(Roster.HOST))
+			_game.door.pick(FRIEND_PLAYS))
 		_game.online.went_home.connect(func(reason: String) -> void:
 			print("ENDED ", reason)
 			get_tree().quit())
@@ -73,6 +80,7 @@ func follow(run: CrashRun) -> void:
 	_run = run
 	_last_place = Vector3.ZERO
 	run.finished.connect(_on_finished)
+	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
 	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	if not _join_address:
 		run.player_pilot = AimingPilot.new(run.rival, 0.0)
@@ -85,8 +93,13 @@ func _physics_process(delta: float) -> void:
 	if _join_address:
 		_watch_ride()
 		_run_around()
-	elif _game.duel.crew > 1:
+		if _run.phase == CrashRun.Phase.RIDE and _run.clock > FIRE_AT and Engine.get_physics_frames() % 30 == 0:
+			_game._triggers.press(1)
+	elif FRIEND_PLAYS in _game.duel.cast:
 		_play()
+	else:
+		# Building only counts from when the friend is ready.
+		_build_clock = 0.0
 
 
 ## Sticks on a few parts, a moment apart, while the workshop is open.
@@ -95,6 +108,8 @@ func _build_something(delta: float) -> void:
 		_build_clock = 0.0
 		_to_build = PARTS_EACH
 		return
+	if _build_clock == 0.0 and not _join_address:
+		_add_booster()
 	_build_clock += delta
 	if _join_address and not _has_unlocked:
 		_unlock_something()
@@ -103,6 +118,19 @@ func _build_something(delta: float) -> void:
 		if edit:
 			_to_build -= 1
 			_game.build.workshop.edit_wanted.emit(edit)
+
+
+## For the friend to fire. Some carts are too heavy for one more part without a better base.
+func _add_booster() -> void:
+	var plan: Array[PlannedPart] = _game.build.workshop.plan
+	var friend := PlanTree.find_type(plan, "passenger")
+	if friend >= 0:
+		_game.build.workshop.edit_wanted.emit(["add", "banana_base", Vector3.ZERO, Vector3.ZERO, plan[0].id])
+		plan = _game.build.workshop.plan
+		var seat := plan[plan[friend].parent].id
+		_game.build.workshop.edit_wanted.emit(["add", "control_panel", Vector3.ZERO, Vector3.ZERO, seat])
+		var rear := BoosterTest.REAR + Vector3.UP * 0.3 * _done
+		_game.build.workshop.edit_wanted.emit(["add", "fireworks", rear, Vector3.ZERO, plan[0].id])
 
 
 ## Only believes it once the host says so.
@@ -152,9 +180,9 @@ func _watch_ride() -> void:
 
 
 func _on_finished(_crashed: bool) -> void:
-	if not _join_address and _game.duel.crew < 2:
+	if not _join_address and _game.duel.cast.size() < 2:
 		return
 	_done += 1
-	print("RESULT %d %s scrap %d" % [_done, _run.outcome(), _run.cargo.spilled])
+	print("RESULT %d %s scrap %d cast %s" % [_done, _run.outcome(), _run.cargo.spilled, ",".join(_run.setup.cast)])
 	if _join_address:
 		print("SMOOTH worst step %.2f m, top speed %.0f m/s" % [_worst_jump, _top_speed])

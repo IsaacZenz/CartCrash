@@ -22,7 +22,10 @@ func follow(run: CrashRun) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.is_echo():
 		return
-	var number := number_of(event.physical_keycode)
+	press(number_of(event.physical_keycode))
+
+
+func press(number: int) -> void:
 	if number and _run.player.triggers.operator() == _my_seat():
 		if _online.is_guest():
 			_online.ask_fire(number)
