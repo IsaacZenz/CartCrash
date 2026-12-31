@@ -10,6 +10,8 @@ const MOST_WEAR := 0.6
 ## Parts start to wear at this share of their strength.
 const WEAR_FROM := 0.6
 const MOST_KNOCK := 0.16
+## How far the door of a cage swings out, in radians.
+const DOOR_OPEN := 2.0
 const DIRT := Color("4a3c30")
 
 var type: String
@@ -28,6 +30,8 @@ var toughness := 1.0
 ## What a rider sits on, or null.
 var seat: PartDef
 var attached := true
+## A chicken got out of it.
+var is_open := false
 var shape := CollisionShape3D.new()
 var visual: Node3D
 ## How far a wheel has turned.
@@ -75,9 +79,15 @@ func wear(load: float) -> bool:
 	# The seat takes the jolt out of what someone feels. If it made them stronger instead, they
 	# would pass a harder hit on to the cart.
 	var felt := load / seat.keeps_in if seat else load
+	if def.is_fragile:
+		# It never wears a little, so this is the only way a better base can help.
+		felt /= toughness
 	var over := felt / strength - WEAR_FROM
 	if over <= 0.0:
 		return false
+	if def.is_fragile:
+		health = 0.0
+		return true
 	# People have nothing to crumple, so a big enough jolt throws them straight off.
 	health -= over * RIDER_WEAR if is_rider() else minf(over * WEAR, MOST_WEAR) / toughness
 	if def.role == PartDef.Role.STRUCTURE and not def.stays_straight:
@@ -110,7 +120,16 @@ func detach() -> void:
 
 
 func make_look() -> Node3D:
-	return def.look.build(def.size, color, def.finish)
+	var look: Node3D = def.look.build(def.size, color, def.finish)
+	if is_open:
+		_swing_open(look)
+	return look
+
+
+## Lets the chicken out of a cage.
+func open() -> void:
+	is_open = true
+	_swing_open(visual)
 
 
 func _make_shape() -> void:
@@ -129,6 +148,11 @@ func _make_visual() -> void:
 	visual.position = at
 	visual.rotation = tilt
 	_show_wear()
+
+
+func _swing_open(look: Node3D) -> void:
+	look.get_node("Bird").visible = false
+	look.get_node("Door").rotation.y = DOOR_OPEN
 
 
 func _knock_crooked(most: float) -> void:

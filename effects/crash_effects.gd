@@ -4,6 +4,7 @@ extends Node
 
 const DUST := Color("b8a383")
 const BONE_WHITE := Color("fbf7ea")
+const FEATHER := Color("f7f3ea")
 const BONK := Color("ffd75e")
 const SPARK := Color("ffb347")
 
@@ -27,9 +28,12 @@ func follow(run: CrashRun) -> void:
 	run.crowd.grabbed.connect(func(_at: Vector3) -> void: _sounds.play("grab", -10.0))
 	run.crowd.banked.connect(_on_banked)
 	run.cargo.burst.connect(_on_cargo_burst)
+	run.coop.let_out.connect(func(_cart: Cart, _index: int, bird: Chicken) -> void: _ruffle(bird.position))
+	run.coop.pecked.connect(_ruffle)
 	for cart: Cart in [run.player, run.rival]:
 		cart.crashed.connect(_on_hit)
 		cart.part_broke.connect(_on_part_broke)
+		cart.shattered.connect(_on_shattered.bind(cart))
 		cart.rider_lost.connect(_on_rider_lost)
 		cart.fired.connect(_on_fired)
 		cart.sawed.connect(_on_sawed)
@@ -55,9 +59,23 @@ func _on_part_broke(at: Vector3, color: Color) -> void:
 	_sounds.play("crack%d" % randi_range(1, 3), randf_range(-9.0, -3.0))
 
 
+func _on_shattered(index: int, cart: Cart) -> void:
+	var part := cart.parts[index]
+	for color: Color in [part.color, FEATHER]:
+		_run.add_child(Burst.new(cart.to_global(part.at), color, 16, 5.0, 0.05))
+	_sounds.play("shatter", -3.0)
+
+
+func _ruffle(at: Vector3) -> void:
+	_run.add_child(Burst.new(at + Vector3.UP * 0.3, FEATHER, 14, 2.5, 0.06))
+	_sounds.play("cluck", -3.0)
+
+
 func _on_fired(_number: int, part: CartPart) -> void:
 	if part.def.push > 0.0:
 		part.visual.add_child(Exhaust.new(part.def))
+		if part.visual.has_node("Fan"):
+			part.visual.add_child(FanSpin.new(part.visual.get_node("Fan"), part.def.burn))
 	if part.def.lift > 0.0:
 		part.visual.add_child(ScoopSwing.new(part))
 	_sounds.play("whoosh", -4.0)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/piano.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(1.4, 1.15, 0.6)
+mass = 130.0
+strength = 650.0
+color = Color(0.235, 0.141, 0.098, 1)
+finish = "wood"
+look = ExtResource("2")
+family = 7
+about = "130 kg, and out of tune"
+cost = Dictionary[String, int]({"wood": 30, "metal": 6})
+unlock_price = 70
+comes_after = "counterweight"

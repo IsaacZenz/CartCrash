@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/wrecking_ball.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.8, 0.8, 1.1)
+mass = 75.0
+strength = 1500.0
+color = Color(0.231, 0.239, 0.251, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 4
+about = "The end of most conversations"
+points_out = true
+cost = Dictionary[String, int]({"metal": 44})
+unlock_price = 210
+comes_after = "cow_catcher"

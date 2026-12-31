@@ -108,9 +108,8 @@ func _move(index: int, place: Transform3D, onto: int) -> bool:
 		return true
 	if plan[index].def().is_control_panel:
 		return Swaps.put_panel(plan, onto)
-	if WheelMount.problem(plan, plan[index].def(), onto):
-		return false
-	if onto in PlanTree.hanging_from(plan, index) or plan[onto].def().role == PartDef.Role.RIDER:
+	var is_loop := onto in PlanTree.hanging_from(plan, index)
+	if is_loop or plan[onto].def().role == PartDef.Role.RIDER or WheelMount.problem(plan, plan[index].def(), onto):
 		return false
 	PlanTree.move(plan, index, place, onto)
 	return true

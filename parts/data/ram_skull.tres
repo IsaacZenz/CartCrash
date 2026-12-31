@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/ram_skull.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(1.1, 0.6, 0.5)
+mass = 13.0
+strength = 1000.0
+color = Color(0.925, 0.894, 0.804, 1)
+finish = "plain"
+look = ExtResource("2")
+family = 4
+title = "ram's skull"
+about = "It died doing this"
+sharpness = 1.3
+points_out = true
+cost = Dictionary[String, int]({"bone": 8})
+unlock_price = 60
+comes_after = "log_ram"

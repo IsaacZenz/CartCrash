@@ -79,6 +79,21 @@ t = times(1.6)
 save("whoosh", (lowpass(rng.normal(size=len(t)), 700) * 2 + lowpass(rng.normal(size=len(t)), 4000) * 0.6)
      * np.minimum(t * 25, 1) * np.exp(-t * 2.2) * (1 + 0.3 * np.sin(t * 6.283 * 23)), 0.8)
 
+t = times(0.55)
+cluck = np.zeros(len(t))
+for start, hz, length in [(0.0, 620, 0.05), (0.13, 640, 0.05), (0.27, 900, 0.16)]:
+    late = np.clip(t - start, 0, None)
+    pitch = hz * (1 + 0.5 * np.exp(-((late - length * 0.4) / (length * 0.4)) ** 2))
+    cluck += (t > start) * np.sin(np.pi * np.clip(late / length, 0, 1)) * np.tanh(3 * np.sin(6.283 * np.cumsum(pitch) / RATE))
+save("cluck", lowpass(cluck, 3500), 0.6)
+
+t = times(0.7)
+shatter = lowpass(rng.normal(size=len(t)), 9000) * np.exp(-t * 40) * 1.5
+for start in rng.uniform(0, 0.3, 14):
+    late = np.clip(t - start, 0, None)
+    shatter += (t > start) * np.exp(-late * 38) * np.sin(late * 6.283 * rng.uniform(2300, 6200)) * 0.6
+save("shatter", shatter, 0.7)
+
 # A saw biting: a rough buzz with teeth in it.
 t = times(0.22)
 buzz = sum(np.sin(6.283 * hz * t + 2 * np.sin(6.283 * 70 * t)) / n for n, hz in enumerate([940, 1870, 2830, 4100], 1))

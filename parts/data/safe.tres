@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/safe.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.65, 0.75, 0.6)
+mass = 150.0
+strength = 1500.0
+color = Color(0.243, 0.290, 0.267, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 7
+about = "Nobody knows the combination"
+cost = Dictionary[String, int]({"metal": 34})
+unlock_price = 100
+comes_after = "anvil"

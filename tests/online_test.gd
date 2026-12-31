@@ -16,8 +16,6 @@ const TO_UNLOCK := "tractor_tire"
 const FRIEND_PLAYS := "dolores"
 ## Seconds into the ride that the friend fires the first booster.
 const FIRE_AT := 1.5
-const SCOOP_AT := Vector3(0, 0.02, -2.05)
-const SAW_AT := Vector3(0, 0.6, -2.7)
 
 var _game: Node
 var _runs: int
@@ -121,7 +119,7 @@ func _build_something(delta: float) -> void:
 		_to_build = PARTS_EACH
 		return
 	if _build_clock == 0.0 and not _join_address:
-		_add_gadgets()
+		OnlineCart.add_gadgets(_game.build.workshop, _done)
 	_build_clock += delta
 	if _join_address and not _has_unlocked:
 		_unlock_something()
@@ -130,24 +128,6 @@ func _build_something(delta: float) -> void:
 		if edit:
 			_to_build -= 1
 			_game.build.workshop.edit_wanted.emit(edit)
-
-
-## Two things for the friend to fire, and a saw. Some carts are too heavy for them without a better
-## base.
-func _add_gadgets() -> void:
-	var plan: Array[PlannedPart] = _game.build.workshop.plan
-	var friend := PlanTree.find_type(plan, "passenger")
-	if friend >= 0:
-		_game.build.workshop.edit_wanted.emit(["add", "banana_base", Vector3.ZERO, Vector3.ZERO, plan[0].id])
-		plan = _game.build.workshop.plan
-		var seat := plan[plan[friend].parent].id
-		_game.build.workshop.edit_wanted.emit(["add", "control_panel", Vector3.ZERO, Vector3.ZERO, seat])
-		var rear := BoosterTest.REAR + Vector3.UP * 0.3 * _done
-		_game.build.workshop.edit_wanted.emit(["add", "fireworks", rear, Vector3.ZERO, plan[0].id])
-		if PlanTree.find_type(plan, "digger_scoop") < 0:
-			_game.build.workshop.edit_wanted.emit(["add", "digger_scoop", SCOOP_AT, Vector3.ZERO, plan[1].id])
-		if PlanTree.find_type(plan, "saw_blade") < 0:
-			_game.build.workshop.edit_wanted.emit(["add", "saw_blade", SAW_AT, Vector3.ZERO, plan[1].id])
 
 
 ## Only believes it once the host says so.

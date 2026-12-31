@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/cola_bottle.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.2, 0.2, 0.5)
+mass = 2.0
+strength = 380.0
+color = Color(0.231, 0.114, 0.071, 1)
+finish = "ceramic"
+look = ExtResource("2")
+family = 11
+title = "shaken cola"
+about = "Shaken all the way up the hill. Fires once a ride"
+push = 850.0
+burn = 0.8
+exhaust = Color(0.85, 0.7, 0.55, 1)
+trigger = "Boost"
+cost = Dictionary[String, int]({"wood": 1, "metal": 2})
+unlock_price = 15
+comes_after = "control_panel"

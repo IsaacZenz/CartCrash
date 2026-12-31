@@ -20,7 +20,9 @@ func _on_banked(team: String, _bodies: Array, amount: Dictionary, perfect: Strin
 		_earn(amount, perfect)
 
 
-func _on_decided(_crashed: bool, run: CrashRun) -> void:
+func _on_decided(crashed: bool, run: CrashRun) -> void:
+	if crashed and run.survivor():
+		_earn({"cash": run.survivor().def.survival_bonus}, "")
 	if run.is_won():
 		_earn({"cash": run.setup.prize}, "")
 

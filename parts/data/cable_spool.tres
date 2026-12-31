@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/cable_spool.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+role = 1
+size = Vector3(0.34, 0.72, 0.72)
+mass = 11.0
+strength = 620.0
+color = Color(0.659, 0.506, 0.310, 1)
+finish = "wood"
+look = ExtResource("2")
+family = 2
+about = "Somebody still needs that cable"
+grip = 0.8
+turning = 0.7
+wobble = 0.05
+steadiness = 0.45
+basic_version = "wood_wheel"
+cost = Dictionary[String, int]({"wood": 7})
+unlock_price = 35
+comes_after = "wood_wheel"

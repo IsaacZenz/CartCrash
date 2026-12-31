@@ -33,6 +33,7 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
   green tab has one you can pay for.
 - Unlocking gives you one for free. After that each costs materials. Steering and cart bases cost
   materials from the first one, because a cart has only one of each.
+- Bones buy some of the best parts, such as a throne, a turtle shell and a dragon skull that breathes fire.
 - A perfect part from a rival works even if you haven't unlocked that kind yet, but only that one.
 - Z also undoes unlocking, and gives the cash back.
 - The two special buys at the top are half price and change after every run. There is only one of each,
@@ -58,24 +59,30 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 
 A cart has exactly one steering wheel, and whoever drives sits behind it. To drive from another
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
-Handlebars, a junk car wheel and a race wheel each steer better. The wheels on the road count
+Handlebars, a junk car wheel and a race wheel each steer better, and there are odder ones. The wheels on the road count
 too: wooden ones and huge ones turn slowly, light ones turn quickly. The top of the screen shows
 what it adds up to. Steadiness is the other half: the free parts have slop, answer late and pull
 from side to side, so you have to steer against them. Better ones go where you point them.
 
 Everyone starts on a metal pail, which barely keeps them on the cart. A stool, a chair and a car
-seat each hold better, last longer and weigh more. The car seat's strap also holds upside down.
+seat each hold better, last longer and weigh more. The straps of a car seat or a race seat also
+hold upside down.
 To change a seat, point the new one at the old one or at whoever sits there. The old one is
 traded in for half its price. Rivals get a stool or a chair too, once you have beaten a few.
 
-Boosters go on the rear and push the cart the way they point: fireworks, a fire extinguisher, a
-jet engine and a rocket engine. The digger scoop goes on the front: fire it right as you
-crash, and it throws up the rival's cart. Each works once a ride. Nothing fires without a control panel, which is free and goes on
-a seat. Alone, any seat but the Little Guy's will do. With a friend aboard, they sit at it.
+Boosters go on the rear and push the cart the way they point: from a shaken bottle of
+cola to a rocket engine. Some push hard and briefly, others softly and for long. The digger scoop
+goes on the front: fire it right as you crash, and it throws up the rival's cart. Each works once a
+ride. Nothing fires without a control panel, which is free and goes on a seat. Alone, any seat but
+the Little Guy's will do. With a friend aboard, they sit at it.
 
 Saws never stop spinning, and cut whatever they lean against. They point away from what you stick them
 to, so they work on the front and on the sides. Wheel spikes go on the outside of a wheel and turn with
 it, and so do ordinary spikes that you stick on a wheel.
+
+Most junk is only heavy, but two kinds do something. A garden gnome shatters at a touch, and pays your
+team $15 if it comes through a crash whole. Only one gnome a run pays. A caged chicken gets out in
+the crash and chases the rivals for a while. Whoever it pecks drops everything and runs.
 
 The ball with a line under it is your cart's balance point. It turns red when the cart will
 tip over. A red part carries more than its join can hold in a crash.

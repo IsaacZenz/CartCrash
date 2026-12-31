@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/monster_tire.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+role = 1
+size = Vector3(0.55, 1.4, 1.4)
+mass = 44.0
+strength = 1200.0
+color = Color(0.125, 0.122, 0.118, 1)
+finish = "rubber"
+look = ExtResource("2")
+family = 2
+about = "Rolls over problems. And people"
+grip = 1.5
+turning = 0.55
+steadiness = 1.0
+basic_version = "wood_wheel"
+cost = Dictionary[String, int]({"metal": 32, "electrical": 4})
+unlock_price = 190
+comes_after = "tractor_tire"
