@@ -7,8 +7,6 @@ const ALL: Array[String] = ["arm_l", "arm_r", "leg_l", "leg_r"]
 const ENDS := {"arm_l": "hand_l", "arm_r": "hand_r", "leg_l": "foot_l", "leg_r": "foot_r"}
 ## Metres per second, by how many legs are left: crawling, hopping, running.
 const SPEEDS := [1.5, 3.2, 4.8]
-## Small things someone can carry, by how many arms are left. Teeth hold one.
-const ROOM := [1, 2, 3]
 
 
 static func arms(missing: Array[String]) -> int:
@@ -23,8 +21,16 @@ static func speed(missing: Array[String]) -> float:
 	return SPEEDS[legs(missing)]
 
 
-static func room(missing: Array[String]) -> int:
-	return ROOM[arms(missing)]
+## What someone can hold things with, best one first. Each holds one thing. The names are
+## pieces of BodyPlan, and "head" means the teeth.
+static func grips(missing: Array[String]) -> Array[String]:
+	var hands: Array[String] = []
+	for side in ["r", "l"]:
+		if "arm_" + side not in missing:
+			hands.append("hand_" + side)
+	if hands.is_empty():
+		hands.append("head")
+	return hands
 
 
 ## Without any arms or legs there is nothing left to do but lie there.

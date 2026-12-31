@@ -4,7 +4,7 @@ extends Resource
 
 enum Role { STRUCTURE, WHEEL, RIDER }
 ## Where it is listed in the workshop. NONE keeps it out.
-enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK }
+enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING }
 
 @export var role := Role.STRUCTURE
 ## Metres.
@@ -28,6 +28,12 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 ## What it costs at the stand, such as {"wood": 4}. Nothing means it is free.
 @export var cost: Dictionary[String, int] = {}
 
+@export_group("Unlocking")
+## Cash it takes to unlock this at the stand. 0 means it was never locked.
+@export var unlock_price := 0
+## The part you have to unlock first. This is what makes the branches in the shop.
+@export var comes_after := ""
+
 @export_group("Building")
 @export var family := Family.NONE
 ## Shown in the workshop. Left empty, the file name is used.
@@ -45,15 +51,28 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export_group("Wheels")
 @export var grip := 1.0
 @export var wobble := 0.0
+## How well it follows the steering wheel. 1 is an ordinary tire.
+@export var turning := 1.0
 
 @export_group("Steering")
-## How much say the driver has over where the cart goes: 0 is none, 1 is full control.
-## The best steering part on the cart counts. A seat alone gives a little, by leaning.
+## Only for steering wheels: how much say the driver has over where the cart goes. 1 is full
+## control. The front wheels' `turning` counts too.
 @export_range(0.0, 1.0) var steering := 0.0
 
 @export_group("Riders")
 @export var body_scale := 1.0
 
 
+func is_steering() -> bool:
+	return steering > 0.0
+
+
 func name_shown() -> String:
 	return title if title else resource_path.get_file().get_basename().replace("_", " ")
+
+
+## How good it is for steering, or "" when it has nothing to do with that.
+func steering_words() -> String:
+	if role != Role.WHEEL and not is_steering():
+		return ""
+	return "Steering: %d%%" % roundi((turning if role == Role.WHEEL else steering) * 100.0)

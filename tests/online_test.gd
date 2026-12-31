@@ -10,6 +10,8 @@ const WAIT_AFTER := 1.5
 const BUILD_TIME := 2.0
 const PARTS_EACH := 3
 const SCAVENGE_TIME := 12.0
+## The friend unlocks this for the team.
+const TO_UNLOCK := "tractor_tire"
 
 var _game: Node
 var _runs: int
@@ -23,6 +25,7 @@ var _last_place := Vector3.ZERO
 var _build_clock := 0.0
 var _to_build := 0
 var _is_built := false
+var _has_unlocked := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -53,6 +56,7 @@ func _init(game: Node) -> void:
 
 func _ready() -> void:
 	RichShop.fill(_game.duel.shop)
+	_game.duel.shop.unlocked.erase(TO_UNLOCK)
 	if _join_address:
 		_game.online.join.call_deferred(_join_address)
 		_game.online.went_home.connect(func(reason: String) -> void:
@@ -92,11 +96,22 @@ func _build_something(delta: float) -> void:
 		_to_build = PARTS_EACH
 		return
 	_build_clock += delta
+	if _join_address and not _has_unlocked:
+		_unlock_something()
 	if _to_build and _build_clock > 0.3 * (PARTS_EACH + 1 - _to_build):
 		var edit := RandomBuilder.random_edit(_game.build.workshop.plan, _rng)
 		if edit:
 			_to_build -= 1
 			_game.build.workshop.edit_wanted.emit(edit)
+
+
+## Only believes it once the host says so.
+func _unlock_something() -> void:
+	if _game.duel.shop.is_unlocked(TO_UNLOCK):
+		_has_unlocked = true
+		print("UNLOCKED ", _game.duel.shop.pile.cash)
+	elif _to_build == PARTS_EACH and Engine.get_physics_frames() % 12 == 0:
+		_game.build.workshop.edit_wanted.emit(["unlock", TO_UNLOCK])
 
 
 func _play() -> void:

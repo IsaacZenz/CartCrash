@@ -5,8 +5,6 @@ extends VBoxContainer
 signal picked(type: String)
 signal pointed_at(words: String)
 
-const PICTURE := 92
-
 var _shelf := HFlowContainer.new()
 var _title := Words.make(20)
 var _buttons := {}
@@ -36,26 +34,12 @@ func fill(types: Array, pictures: PartPictures) -> void:
 
 
 func show_prices(shop: Shop) -> void:
-	for type: String in _buttons:
-		var button: Button = _buttons[type]
-		var title := PartLibrary.find(type).name_shown()
-		if shop.spares.get(type, 0) > 1:
-			title += " x%d" % shop.spares[type]
-		button.text = "%s\n%s" % [title, Materials.words(shop.price(type), "free")]
-		button.disabled = not shop.can_take(type)
+	for button: PartButton in _buttons.values():
+		button.show_price(shop)
 
 
-func _make_button(type: String) -> Button:
-	var def := PartLibrary.find(type)
-	var button := Button.new()
-	button.name = type
-	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2(PICTURE + 62, PICTURE + 54)
-	button.add_theme_font_size_override("font_size", 14)
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	button.expand_icon = true
+func _make_button(type: String) -> PartButton:
+	var button := PartButton.new(type)
 	button.pressed.connect(func() -> void: picked.emit(type))
-	button.mouse_entered.connect(func() -> void:
-		pointed_at.emit("%s, %s kg. %s." % [def.name_shown().capitalize(), String.num(def.mass, 1), def.about]))
+	button.pointed_at.connect(func(words: String) -> void: pointed_at.emit(words))
 	return button

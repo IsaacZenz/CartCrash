@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/pot_lid_wheel.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.44, 0.85, 0.4)
+mass = 3.0
+strength = 480.0
+color = Color(0.66, 0.68, 0.69, 1)
+finish = "metal"
+look = ExtResource("2")
+basic_version = "pot_lid_wheel"
+family = 9
+title = "pot lid"
+about = "Free, and more of a suggestion than a steering wheel"
+steering = 0.25

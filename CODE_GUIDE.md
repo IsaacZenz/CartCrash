@@ -9,19 +9,19 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  24 runs by itself, tests the workshop, the shop, running around and odd carts, and plays 6
+  24 runs by itself, tests the workshop, the shop, unlocking, running around and odd carts, and plays 6
   runs between pairs of copies.
 
 ## Folders
 
 | Folder | Its job | Start with |
 | --- | --- | --- |
-| `fight_flow` | The run: go, ride, crash, scavenge, result, next run. Who steers | `crash_run.gd` |
+| `fight_flow` | The run: go, ride, crash, scavenge, result, next run. Who steers, and what you earn | `crash_run.gd` |
 | `cart` | One cart: rolling, damage, parts and people coming off | `cart.gd` |
 | `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
 | `building` | The rules of building: changing a plan, where parts go, what fits, balance, patching up | `blueprint.gd` |
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
-| `shop` | Materials, prices, clearance and whose turn it is | `shop.gd` |
+| `shop` | Cash, materials, prices, unlocking, clearance and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
 | `saving` | Keeping your cart and materials between sessions | `cart_file.gd` |
@@ -47,8 +47,16 @@
 3. Pick a model from `parts/looks`, or copy `block.gd` there and change `build()`.
 4. Set `family` and `about`. That puts it in the parts list, picture included.
 5. Set `cost`, such as `{"wood": 4}`. Without one the part is free. Its scrap is worth half.
-6. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
-   harder it wears what it hits, `steering` for steering parts.
+6. Optional: `unlock_price` and `comes_after`, to make it a step in a branch. See below.
+7. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
+   harder it wears what it hits, `steering` for steering wheels,
+   and `turning` for how well a wheel follows them.
+
+**Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
+the cash it takes and `comes_after` to the part before it. That is all: the shop draws the branch
+by itself. A family becomes a branch when one of its parts has an `unlock_price`, and every
+locked part in it needs a `comes_after` from the same family. Two parts can come after the same
+one, and then the cheaper one gets a row of its own.
 
 **Make crashes gentler or wilder.**
 
@@ -62,9 +70,10 @@
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
 | `MOST_CARGO`: containers on a fresh rival | `fight_flow/duel.gd` | 7 |
 
-**Change how much the driver can steer.** `steering` in a part's data file, from 0 to 1. The
-best one on the cart counts. `stool.tres` and `bucket.tres` are the weak start, and
-`steering_stool.tres` is full control. To add an upgrade, make a part with a value in between.
+**Change how much the driver can steer.** It is `steering` of the steering wheel times
+`turning` of the wheels in front. Both are in the part's data file. `pot_lid_wheel.tres` is the
+free start at 0.25, and `race_wheel.tres` is full control. To add a tier, copy one of those, and
+build its model with `parts/looks/steering_column.gd`.
 
 **Change how much every cart wanders by itself.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
 
@@ -82,6 +91,17 @@ refuses a part the team can't pay for.
 `Placement` works out where a held part goes, `FitRules` says why it can't, and `CartCheck`
 gives the warnings. Those three are plain sums and know nothing about the screen.
 
+`DriverSeat` keeps the rule that a cart has one steering wheel, on the driver's seat. Adding one
+replaces the old one, and putting it on another seat swaps the people. It also fixes carts saved
+before this rule. `Target` finds the seat you point at.
+
+Unlocking goes through `Blueprint` too, as `["unlock", type]`, though it doesn't change the cart.
+That way undo gives the cash back, and a friend can unlock things, without any extra code.
+
+Cash is one more kind of material, `cash`, so carrying, saving, prices and sending it to a friend
+work like they do for wood. The free part that comes with unlocking is a spare in `Shop.spares`,
+the same as a perfect part from a rival. That is why a rival's part works before it is unlocked.
+
 A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
 holds up its share and rolls the way it faces.
 
@@ -91,6 +111,9 @@ holds up its share and rolls the way it faces.
 foot, with what they carry (`Carrying`), how they fight (`Brawler`) and, for rivals, a
 `ScavengerBrain`. Whoever decides for someone only fills in a `FootInput`, so a keyboard, a
 friend and a brain all work the same way.
+
+`Limbs.grips()` lists what someone can hold things with: two hands, one, or the teeth. Each holds
+one thing. `Crowd.loads` has what everyone carries, for the boxes at the top right (`HandsBox`).
 
 `Crowd` is the part that every computer has: the walkers, the bins and what happened to them. The
 host calls its functions, and a friend's computer calls the same ones through `FootReplay`.
@@ -105,7 +128,10 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
 | `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
-| `START`, `CLEARANCE`, `AGAIN`: first materials and discounts | `shop/shop.gd` | |
+| `START`, `CLEARANCE`: first materials and the discount | `shop/shop.gd` | |
+| `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 40, 10, 100 |
+| `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
+| `CASH`: what one wad is worth | `shop/scrap_value.gd` | 10 |
 
 ## How a hit works
 

@@ -1,19 +1,17 @@
 extends PartLook
-## Bicycle handlebars on a post, with rubber grips.
+## Bicycle handlebars, with rubber grips and a bell.
 
 const GRIP := Color("262422")
 
 
 static func build(size: Vector3, color: Color, finish: String) -> Node3D:
-	var root := Node3D.new()
-	root.add_child(Meshes.cylinder(0.025, size.y, color, Vector3.ZERO, -1.0, finish))
-	root.add_child(Meshes.cylinder(0.06, 0.03, color.darkened(0.3), Vector3(0, -size.y / 2.0 + 0.015, 0), -1.0, finish))
-	var top := size.y / 2.0 - 0.02
-	var bar := Meshes.cylinder(0.018, size.x * 0.9, color, Vector3(0, top, 0), -1.0, finish)
-	bar.rotation.z = PI / 2.0
-	root.add_child(bar)
+	var bars := Node3D.new()
+	var middle := Meshes.cylinder(0.018, size.x * 0.8, color, Vector3.ZERO, -1.0, finish)
+	middle.rotation.z = PI / 2.0
+	bars.add_child(middle)
 	for side in [-1.0, 1.0]:
-		var grip := Meshes.cylinder(0.026, 0.16, GRIP, Vector3(side * size.x * 0.42, top, 0.05), -1.0, "rubber")
-		grip.rotation = Vector3(0, side * 0.45, PI / 2.0)
-		root.add_child(grip)
-	return root
+		var grip := Meshes.cylinder(0.026, 0.17, GRIP, Vector3(side * size.x * 0.52, 0, 0.05), -1.0, "rubber")
+		grip.rotation = Vector3(0, -side * 0.6, PI / 2.0)
+		bars.add_child(grip)
+	bars.add_child(Meshes.ball(0.035, color.lightened(0.3), Vector3(size.x * 0.25, 0.03, 0)))
+	return SteeringColumn.make(size, bars)

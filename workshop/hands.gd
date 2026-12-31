@@ -13,12 +13,14 @@ const IN_FRONT := Vector3(0.35, -0.35, -1.7)
 
 var snapping := true
 ## Why the held part can't go here, or "" if it can.
-var problem := ""
+var problem: String:
+	get: return "" if held.is_empty() else _target.problem
 var held := HeldPart.new()
 
 var _workshop: Workshop
 var _builder: Builder
 var _aim := Aim.new()
+var _target := Target.new()
 var _ghost := GhostPart.new()
 var _paint := PartPaint.new()
 
@@ -36,6 +38,7 @@ func pointed_part() -> PlannedPart:
 func take_new(type: String) -> void:
 	put_back()
 	held.take_new(type)
+	_forget_aim()
 	_ghost.show_parts(held.parts)
 	changed.emit()
 
@@ -50,7 +53,7 @@ func put_back() -> void:
 
 ## The cart was changed by you or a friend, so everything has to be found again.
 func on_new_cart() -> void:
-	_aim.clear()
+	_forget_aim()
 	_paint.forget()
 	if held.id and PlanTree.find_id(_workshop.plan, held.id) < 0:
 		put_back()
@@ -62,9 +65,9 @@ func on_new_cart() -> void:
 
 ## The plan as it would be if you put the held part down now.
 func plan_with_held() -> Array[PlannedPart]:
-	if held.is_empty() or _aim.part < 0 or problem:
+	if held.is_empty() or _target.onto < 0 or problem:
 		return _workshop.plan
-	return held.added_to(_workshop.plan, _aim.part)
+	return held.added_to(_workshop.plan, _target.onto, _target.spot)
 
 
 func color_overloaded(indexes: Array[int]) -> void:
@@ -110,36 +113,35 @@ func _use_mouse(event: InputEventMouseButton) -> void:
 func _physics_process(_delta: float) -> void:
 	if not _workshop.cart:
 		return
-	var before := [_aim.part, problem, held.spot]
+	var before := [_aim.part, problem, _target.spot]
 	_aim.point(_builder.camera, _workshop.cart, REACH)
 	if held.id and _aim.part in _held_on_cart():
 		# A part that was only just picked up can still be hit for a moment.
 		_aim.clear()
 	if held.is_empty():
-		problem = ""
 		_paint.highlight(_workshop.cart, _group_pointed_at())
 	else:
 		_paint.highlight(_workshop.cart, [])
 		_move_ghost()
-	if before != [_aim.part, problem, held.spot]:
+	if before != [_aim.part, problem, _target.spot]:
 		changed.emit()
 
 
+## What you pointed at may be gone, or in your hands now.
+func _forget_aim() -> void:
+	_aim.clear()
+	_target = Target.new()
+
+
 func _move_ghost() -> void:
-	if _aim.part < 0:
-		problem = "Point at the cart"
+	_target = Target.find(_workshop.plan, held, _aim, snapping)
+	if _target.onto < 0:
 		var eyes := _builder.camera.global_transform
 		var basis := Basis(Vector3.UP, eyes.basis.get_euler().y) * Basis.from_euler(held.turn)
 		_ghost.global_transform = Transform3D(basis, eyes * IN_FRONT)
 		_ghost.tint(GhostPart.Tint.NONE)
 		return
-	var onto := pointed_part()
-	held.spot = Placement.work_out(held.def(), _aim.at, _aim.normal, onto, held.turn, snapping)
-	if onto.def().role == PartDef.Role.RIDER:
-		problem = "People don't hold parts"
-	else:
-		problem = FitRules.problem(_workshop.plan, held.placed())
-	_ghost.global_transform = _workshop.cart.global_transform * held.spot
+	_ghost.global_transform = _workshop.cart.global_transform * _target.spot
 	_ghost.tint(GhostPart.Tint.BAD if problem else GhostPart.Tint.GOOD)
 
 
@@ -149,23 +151,27 @@ func _pick_up() -> void:
 		held.take_from(_workshop.plan, group, snapping)
 		_ghost.show_parts(held.parts)
 		_hide_held()
-		_aim.clear()
+		_forget_aim()
 		changed.emit()
 
 
 func _stick_on() -> void:
-	if held.is_empty() or _aim.part < 0 or problem:
+	if held.is_empty() or _target.onto < 0 or problem:
 		return
-	var onto := pointed_part().id
-	var at := held.spot.origin
-	var tilt := held.spot.basis.get_euler()
+	var onto := _workshop.plan[_target.onto].id
+	var at := _target.spot.origin
+	var tilt := _target.spot.basis.get_euler()
 	if held.id:
 		var id := held.id
 		put_back()
 		edit_wanted.emit(["move", id, at, tilt, onto])
 	else:
 		# Your hands stay full while you can pay for another, so a row goes quickly.
-		edit_wanted.emit(["add", held.parts[0].type, at, tilt, onto])
+		var type := held.parts[0].type
+		if held.def().is_steering():
+			# There is only one of these on a cart.
+			put_back()
+		edit_wanted.emit(["add", type, at, tilt, onto])
 
 
 func _throw_away() -> void:
@@ -178,14 +184,8 @@ func _throw_away() -> void:
 		edit_wanted.emit(["remove", id])
 
 
-## Pointing at a person means their seat. The deck can't be picked up.
 func _group_pointed_at() -> Array[int]:
-	var index := _aim.part
-	if index >= 0 and _workshop.plan[index].def().role == PartDef.Role.RIDER:
-		index = _workshop.plan[index].parent
-	if index < Blueprint.DECK_PIECES:
-		return []
-	return PlanTree.hanging_from(_workshop.plan, index)
+	return Target.pick(_workshop.plan, _aim.part)
 
 
 func _hide_held() -> void:

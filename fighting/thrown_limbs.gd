@@ -20,7 +20,7 @@ func _init(scavenge: Scavenge) -> void:
 
 func throw(by: Scavenger) -> void:
 	var facing := by.walker.facing()
-	var limb := by.carrying.put_down(Vector3.ZERO)
+	var limb := by.carrying.put_down(Vector3.ZERO, by.carrying.ready_one())
 	limb.let_go(facing * SPEED + Vector3.UP * LIFT, 12.0)
 	_flying.append({loot = limb, by = by, age = 0.0})
 	_scavenge.crowd.swing(by.number, true)

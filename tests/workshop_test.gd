@@ -18,6 +18,7 @@ func _ready() -> void:
 	await _check_parts_list()
 	await _check_keys()
 	await _check_placing()
+	await _check_steering()
 	await _check_moving()
 	await _check_warnings()
 	await _check_done()
@@ -95,6 +96,32 @@ func _check_placing() -> void:
 	_expect(not _hands().held.is_empty(), "right click picks a part up")
 	await _key(KEY_X)
 	_expect(_plan().size() == before, "X throws it away")
+
+
+func _check_steering() -> void:
+	var before := _plan().size()
+	var driver := PlanTree.find_type(_plan(), "driver")
+	_shop()._on_part_picked("race_wheel")
+	await _look(Vector3(2.4, 0, 1.6), Vector3(0.0, 0.11, 0.3))
+	_expect("seat" in _hands().problem, "a steering wheel needs a seat")
+	await _look(Vector3(2.4, 0, 1.6), _plan()[driver].at)
+	await _shoot("holding_steering")
+	_expect(_hands().problem == "", "pointing at who sits there works: " + _hands().problem)
+	await _click(MOUSE_BUTTON_LEFT)
+	_expect(_hands().held.is_empty() and _plan().size() == before, "it takes the place of the old one")
+	_expect(_plan()[DriverSeat.find_wheel(_plan())].type == "race_wheel", "and it is the one you held")
+	await _shoot("race_wheel")
+	await _look(Vector3(2.0, 0, 1.4), _plan()[DriverSeat.find_wheel(_plan())].at)
+	await _click(MOUSE_BUTTON_RIGHT)
+	_expect(not _hands().held.is_empty() and _hands().held.def().is_steering(), "you can pick it up")
+	await _look(Vector3(2.4, 0, 0.4), _plan()[PlanTree.find_type(_plan(), "little_guy")].at)
+	await _click(MOUSE_BUTTON_LEFT)
+	driver = PlanTree.find_type(_plan(), "driver")
+	_expect(_plan()[driver].at.z < 0.0, "putting it on the other seat moves the driver there")
+	await _shoot("swapped_seats")
+	await _key(KEY_Z)
+	await _key(KEY_Z)
+	_expect(_plan()[DriverSeat.find_wheel(_plan())].type == DriverSeat.FREE, "Z undoes both")
 
 
 func _check_moving() -> void:

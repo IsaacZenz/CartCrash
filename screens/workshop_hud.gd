@@ -51,7 +51,7 @@ func tell(words: String) -> void:
 
 func describe(check: CartCheck, hands: Hands, shop: Shop) -> void:
 	_pile.show_pile(shop.pile)
-	_weight.text = "Your cart weighs %d kg" % roundi(check.weight)
+	_weight.text = "Your cart weighs %d kg     Steering: %d%%" % [roundi(check.weight), roundi(check.steering * 100.0)]
 	_warnings.text = "\n".join(check.warnings) if check.warnings else "It should ride fine"
 	_warnings.modulate = WARNING if check.warnings else FINE
 	if hands.held.is_empty():

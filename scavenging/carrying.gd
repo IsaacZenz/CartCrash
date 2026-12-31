@@ -1,6 +1,7 @@
 class_name Carrying
 extends RefCounted
-## What someone has in their hands, or between their teeth. Runs on the host.
+## What someone has in their hands, or between their teeth. Each holds one small thing, and a
+## big piece takes both hands. Runs on the host.
 
 const REACH := 2.1
 ## Things this close can be picked up without facing them, in metres.
@@ -8,7 +9,11 @@ const UNDERFOOT := 0.8
 const EACH_SLOWS := 0.04
 ## A big piece of this many kilograms slows you as much as anything can.
 const HEAVIEST := 70.0
+## Where things are held, from the middle of the lower arm and of the head.
+const FINGERS := Vector3(0, 0, -0.19)
+const TEETH := Vector3(0, -0.07, -0.16)
 
+## In the order of Limbs.grips(), so the first one is in the right hand if there is one.
 var loot: Array[Loot] = []
 
 var _walker: Walker
@@ -29,12 +34,12 @@ func has_big() -> bool:
 
 
 func is_full() -> bool:
-	return has_big() or loot.size() >= Limbs.room(_walker.missing)
+	return has_big() or loot.size() >= Limbs.grips(_walker.missing).size()
 
 
 ## The thing that a left click uses.
-func top() -> Loot:
-	return loot[-1] if loot else null
+func ready_one() -> Loot:
+	return loot[0] if loot else null
 
 
 ## What a right click would pick up, or null.
@@ -63,9 +68,10 @@ func pick_up(wanted: Loot) -> void:
 	_crowd.grab(wanted.at())
 
 
-## Lets go of the last thing.
-func put_down(push: Vector3) -> Loot:
-	var gone: Loot = loot.pop_back()
+## Lets go of the last thing, or of `wanted`.
+func put_down(push: Vector3, wanted: Loot = null) -> Loot:
+	var gone: Loot = wanted if wanted else loot[-1]
+	loot.erase(gone)
 	gone.let_go(_walker.velocity + _walker.facing() * 1.5 + push, 3.0)
 	return gone
 
@@ -93,18 +99,19 @@ func _empty_into_bin() -> void:
 
 
 func _hold() -> void:
-	var way := WalkPose.Hold.PILE if loot else WalkPose.Hold.NOTHING
+	var way := [WalkPose.Hold.NOTHING, WalkPose.Hold.ONE_HAND, WalkPose.Hold.BOTH_HANDS][loot.size()] as WalkPose.Hold
 	if has_big():
 		way = WalkPose.Hold.OVERHEAD if _can_lift() else WalkPose.Hold.NOTHING
-	_crowd.hold(_crowd.walkers.find(_walker), way)
+	var who := _crowd.walkers.find(_walker)
+	_crowd.hold(who, way)
+	_crowd.carry(who, loot.map(func(thing: Loot) -> Array: return thing.label()))
 	_walker.burden = 1.0 - EACH_SLOWS * loot.size()
 	if has_big():
 		_walker.burden = lerpf(0.75, 0.35, clampf(loot[0].mass() / HEAVIEST, 0.0, 1.0))
 		_walker.burden *= 0.75 if Limbs.arms(_walker.missing) < 2 else 1.0
 		_hold_big()
-	else:
-		for i in loot.size():
-			loot[i].carry_to(_walker.global_transform * _small_place(i))
+	elif loot:
+		_hold_small()
 
 
 ## Over your head, or dragged behind you when that can't be done.
@@ -127,10 +134,12 @@ func _turned_from(big: Loot) -> float:
 	return before
 
 
-func _small_place(index: int) -> Transform3D:
-	var across := Basis(Vector3.UP, 0.25 * (index - 1))
-	if Limbs.legs(_walker.missing) == 0:
-		return Transform3D(across, Vector3(0, 0.25 + 0.1 * index, -0.75))
-	if Limbs.arms(_walker.missing) == 0:
-		return Transform3D(across, Vector3(0, 1.5, -0.26))
-	return Transform3D(across, Vector3(0, 0.98 + 0.09 * index, -0.44))
+## Each thing moves along with the hand or the teeth that hold it.
+func _hold_small() -> void:
+	var places := _walker.body.places()
+	var grips := Limbs.grips(_walker.missing)
+	for i in loot.size():
+		var grip := grips[i]
+		var tip := TEETH if grip == "head" else FINGERS
+		var turn := Basis.IDENTITY if grip == "head" else Basis(Vector3.UP, PI / 2.0)
+		loot[i].carry_to(_walker.global_transform * places[grip] * Transform3D(turn, tip))

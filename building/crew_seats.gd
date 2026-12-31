@@ -36,7 +36,7 @@ static func _seat_friend(plan: Array[PlannedPart]) -> void:
 static func _friend_on(plan: Array[PlannedPart], seat: int) -> PlannedPart:
 	var friend := PlannedPart.new()
 	friend.type = "passenger"
-	friend.put(PlanTree.on_seat(plan[seat]))
+	friend.put(PlanTree.on_seat(plan[seat], friend.def()))
 	friend.parent = seat
 	return friend
 
@@ -46,5 +46,4 @@ static func _slide_driver(plan: Array[PlannedPart], from_x: float, to_x: float) 
 	var driver := PlanTree.find_type(plan, "driver")
 	var seat := plan[driver].parent
 	if plan[seat].at.is_equal_approx(USUAL_SPOT + Vector3(from_x, 0, 0)):
-		plan[seat].at.x = to_x
-		plan[driver].at.x = to_x
+		PlanTree.move(plan, seat, plan[seat].place().translated(Vector3(to_x - from_x, 0, 0)), plan[seat].parent)

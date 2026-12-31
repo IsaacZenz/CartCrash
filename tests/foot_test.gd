@@ -50,17 +50,21 @@ func _check_carrying() -> void:
 			await _stand_at(thing.at())
 			if _me().carrying.target():
 				await _click(MOUSE_BUTTON_RIGHT)
-	_expect(_me().carrying.loot.size() == 3, "you can carry three small things")
+	_expect(_me().carrying.loot.size() == 2, "you can carry one thing in each hand")
+	_expect(_run.crowd.loads[0].size() == 2, "and the screen shows both")
 	await _shoot("carrying")
 	await _key(KEY_V)
 	await _shoot("first_person")
 	await _key(KEY_V)
+	var worth := {}
+	for thing in _me().carrying.loot:
+		Materials.add(worth, thing.worth)
 	var before: Dictionary = _game.duel.shop.pile.duplicate()
 	await _stand_at(Hill.on_ground(BIN.blue.x + 1.8, BIN.blue.y))
 	await _wait(6)
 	_expect(_me().carrying.loot.is_empty(), "the bin takes them")
 	var gained: int = Materials.total(_game.duel.shop.pile) - Materials.total(before)
-	_expect(gained == 3 * ScrapValue.PIECE, "and your team gets the materials: %d" % gained)
+	_expect(gained == Materials.total(worth), "and your team gets the materials: %d" % gained)
 	await _shoot("bin")
 
 
@@ -110,7 +114,7 @@ func _check_fighting() -> void:
 
 
 func _check_limbs() -> void:
-	for lost: Array in [["leg_l"], ["arm_l", "arm_r"], ["leg_l", "leg_r"]]:
+	for lost: Array in [["leg_l"], ["arm_r"], ["arm_l", "arm_r"], ["leg_l", "leg_r"]]:
 		var missing: Array[String] = []
 		missing.assign(lost)
 		_me().walker.lose(missing)
@@ -122,9 +126,25 @@ func _check_limbs() -> void:
 		_hold_key(KEY_W, false)
 		var gone := _me().walker.global_position.distance_to(from)
 		_expect(gone > 0.5, "you still move without %s: %.1f m" % [", ".join(lost), gone])
+		if lost == ["arm_r"]:
+			await _check_one_thing("one_arm")
 		if "arm_l" in lost:
 			await _stand_at(_loot(Loot.Kind.SMALL)[0].at())
 			_expect("teeth" in GrabWords.describe(_me()), "no arms means teeth")
+			await _check_one_thing("teeth")
+
+
+## With one arm, or only teeth, there is room for one thing.
+func _check_one_thing(title: String) -> void:
+	for i in 2:
+		_me().carrying.pick_up(_loot(Loot.Kind.SMALL)[0])
+		await _wait(20)
+		_expect(_me().carrying.is_full(), title + " is full with one thing")
+		if i == 0:
+			await _shoot("holding_with_" + title)
+			_me().carrying.put_down(Vector3.UP)
+			_expect(not _me().carrying.is_full(), title + " is free again")
+	_me().carrying.drop_all()
 
 
 func _check_end() -> void:

@@ -10,8 +10,6 @@ var parts: Array[PlannedPart] = []
 ## Which part on the cart this is, or 0 for a new one.
 var id := 0
 var turn := Vector3.ZERO
-## Where it would go, measured from the middle of the deck.
-var spot := Transform3D.IDENTITY
 
 
 func is_empty() -> bool:
@@ -55,18 +53,21 @@ func take_from(plan: Array[PlannedPart], group: Array[int], snapping: bool) -> v
 	turn = Vector3.ZERO if def().points_out else (resting.inverse() * place.basis).get_euler()
 
 
-## Copies of the held parts, where they would go on the cart.
-func placed() -> Array[PlannedPart]:
+## Copies of the held parts, with the first one at this spot on the cart.
+func placed(spot: Transform3D) -> Array[PlannedPart]:
 	var copies := PlannedPart.copy(parts)
 	for part in copies:
 		part.put(spot * part.place())
 	return copies
 
 
-## The plan as it would be with the held part stuck to part number `onto`.
-func added_to(plan: Array[PlannedPart], onto: int) -> Array[PlannedPart]:
+## The plan as it would be with the held part at this spot, stuck to part number `onto`.
+func added_to(plan: Array[PlannedPart], onto: int, spot: Transform3D) -> Array[PlannedPart]:
 	var after := PlannedPart.copy(plan)
-	var moved := placed()
+	if def().is_steering():
+		DriverSeat.change(after, parts[0].type, onto)
+		return after
+	var moved := placed(spot)
 	if id == 0:
 		moved[0].parent = onto
 		after.append(moved[0])

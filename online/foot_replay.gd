@@ -4,7 +4,7 @@ extends RefCounted
 
 var doers := {
 	"assemble": _assemble, "knock": _knock, "rise": _rise, "swing": _swing, "bonk": _bonk, "grab": _grab,
-	"hold": _hold, "hint": _hint, "bank": _bank, "perfect": _perfect, "clock": _clock, "popped": _popped,
+	"hold": _hold, "carry": _carry, "hint": _hint, "bank": _bank, "perfect": _perfect, "clock": _clock, "popped": _popped,
 }
 
 var _run: ReplayRun
@@ -54,6 +54,10 @@ func _grab(at: Vector3) -> void:
 
 func _hold(who: int, how: WalkPose.Hold) -> void:
 	_run.crowd.hold(who, how)
+
+
+func _carry(who: int, things: Array) -> void:
+	_run.crowd.carry(who, things)
 
 
 func _hint(who: int, words: String) -> void:

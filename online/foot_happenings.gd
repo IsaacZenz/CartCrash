@@ -22,6 +22,7 @@ func _init(run: CrashRun, movers: Movers, note: Callable) -> void:
 	crowd.bonked.connect(func(at: Vector3, strength: float) -> void: _note.call("bonk", [at, strength]))
 	crowd.grabbed.connect(func(at: Vector3) -> void: _note.call("grab", [at]))
 	crowd.held.connect(func(who: int, how: WalkPose.Hold) -> void: _note.call("hold", [who, how]))
+	crowd.carried.connect(func(who: int, things: Array) -> void: _note.call("carry", [who, things]))
 	crowd.hinted.connect(func(who: int, words: String) -> void: _note.call("hint", [who, words]))
 	crowd.banked.connect(_on_banked)
 	run.scavenge.loot.perfect_found.connect(func(chunk: Debris) -> void:

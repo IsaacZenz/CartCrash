@@ -1,0 +1,54 @@
+class_name Target
+## Where the held part would go when you point at a part of the cart, and what is wrong with
+## that spot.
+
+## Index of the part it would be stuck to, or -1 for nothing.
+var onto := -1
+## Measured from the middle of the deck.
+var spot := Transform3D.IDENTITY
+## Why it can't go there, or "" if it can.
+var problem := ""
+
+
+static func find(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping: bool) -> Target:
+	var target := Target.new()
+	target.onto = aim.part
+	if aim.part < 0:
+		target.problem = "Point at the cart"
+	elif held.def().is_steering():
+		target._pick_seat(plan, held)
+	else:
+		target._pick_surface(plan, held, aim, snapping)
+	return target
+
+
+## What you would pick up by pointing at a part: that part and what hangs from it. Pointing at
+## a person means their seat. The deck can't be picked up.
+static func pick(plan: Array[PlannedPart], index: int) -> Array[int]:
+	if index >= 0 and plan[index].def().role == PartDef.Role.RIDER:
+		index = plan[index].parent
+	if index < Blueprint.DECK_PIECES:
+		return []
+	return PlanTree.hanging_from(plan, index)
+
+
+func _pick_surface(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping: bool) -> void:
+	spot = Placement.work_out(held.def(), aim.at, aim.normal, plan[onto], held.turn, snapping)
+	if plan[onto].def().role == PartDef.Role.RIDER:
+		problem = "People don't hold parts"
+	else:
+		problem = FitRules.problem(plan, held.placed(spot))
+
+
+## A steering wheel has one place on each seat. People make room for it, and it takes the
+## place of the old one.
+func _pick_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
+	onto = DriverSeat.seat_of(plan, onto)
+	if not DriverSeat.can_hold(plan, onto):
+		onto = -1
+		problem = "Point at the seat you want to drive from"
+		return
+	spot = DriverSeat.mount(plan[onto], held.def())
+	var others := plan.filter(func(part: PlannedPart) -> bool:
+		return part.def().role != PartDef.Role.RIDER and not part.def().is_steering())
+	problem = FitRules.problem(others, held.placed(spot))
