@@ -25,6 +25,9 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 ## Painted in the owner's color instead of its own.
 @export var uses_trim_color := false
 
+## What it costs at the stand, such as {"wood": 4}. Nothing means it is free.
+@export var cost: Dictionary[String, int] = {}
+
 @export_group("Building")
 @export var family := Family.NONE
 ## Shown in the workshop. Left empty, the file name is used.

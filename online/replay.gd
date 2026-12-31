@@ -12,9 +12,10 @@ var _carts: Array[Cart]
 var _waiting: Array = []
 ## Thrown people, by the number of their first piece.
 var _thrown := {}
+var _foot: FootReplay
 var _doers := {
 	"go": _go, "hit": _hit, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
-	"popped": _popped, "arm": _arm, "cargo": _cargo, "finish": _finish,
+	"arm": _arm, "cargo": _cargo, "finish": _finish,
 }
 
 
@@ -22,6 +23,8 @@ func _init(run: ReplayRun, movers: Movers) -> void:
 	_run = run
 	_movers = movers
 	_carts = [run.player, run.rival]
+	_foot = FootReplay.new(run, movers, _thrown)
+	_doers.merge(_foot.doers)
 
 
 func add(list: Array) -> void:
@@ -73,13 +76,7 @@ func _throw(number: int, index: int, from: Transform3D) -> void:
 
 
 func _on_rider_lost(_cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll) -> void:
-	ragdoll.decides = false
-	ragdoll.pieces.values().map(Puppet.make)
-	_thrown[_movers.add(ragdoll.pieces.values())] = ragdoll
-
-
-func _popped(first: int, arm: String) -> void:
-	_thrown[first].pop_arm(arm)
+	_foot.take_over(ragdoll)
 
 
 func _arm(number: int, side: String) -> void:

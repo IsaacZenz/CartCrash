@@ -71,21 +71,33 @@ func add_joint(piece: String, from: Transform3D) -> Joint3D:
 	return joint
 
 
-func add_bone(piece: String, at: Vector3, lean := 0.0) -> void:
+## The bone points towards `way`, measured in the piece itself.
+func add_bone(piece: String, at: Vector3, way: Vector3) -> void:
 	var bone := BoneEnd.make(BoneEnd.SIZE * _def.body_scale)
 	bone.position = at
-	bone.rotation.z = lean
+	bone.basis = Basis(Quaternion(Vector3.UP, way.normalized()))
 	pieces[piece].add_child(bone)
 
 
-## Leaves a clean bone at the top of an arm that came off.
-func add_arm_bone(arm: String) -> void:
-	add_bone(arm, Vector3(0, _plan[arm].size.y / 2.0, 0))
+## Leaves a clean bone at the top of a limb that came off.
+func add_limb_bone(limb: String) -> void:
+	var way: Vector3 = -_plan[limb].along
+	add_bone(limb, way * (_plan[limb].size * way.abs()).length() / 2.0, way)
 
 
-## Leaves a clean bone on the chest where an arm was.
-func add_shoulder_bone(arm: String, lean := 0.0) -> void:
-	add_bone("chest", _plan[arm].pin - _plan.chest.at, lean)
+## Leaves a clean bone on the body where a limb was.
+func add_stump(limb: String) -> void:
+	var from: String = _plan[limb].to
+	var side := Vector3.RIGHT if limb.ends_with("r") else Vector3.LEFT
+	add_bone(from, _plan[limb].pin - _plan[from].at, side if limb.begins_with("arm") else Vector3(0, -1, -0.3))
+
+
+## Hides one piece for good, for example because it went into a bin.
+func vanish(body: RigidBody3D) -> void:
+	body.visible = false
+	for model in _models:
+		model.take_off([pieces.find_key(body)])
+		model.visible = not model.is_empty()
 
 
 func _piece_shape(piece: String, size: Vector3) -> CollisionShape3D:
@@ -101,6 +113,8 @@ func _piece_shape(piece: String, size: Vector3) -> CollisionShape3D:
 
 func _process(_delta: float) -> void:
 	for model in _models:
+		if not model.visible:
+			continue
 		# Move the whole model along too, so it is never culled while in sight.
 		var lead: RigidBody3D = pieces[model.get_meta("lead")]
 		model.position = lead.get_global_transform_interpolated().origin

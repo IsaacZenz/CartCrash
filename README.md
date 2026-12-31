@@ -1,8 +1,8 @@
 # Cart Crash Test
 
-Milestone 3 of the cart crash game: build any cart you like, then crash it into a rival.
+Milestone 4 of the cart crash game: shop, build, ride, crash, grab scrap, fight, and go again.
 
-Each run is one big crash. You rebuild what is left of your cart and go again, until you knock out the rival's Little Guy and keep yours, or give up.
+Each run is one big crash. Then you have 60 seconds to grab scrap before you rebuild and go again, until you knock out the rival's Little Guy and keep yours, or give up.
 
 Made with Godot 4.7.2. To change it, open `project.godot` in that version and press F5.
 [CODE_GUIDE.md](CODE_GUIDE.md) says where everything is. [CREDITS.md](CREDITS.md) lists the
@@ -11,12 +11,18 @@ free models and textures it uses.
 ## Building
 
 You start at the hilltop with a plain wooden box on wheels. Stick anything anywhere, at any
-angle. Every part is free for now, because the shop comes later. Your cart is saved as you build.
+angle. Parts come from the scrap shop, the stand with the striped roof. You pay when you stick
+a part on, so changing your mind is free. Your cart and materials are saved as you build.
+
+- Basics such as wooden wheels are always free. Something you bought before costs a quarter less.
+- Clearance is half price and changes after every run. Junk is only sold there.
+- Throwing a part away gives back half its price. Undo gives back all of it.
+- The shopkeeper serves one person at a time.
 
 | Key | Does |
 | --- | --- |
 | WASD, mouse | Walk and look. Shift is faster, Space jumps, C crouches |
-| E or Tab | Open the parts list |
+| E or Tab | Shop, when you are at the stand. A right click on it works too |
 | Right click | Pick up a part with everything on it, or put it back |
 | Left click | Stick on the part you hold |
 | Mouse wheel | Turn it. With Shift it tips forward, and with Ctrl sideways |
@@ -46,6 +52,27 @@ tip over. A red part carries more than its join can hold in a crash.
 | K | Switch whether the rival keeps its damage between runs (starts off) |
 | F11 / Esc | Full screen / quit |
 
+## Grabbing scrap
+
+After the crash you have 60 seconds. Pick things up and carry them to your blue bin.
+
+| Key | Does |
+| --- | --- |
+| WASD, mouse | Run and look around |
+| Space | Jump |
+| Right click | Pick up what the screen names, or put down what you hold |
+| Left click | Swing what you hold, throw a loose limb, or punch |
+| V | Switch between third and first person |
+| Enter | Head back early (host only) |
+
+- You can carry three small things, or one big piece, which slows you down.
+- Something that glows came off without a scratch. Bring it home to use it again for free.
+- Rivals collect scrap for their red bin. They swing if you get close, and hold a grudge.
+- A knockout lasts 5 seconds, and you drop everything. Hits land on friends too.
+- With one leg you hop, with none you crawl, and with no arms you use your teeth.
+  Everything grows back for the next run.
+- Loose arms and legs are worth bones, which buy things nothing else can.
+
 ## Playing with a friend
 
 One person presses O and picks "Host a game". The other presses O, types the address the host
@@ -66,4 +93,4 @@ To try it on one computer, open the game twice and join `127.0.0.1`.
   still there. A seat that has lost its place moves to a free spot.
 - Something that hangs lower than the wheels digs into the dirt and slows you down.
 - The rival carries cargo that isn't part of its cart. A harder hit knocks more of it loose,
-  and a rival carries less each time you go again. Picking it up comes in a later milestone.
+  and a rival carries less each time you go again.

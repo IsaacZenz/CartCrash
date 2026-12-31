@@ -1,7 +1,7 @@
 class_name TestRunner
 extends Node
 ## Plays runs without a person, for checking and tuning.
-## godot --headless --fixed-fps 60 -- --rounds=20 --seed=1 --cart=Soapbox --aim=0 --build=6
+## godot --headless --fixed-fps 60 -- --rounds=20 --seed=1 --cart=Soapbox --aim=0 --build=6 --scavenge=60
 
 const WAIT_BEFORE := 0.5
 const WAIT_AFTER := 1.5
@@ -12,6 +12,8 @@ var _rounds: int
 var _aim: float
 ## How many random parts to stick on before each run.
 var _build: int
+## Seconds of grabbing scrap after each crash. Your side is played by a rival's brain.
+var _scavenge: float
 var _done := 0
 var _is_built := false
 var _report: RunReport
@@ -32,6 +34,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	_rounds = int(options.rounds)
 	_aim = float(options.get("aim", "0"))
 	_build = int(options.get("build", "0"))
+	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
 	game.duel.is_mirrored = options.has("mirror")
 	game.duel.rival_keeps_damage = options.has("worn-rival")
@@ -46,6 +49,8 @@ func follow(run: CrashRun) -> void:
 	run.player_pilot = AimingPilot.new(run.rival, _aim)
 	if _game.duel.is_mirrored:
 		run.rival_pilot = AimingPilot.new(run.player, -_aim)
+	run.scavenge_time = _scavenge
+	run.scavenge.bots = ["driver"]
 	run.finished.connect(_on_finished)
 
 

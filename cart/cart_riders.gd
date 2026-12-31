@@ -29,7 +29,7 @@ func release(p: CartPart, from: Transform3D, velocity: Vector3) -> void:
 	var ragdoll := Ragdoll.new(p.def, p.team, p.is_little_guy(), missing)
 	ragdoll.part = p
 	_cart.get_parent().add_child(ragdoll)
-	ragdoll.arm_popped.connect(func(at: Vector3, _arm: String) -> void: _cart.arm_lost.emit(at))
+	ragdoll.limb_popped.connect(func(at: Vector3, limb: String) -> void: _cart.limb_lost.emit(at, limb))
 	ragdoll.throw(from, velocity)
 	_cart.rider_lost.emit(_cart, p.is_little_guy(), ragdoll)
 
@@ -57,11 +57,11 @@ func _lose_arm(p: CartPart, velocity: Vector3) -> void:
 
 
 func tear_arm(p: CartPart, side: String, velocity: Vector3) -> void:
-	_cart.arms_off.append(side)
+	_cart.arms_off.append("arm_" + side)
 	p.visual.take_off(["arm_" + side, "hand_" + side])
 	p.visual.sit()
 	var arm := LooseArm.new(p.def, p.team, side)
 	_cart.get_parent().add_child(arm)
 	arm.throw(_cart.global_transform.translated_local(p.at), velocity)
 	_cart.arm_torn.emit(arm)
-	_cart.arm_lost.emit(_cart.to_global(p.at))
+	_cart.limb_lost.emit(_cart.to_global(p.at), "arm_" + side)

@@ -7,9 +7,11 @@ signal crew_changed(size: int)
 ## You joined a friend, and this is what to show now.
 signal run_ready(run: ReplayRun)
 ## You are in a friend's game, and this is the cart being built.
-signal build_told(plan: Array[PlannedPart])
+signal build_told(plan: Array[PlannedPart], shop: Dictionary, customer: int)
 ## A friend in your game wants to change the cart. See Blueprint.
 signal edit_asked(edit: Array)
+## A friend steps up to the stand, or away from it.
+signal counter_asked(friend: int, wants_in: bool)
 ## You are back in your own game.
 signal went_home(reason: String)
 ## News about connecting, for the player.
@@ -29,7 +31,9 @@ func _init(duel: Duel) -> void:
 	_feed = HostFeed.new(connection, _line)
 	for node: Node in [connection, _line, show, _feed]:
 		add_child(node)
-	_line.build_told.connect(func(rows: Array) -> void: build_told.emit(PlannedPart.from_rows(rows)))
+	_line.build_told.connect(func(rows: Array, shop: Dictionary, customer: int) -> void:
+		build_told.emit(PlannedPart.from_rows(rows), shop, customer))
+	_line.counter_asked.connect(_on_counter_asked)
 	_line.edit_asked.connect(_on_edit_asked)
 	connection.friend_joined.connect(_on_friend_joined)
 	connection.friend_left.connect(_on_friend_left)
@@ -72,13 +76,17 @@ func share(run: CrashRun, duel: Duel) -> void:
 
 
 ## Shows the cart being built to whoever has joined.
-func share_build(plan: Array[PlannedPart]) -> void:
-	_line.tell_build(connection.friends(), PlannedPart.to_rows(plan))
+func share_build(plan: Array[PlannedPart], shop: Shop, customer: int) -> void:
+	_line.tell_build(connection.friends(), PlannedPart.to_rows(plan), shop.pack(), customer)
 
 
 ## Asks the host for a change to the cart.
 func ask_edit(edit: Array) -> void:
 	_line.ask_edit(edit)
+
+
+func ask_counter(wants_in: bool) -> void:
+	_line.ask_counter(wants_in)
 
 
 func leave() -> void:
@@ -98,11 +106,18 @@ func _on_edit_asked(friend: int, edit: Array) -> void:
 		edit_asked.emit(edit)
 
 
+func _on_counter_asked(friend: int, wants_in: bool) -> void:
+	if friend in connection.friends():
+		counter_asked.emit(friend, wants_in)
+
+
 func _on_friend_joined(_id: int) -> void:
 	crew_changed.emit(2)
 
 
 func _on_friend_left() -> void:
+	# Or they would keep walking the way they last went.
+	_line.friend_feet.move = Vector3.ZERO
 	_feed.stop()
 	crew_changed.emit(1)
 

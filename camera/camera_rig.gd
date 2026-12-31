@@ -10,6 +10,7 @@ const MOST_SHAKE := 0.05
 ## V switches this. It stays how you left it from run to run.
 var is_first_person := false
 var look := MouseLook.new()
+var foot := FootView.new(look)
 
 var _run: CrashRun
 var _shake := 0.0
@@ -18,6 +19,7 @@ var _showcase := ShowcaseView.new()
 var _chase := ChaseView.new(look)
 var _crash := CrashView.new(look)
 var _first_person := FirstPersonView.new()
+var _seat := "driver"
 var _view: CameraView = _showcase
 
 
@@ -34,6 +36,7 @@ func _ready() -> void:
 func follow(run: CrashRun, seat: String) -> void:
 	_run = run
 	_shake = 0.0
+	_seat = seat
 	_first_person.start_run(seat)
 	run.crash_started.connect(func(at: Vector3) -> void: _crash.start(_camera, at))
 	for cart: Cart in [run.player, run.rival]:
@@ -69,7 +72,7 @@ func _move(delta: float, snapping: bool) -> void:
 	if next != _view:
 		_view.leave()
 		_view = next
-	look.use(_view == _chase or _view == _crash)
+	look.use(_view in [_chase, _crash, foot])
 	look.glide_zoom(delta)
 	_camera.fov = FirstPersonView.NORMAL_FIELD
 	_view.move(_camera, _run, delta, snapping)
@@ -81,6 +84,12 @@ func _move(delta: float, snapping: bool) -> void:
 func _pick_view() -> CameraView:
 	if _run.phase == CrashRun.Phase.READY:
 		return _showcase
+	if _run.phase == CrashRun.Phase.SCAVENGE:
+		var me := _run.crowd.find("blue", _seat)
+		if me:
+			foot.is_first_person = is_first_person
+			foot.watch(me, _run.crowd.fallen[_run.crowd.walkers.find(me)])
+			return foot
 	if is_first_person and not _first_person.is_over():
 		return _first_person
 	return _chase if _run.phase == CrashRun.Phase.RIDE else _crash

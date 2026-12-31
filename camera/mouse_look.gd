@@ -37,6 +37,11 @@ func pause(is_paused: bool) -> void:
 	_update()
 
 
+## True while the mouse belongs to the game and not to a box on the screen.
+func is_on() -> bool:
+	return _is_on
+
+
 func face_front() -> void:
 	turn = 0.0
 	tilt = 0.0

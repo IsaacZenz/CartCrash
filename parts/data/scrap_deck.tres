@@ -16,3 +16,4 @@ stays_straight = true
 family = 1
 about = "Makes the cart bigger"
 title = "extra floor"
+cost = Dictionary[String, int]({"wood": 10})

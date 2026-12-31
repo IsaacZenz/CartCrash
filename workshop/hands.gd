@@ -54,6 +54,9 @@ func on_new_cart() -> void:
 	_paint.forget()
 	if held.id and PlanTree.find_id(_workshop.plan, held.id) < 0:
 		put_back()
+	if held.is_new() and not _workshop.shop.can_take(held.parts[0].type):
+		# That was the last one you could pay for.
+		put_back()
 	_hide_held()
 
 
@@ -161,7 +164,7 @@ func _stick_on() -> void:
 		put_back()
 		edit_wanted.emit(["move", id, at, tilt, onto])
 	else:
-		# Your hands stay full, so a row of the same part goes quickly.
+		# Your hands stay full while you can pay for another, so a row goes quickly.
 		edit_wanted.emit(["add", held.parts[0].type, at, tilt, onto])
 
 

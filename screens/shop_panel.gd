@@ -1,0 +1,112 @@
+class_name ShopPanel
+extends CanvasLayer
+## What the shopkeeper has to offer, with prices. Clearance and your spare parts come first.
+
+signal part_picked(type: String)
+signal closed
+signal shown(is_shown: bool)
+
+const FAMILIES := {
+	PartDef.Family.BUILDING: "Building pieces", PartDef.Family.WHEELS: "Wheels",
+	PartDef.Family.SEATS: "Seats", PartDef.Family.BUMPERS: "Bumpers",
+	PartDef.Family.WEAPONS: "Weapons", PartDef.Family.ARMOR: "Armor",
+	PartDef.Family.BALANCE: "Weight and steering", PartDef.Family.JUNK: "Junk",
+}
+const HELP := "Click a part to take it. You pay when you stick it on. E or Esc: leave the stand"
+
+var _box := PanelContainer.new()
+var _about := Words.make(20)
+var _pile := PileRow.new()
+var _pictures := PartPictures.new()
+var _spares := ShopShelf.new("Your perfect parts, free to use")
+var _specials := ShopShelf.new("Clearance until your next run")
+## Every part there is, by family.
+var _shelves: Array[ShopShelf] = []
+var _shop: Shop
+
+
+func _init(shop: Shop) -> void:
+	_shop = shop
+
+
+func _ready() -> void:
+	layer = 2
+	_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 50)
+	_box.visible = false
+	_box.visibility_changed.connect(func() -> void: shown.emit(_box.visible))
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.13, 0.15, 0.18, 0.93)
+	back.set_corner_radius_all(10)
+	_box.add_theme_stylebox_override("panel", back)
+	add_child(_box)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 8)
+	var edge := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		edge.add_theme_constant_override("margin_" + side, 16)
+	_box.add_child(edge)
+	edge.add_child(rows)
+	rows.add_child(Words.make(26, "Scrap shop"))
+	rows.add_child(_pile)
+	rows.add_child(_make_scroll())
+	rows.add_child(_about)
+	# Last, because it starts on the pictures that were asked for so far.
+	add_child(_pictures)
+
+
+func is_open() -> bool:
+	return _box.visible
+
+
+func open() -> void:
+	refresh()
+	_about.text = HELP
+	_box.visible = true
+
+
+## Someone may buy something while you are looking.
+func refresh() -> void:
+	_pile.show_pile(_shop.pile)
+	_spares.fill(_shop.spares.keys().filter(func(type: String) -> bool: return _shop.spares[type] > 0), _pictures)
+	_specials.fill(_shop.specials, _pictures)
+	for shelf: ShopShelf in [_spares, _specials] + _shelves:
+		shelf.show_prices(_shop)
+
+
+func close() -> void:
+	_box.visible = false
+	closed.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if not _box.visible or event is not InputEventKey or not event.pressed or event.is_echo():
+		return
+	if event.physical_keycode in [KEY_E, KEY_TAB, KEY_ESCAPE]:
+		close()
+		get_viewport().set_input_as_handled()
+
+
+func _make_scroll() -> ScrollContainer:
+	var all := VBoxContainer.new()
+	all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for family: PartDef.Family in FAMILIES:
+		var shelf := ShopShelf.new(FAMILIES[family])
+		shelf.fill(PartLibrary.for_building().filter(func(type: String) -> bool:
+			return PartLibrary.find(type).family == family), _pictures)
+		# Junk is only sold on clearance. It is here for the pictures.
+		shelf.visible = family != PartDef.Family.JUNK
+		_shelves.append(shelf)
+	for shelf: ShopShelf in [_spares, _specials] + _shelves:
+		shelf.picked.connect(_on_picked)
+		shelf.pointed_at.connect(func(words: String) -> void: _about.text = words)
+		all.add_child(shelf)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(all)
+	return scroll
+
+
+func _on_picked(type: String) -> void:
+	_box.visible = false
+	part_picked.emit(type)

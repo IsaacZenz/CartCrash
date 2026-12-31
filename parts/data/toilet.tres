@@ -13,3 +13,4 @@ finish = "ceramic"
 look = ExtResource("2")
 family = 8
 about = "Not connected"
+cost = Dictionary[String, int]({"bone": 4, "metal": 4})

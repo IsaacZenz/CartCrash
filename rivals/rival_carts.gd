@@ -18,8 +18,8 @@ const JUNK := [
 ]
 
 
-## Returns {name, plan}.
-static func make(rng: RandomNumberGenerator) -> Dictionary:
+## Returns {name, plan}. `crew` counts the people besides the Little Guy.
+static func make(rng: RandomNumberGenerator, crew: int) -> Dictionary:
 	var cart_name := StarterCarts.RIVAL_NAMES[rng.randi() % StarterCarts.RIVAL_NAMES.size()]
 	var rows := StarterCarts.rows(cart_name)
 	for junk in JUNK:
@@ -28,6 +28,7 @@ static func make(rng: RandomNumberGenerator) -> Dictionary:
 		if not blocked and rng.randf() < 0.4:
 			rows.append(junk)
 	var plan := PlannedPart.from_rows(rows)
+	CrewSeats.fit(plan, crew)
 	for part in plan:
 		if part.type == "little_guy":
 			part.hold = LITTLE_GUY_HOLD

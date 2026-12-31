@@ -13,3 +13,4 @@ finish = "metal"
 look = ExtResource("2")
 family = 6
 about = "A wide steel wall"
+cost = Dictionary[String, int]({"metal": 16})

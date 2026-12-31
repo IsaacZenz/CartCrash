@@ -35,6 +35,7 @@ func follow(run: CrashRun, duel: Duel) -> void:
 	_sent.clear()
 	_count = 0
 	run.passenger_pilot = FriendPilot.new(_line)
+	run.feet.passenger = _line.friend_feet
 	var message := RunCodec.pack(run.setup, duel)
 	message.id = _run_id
 	_line.tell_run(_connection.friends(), message)

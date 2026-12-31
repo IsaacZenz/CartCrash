@@ -18,6 +18,11 @@ func is_empty() -> bool:
 	return parts.is_empty()
 
 
+## True for a part from the stand that isn't paid for yet.
+func is_new() -> bool:
+	return id == 0 and not parts.is_empty()
+
+
 func def() -> PartDef:
 	return parts[0].def()
 

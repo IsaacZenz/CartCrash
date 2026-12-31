@@ -16,6 +16,10 @@ func _ready() -> void:
 	rival.set_physics_process(false)
 
 
+func _prepare_scavenge() -> void:
+	pass
+
+
 func start_ride() -> void:
 	_enter(Phase.RIDE)
 	started.emit()
@@ -23,3 +27,4 @@ func start_ride() -> void:
 
 func _physics_process(delta: float) -> void:
 	clock += delta
+	crowd.time_left = maxf(crowd.time_left - delta, 0.0)

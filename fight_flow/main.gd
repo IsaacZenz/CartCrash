@@ -2,15 +2,20 @@ extends Node3D
 ## Starts the game and connects its pieces. It should stay short: anything with rules of
 ## its own belongs in another file.
 
+## Seconds before a result can be left, so that a last jump doesn't skip it.
+const BREATHER := 0.8
+
 var duel := Duel.new()
 var run: CrashRun
 var camera := CameraRig.new()
 var online := Online.new(duel)
-var build := BuildTime.new(online)
+var build := BuildTime.new(online, duel.shop)
 
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
 var _hud := Hud.new()
+var _scavenge_hud := ScavengeHud.new()
+var _feet := LocalFeet.new(camera)
 var _panel := OnlinePanel.new()
 ## Only set when a test plays the game.
 var _test: Node
@@ -18,23 +23,25 @@ var _test: Node
 
 func _ready() -> void:
 	duel.rng.randomize()
-	for node: Node in [Daylight.new(), Hill.new(), camera, _effects, _hud, online, _controls, _panel, build]:
+	var screens: Array[Node] = [_hud, _scavenge_hud, _panel]
+	for node: Node in [Daylight.new(), Hill.new(), camera, _effects, _feet, online, _controls] + screens + [build]:
 		add_child(node)
 	_controls.go.connect(_on_go)
+	_controls.enough.connect(_on_enough)
 	_controls.start_over.connect(_on_start_over)
 	_controls.build.connect(_on_build)
 	build.finished.connect(_on_built)
-	build.cart_picked.connect(_on_cart_picked)
 	_controls.rival_rule_switched.connect(_on_rival_rule_switched)
 	_controls.view_switched.connect(camera.switch_view)
 	camera.showing.connect(_hud.name_cart)
 	_connect_online()
-	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest]:
+	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, FootTest]:
 		_test = kind.from_command_line(self) if not _test else _test
 	if _test:
 		add_child(_test)
 	else:
-		build.changed.connect(CartFile.save)
+		build.changed.connect(_save)
+		ShopFile.load_into(duel.shop)
 	start_over()
 	_open_saved_cart()
 
@@ -62,6 +69,7 @@ func start_ride() -> void:
 
 
 func _connect_online() -> void:
+	online.show.feet = _feet.input
 	_controls.online_pressed.connect(_panel.toggle)
 	_panel.switched.connect(func(is_open: bool) -> void:
 		camera.look.pause(is_open)
@@ -98,6 +106,10 @@ func _show(next: CrashRun) -> void:
 	run = next
 	add_child(run)
 	run.started.connect(camera.snap)
+	run.feet.driver = _feet.input
+	run.crowd.banked.connect(_on_banked)
+	_feet.follow(run)
+	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	_effects.follow(run)
 	camera.follow(run, "passenger" if online.is_guest() else "driver")
 	camera.take_over()
@@ -111,7 +123,7 @@ func _on_go() -> void:
 		return
 	if run.phase == CrashRun.Phase.READY:
 		start_ride()
-	elif run.phase == CrashRun.Phase.RESULT:
+	elif run.phase == CrashRun.Phase.RESULT and run.clock > BREATHER:
 		next_run()
 		open_build()
 
@@ -132,9 +144,21 @@ func _on_start_over() -> void:
 		open_build()
 
 
-func _on_cart_picked(index: int) -> void:
-	duel.cart_name = StarterCarts.NAMES[index]
-	_on_start_over()
+func _on_enough() -> void:
+	if not online.is_guest() and run.phase == CrashRun.Phase.SCAVENGE:
+		run.scavenge.finish()
+
+
+func _on_banked(team: String, _bodies: Array, amount: Dictionary, perfect: String) -> void:
+	if team == "blue":
+		duel.shop.earn(amount, perfect)
+		if not _test and not online.is_guest():
+			ShopFile.save(duel.shop)
+
+
+func _save(plan: Array[PlannedPart]) -> void:
+	CartFile.save(plan)
+	ShopFile.save(duel.shop)
 
 
 func _on_rival_rule_switched() -> void:
@@ -164,6 +188,7 @@ func _on_friends_run(friends_run: ReplayRun) -> void:
 
 func _on_went_home(reason: String) -> void:
 	if run is ReplayRun:
+		ShopFile.load_into(duel.shop)
 		start_over()
 		_open_saved_cart()
 	_panel.say(reason)

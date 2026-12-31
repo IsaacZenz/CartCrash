@@ -7,6 +7,7 @@ var _run: CrashRun
 var _movers: Movers
 var _carts: Array[Cart]
 var _list: Array = []
+var _foot: FootHappenings
 ## Health of each part when it was last written down, one list per cart.
 var _known_health: Array = []
 
@@ -18,6 +19,7 @@ func _init(run: CrashRun, movers: Movers) -> void:
 	run.started.connect(func() -> void: _note("go", []))
 	run.finished.connect(_on_finished)
 	run.cargo.opened.connect(_on_cargo_opened)
+	_foot = FootHappenings.new(run, movers, _note)
 	for cart in _carts:
 		var number := _carts.find(cart)
 		_known_health.append(cart.parts.map(func(p: CartPart) -> float: return p.health))
@@ -31,6 +33,7 @@ func _init(run: CrashRun, movers: Movers) -> void:
 ## Hands over everything since the last time.
 func take() -> Array:
 	_note_wear()
+	_foot.note_clock()
 	var list := _list
 	_list = []
 	return list
@@ -63,7 +66,7 @@ func _on_chunk_lost(chunk: Debris, number: int) -> void:
 func _on_rider_lost(cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll, number: int) -> void:
 	var first := _movers.add(ragdoll.pieces.values())
 	_note("thrown", [number, cart.parts.find(ragdoll.part), ragdoll.thrown_from])
-	ragdoll.arm_popped.connect(func(_at: Vector3, arm: String) -> void: _note("popped", [first, arm]))
+	_foot.watch_limbs(ragdoll, first)
 
 
 func _on_arm_torn(arm: LooseArm, number: int) -> void:

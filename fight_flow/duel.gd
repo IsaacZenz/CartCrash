@@ -16,6 +16,8 @@ var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## What was added to your cart since the last run.
 var note := ""
+## Your team's materials, and what the stand sells.
+var shop := Shop.new()
 ## Gives both sides the same cart and start. Only the automatic test uses this.
 var is_mirrored := false
 ## People on your cart: 1, or 2 with a friend online.
@@ -30,6 +32,8 @@ func start_over() -> void:
 	player_plan = StarterCarts.plan(cart_name)
 	rivals_beaten = 0
 	note = ""
+	if shop.specials.is_empty():
+		shop.restock(rng)
 	_meet_rival()
 
 
@@ -39,6 +43,7 @@ func next_run(last: CrashRun) -> void:
 	var patch := PatchUp.of(last.player, rng)
 	player_plan = patch.plan
 	note = _describe(patch.added)
+	shop.restock(rng)
 	if last.is_won():
 		rivals_beaten += 1
 		_meet_rival()
@@ -81,8 +86,13 @@ func _cargo_size() -> int:
 	return maxi(MOST_CARGO - (run_number - 1) * 2, LEAST_CARGO)
 
 
+## The first rival rides alone. After that they bring a friend.
+func _rival_crew() -> int:
+	return 1 if rivals_beaten == 0 else 2
+
+
 func _meet_rival() -> void:
-	var rival := RivalCarts.make(rng)
+	var rival := RivalCarts.make(rng, _rival_crew())
 	rival_name = rival.name
 	_new_rival_plan = rival.plan
 	if is_mirrored:

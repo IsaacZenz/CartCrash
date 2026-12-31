@@ -11,3 +11,4 @@ strength = 300.0
 color = Color(0.769, 0.604, 0.400, 1)
 finish = "wood"
 look = ExtResource("2")
+cost = Dictionary[String, int]({"wood": 4})

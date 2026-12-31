@@ -7,46 +7,56 @@ extends Node3D
 ## See Blueprint for what an edit looks like.
 signal edit_wanted(edit: Array)
 signal done_pressed
-signal cart_picked(index: int)
+## You step up to the stand, or away from it.
+signal counter_wanted(wants_in: bool)
 
 const PLACE := Vector2(0, 106)
 ## How high the deck stands, so you can reach under it.
 const DECK_HEIGHT := 1.0
-const START := Vector3(2.6, 0, 3.4)
+const START := Vector3(2.4, 0, 3.6)
+const STAND := Vector3(5.0, 0, 3.2)
 
 var cart: Cart
 var plan: Array[PlannedPart] = []
+var shop: Shop
 
 var _builder := Builder.new()
 var _hands := Hands.new(self, _builder)
 var _balance := BalanceMarker.new()
 var _hud := WorkshopHud.new()
-var _shelf := PartsPanel.new()
+var _stand := ShopStand.new()
+var _panel: ShopPanel
+## Someone else is being served.
+var _is_busy := false
+## Set from asking to be served until you leave, because the host's answer takes a moment.
+var _wants_in := false
 ## Only the host decides when building is over, and which cart to start from.
 var _is_host: bool
 ## Something changed since the cart was last judged.
 var _is_stale := false
 
 
-func _init(is_host: bool) -> void:
+func _init(is_host: bool, from: Shop) -> void:
 	_is_host = is_host
+	shop = from
+	_panel = ShopPanel.new(shop)
 	position = Hill.on_ground(PLACE.x, PLACE.y)
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
 	_balance.position.y = DECK_HEIGHT
 	_builder.position = START
-	for node: Node in [_builder, _hands, _balance, _hud, _shelf]:
+	_stand.position = Hill.on_ground(PLACE.x + STAND.x, PLACE.y + STAND.z) - position
+	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel]:
 		add_child(node)
 
 
 func _ready() -> void:
 	_hud.start(_is_host)
-	_shelf.start(_is_host)
 	_hands.edit_wanted.connect(func(edit: Array) -> void: edit_wanted.emit(edit))
 	_hands.changed.connect(func() -> void: _is_stale = true)
-	_shelf.part_picked.connect(_on_part_picked)
-	_shelf.cart_picked.connect(func(index: int) -> void: cart_picked.emit(index))
-	_shelf.shown.connect(func(is_shown: bool) -> void: _hud.visible = not is_shown)
-	_shelf.closed.connect(_builder.take_control)
+	_panel.part_picked.connect(_on_part_picked)
+	_panel.shown.connect(func(is_shown: bool) -> void: _hud.visible = not is_shown)
+	_panel.closed.connect(_leave_stand)
 	_builder.control_changed.connect(_hud.show_control)
 	_builder.take_control()
 
@@ -70,6 +80,21 @@ func show_plan(new_plan: Array[PlannedPart]) -> void:
 	_is_stale = true
 
 
+## False when the cart has to be drawn again.
+func shows(other: Array[PlannedPart]) -> bool:
+	return cart != null and PlannedPart.to_rows(plan) == PlannedPart.to_rows(other)
+
+
+## The host says whose turn it is at the stand. `me` is this computer's number.
+func serve(customer: int, me: int) -> void:
+	_is_busy = customer not in [Counter.NOBODY, me]
+	if customer == me and _wants_in and not _panel.is_open():
+		_builder.release_control()
+		_panel.open()
+	elif _panel.is_open():
+		_panel.refresh()
+
+
 ## Lets go of the mouse, for example while another box is open.
 func let_go() -> void:
 	_builder.release_control()
@@ -83,12 +108,28 @@ func _process(_delta: float) -> void:
 	var check := CartCheck.of(_hands.plan_with_held())
 	_balance.show_check(check)
 	_hands.color_overloaded(check.overloaded)
-	_hud.describe(check, _hands)
+	_hud.describe(check, _hands, shop)
 
 
 func _on_part_picked(type: String) -> void:
 	_hands.take_new(type)
+	_leave_stand()
+
+
+func _leave_stand() -> void:
+	_wants_in = false
 	_builder.take_control()
+	counter_wanted.emit(false)
+
+
+func _visit_stand() -> void:
+	if not _stand.is_close(_builder.global_position):
+		_hud.tell("The scrap shop is over there, under the striped roof")
+	elif _is_busy:
+		_hud.tell("Someone else is being served. Wait your turn")
+	else:
+		_wants_in = true
+		counter_wanted.emit(true)
 
 
 ## Building keys come here first, because this is the newest part of the game's tree. Those
@@ -102,10 +143,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is not InputEventMouse:
 		return
 	if _builder.has_control:
-		if not _builder.look(event):
+		if not _builder.look(event) and not _is_for_keeper(event):
 			_hands.use(event)
 	elif event is InputEventMouseButton and event.pressed:
 		_builder.take_control()
+
+
+## A right click on the stand means the shopkeeper, unless you point at the cart.
+func _is_for_keeper(event: InputEvent) -> bool:
+	if event is not InputEventMouseButton or event.button_index != MOUSE_BUTTON_RIGHT or not event.pressed:
+		return false
+	if _hands.pointed_part() or not _hands.held.is_empty() or not _stand.is_looked_at(_builder.camera):
+		return false
+	_visit_stand()
+	return true
 
 
 func _use_key(event: InputEvent) -> bool:
@@ -115,8 +166,7 @@ func _use_key(event: InputEvent) -> bool:
 		return true
 	match event.physical_keycode:
 		KEY_TAB, KEY_E:
-			_builder.release_control()
-			_shelf.open()
+			_visit_stand()
 		KEY_ENTER, KEY_KP_ENTER:
 			if _is_host:
 				_builder.release_control()
