@@ -31,9 +31,18 @@ func roll(delta: float) -> void:
 func _steer(delta: float) -> void:
 	_wander_clock += delta
 	var wander := sin(_wander_clock * 1.7) * 0.6 + sin(_wander_clock * 3.9 + 1.0) * 0.4
-	var wanted := _cart.steer if _cart.has_driver() else 0.0
+	var wanted := _cart.steer * _steering() if _cart.has_driver() else 0.0
 	wanted += wander * WANDER * clampf(_cart.linear_velocity.length() / 18.0, 0.0, 1.0)
 	_angle = lerpf(_angle, wanted, 1.0 - exp(-delta * RESPONSE))
+
+
+## Better steering is an upgrade, so the best part still on the cart decides.
+func _steering() -> float:
+	var best := 0.0
+	for p in _cart.parts:
+		if p.attached:
+			best = maxf(best, p.def.steering)
+	return best
 
 
 func _roll_wheel(p: CartPart, delta: float) -> void:

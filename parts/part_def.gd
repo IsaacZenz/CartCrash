@@ -27,5 +27,10 @@ enum Role { STRUCTURE, WHEEL, RIDER }
 @export var grip := 1.0
 @export var wobble := 0.0
 
+@export_group("Steering")
+## How much say the driver has over where the cart goes: 0 is none, 1 is full control.
+## The best steering part on the cart counts. A seat alone gives a little, by leaning.
+@export_range(0.0, 1.0) var steering := 0.0
+
 @export_group("Riders")
 @export var body_scale := 1.0

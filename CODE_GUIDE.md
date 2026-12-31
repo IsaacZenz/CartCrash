@@ -51,7 +51,11 @@
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.55 |
 | `MOST_CARGO`: containers on a fresh rival | `fight_flow/duel.gd` | 7 |
 
-**Change how loose the steering is.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
+**Change how much the driver can steer.** `steering` in a part's data file, from 0 to 1. The
+best one on the cart counts. `stool.tres` and `bucket.tres` are the weak start, and
+`steering_stool.tres` is full control. To add an upgrade, make a part with a value in between.
+
+**Change how much every cart wanders by itself.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
 
 ## How a hit works
 
