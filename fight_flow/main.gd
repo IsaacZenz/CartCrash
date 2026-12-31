@@ -12,7 +12,7 @@ var door := FrontDoor.new(online)
 ## One of these takes over when its flag is on the command line.
 var _tests: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest,
-	UnlockTest, BaseTest, FootTest, MenuTest,
+	UnlockTest, BaseTest, FootTest, MenuTest, SteeringTest,
 	BoosterTest, TriggerTest,
 ]
 var _controls := Controls.new()

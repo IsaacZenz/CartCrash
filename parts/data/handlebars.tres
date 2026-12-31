@@ -16,6 +16,7 @@ family = 9
 title = "handlebars"
 about = "From a bicycle that has no more use for them"
 steering = 0.45
+steadiness = 0.55
 cost = Dictionary[String, int]({"metal": 8, "electrical": 2})
 unlock_price = 40
 comes_after = "pot_lid_wheel"

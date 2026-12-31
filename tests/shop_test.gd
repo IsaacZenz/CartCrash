@@ -31,7 +31,7 @@ func _check_prices() -> void:
 	RichShop.fill(shop)
 	shop.pile = {"wood": 0, "metal": 20}
 	_expect(shop.price("spike") == {"metal": 5}, "a new part has its full price")
-	_expect(shop.can_take("spike") and not shop.can_take("plank"), "you need the right material")
+	_expect(shop.can_take("spike") and not shop.can_take("beam"), "you need the right material")
 	_expect(shop.can_take("wood_wheel"), "a wooden wheel is free")
 	shop.take("spike")
 	_expect(shop.pile.metal == 15 and shop.price("spike") == {"metal": 5}, "the next one costs the same")
@@ -51,13 +51,13 @@ func _check_building() -> void:
 	shop.pile = {"wood": 9}
 	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
 	var deck := blueprint.plan[0].id
-	var plank := ["add", "plank", Vector3(0, 1, 0), Vector3.ZERO, deck]
-	_expect(blueprint.apply(plank) and shop.pile.wood == 5, "sticking a part on pays for it")
+	var plank := ["add", "beam", Vector3(0, 1, 0), Vector3.ZERO, deck]
+	_expect(blueprint.apply(plank) and shop.pile.wood == 3, "sticking a part on pays for it")
 	blueprint.apply(["undo"])
 	_expect(shop.pile.wood == 9, "undo gives everything back")
 	blueprint.apply(plank)
 	blueprint.apply(["remove", blueprint.plan[-1].id])
-	_expect(shop.pile.wood == 5, "throwing it away gives nothing")
+	_expect(shop.pile.wood == 3, "throwing it away gives nothing")
 	shop.pile.wood = 1
 	_expect(not blueprint.apply(plank), "no credit")
 
@@ -72,12 +72,13 @@ func _check_steering() -> void:
 	var driver := plan[PlanTree.find_type(plan, "driver")]
 	var stool := plan[driver.parent]
 	var chair := plan[guy.parent]
-	var weak := CartCheck.of(plan).steering
+	var weak := CartCheck.of(plan).handling
 	var buy := func(type: String, onto: int) -> bool:
 		return blueprint.apply(["add", type, Vector3.ZERO, Vector3.ZERO, onto])
 	_expect(buy.call("steering_wheel", stool.id), "a steering wheel goes on a seat")
 	_expect(_count_wheels(plan) == 1 and shop.pile.metal == 20, "it replaces the old one: %s" % shop.pile)
-	_expect(CartCheck.of(plan).steering > weak * 2.0, "and steers better")
+	_expect(CartCheck.of(plan).handling.control > weak.control * 2.0, "and steers better")
+	_expect(CartCheck.of(plan).handling.steadiness > weak.steadiness + 0.2, "and more steadily")
 	_expect(not buy.call("race_wheel", plan[0].id), "it doesn't go on the floor")
 	var wheel := plan[DriverSeat.find_wheel(plan)]
 	_expect(blueprint.apply(["move", wheel.id, Vector3.ZERO, Vector3.ZERO, chair.id]), "it can go to another seat")
@@ -139,9 +140,11 @@ func _check_every_part() -> void:
 	for type in PartLibrary.for_building():
 		var def := PartLibrary.find(type)
 		_expect(Materials.is_amount(Dictionary(def.cost)), type + " has a sensible price")
-		var back := maxi(Materials.total(ScrapValue.of_part(def)), Materials.total(Shop.new().sale_value(type)))
-		if not def.cost.is_empty() and back >= Materials.total(def.cost):
-			_expect(false, type + " gives back less than it costs")
+		var cost := Materials.total(def.cost)
+		if cost and Materials.total(Shop.new().sale_value(type)) >= cost:
+			_expect(false, type + " sells for less than it costs")
+		if cost and Materials.total(ScrapValue.of_part(def)) > cost:
+			_expect(false, type + " isn't worth more as scrap")
 
 
 func _expect(is_true: bool, what: String) -> void:

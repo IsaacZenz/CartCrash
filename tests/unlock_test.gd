@@ -5,6 +5,10 @@ extends PretendPlayer
 ## godot --headless --fixed-fps 60 -- --unlock
 
 
+## A cart can't roll without these.
+const NEEDED := [PartDef.Family.WHEELS, PartDef.Family.STEERING, PartDef.Family.BASES, PartDef.Family.SEATS]
+
+
 static func from_command_line(game: Node) -> UnlockTest:
 	return UnlockTest.new(game) if "--unlock" in OS.get_cmdline_user_args() else null
 
@@ -22,20 +26,21 @@ func _ready() -> void:
 
 
 func _check_branches() -> void:
-	var wheels := Branches.lines(PartDef.Family.WHEELS)
-	_expect(wheels[0] == ["wood_wheel", "bicycle_wheel", "wheel", "tractor_tire"], "the wheels: %s" % [wheels])
-	var steering := Branches.lines(PartDef.Family.STEERING)
-	_expect(steering == [["pot_lid_wheel", "handlebars", "steering_wheel", "race_wheel"]], "the steering: %s" % [steering])
-	var bases := Branches.lines(PartDef.Family.BASES)
-	_expect(bases == [["deck", "aluminum_base", "junker_base", "banana_base"]], "the bases: %s" % [bases])
+	var wheels := Branches.places(PartDef.Family.WHEELS)
+	_expect(wheels.wood_wheel == Vector2(0, 0.5), "a branch that splits starts in the middle: %s" % wheels)
+	_expect(wheels.little_wheel == Vector2(2, 0) and wheels.wheel == Vector2(2, 1), "each path has a row")
 	for family: PartDef.Family in ShopPanel.FAMILIES:
-		var starter := PartLibrary.find(Branches.lines(family)[0][0])
-		_expect(starter.unlock_price == 0 and starter.cost.is_empty(), "%s start free" % ShopPanel.FAMILIES[family])
+		var starter := PartLibrary.find(Branches.after("", family)[0])
+		var most := 0 if family in NEEDED else 2
+		var is_cheap := starter.unlock_price == 0 and Materials.total(starter.cost) <= most
+		_expect(is_cheap, "%s start cheap, or free if a cart needs them" % ShopPanel.FAMILIES[family])
+		var spots := Branches.places(family).values()
+		_expect_quietly(spots.all(func(spot: Vector2) -> bool: return spot.y <= 2.0), "a tab fits without scrolling")
+		_expect(spots.all(func(spot: Vector2) -> bool: return spots.count(spot) == 1), "and nothing overlaps")
 	for type in PartLibrary.for_building():
 		var def := PartLibrary.find(type)
-		var shown := Branches.lines(def.family).filter(func(line: Array) -> bool: return type in line).size()
-		_expect(shown == 1 and ShopPanel.FAMILIES.has(def.family), type + " is in the shop once")
-		_expect((def.unlock_price > 0) != def.cost.is_empty(), type + " is either free or has to be unlocked")
+		_expect(Branches.places(def.family).has(type), type + " is in the shop")
+		_expect(def.unlock_price == 0 or not def.cost.is_empty(), type + " costs something after unlocking")
 		if def.unlock_price > 0:
 			_expect(PartLibrary.find(def.comes_after).family == def.family, type + " comes after something")
 
@@ -107,7 +112,7 @@ func _check_prize() -> void:
 func _check_stand() -> void:
 	var shop: Shop = _game.duel.shop
 	shop.pile = {"cash": 75, "wood": 14, "metal": 10}
-	shop.specials = ["short_plank", "mattress"]
+	shop.specials = ["plank_wall", "mattress"]
 	_game.open_build()
 	# With a screen, the parts get their pictures now. The hill would only slow that down.
 	get_viewport().disable_3d = true
@@ -128,7 +133,7 @@ func _check_stand() -> void:
 	_expect(shop.is_unlocked("bicycle_wheel") and shop.pile.cash == 45, "a click unlocks the next step")
 	_expect(workshop._panel.is_open(), "and the shop stays open")
 	await _shoot("branches_after")
-	await _press("beam")
+	await _press("pole")
 	await _shoot("building")
 	await _press("handlebars")
 	_expect(shop.pile.cash == 5, "the other branch shares the cash")
@@ -138,23 +143,23 @@ func _check_stand() -> void:
 
 ## Clicks a part in one of the branches.
 func _press(type: String) -> void:
-	for branch: BranchShelf in _game.build.workshop._panel._branches:
-		for button in branch._buttons:
-			if button.type == type:
-				_game.build.workshop._panel._tabs.open(branch)
-				await _wait(2)
-				_game.build.workshop._panel._scroll.ensure_control_visible(button)
-				await _wait(2)
-				var at := button.get_global_rect().get_center()
-				for is_down: bool in [true, false]:
-					var event := InputEventMouseButton.new()
-					event.position = at
-					event.global_position = at
-					event.button_index = MOUSE_BUTTON_LEFT
-					event.pressed = is_down
-					get_viewport().push_input(event, true)
-				await _wait(4)
-				return
+	var panel: ShopPanel = _game.build.workshop._panel
+	for branch in panel._branches:
+		var button := branch.button_of(type)
+		if not button:
+			continue
+		panel._tabs.open(branch)
+		await _wait(2)
+		panel._scroll.ensure_control_visible(button)
+		await _wait(2)
+		for is_down: bool in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.position = button.get_global_rect().get_center()
+			event.global_position = event.position
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = is_down
+			get_viewport().push_input(event, true)
+		await _wait(4)
 
 
 func _add(blueprint: Blueprint, type: String) -> bool:

@@ -7,12 +7,13 @@
 script = ExtResource("1")
 size = Vector3(0.95, 0.75, 0.05)
 mass = 9.0
-strength = 560.0
+strength = 720.0
 color = Color(0.549, 0.435, 0.353, 1)
 finish = "metal"
 look = ExtResource("2")
 family = 1
 about = "A ragged piece of somebody's car"
-cost = Dictionary[String, int]({"metal": 7})
-unlock_price = 30
-comes_after = "plank_wall"
+cost = Dictionary[String, int]({"metal": 8})
+title = "scrap metal panel"
+unlock_price = 40
+comes_after = "fortified_wall"

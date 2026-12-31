@@ -54,9 +54,12 @@
 
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
 the cash it takes and `comes_after` to the part before it. That is all: the shop draws the branch
-by itself. Every part but the free ones has to be unlocked, and needs a `comes_after` from the
-same family. Two parts can come after the same one, and then the cheaper one gets a row of its
-own. Every family starts with a free part, so nobody gets stuck without money. A new family also
+by itself. Parts with the same `comes_after` split the branch into paths, and `screens/branch_tree.gd`
+draws the lines. Three paths side by side fit without scrolling. Taking one path doesn't close
+the other. If that should change, `is_next()` in `shop/shop.gd` is the only place.
+
+The first part of a family has no `unlock_price`. It is free if a cart can't roll without it
+(wheels, steering, bases, seats), and otherwise costs 1 or 2 of a material. A new family also
 needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
@@ -98,7 +101,11 @@ because an upgraded base is never lost.
 free start at 0.25, and `race_wheel.tres` is full control. To add a tier, copy one of those, and
 build its model with `parts/looks/steering_column.gd`.
 
-**Change how much every cart wanders by itself.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
+**Change how unruly a bad cart is.** `steadiness` in the data files of steering wheels and road
+wheels goes from 0 to 1, and `Handling` adds them up. `cart/cart_steering.gd` turns that into slop
+(`SLOP`), a late answer (`RESPONSE`) and a pull to the side (`PULL`). Each has a value for the
+loosest cart and one for the steadiest. Raise `PULL` in small steps: a little more makes the free
+wheels spin around on most rides. `-- --steering` shows how far each tier strays from the middle.
 
 ## How choosing a person works
 
@@ -222,6 +229,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--cart=Brick` | Box, Soapbox, Brick or Lancer |
 | `--scavenge=60` | Seconds of grabbing scrap after each crash, 6 if left out. A brain plays your side |
 | `--build=8` | Sticks this many random parts on before each run |
+| `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |

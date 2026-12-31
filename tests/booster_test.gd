@@ -130,11 +130,20 @@ func _check_who_fires() -> void:
 func _make_cart(kind: String, crew := 1) -> Cart:
 	var blueprint := Blueprint.new(StarterCarts.plan("Box"))
 	CartBase.change(blueprint.plan, "banana_base")
-	_add(blueprint, "control_panel", _seat(blueprint.plan, "driver"))
+	var plan := add_booster(blueprint.plan, kind)
+	CrewSeats.fit(plan, crew)
+	return Cart.new(plan, "blue", Color.WHITE)
+
+
+## The plan with this booster on the rear, and a panel for the driver.
+static func add_booster(from: Array[PlannedPart], kind: String) -> Array[PlannedPart]:
+	var blueprint := Blueprint.new(from)
+	var plan := blueprint.plan
+	var seat := plan[PlanTree.find_type(plan, "driver")].parent
+	blueprint.apply(["add", ControlSeat.TYPE, Vector3.ZERO, Vector3.ZERO, plan[seat].id])
 	var back := REAR + Vector3(0, 0, PartLibrary.find(kind).size.z / 2.0 - 0.3)
-	blueprint.apply(["add", kind, back, Vector3.ZERO, blueprint.plan[2].id])
-	CrewSeats.fit(blueprint.plan, crew)
-	return Cart.new(blueprint.plan, "blue", Color.WHITE)
+	blueprint.apply(["add", kind, back, Vector3.ZERO, plan[2].id])
+	return plan
 
 
 ## Returns its place in the plan.

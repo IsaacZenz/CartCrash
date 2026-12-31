@@ -26,6 +26,12 @@ func _check_workshop() -> void:
 	_game.open_build()
 	await _wait(160 if _shots else 10)
 	RenderingServer.render_loop_enabled = false
+	var panel := _shop()._panel
+	panel.open()
+	panel._tabs.open(panel._branches[ShopPanel.FAMILIES.keys().find(PartDef.Family.BOOSTERS)])
+	await _wait(4)
+	await _shoot("boosters_in_shop")
+	panel.close()
 	_shop().edit_wanted.emit(["add", "stool", STOOL_AT, Vector3.ZERO, _plan()[0].id])
 	await _wait(4)
 	_shop()._on_part_picked("control_panel")

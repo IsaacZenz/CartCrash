@@ -73,9 +73,11 @@ func take(type: String) -> void:
 
 
 ## What the shopkeeper gives for a part. Free parts are worth nothing to him, or they would
-## never run out. He doesn't give more than a special buy costs now.
+## never run out, and neither are those that cost next to nothing. He doesn't give more than a
+## special buy costs now.
 func sale_value(type: String) -> Dictionary:
-	return Materials.share(_full_price(type), ScrapValue.PART)
+	var half := Materials.share(_full_price(type), ScrapValue.PART)
+	return half if Materials.total(half) < Materials.total(_full_price(type)) else {}
 
 
 func sell(type: String) -> void:
@@ -127,4 +129,6 @@ func _sale_share(type: String) -> float:
 
 
 func _can_be_special(type: String) -> bool:
-	return not PartLibrary.find(type).cost.is_empty() and (is_unlocked(type) or is_next(type))
+	var cost: Dictionary = PartLibrary.find(type).cost
+	# Half of next to nothing is no bargain.
+	return Materials.total(cost) > 2 and (is_unlocked(type) or is_next(type))

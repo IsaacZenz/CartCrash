@@ -23,11 +23,12 @@ You start at the hilltop with a plain wooden box on wheels. Stick anything anywh
 angle. Parts come from the scrap shop, the stand with the striped roof. You pay when you stick
 a part on, so changing your mind is free. Your cart and materials are saved as you build.
 
-- Every kind of part has its own tab and starts with a free one, such as the wooden wheel.
-- The rest are branches. Cash unlocks the next step, and you have to unlock the one before it
-  first. Locked parts are grey, and only the next step shows its price. A green tab has something
-  you can unlock now. Unlocking gives you one for free. After
-  that each costs materials.
+- Every kind of part has its own tab. What a cart needs to roll starts with something free, such
+  as the wooden wheel. Everything else costs materials, but the first wood is very cheap.
+- Cash unlocks the next step of a branch. Many branches split, so you can choose which way to go
+  first by the grey pictures further on. Only a step you can unlock now shows its price, and a
+  green tab has one you can pay for.
+- Unlocking gives you one for free. After that each costs materials.
 - A perfect part from a rival works even if you haven't unlocked that kind yet, but only that one.
 - Z also undoes unlocking, and gives the cash back.
 - The two special buys at the top are half price and change after every run. That is half the
@@ -54,7 +55,8 @@ A cart has exactly one steering wheel, and whoever drives sits behind it. To dri
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
 Handlebars, a junk car wheel and a race wheel each steer better. The wheels on the road count
 too: wooden ones and huge ones turn slowly, light ones turn quickly. The top of the screen shows
-what it adds up to.
+what it adds up to. Steadiness is the other half: the free parts have slop, answer late and pull
+from side to side, so you have to steer against them. Better ones go where you point them.
 
 Boosters go on the rear and push the cart the way they point: fireworks, a fire extinguisher, a
 jet engine and a rocket engine. Nothing fires without a control panel, which is free and goes on

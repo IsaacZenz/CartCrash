@@ -14,5 +14,5 @@ look = ExtResource("2")
 family = 8
 about = "Closed, for once"
 cost = Dictionary[String, int]({"wood": 8})
-unlock_price = 20
-comes_after = "stop_sign"
+unlock_price = 12
+comes_after = "crate"

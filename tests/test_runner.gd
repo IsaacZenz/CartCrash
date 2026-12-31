@@ -5,6 +5,8 @@ extends Node
 
 const WAIT_BEFORE := 0.5
 const WAIT_AFTER := 1.5
+## Seconds into the ride that boosters fire.
+const BOOST_AT := 1.0
 
 var _game: Node
 var _run: CrashRun
@@ -12,6 +14,8 @@ var _rounds: int
 var _aim: float
 ## Only set to play with another base than the wooden box.
 var _base: String
+## Only set to put this booster on the rear before each run, and fire it.
+var _boost: String
 ## How many random parts to stick on before each run.
 var _build: int
 ## Seconds of grabbing scrap after each crash. Your side is played by a rival's brain.
@@ -36,6 +40,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	_rounds = int(options.rounds)
 	_aim = float(options.get("aim", "0"))
 	_base = options.get("base", "")
+	_boost = options.get("boost", "")
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
@@ -64,6 +69,8 @@ func _physics_process(_delta: float) -> void:
 				_start()
 		CrashRun.Phase.RIDE:
 			_report.note_speed()
+			if _boost and _run.clock > BOOST_AT:
+				_run.fire("driver", 1)
 		CrashRun.Phase.RESULT:
 			if _run.clock > WAIT_AFTER:
 				_finish_round()
@@ -74,6 +81,8 @@ func _start() -> void:
 	if _base and _game.duel.player_plan[0].type != _base:
 		CartBase.change(_game.duel.player_plan, _base)
 		_game.build.finished.emit(_game.duel.player_plan)
+	elif _boost and PlanTree.find_type(_game.duel.player_plan, _boost) < 0:
+		_game.build.finished.emit(BoosterTest.add_booster(_game.duel.player_plan, _boost))
 	elif _build and not _is_built:
 		_is_built = true
 		var plan := RandomBuilder.add_parts(_game.duel.player_plan, _build, _game.duel.rng)

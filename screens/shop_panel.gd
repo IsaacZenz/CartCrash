@@ -25,7 +25,7 @@ var _spares := ShopShelf.new("Yours already, free to use")
 var _nothing := Words.make(20, "Nothing yet. What you unlock and what rivals lose without a scratch ends up here")
 var _sale := SaleBox.new()
 ## One for each family.
-var _branches: Array[BranchShelf] = []
+var _branches: Array[BranchTree] = []
 var _tabs := ShopTabs.new()
 var _shop: Shop
 
@@ -100,7 +100,7 @@ func _fill_scroll() -> void:
 	var pages := VBoxContainer.new()
 	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for family: PartDef.Family in FAMILIES:
-		var branch := BranchShelf.new(Branches.lines(family), _pictures)
+		var branch := BranchTree.new(family, _pictures)
 		branch.unlock_wanted.connect(func(type: String) -> void: unlock_wanted.emit(type))
 		_branches.append(branch)
 		_put_up(branch, pages)

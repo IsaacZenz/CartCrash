@@ -16,6 +16,7 @@ basic_version = "wood_wheel"
 grip = 0.75
 turning = 0.8
 wobble = 0.13
+steadiness = 0.2
 family = 2
 about = "Free, wobbly and always there"
 title = "wooden wheel"
