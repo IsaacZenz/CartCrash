@@ -10,8 +10,8 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, what hurts your own side, running around, odd carts, junk and every single part, and plays 6
-  runs between pairs of copies.
+  saws, spikes, the scoop, swivel platforms, what hurts your own side, running around, odd carts, junk and every single part, crews of four,
+  and plays 6 runs between two to four copies of the game.
 
 ## Folders
 
@@ -160,9 +160,14 @@ do that. A node that has to work during a pause needs `PROCESS_MODE_ALWAYS`. Wit
 tree keeps going, so anything that reads held keys must listen to `KeyboardPilot.is_resting`,
 `MouseLook.is_on()` or `Builder.has_control`.
 
-Each run has a `cast` in its `RunSetup`: one person for each seat in `Crew.SEATS`, host first. For
-more than two players, add their seats there and raise `MOST_FRIENDS` in `connection.gd`. The
-seats on the cart (`CrewSeats`) and what friends send (`GameLine`) still know one friend only.
+Each run has a `cast` in its `RunSetup`: one person for each seat in `Crew.SEATS`, host first, or ""
+for a seat that nobody has. You keep your seat when someone else leaves, and the next one to join
+gets the free one. Until a newcomer has chosen, others can still take their person.
+
+`Crew.SEATS` has four names, and each is also a part in `parts/data`. `Crew.is_passenger()` is true
+for everyone but the driver. `online.casting.my_seat()` says which seat this computer has, and during a
+run `run.my_seat` does. For a fifth player, add a seat and a person, and raise `MOST_FRIENDS` in
+`connection.gd`. `CrewChanges` handles joining and leaving.
 
 ## How building works
 
@@ -195,7 +200,7 @@ Selling is the edit `["sell", id]`. `Sale` works out what goes along and what it
 Throwing a part away gives nothing. A replaced base or steering wheel is sold by itself.
 
 `ControlSeat` does the same for the control panel, which is optional. Without one nothing fires.
-A friend always sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
+With friends aboard, one of them sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
 at the panel, or else the driver. `TriggerKeys` reads the keys, and `TriggerList` shows them.
 
 Unlocking goes through `Blueprint` too, as `["unlock", type]`, though it doesn't change the cart.
@@ -266,10 +271,11 @@ one cart takes about twice the damage of the other.
 
 `building/swivel_platform.gd` has the rules: one seat, a weight limit, and no platform on a platform.
 `Blueprint` compares the plan before and after each edit with them, and takes the edit back when
-one is broken. Whoever sits there needs no special seat: `CrewSeats` and `welcome()` put the friend
-on the platform's seat.
+one is broken. Whoever sits there needs no special seat: `CrewSeats` and `welcome()` put a friend
+on the platform's seat, first of all one who isn't at the control panel.
 
-During a ride, `CartSwivel` turns the platform with the friend's A and D (`cart.lean`). Each `CartPart` on it
+During a ride, `CartSwivel` has a `CartPlatform` for each platform with a friend on it, which turns
+with that friend's A and D (`cart.leans`). Each `CartPart` on it
 knows where it started (`rest_at`, `rest_tilt`) and where it is now (`at`, `tilt`), so balance, boosters
 and breaking off need no extra code. The next run starts from where it started. `CartKnocks` works
 out a hit, because physics doesn't know how fast something swings. A friend's computer is only told
@@ -282,7 +288,7 @@ Only a friend can turn one. Playing alone, it stands still.
 
 ## How online play works
 
-The host's computer runs all the physics. A friend's computer decides nothing: it builds the
+One host and up to three friends play together. The host's computer runs all the physics. A friend's computer decides nothing: it builds the
 same run (`RunSetup`), then repeats what the host tells it.
 
 | What is sent | How | Files |
@@ -314,6 +320,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--rounds=20` | How many runs to play |
 | `--cart=Brick` | Box, Soapbox, Brick or Lancer |
 | `--scavenge=60` | Seconds of grabbing scrap after each crash, 6 if left out. A brain plays your side |
+| `--people=4` | How many people ride on your cart, 1 if left out |
 | `--build=8` | Sticks this many random parts on before each run |
 | `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
 | `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet |
@@ -330,12 +337,13 @@ same run (`RunSetup`), then repeats what the host tells it.
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
-caged chicken. `-- --purse` checks electrical scrap and the cash that falls out. `-- --parts` tries
+caged chicken. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 
-`python3 tools/check_online.py` plays runs between pairs of game copies, through a pretend
-slow connection, and fails if they disagree on a result. `--runs 4` plays more, and `--good`
+`python3 tools/check_online.py` plays runs between two pairs and a group of four game copies, through
+pretend slow connections, and fails if they disagree on a result. In the group, everyone joins while
+the host is building, and one friend leaves during a ride. `--runs 4` plays more, and `--good`
 uses a direct line.
 
 ## Remaking the art

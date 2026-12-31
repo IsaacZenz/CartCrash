@@ -82,6 +82,10 @@ func person_of(id: int) -> String:
 	return _players[id].person if _players.has(id) else ""
 
 
+func has_chosen(id: int) -> bool:
+	return _players.has(id) and _players[id].has_chosen
+
+
 ## A name from Crew.SEATS, or "".
 func seat_of(id: int) -> String:
 	return Crew.SEATS[_players[id].seat] if _players.has(id) else ""
