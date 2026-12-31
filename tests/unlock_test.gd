@@ -26,6 +26,8 @@ func _check_branches() -> void:
 	_expect(wheels[0] == ["wood_wheel", "bicycle_wheel", "wheel", "tractor_tire"], "the wheels: %s" % [wheels])
 	var steering := Branches.lines(PartDef.Family.STEERING)
 	_expect(steering == [["pot_lid_wheel", "handlebars", "steering_wheel", "race_wheel"]], "the steering: %s" % [steering])
+	var bases := Branches.lines(PartDef.Family.BASES)
+	_expect(bases == [["deck", "aluminum_base", "junker_base", "banana_base"]], "the bases: %s" % [bases])
 	for family: PartDef.Family in ShopPanel.FAMILIES:
 		var starter := PartLibrary.find(Branches.lines(family)[0][0])
 		_expect(starter.unlock_price == 0 and starter.cost.is_empty(), "%s start free" % ShopPanel.FAMILIES[family])

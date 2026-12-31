@@ -8,7 +8,7 @@ gdlint . || status=1
 godot --headless --import >/dev/null 2>&1
 logs=$(mktemp -d)
 # Each of these is a game that plays by itself. They run side by side to save time.
-for test in workshop shop unlock; do
+for test in workshop shop unlock bases; do
 	godot --headless --fixed-fps 60 -- --$test >"$logs/$test" 2>&1 &
 done
 for cart in Box Soapbox Brick; do
@@ -20,7 +20,7 @@ for test in rides foot; do
 done
 godot --headless --fixed-fps 60 -- --rounds=4 --cart=Lancer >"$logs/Lancer" 2>&1 &
 for number in 1 2; do
-	godot --headless --fixed-fps 60 -- --rounds=4 --build=12 --seed=$number >"$logs/random$number" 2>&1 &
+	godot --headless --fixed-fps 60 -- --rounds=4 --base=banana_base --build=12 --seed=$number >"$logs/random$number" 2>&1 &
 done
 wait
 for log in Box Soapbox Brick Lancer random1 random2; do
@@ -28,8 +28,8 @@ for log in Box Soapbox Brick Lancer random1 random2; do
 	echo "$log: $runs of 4 runs finished"
 	[ "$runs" = 4 ] || status=1
 done
-for log in workshop shop unlock rides foot; do
-	grep -E "^(FAILED|WORKSHOP|SHOP|UNLOCK|RIDES|FOOT)" "$logs/$log" || echo "The $log test stopped halfway."
+for log in workshop shop unlock bases rides foot; do
+	grep -E "^(FAILED|WORKSHOP|SHOP|UNLOCK|BASES|RIDES|FOOT)" "$logs/$log" || echo "The $log test stopped halfway."
 	grep -q "all good" "$logs/$log" || status=1
 done
 if grep -hE "SCRIPT ERROR|Parse Error|handle_crash|is_finite" "$logs"/*; then status=1; fi

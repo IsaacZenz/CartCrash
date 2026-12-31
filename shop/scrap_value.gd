@@ -1,5 +1,5 @@
 class_name ScrapValue
-## What you get back for things that broke. It is always less than what they cost.
+## What you get back for things that broke, or that you sell. It is always less than what they cost.
 
 ## The share of a part's price that its scrap is worth.
 const PART := 0.5
@@ -16,8 +16,9 @@ static func of_piece(material: String) -> Dictionary:
 	return {material: CASH if material == "cash" else PIECE}
 
 
+## A broken piece of a base comes back for free, so its scrap can't be worth much either.
 static func of_part(def: PartDef) -> Dictionary:
-	if def.cost.is_empty():
+	if def.cost.is_empty() or def.is_base():
 		return FREE_WOOD if def.finish in ["wood", "bark"] else FREE_METAL
 	return Materials.share(def.cost, PART)
 

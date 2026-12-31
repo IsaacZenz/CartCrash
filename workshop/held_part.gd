@@ -4,6 +4,10 @@ extends RefCounted
 
 const SNAP_STEP := PI / 12.0
 const FREE_STEP := PI / 60.0
+## Where a held part floats while you don't point at the cart, seen from your eyes. A base is
+## long, so it goes across and further away.
+const IN_FRONT := Vector3(0.35, -0.35, -1.7)
+const BASE_IN_FRONT := Vector3(0, -0.9, -3.4)
 
 ## Placed around the first one, which is the one you hold.
 var parts: Array[PlannedPart] = []
@@ -36,6 +40,8 @@ func take_new(type: String) -> void:
 	parts = [part]
 	id = 0
 	turn = Vector3.ZERO
+	if def().is_base():
+		parts = CartBase.pieces(type)
 
 
 ## Takes a part and what hangs from it off the cart, still turned the way it was.
@@ -53,6 +59,13 @@ func take_from(plan: Array[PlannedPart], group: Array[int], snapping: bool) -> v
 	turn = Vector3.ZERO if def().points_out else (resting.inverse() * place.basis).get_euler()
 
 
+func floating(eyes: Transform3D) -> Transform3D:
+	var facing := Basis(Vector3.UP, eyes.basis.get_euler().y)
+	if def().is_base():
+		return Transform3D(facing * Basis(Vector3.UP, PI / 2.0), eyes * BASE_IN_FRONT)
+	return Transform3D(facing * Basis.from_euler(turn), eyes * IN_FRONT)
+
+
 ## Copies of the held parts, with the first one at this spot on the cart.
 func placed(spot: Transform3D) -> Array[PlannedPart]:
 	var copies := PlannedPart.copy(parts)
@@ -66,6 +79,9 @@ func added_to(plan: Array[PlannedPart], onto: int, spot: Transform3D) -> Array[P
 	var after := PlannedPart.copy(plan)
 	if def().is_steering():
 		DriverSeat.change(after, parts[0].type, onto)
+		return after
+	if def().is_base():
+		CartBase.change(after, parts[0].type)
 		return after
 	var moved := placed(spot)
 	if id == 0:

@@ -4,7 +4,7 @@ extends Resource
 
 enum Role { STRUCTURE, WHEEL, RIDER }
 ## Where it is listed in the workshop. NONE keeps it out.
-enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING }
+enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING, BASES }
 
 @export var role := Role.STRUCTURE
 ## Metres.
@@ -48,6 +48,13 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 ## How many times harder it wears down what it hits.
 @export var sharpness := 1.0
 
+@export_group("Bases")
+## Only for cart bases: how many kilograms you can stick on. People don't count.
+@export var holds := 0.0
+## How many times as long the base and what is on it lasts. A stronger base wouldn't do that: it
+## would give way less, and pass a harder hit on to everything else.
+@export var toughness := 1.0
+
 @export_group("Wheels")
 @export var grip := 1.0
 @export var wobble := 0.0
@@ -65,6 +72,11 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 
 func is_steering() -> bool:
 	return steering > 0.0
+
+
+## The cart's floor, which everything else hangs from.
+func is_base() -> bool:
+	return holds > 0.0
 
 
 func name_shown() -> String:

@@ -36,7 +36,7 @@ func _ready() -> void:
 	_controls.view_switched.connect(camera.switch_view)
 	camera.showing.connect(_hud.name_cart)
 	_connect_online()
-	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, UnlockTest, FootTest]:
+	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, UnlockTest, BaseTest, FootTest]:
 		_test = kind.from_command_line(self) if not _test else _test
 	if _test:
 		add_child(_test)

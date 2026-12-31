@@ -72,13 +72,14 @@ func take(type: String) -> void:
 		spares[type] -= 1
 
 
-## Throwing a part away gives back its scrap. Free parts give nothing, or they would never
-## run out.
-func scrap(type: String) -> void:
-	var def := PartLibrary.find(type)
-	if not def.cost.is_empty():
-		var is_special := type in specials
-		Materials.add(pile, Materials.share(_full_price(type), ScrapValue.PART) if is_special else ScrapValue.of_part(def))
+## What the shopkeeper gives for a part. Free parts are worth nothing to him, or they would
+## never run out. He doesn't give more than a clearance special costs now.
+func sale_value(type: String) -> Dictionary:
+	return Materials.share(_full_price(type), ScrapValue.PART)
+
+
+func sell(type: String) -> void:
+	Materials.add(pile, sale_value(type))
 
 
 ## Something reached your bin, or you won.

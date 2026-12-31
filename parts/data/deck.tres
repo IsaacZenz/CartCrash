@@ -14,3 +14,7 @@ look = ExtResource("2")
 basic_version = "scrap_deck"
 stays_straight = true
 uses_trim_color = true
+family = 10
+title = "wooden box"
+about = "Where everyone starts"
+holds = 140.0

@@ -9,7 +9,7 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  24 runs by itself, tests the workshop, the shop, unlocking, running around and odd carts, and plays 6
+  24 runs by itself, tests the workshop, the shop, unlocking, cart bases and selling, running around and odd carts, and plays 6
   runs between pairs of copies.
 
 ## Folders
@@ -71,6 +71,12 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
 | `MOST_CARGO`: containers on a fresh rival | `fight_flow/duel.gd` | 7 |
 
+**Add a cart base.** Copy `parts/data/aluminum_base.tres`. `holds` is how many kilograms it can
+carry, and `toughness` is how many times as long everything on it lasts. Leave `strength` and
+`size` as they are: a stronger base gives way less and passes a harder hit on to the rest of the
+cart, and another size would leave parts hanging in the air. `basic_version` is the base itself,
+because an upgraded base is never lost.
+
 **Change how much the driver can steer.** It is `steering` of the steering wheel times
 `turning` of the wheels in front. Both are in the part's data file. `pot_lid_wheel.tres` is the
 free start at 0.25, and `race_wheel.tres` is full control. To add a tier, copy one of those, and
@@ -95,6 +101,14 @@ gives the warnings. Those three are plain sums and know nothing about the screen
 `DriverSeat` keeps the rule that a cart has one steering wheel, on the driver's seat. Adding one
 replaces the old one, and putting it on another seat swaps the people. It also fixes carts saved
 before this rule. `Target` finds the seat you point at.
+
+`CartBase` does the same for the base, which is the first three rows of a plan. `WeightLimit`
+adds up what is on it, without the base and the people, and `Blueprint` refuses what would go over.
+A cart that already is over the limit keeps everything and can ride, but can't get heavier.
+
+Selling is the edit `["sell", id]`. `Sale` works out what goes along and what it is worth,
+`Seller` in the workshop notices that you hold a part up to the shopkeeper, and `SalePrompt` asks.
+Throwing a part away gives nothing. A replaced base or steering wheel is sold by itself.
 
 Unlocking goes through `Blueprint` too, as `["unlock", type]`, though it doesn't change the cart.
 That way undo gives the cash back, and a friend can unlock things, without any extra code.
@@ -132,6 +146,7 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `START`, `CLEARANCE`: first materials and the discount | `shop/shop.gd` | |
 | `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 60, 10, 150 |
 | `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
+| `PART`: the share of the price you get for selling | `shop/scrap_value.gd` | 0.5 |
 | `CASH`: what one wad is worth | `shop/scrap_value.gd` | 10 |
 
 ## How a hit works
@@ -177,6 +192,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--build=8` | Sticks this many random parts on before each run |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
+| `--base=junker_base` | Puts another base under your cart |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |

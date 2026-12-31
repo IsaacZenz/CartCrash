@@ -9,6 +9,7 @@ signal shown(is_shown: bool)
 
 const FAMILIES := {
 	PartDef.Family.WHEELS: "Wheels", PartDef.Family.STEERING: "Steering",
+	PartDef.Family.BASES: "Cart bases",
 	PartDef.Family.BUILDING: "Building", PartDef.Family.SEATS: "Seats",
 	PartDef.Family.BUMPERS: "Bumpers", PartDef.Family.WEAPONS: "Weapons",
 	PartDef.Family.ARMOR: "Armor", PartDef.Family.BALANCE: "Weight", PartDef.Family.JUNK: "Junk",
