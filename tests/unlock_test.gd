@@ -57,8 +57,13 @@ func _check_steps() -> void:
 	_expect(shop.is_unlocked("bicycle_wheel"), "and leaves the step before alone")
 	for i in 20:
 		shop.restock(RandomNumberGenerator.new())
-		_expect_quietly(shop.specials == ["bicycle_wheel"], "clearance has what you unlocked")
-		_expect_quietly(shop.specials.all(shop.is_unlocked), "clearance has nothing that is locked")
+		_expect_quietly(shop.specials.size() == 2, "there are two special buys")
+		_expect_quietly(shop.specials.all(func(type: String) -> bool:
+			return shop.is_unlocked(type) or shop.is_next(type)), "none is too far ahead: %s" % [shop.specials])
+	shop.specials = ["wheel"]
+	shop.pile = {"cash": 30, "metal": 4}
+	_expect(blueprint.apply(["unlock", "wheel"]) and shop.pile.cash == 0, "a special buy unlocks for half")
+	_expect(_add(blueprint, "wheel") and _add(blueprint, "wheel") and shop.pile.metal == 0, "and then costs half")
 
 
 func _check_rival_part() -> void:
@@ -102,6 +107,7 @@ func _check_prize() -> void:
 func _check_stand() -> void:
 	var shop: Shop = _game.duel.shop
 	shop.pile = {"cash": 75, "wood": 14, "metal": 10}
+	shop.specials = ["short_plank", "mattress"]
 	_game.open_build()
 	# With a screen, the parts get their pictures now. The hill would only slow that down.
 	get_viewport().disable_3d = true

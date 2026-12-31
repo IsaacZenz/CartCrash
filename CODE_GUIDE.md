@@ -21,7 +21,7 @@
 | `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
 | `building` | The rules of building: changing a plan, where parts go, what fits, balance, patching up | `blueprint.gd` |
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
-| `shop` | Cash, materials, prices, unlocking, clearance and whose turn it is | `shop.gd` |
+| `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
 | `saving` | Keeping your cart and materials between sessions | `cart_file.gd` |
@@ -58,6 +58,9 @@ by itself. Every part but the free ones has to be unlocked, and needs a `comes_a
 same family. Two parts can come after the same one, and then the cheaper one gets a row of its
 own. Every family starts with a free part, so nobody gets stuck without money. A new family also
 needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
+
+**Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
+`sale_box.gd`, and one part is `part_button.gd`.
 
 **Make crashes gentler or wilder.**
 
@@ -143,7 +146,7 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
 | `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
-| `START`, `CLEARANCE`: first materials and the discount | `shop/shop.gd` | |
+| `START`, `ON_SALE`, `SPECIALS`: what you start with, and the special buys | `shop/shop.gd` | |
 | `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 60, 10, 150 |
 | `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
 | `PART`: the share of the price you get for selling | `shop/scrap_value.gd` | 0.5 |

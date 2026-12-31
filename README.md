@@ -16,11 +16,13 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 
 - Every kind of part has its own tab and starts with a free one, such as the wooden wheel.
 - The rest are branches. Cash unlocks the next step, and you have to unlock the one before it
-  first. A green tab has something you can unlock now. Unlocking gives you one for free. After
+  first. Locked parts are grey, and only the next step shows its price. A green tab has something
+  you can unlock now. Unlocking gives you one for free. After
   that each costs materials.
 - A perfect part from a rival works even if you haven't unlocked that kind yet, but only that one.
 - Z also undoes unlocking, and gives the cash back.
-- Clearance has a few things you unlocked for half price, and changes after every run.
+- The two special buys at the top are half price and change after every run. That is half the
+  materials for something you unlocked, or half the cash for a next step.
 - To sell a part for half its price, pick it up from the cart, carry it to the shopkeeper and
   press E. Throwing it away with X gives nothing. Undo gives back everything.
 - The shopkeeper serves one person at a time.

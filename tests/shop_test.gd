@@ -1,6 +1,6 @@
 class_name ShopTest
 extends Node
-## Checks the sums behind the stand: prices, clearance, spares, undo and saving.
+## Checks the sums behind the stand: prices, special buys, spares, undo and saving.
 ## godot --headless --fixed-fps 60 -- --shop
 
 var _failed := 0
@@ -36,13 +36,13 @@ func _check_prices() -> void:
 	shop.take("spike")
 	_expect(shop.pile.metal == 15 and shop.price("spike") == {"metal": 5}, "the next one costs the same")
 	shop.specials = ["fridge"]
-	_expect(shop.price("fridge") == {"metal": 6, "electrical": 2}, "clearance is half price")
+	_expect(shop.price("fridge") == {"metal": 6, "electrical": 2}, "a special buy is half price")
 	shop.earn({}, "saw_blade")
 	_expect(shop.can_take("saw_blade") and shop.price("saw_blade").is_empty(), "a perfect part is free")
 	shop.take("saw_blade")
 	_expect(not shop.can_take("saw_blade"), "but only once")
 	shop.restock(RandomNumberGenerator.new())
-	_expect(shop.specials.size() == Shop.SPECIALS, "clearance is restocked")
+	_expect(shop.specials.size() == Shop.SPECIALS, "special buys are restocked")
 
 
 func _check_building() -> void:

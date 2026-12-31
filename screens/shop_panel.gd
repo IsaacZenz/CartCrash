@@ -23,7 +23,7 @@ var _pile := PileRow.new()
 var _pictures := PartPictures.new()
 var _spares := ShopShelf.new("Yours already, free to use")
 var _nothing := Words.make(20, "Nothing yet. What you unlock and what rivals lose without a scratch ends up here")
-var _specials := ShopShelf.new("Clearance until your next run")
+var _sale := SaleBox.new()
 ## One for each family.
 var _branches: Array[BranchShelf] = []
 var _tabs := ShopTabs.new()
@@ -36,23 +36,23 @@ func _init(shop: Shop) -> void:
 
 func _ready() -> void:
 	layer = 2
-	_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 50)
+	_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
 	_box.visible = false
 	_box.visibility_changed.connect(func() -> void: shown.emit(_box.visible))
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.13, 0.15, 0.18, 0.93)
-	back.set_corner_radius_all(10)
-	_box.add_theme_stylebox_override("panel", back)
+	_box.theme = ShopLook.theme()
+	_box.add_theme_stylebox_override("panel", ShopLook.box(ShopLook.WOOD, 12, ShopLook.DARK, 5))
 	add_child(_box)
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 8)
+	rows.add_theme_constant_override("separation", 7)
 	var edge := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		edge.add_theme_constant_override("margin_" + side, 16)
+	for side in ["left", "right"]:
+		edge.add_theme_constant_override("margin_" + side, 12)
 	_box.add_child(edge)
 	edge.add_child(rows)
-	rows.add_child(Words.make(26, "Scrap shop"))
+	rows.add_child(ShopAwning.new())
 	rows.add_child(_pile)
+	_sale.unlock_wanted.connect(func(type: String) -> void: unlock_wanted.emit(type))
+	_put_up(_sale, rows)
 	rows.add_child(_tabs)
 	_fill_scroll()
 	rows.add_child(_scroll)
@@ -75,10 +75,9 @@ func open() -> void:
 func refresh() -> void:
 	_pile.show_pile(_shop.pile)
 	_spares.fill(_shop.spares.keys().filter(func(type: String) -> bool: return _shop.spares[type] > 0), _pictures)
-	_specials.fill(_shop.specials, _pictures)
-	_nothing.visible = not _spares.visible and not _specials.visible
-	for shelf: ShopShelf in [_spares, _specials]:
-		shelf.show_prices(_shop)
+	_spares.show_prices(_shop)
+	_nothing.visible = not _spares.visible
+	_sale.show_sale(_shop, _pictures)
 	for branch in _branches:
 		branch.show_steps(_shop)
 		_tabs.mark(branch, branch.has_offer())
@@ -106,18 +105,17 @@ func _fill_scroll() -> void:
 		_branches.append(branch)
 		_put_up(branch, pages)
 		_tabs.add(FAMILIES[family], branch)
-	var deals := VBoxContainer.new()
-	deals.add_child(_nothing)
-	_put_up(_spares, deals)
-	_put_up(_specials, deals)
-	pages.add_child(deals)
-	_tabs.add("Yours and clearance", deals)
+	var yours := VBoxContainer.new()
+	yours.add_child(_nothing)
+	_put_up(_spares, yours)
+	pages.add_child(yours)
+	_tabs.add("Yours", yours)
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.add_child(pages)
 
 
-## Either kind of shelf.
+## For anything that shows parts.
 func _put_up(shelf: Control, on: Control) -> void:
 	shelf.picked.connect(_on_picked)
 	shelf.pointed_at.connect(func(words: String) -> void: _about.text = words)

@@ -124,7 +124,7 @@ func _check_stand() -> void:
 	_shop().edit_wanted.emit(["add", "fridge", Vector3(0, 0.71, 0.5), Vector3.ZERO, _plan()[0].id])
 	await _wait(4)
 	shop.pile = {"metal": 0, "electrical": 0}
-	# On clearance it would be worth less.
+	# As a special buy it would be worth less.
 	shop.specials = []
 	await _look(Vector3(2.4, 0, 0.5), Vector3(0, 0.71, 0.5))
 	await _click(MOUSE_BUTTON_RIGHT)
