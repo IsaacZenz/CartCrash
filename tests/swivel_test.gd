@@ -7,6 +7,8 @@ extends PretendPlayer
 const PLATFORM_AT := Vector3(0, 0.17, -0.9)
 const FRONT_DECK := 1
 const POLE := "lance"
+## High enough on the stool to swing over the low boards of a box.
+const ABOVE_BOARDS := 0.13
 
 var _camera: Camera3D
 
@@ -37,7 +39,7 @@ static func add_turret(from: Array[PlannedPart], platform := "wooden_swivel", we
 	var top := PLATFORM_AT.y + PartLibrary.find(platform).size.y / 2.0
 	blueprint.apply(["add", "stool", Vector3(0, top + stool.y / 2.0, -0.9), Vector3.ZERO, base.id])
 	var ahead := (stool.z + PartLibrary.find(weapon).size.z) / 2.0
-	blueprint.apply(["add", weapon, plan[-1].at + Vector3(0, 0, -ahead), Vector3.ZERO, plan[-1].id])
+	blueprint.apply(["add", weapon, plan[-1].at + Vector3(0, ABOVE_BOARDS, -ahead), Vector3.ZERO, plan[-1].id])
 	return plan
 
 
@@ -82,6 +84,8 @@ func _check_seating() -> void:
 	friend = PlanTree.find_type(plan, "passenger")
 	_expect(plan[plan[friend].parent].type == "stool", "and a friend who joins later sits there")
 	_expect(CartCheck.of(plan).overloaded.is_empty(), "the platform can carry it all")
+	var words := " ".join(CartCheck.of(plan).warnings)
+	_expect("your Little Guy" in words and "low board" not in words, "you see what is in the way: " + words)
 	CrewSeats.fit(plan, 1)
 	_expect(PlanTree.find_type(plan, POLE) >= 0 and PlanTree.is_sound(plan), "it stays when they leave")
 	var bare := Blueprint.new(_crew_plan(1))
@@ -159,8 +163,8 @@ func _check_knocks() -> void:
 			"in" if target.has_little_guy() else "out", _part(cart, POLE).health])
 		_expect((hits[0] > 0) == (platform != ""), "a swing hits, and a still pole doesn't")
 		_expect(cart.global_basis.y.y > 0.8 and target.global_basis.y.y > 0.5, "nobody is launched into the sky")
-		target.free()
-		cart.free()
+		_clear_road([target, cart])
+		await _wait(2)
 	_expect(worn.wooden_swivel > worn[""] + 0.1, "and wears down what it hits: %s" % worn)
 
 

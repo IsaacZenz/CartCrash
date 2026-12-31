@@ -22,6 +22,8 @@ signal chunk_lost(chunk: Debris)
 signal shattered(index: int)
 ## Someone pressed this trigger's key. It counts from 1.
 signal fired(number: int, part: CartPart)
+## Its own swivel platform swung into it.
+signal bumped(at: Vector3, strength: float)
 ## Something sharp on the other cart keeps cutting into this one here.
 signal sawed(at: Vector3)
 

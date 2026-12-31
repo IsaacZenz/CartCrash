@@ -1,6 +1,7 @@
 class_name CartSaws
 ## Wears down whatever part of this cart a saw on the other one leans against, for as long as they
-## touch. An ordinary hit is up to CartDamage. People are left alone: a saw only scares them.
+## touch. An ordinary hit is up to CartDamage. People aren't spared: a saw takes an arm, throws them
+## off their seat, and takes a limb off anyone lying against it, whichever cart they came from.
 
 ## Seconds between two showers of sparks.
 const SPARKS_EVERY := 0.1
@@ -22,6 +23,7 @@ func feel(state: PhysicsDirectBodyState3D) -> void:
 	# A saw may touch the same part in several places, which doesn't make it cut faster.
 	var bites := {}
 	for i in state.get_contact_count():
+		_cut_thrown(state, i)
 		var other := state.get_contact_collider_object(i) as Cart
 		if not other:
 			continue
@@ -34,6 +36,7 @@ func feel(state: PhysicsDirectBodyState3D) -> void:
 			_since_sparks = 0.0
 			_cart.sawed.emit(state.get_contact_collider_position(i))
 	for index: int in bites:
+		_cart.riders.check_arm(index, bites[index], state.linear_velocity)
 		if _cart.parts[index].cut(bites[index] * state.step):
 			# Changing shapes has to wait until the physics step is over.
 			_cart.breakage.break_off.call_deferred(index, state.linear_velocity, TOSS)
@@ -50,4 +53,13 @@ static func bite_of(cart: Cart, index: int) -> float:
 
 
 func _can_cut(index: int) -> bool:
-	return index >= 0 and _cart.parts[index].parent >= 0 and not _cart.parts[index].is_rider()
+	return index >= 0 and _cart.parts[index].parent >= 0
+
+
+## A person who was thrown off a cart touches a saw of ours.
+func _cut_thrown(state: PhysicsDirectBodyState3D, contact: int) -> void:
+	var body := state.get_contact_collider_object(contact) as RigidBody3D
+	if not body or body.get_parent() is not Ragdoll:
+		return
+	if bite_of(_cart, _cart.joins.part_of_shape(state.get_contact_local_shape(contact))) > 0.0:
+		body.get_parent().lose_limb_at.call_deferred(body)

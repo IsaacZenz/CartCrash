@@ -63,6 +63,13 @@ func _press_and_release(event: InputEvent, what: String, value: int) -> void:
 	await _wait(4)
 
 
+## Removes a cart, and whoever and whatever came off, so the next one starts on an empty road.
+func _clear_road(carts: Array) -> void:
+	for node in _game.get_children():
+		if node in carts or node is Debris or node is LimpBody:
+			node.queue_free()
+
+
 func _wait(frames: int) -> void:
 	for i in frames:
 		await get_tree().physics_frame

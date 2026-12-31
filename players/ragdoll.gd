@@ -108,6 +108,13 @@ func _physics_process(delta: float) -> void:
 			pop_limb(limb)
 
 
+## Takes off the limb that this piece belongs to, if it still has one and it isn't the Little Guy.
+func lose_limb_at(piece: RigidBody3D) -> void:
+	for limb: String in _joints.keys():
+		if decides and not is_little and piece in [pieces[limb], pieces[Limbs.ENDS[limb]]]:
+			pop_limb(limb)
+
+
 func pop_limb(limb: String) -> void:
 	var joint: Joint3D = _joints[limb]
 	_joints.erase(limb)

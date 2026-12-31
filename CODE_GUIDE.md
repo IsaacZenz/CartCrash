@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop and swivel platforms, running around, odd carts, junk and every single part, and plays 6
+  saws, spikes, the scoop, swivel platforms, what hurts your own side, running around, odd carts, junk and every single part, and plays 6
   runs between pairs of copies.
 
 ## Folders
@@ -83,8 +83,11 @@ through a crash whole. Only one part a run pays, see `survivor()` in `crash_run.
 gets a number key and a row in the list by itself. `CartTriggers.pull()` starts whatever it does,
 the way it lights a booster.
 
+**Whatever does damage does it to everyone.** That is a rule of the game: new weapons hurt parts and
+people, and your own side as well as the rivals. `-- --harm` checks it.
+
 **Add a saw, or something else that keeps cutting.** Give a part `cuts`, which is how fast it wears down
-what it leans against. `cart/cart_saws.gd` does the rest, and leaves people alone. `sharpness` is still
+what it leans against. `cart/cart_saws.gd` does the rest, to parts and to people. `sharpness` is still
 what counts in a hit. In the model, put what spins in a `Spinner`.
 
 **Add something for wheels.** `turns_with_wheel` makes a part go around with the wheel it is stuck to
@@ -267,6 +270,9 @@ and breaking off need no extra code. The next run starts from where it started. 
 out a hit, because physics doesn't know how fast something swings. A friend's computer is only told
 where the platform itself is, and `follow()` places the rest.
 
+`CartSweep` stops a swing that meets the cart it is on, and that counts as a hit too. While building,
+`SwivelReach` says what is in the way.
+
 Only a friend can turn one. Playing alone, it stands still.
 
 ## How online play works
@@ -317,7 +323,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
 the hill, such as one with 24 wheels. `-- --menu` goes
-through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a cart. `-- --junk` crashes with a gnome and a caged chicken. `-- --parts` tries
+through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a caged chicken. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 

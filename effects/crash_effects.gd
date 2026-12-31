@@ -32,6 +32,7 @@ func follow(run: CrashRun) -> void:
 	run.coop.pecked.connect(_ruffle)
 	for cart: Cart in [run.player, run.rival]:
 		cart.crashed.connect(_on_hit)
+		cart.bumped.connect(_on_hit)
 		cart.part_broke.connect(_on_part_broke)
 		cart.shattered.connect(_on_shattered.bind(cart))
 		cart.rider_lost.connect(_on_rider_lost)

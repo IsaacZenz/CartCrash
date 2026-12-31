@@ -70,6 +70,10 @@ static func warnings(plan: Array[PlannedPart]) -> Array[String]:
 		var on_it := PlanTree.hanging_from(plan, i).map(func(j: int) -> PartDef: return plan[j].def())
 		if not on_it.any(func(def: PartDef) -> bool: return def.is_seat):
 			found.append("The swivel platform needs a seat on it before a friend can turn it")
+			continue
+		var hit := SwivelReach.in_the_way(plan, i)
+		if hit:
+			found.append("Swung all the way around, the platform hits " + ", ".join(hit.slice(0, 3)))
 	for who: String in ["driver", "little_guy"]:
 		if under(plan, PlanTree.find_type(plan, who)) >= 0:
 			found.append("Only a second player can turn a platform, not %s" % (

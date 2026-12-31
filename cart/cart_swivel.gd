@@ -16,6 +16,7 @@ var _platform: CartPart
 var _friend: CartPart
 ## Everything that turns, the platform included.
 var _parts: Array[CartPart] = []
+var _sweep: CartSweep
 var _angle := 0.0
 var _rate := 0.0
 
@@ -32,6 +33,7 @@ func _init(cart: Cart) -> void:
 	if _platform:
 		for i in cart.joins.hanging_from(cart.parts.find(_platform)):
 			_parts.append(cart.parts[i])
+		_sweep = CartSweep.new(cart, _parts, _platform, _friend)
 
 
 ## Whether there is someone who can turn it.
@@ -44,10 +46,16 @@ func turn(delta: float) -> void:
 		_rate = 0.0
 		return
 	_rate = move_toward(_rate, -_cart.lean * SPEED, delta * PICK_UP)
-	if _rate:
-		_angle = wrapf(_angle + _rate * delta, -PI, PI)
-		_swing(_platform.rest() * Transform3D(Basis(Vector3.UP, _angle)))
-		CartBalance.update(_cart)
+	if not _rate:
+		return
+	var next := wrapf(_angle + _rate * delta, -PI, PI)
+	var hit := _sweep.find(_place_at(next) * _place_at(_angle).affine_inverse())
+	if hit:
+		_hit_ourselves(hit[0], hit[1])
+		return
+	_angle = next
+	_swing(_place_at(_angle))
+	CartBalance.update(_cart)
 
 
 ## On a friend's computer: only the platform itself is told where to be, and the rest goes along.
@@ -68,6 +76,21 @@ func speed_at(part: CartPart, spot: Vector3) -> Vector3:
 ## It hit something and swings back. That also keeps it from hitting again right away.
 func bounce() -> void:
 	_rate = clampf(-_rate * BOUNCE, -HARMLESS * 0.9, HARMLESS * 0.9)
+
+
+## Your own cart and people take a knock like anyone else's.
+func _hit_ourselves(part: CartPart, other: CartPart) -> void:
+	var at := _cart.to_global(part.at.lerp(other.at, 0.5))
+	var speed := speed_at(part, at)
+	if speed:
+		CartKnocks.bump(_cart, _cart.parts.find(part), _cart.parts.find(other), at, speed.length())
+		bounce()
+	else:
+		_rate = 0.0
+
+
+func _place_at(angle: float) -> Transform3D:
+	return _platform.rest() * Transform3D(Basis(Vector3.UP, angle))
 
 
 func _swing(platform_now: Transform3D) -> void:
