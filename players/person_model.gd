@@ -25,10 +25,25 @@ func _init(person: String, body_scale: float) -> void:
 
 
 func add_to_head(thing: Node3D) -> void:
+	_attach("head", thing)
+
+
+## Shows a clean bone where a limb was. Returns it, so it can be removed again.
+func add_stump(limb: String) -> Node3D:
+	var from: String = _plan[limb].to
+	var side := Vector3.RIGHT if limb.ends_with("r") else Vector3.LEFT
+	var bone := BoneEnd.make(BoneEnd.SIZE)
+	bone.position = (_plan[limb].pin - _joint(from)) / _scale
+	bone.basis = Basis(Quaternion(Vector3.UP, side if limb.begins_with("arm") else Vector3(0, -1, -0.3).normalized()))
+	return _attach(from, bone)
+
+
+func _attach(piece: String, thing: Node3D) -> Node3D:
 	var holder := BoneAttachment3D.new()
-	holder.bone_name = "head"
+	holder.bone_name = piece
 	holder.add_child(thing)
 	_bones.add_child(holder)
+	return holder
 
 
 func take_off(pieces: Array) -> void:
@@ -39,6 +54,15 @@ func take_off(pieces: Array) -> void:
 
 func put_back(piece: String) -> void:
 	_hidden.erase(piece)
+
+
+func put_all_back() -> void:
+	_hidden.clear()
+
+
+## True when no piece is showing.
+func is_empty() -> bool:
+	return _hidden.size() == _plan.size()
 
 
 func sit() -> void:

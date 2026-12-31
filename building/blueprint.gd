@@ -23,11 +23,15 @@ const SHAPES := {
 }
 
 var plan: Array[PlannedPart]
+## Every part has to be paid here. Null makes everything free.
+var _shop: Shop
 var _next_id := 1
-var _before: Array[Array] = []
+## What undo goes back to: each is {plan, shop}.
+var _before: Array[Dictionary] = []
 
 
-func _init(from: Array[PlannedPart]) -> void:
+func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
+	_shop = shop
 	plan = PlannedPart.copy(from)
 	for part in plan:
 		part.id = _new_id()
@@ -38,7 +42,7 @@ func _init(from: Array[PlannedPart]) -> void:
 func apply(edit: Array) -> bool:
 	if not _makes_sense(edit):
 		return false
-	var before := PlannedPart.copy(plan)
+	var before := {plan = PlannedPart.copy(plan), shop = _shop.pack() if _shop else {}}
 	var done := false
 	match edit[0]:
 		"add":
@@ -67,8 +71,10 @@ func _add(type: String, place: Transform3D, onto: int) -> bool:
 		return false
 	if not PartLibrary.has(type) or PartLibrary.find(type).family == PartDef.Family.NONE:
 		return false
-	if plan[onto].def().role == PartDef.Role.RIDER:
+	if plan[onto].def().role == PartDef.Role.RIDER or (_shop and not _shop.can_take(type)):
 		return false
+	if _shop:
+		_shop.take(type)
 	var part := PlannedPart.new()
 	part.type = type
 	part.put(place)
@@ -95,6 +101,9 @@ func _move(index: int, place: Transform3D, onto: int) -> bool:
 func _remove(index: int) -> bool:
 	if index < DECK_PIECES or carries_rider(plan, index):
 		return false
+	if _shop:
+		for i in PlanTree.hanging_from(plan, index):
+			_shop.scrap(plan[i].type)
 	PlanTree.take_out(plan, index)
 	return true
 
@@ -102,7 +111,10 @@ func _remove(index: int) -> bool:
 func _undo() -> bool:
 	if _before.is_empty():
 		return false
-	plan.assign(_before.pop_back())
+	var before: Dictionary = _before.pop_back()
+	plan.assign(before.plan)
+	if _shop:
+		_shop.unpack(before.shop)
 	return true
 
 

@@ -7,20 +7,23 @@ extends Node
 signal finished(plan: Array[PlannedPart])
 ## Someone changed the cart. Only on the host.
 signal changed(plan: Array[PlannedPart])
-signal cart_picked(index: int)
 
 ## Null while nobody is building.
 var workshop: Workshop
 
 var _online: Online
+var _shop: Shop
+var _counter := Counter.new()
 ## Only the host has one, because the host makes the changes.
 var _blueprint: Blueprint
 
 
-func _init(online: Online) -> void:
+func _init(online: Online, shop: Shop) -> void:
 	_online = online
+	_shop = shop
 	online.build_told.connect(_on_build_told)
 	online.edit_asked.connect(_on_edit_asked)
+	online.counter_asked.connect(_on_counter_asked)
 
 
 func is_open() -> bool:
@@ -29,12 +32,13 @@ func is_open() -> bool:
 
 func open(plan: Array[PlannedPart]) -> void:
 	close()
-	_blueprint = Blueprint.new(plan)
+	_counter = Counter.new()
+	_blueprint = Blueprint.new(plan, _shop)
 	_blueprint.changed.connect(_on_changed)
 	_open_workshop(true)
 	workshop.edit_wanted.connect(func(edit: Array) -> void: _blueprint.apply(edit))
 	workshop.done_pressed.connect(finish)
-	workshop.cart_picked.connect(func(index: int) -> void: cart_picked.emit(index))
+	workshop.counter_wanted.connect(func(wants_in: bool) -> void: _on_counter_asked(Counter.HOST, wants_in))
 	_on_changed()
 
 
@@ -63,24 +67,35 @@ func let_go() -> void:
 
 
 func _open_workshop(is_host: bool) -> void:
-	workshop = Workshop.new(is_host)
+	workshop = Workshop.new(is_host, _shop)
 	add_child(workshop)
 
 
 func _on_changed() -> void:
 	workshop.show_plan(_blueprint.plan)
-	_online.share_build(_blueprint.plan)
+	workshop.serve(_counter.customer, Counter.HOST)
+	_online.share_build(_blueprint.plan, _shop, _counter.customer)
 	changed.emit(_blueprint.plan)
 
 
 ## On a friend's computer: the host opened the workshop, or something changed in it.
-func _on_build_told(plan: Array[PlannedPart]) -> void:
+func _on_build_told(plan: Array[PlannedPart], shop: Dictionary, customer: int) -> void:
+	_shop.unpack(shop)
 	if not workshop:
 		_open_workshop(false)
 		workshop.edit_wanted.connect(_online.ask_edit)
-	workshop.show_plan(plan)
+		workshop.counter_wanted.connect(_online.ask_counter)
+	if not workshop.shows(plan):
+		workshop.show_plan(plan)
+	workshop.serve(customer, multiplayer.get_unique_id())
 
 
 func _on_edit_asked(edit: Array) -> void:
 	if _blueprint:
 		_blueprint.apply(edit)
+
+
+func _on_counter_asked(who: int, wants_in: bool) -> void:
+	if _blueprint and _counter.ask(who, wants_in):
+		workshop.serve(_counter.customer, Counter.HOST)
+		_online.share_build(_blueprint.plan, _shop, _counter.customer)

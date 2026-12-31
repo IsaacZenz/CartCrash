@@ -13,3 +13,4 @@ finish = "wood"
 look = ExtResource("2")
 family = 1
 about = "Thick and strong"
+cost = Dictionary[String, int]({"wood": 8})

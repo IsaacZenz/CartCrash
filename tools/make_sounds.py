@@ -60,3 +60,17 @@ def tune(name, notes, length):
 
 tune("win", [523, 659, 784, 1047], 0.12)
 tune("lose", [392, 330, 262, 196], 0.18)
+
+t = times(0.3)
+save("swish", lowpass(rng.normal(size=len(t)), 1800) * np.sin(np.pi * t / 0.3) ** 2, 0.5)
+
+t = times(0.35)
+save("bonk", np.sin(6.283 * np.cumsum(190 + 260 * np.exp(-t * 40)) / RATE) * np.exp(-t * 13)
+     + lowpass(rng.normal(size=len(t)), 2500) * np.exp(-t * 60) * 1.5, 0.9)
+
+t = times(0.12)
+save("grab", np.sin(6.283 * np.cumsum(420 + 2600 * t) / RATE) * np.exp(-t * 28), 0.6)
+
+t = times(0.8)
+clang = sum(np.sin(6.283 * hz * t) * np.exp(-t * fade) for hz, fade in [(180, 6), (437, 9), (713, 12), (1129, 18)])
+save("bank", clang + lowpass(rng.normal(size=len(t)), 3000) * np.exp(-t * 35) * 2, 0.7)

@@ -6,6 +6,7 @@ const MPH := 2.237
 ## Seconds that news stays up.
 const NEWS_TIME := 5.0
 
+var _root := Words.layer()
 var _top := Words.make(30)
 var _big := Words.make(64)
 var _detail := Words.make(28)
@@ -20,15 +21,14 @@ var _is_guest := false
 
 
 func _ready() -> void:
-	var root := Words.layer()
-	add_child(root)
-	Words.put(root, _top, 0.0, 22, 62)
-	Words.put(root, _big, 0.0, 84, 170)
-	Words.put(root, _detail, 0.0, 176, 216)
-	Words.put(root, _bottom, 1.0, -86, -20)
-	Words.put(root, _speed, 1.0, -70, -20)
-	Words.put(root, _news, 0.0, 226, 262)
-	Words.put(root, _rule, 1.0, -112, -88)
+	add_child(_root)
+	Words.put(_root, _top, 0.0, 22, 62)
+	Words.put(_root, _big, 0.0, 84, 170)
+	Words.put(_root, _detail, 0.0, 176, 216)
+	Words.put(_root, _bottom, 1.0, -86, -20)
+	Words.put(_root, _speed, 1.0, -70, -20)
+	Words.put(_root, _news, 0.0, 226, 262)
+	Words.put(_root, _rule, 1.0, -112, -88)
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
@@ -40,7 +40,7 @@ func follow(run: CrashRun, duel: Duel, is_guest: bool) -> void:
 	run.finished.connect(_on_finished)
 	for cart: Cart in [run.player, run.rival]:
 		cart.rider_lost.connect(_on_rider_lost)
-		cart.arm_lost.connect(func(_at: Vector3) -> void: _top.text = "There goes an arm!")
+		cart.limb_lost.connect(_on_limb_lost)
 	_show_ready()
 
 
@@ -62,6 +62,7 @@ func show_rival_rule(keeps_damage: bool) -> void:
 
 
 func _process(_delta: float) -> void:
+	_root.visible = _run.phase != CrashRun.Phase.SCAVENGE
 	var is_riding := _run.phase == CrashRun.Phase.RIDE
 	if is_riding and _bottom.text:
 		_clear()
@@ -98,11 +99,15 @@ func _on_rider_lost(cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:
 		_detail.text = "Their Little Guy is down!"
 
 
+func _on_limb_lost(_at: Vector3, limb: String) -> void:
+	_top.text = "There goes %s!" % ("an arm" if limb.begins_with("arm") else "a leg")
+
+
 func _on_finished(crashed: bool) -> void:
 	var message := ResultText.describe(_run, crashed, _duel.run_number)
 	_big.text = message[0]
 	_detail.text = message[1]
 	_bottom.text = "The host picks what's next" if _is_guest else message[2]
 	var left := roundi(_run.player.condition() * 100.0)
-	_top.text = "Your cart: %d%% left     Scrap knocked loose: %d" % [left, _run.cargo.spilled]
+	_top.text = "Your cart: %d%% left     You took home: %s" % [left, Materials.words(_run.crowd.earned)]
 

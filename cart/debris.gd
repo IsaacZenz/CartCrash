@@ -52,6 +52,11 @@ func build(center: Vector3) -> void:
 	reset_physics_interpolation()
 
 
+## Makes it glow, because it came off without a scratch.
+func make_perfect() -> void:
+	add_child(PerfectGlow.new())
+
+
 ## New debris ignores carts for a moment, so it doesn't jam between them.
 func _physics_process(delta: float) -> void:
 	_age += delta

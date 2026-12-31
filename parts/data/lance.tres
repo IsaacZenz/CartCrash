@@ -14,3 +14,4 @@ look = ExtResource("2")
 family = 5
 about = "Reaches them before they reach you"
 points_out = true
+cost = Dictionary[String, int]({"wood": 14, "metal": 4})

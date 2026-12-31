@@ -1,0 +1,55 @@
+class_name FootHappenings
+extends RefCounted
+## Writes down what people on foot do on the host. FootReplay repeats it. This is the second
+## half of Happenings, about the scramble for scrap.
+
+var _run: CrashRun
+var _movers: Movers
+## Happenings._note: takes a name and the details.
+var _note: Callable
+var _last_second := -1
+
+
+func _init(run: CrashRun, movers: Movers, note: Callable) -> void:
+	_run = run
+	_movers = movers
+	_note = note
+	var crowd := run.crowd
+	crowd.assembled.connect(_on_assembled)
+	crowd.knocked.connect(_on_knocked)
+	crowd.got_up.connect(func(who: int, at: Vector3, yaw: float) -> void: _note.call("rise", [who, at, yaw]))
+	crowd.swung.connect(func(who: int, has_club: bool) -> void: _note.call("swing", [who, has_club]))
+	crowd.bonked.connect(func(at: Vector3, strength: float) -> void: _note.call("bonk", [at, strength]))
+	crowd.grabbed.connect(func(at: Vector3) -> void: _note.call("grab", [at]))
+	crowd.held.connect(func(who: int, how: WalkPose.Hold) -> void: _note.call("hold", [who, how]))
+	crowd.hinted.connect(func(who: int, words: String) -> void: _note.call("hint", [who, words]))
+	crowd.banked.connect(_on_banked)
+	run.scavenge.loot.perfect_found.connect(func(chunk: Debris) -> void:
+		_note.call("perfect", [_movers.number_of(chunk)]))
+
+
+## `first` is the number of the body's first piece.
+func watch_limbs(ragdoll: Ragdoll, first: int) -> void:
+	ragdoll.limb_popped.connect(func(_at: Vector3, limb: String) -> void: _note.call("popped", [first, limb]))
+
+
+## Once a second, because the clock runs faster while everyone naps.
+func note_clock() -> void:
+	var second := ceili(_run.crowd.time_left)
+	if second != _last_second and _run.phase == CrashRun.Phase.SCAVENGE:
+		_last_second = second
+		_note.call("clock", [_run.crowd.time_left])
+
+
+func _on_assembled(rows: Array) -> void:
+	_note.call("assemble", [rows])
+	_movers.add(_run.crowd.walkers)
+
+
+func _on_knocked(who: int, ragdoll: Ragdoll) -> void:
+	_note.call("knock", [who])
+	watch_limbs(ragdoll, _movers.add(ragdoll.pieces.values()))
+
+
+func _on_banked(team: String, bodies: Array, amount: Dictionary, perfect: String) -> void:
+	_note.call("bank", [team, bodies.map(_movers.number_of), amount, perfect])

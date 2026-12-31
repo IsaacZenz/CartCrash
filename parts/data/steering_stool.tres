@@ -14,3 +14,4 @@ look = ExtResource("2")
 basic_version = "bucket"
 steering = 1.0
 is_seat = true
+cost = Dictionary[String, int]({"wood": 4, "electrical": 2})

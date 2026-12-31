@@ -14,3 +14,4 @@ look = ExtResource("2")
 family = 1
 about = "Long, with a point"
 points_out = true
+cost = Dictionary[String, int]({"metal": 9})

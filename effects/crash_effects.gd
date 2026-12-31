@@ -4,6 +4,7 @@ extends Node
 
 const DUST := Color("b8a383")
 const BONE_WHITE := Color("fbf7ea")
+const BONK := Color("ffd75e")
 
 var _run: CrashRun
 var _sounds := Sounds.new()
@@ -19,13 +20,17 @@ func follow(run: CrashRun) -> void:
 	_run = run
 	_slow_motion.stop()
 	run.crash_started.connect(_on_crash_started)
-	run.finished.connect(_on_finished)
+	run.decided.connect(_on_decided)
+	run.crowd.swung.connect(func(_who: int, _club: bool) -> void: _sounds.play("swish", -8.0))
+	run.crowd.bonked.connect(_on_bonked)
+	run.crowd.grabbed.connect(func(_at: Vector3) -> void: _sounds.play("grab", -10.0))
+	run.crowd.banked.connect(_on_banked)
 	run.cargo.burst.connect(_on_cargo_burst)
 	for cart: Cart in [run.player, run.rival]:
 		cart.crashed.connect(_on_hit)
 		cart.part_broke.connect(_on_part_broke)
 		cart.rider_lost.connect(_on_rider_lost)
-		cart.arm_lost.connect(_on_arm_lost)
+		cart.limb_lost.connect(_on_limb_lost)
 
 
 func _process(_delta: float) -> void:
@@ -58,10 +63,19 @@ func _on_rider_lost(_cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void
 		_sounds.play("yelp", -4.0)
 
 
-func _on_arm_lost(at: Vector3) -> void:
+func _on_limb_lost(at: Vector3, _limb: String) -> void:
 	_sounds.play("pop")
 	_run.add_child(Burst.new(at, BONE_WHITE, 10, 4.0, 0.09))
 
 
-func _on_finished(_crashed: bool) -> void:
+func _on_decided(_crashed: bool) -> void:
 	_sounds.play("win" if _run.is_won() else "lose", -6.0)
+
+
+func _on_bonked(at: Vector3, strength: float) -> void:
+	_sounds.play("bonk", linear_to_db(clampf(strength, 0.3, 1.0)))
+	_run.add_child(Burst.new(at + Vector3.UP * 0.4, BONK, 8, 3.5, 0.05))
+
+
+func _on_banked(team: String, _bodies: Array, _amount: Dictionary, _perfect: String) -> void:
+	_sounds.play("bank", -4.0 if team == "blue" else -16.0)

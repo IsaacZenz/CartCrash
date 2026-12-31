@@ -24,7 +24,7 @@ var _eyes := EYES
 
 func _init() -> void:
 	collision_layer = 0
-	collision_mask = Layers.GROUND | Layers.CARTS
+	collision_mask = Layers.GROUND | Layers.CARTS | Layers.WALKERS
 	var shape := CollisionShape3D.new()
 	shape.shape = CapsuleShape3D.new()
 	shape.shape.radius = 0.25

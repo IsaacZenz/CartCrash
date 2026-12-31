@@ -1,31 +1,15 @@
 class_name WorkshopTest
-extends Node
+extends PretendPlayer
 ## Builds with a pretend mouse and keyboard, and checks what came of it.
 ## godot --headless --fixed-fps 60 -- --workshop
-## With a screen, --shots=/some/folder also saves pictures.
-
-var _game: Node
-var _shots := ""
-var _failed := 0
-
 
 static func from_command_line(game: Node) -> WorkshopTest:
 	return WorkshopTest.new(game) if "--workshop" in OS.get_cmdline_user_args() else null
 
 
-func _init(game: Node) -> void:
-	_game = game
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--shots="):
-			_shots = arg.get_slice("=", 1)
-
-
-func follow(_run: CrashRun) -> void:
-	pass
-
-
 func _ready() -> void:
 	await _wait(5)
+	RichShop.fill(_game.duel.shop)
 	_game.open_build()
 	# With a screen, this is also when the parts list gets its pictures.
 	await _wait(80 if _shots else 10)
@@ -37,16 +21,37 @@ func _ready() -> void:
 	await _check_moving()
 	await _check_warnings()
 	await _check_done()
-	print("WORKSHOP " + ("%d checks failed" % _failed if _failed else "all good"))
-	get_tree().quit(mini(_failed, 1))
+	_finish("WORKSHOP")
 
 
 func _check_parts_list() -> void:
+	if _shots:
+		await _look(Vector3(2.7, 0, 2.2), Workshop.STAND + Vector3(0, 0.3, 0))
+		await _shoot("stand")
 	await _key(KEY_E)
 	await _shoot("parts")
-	_expect(not _shop()._builder.has_control, "E opens the parts list")
+	_expect(_shop()._panel.is_open() and not _shop()._builder.has_control, "E opens the shop at the stand")
+	# Once in the middle of the list, and once beside the box.
+	for at: Vector2 in [get_viewport().get_visible_rect().get_center(), Vector2(5, 5)]:
+		await _scroll_past_the_end(at)
+		_expect(_shop()._panel.is_open() and not _shop()._builder.has_control, "scrolling at %s keeps the pointer" % at)
 	await _key(KEY_ESCAPE)
-	_expect(_shop()._builder.has_control, "Esc closes the parts list")
+	_expect(_shop()._builder.has_control, "Esc leaves the stand")
+	await _look(Vector3(-4, 0, -3), Vector3.ZERO)
+	await _key(KEY_E)
+	_expect(not _shop()._panel.is_open(), "the shop is only at the stand")
+
+
+func _scroll_past_the_end(at: Vector2) -> void:
+	for button: MouseButton in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_UP]:
+		for i in 60:
+			var event := InputEventMouseButton.new()
+			event.position = at
+			event.global_position = at
+			event.button_index = button
+			event.pressed = true
+			get_viewport().push_input(event)
+	await _wait(2)
 
 
 func _check_keys() -> void:
@@ -55,6 +60,8 @@ func _check_keys() -> void:
 	_expect(_game.run.phase == CrashRun.Phase.READY and _game.build.is_open(), "ride keys do nothing here")
 	await _key(KEY_ESCAPE)
 	_expect(not _shop()._builder.has_control, "Esc frees the mouse")
+	await _wheel(1)
+	_expect(not _shop()._builder.has_control, "scrolling doesn't take it back")
 	await _click(MOUSE_BUTTON_LEFT)
 	_expect(_shop()._builder.has_control, "a click takes it back")
 
@@ -70,6 +77,13 @@ func _check_placing() -> void:
 	_expect(is_equal_approx(_plan()[-1].at.x, 1.01 - Placement.SINK), "it touches the side")
 	await _key(KEY_Z)
 	_expect(_plan().size() == before, "Z takes it off again")
+	_shop()._on_part_picked("tractor_tire")
+	await _key(KEY_Q)
+	await _look(Vector3(3.2, 0, 0.6), Vector3(0.8, 0.0, 0.13))
+	await _click(MOUSE_BUTTON_LEFT)
+	_expect(not _hands().snapping and _plan().size() == before + 1, "left click works without snapping too")
+	await _key(KEY_Z)
+	await _key(KEY_Q)
 	_shop()._on_part_picked("spike")
 	await _look(Vector3(0.6, 0, -4.2), Vector3(0.3, 0.26, -1.66))
 	await _click(MOUSE_BUTTON_LEFT)
@@ -144,11 +158,6 @@ func _plan() -> Array[PlannedPart]:
 	return _shop().plan
 
 
-func _expect(is_true: bool, what: String) -> void:
-	print(("ok      " if is_true else "FAILED  ") + what)
-	_failed += int(not is_true)
-
-
 ## Stands somewhere and looks at a spot on the cart, measured from the middle of the deck.
 func _look(from: Vector3, at: Vector3) -> void:
 	_shop()._builder.position = from
@@ -158,42 +167,3 @@ func _look(from: Vector3, at: Vector3) -> void:
 	var camera := _shop()._builder.camera
 	camera.look_at(_shop().cart.to_global(at))
 	await _wait(3)
-
-
-func _click(button: MouseButton) -> void:
-	await _press_and_release(InputEventMouseButton.new(), "button_index", button)
-
-
-func _key(key: Key) -> void:
-	await _press_and_release(InputEventKey.new(), "physical_keycode", key)
-
-
-func _wheel(steps: int) -> void:
-	for i in steps:
-		await _click(MOUSE_BUTTON_WHEEL_UP)
-
-
-func _press_and_release(event: InputEvent, what: String, value: int) -> void:
-	event.set(what, value)
-	for is_down: bool in [true, false]:
-		event = event.duplicate()
-		event.pressed = is_down
-		get_viewport().push_input(event)
-	await _wait(4)
-
-
-func _wait(frames: int) -> void:
-	for i in frames:
-		await get_tree().physics_frame
-		await get_tree().process_frame
-
-
-func _shoot(title: String) -> void:
-	if not _shots:
-		return
-	# Drawing is off in between, which is much faster without a graphics card. It needs --fixed-fps.
-	RenderingServer.render_loop_enabled = true
-	for i in 4:
-		await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png(_shots.path_join(title + ".png"))
-	RenderingServer.render_loop_enabled = false

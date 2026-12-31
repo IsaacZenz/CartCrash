@@ -9,6 +9,7 @@ const WAIT_AFTER := 1.5
 ## Both sides build something in the workshop before each run.
 const BUILD_TIME := 2.0
 const PARTS_EACH := 3
+const SCAVENGE_TIME := 12.0
 
 var _game: Node
 var _runs: int
@@ -51,6 +52,7 @@ func _init(game: Node) -> void:
 
 
 func _ready() -> void:
+	RichShop.fill(_game.duel.shop)
 	if _join_address:
 		_game.online.join.call_deferred(_join_address)
 		_game.online.went_home.connect(func(reason: String) -> void:
@@ -67,14 +69,18 @@ func follow(run: CrashRun) -> void:
 	_run = run
 	_last_place = Vector3.ZERO
 	run.finished.connect(_on_finished)
+	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	if not _join_address:
 		run.player_pilot = AimingPilot.new(run.rival, 0.0)
+		run.scavenge_time = SCAVENGE_TIME
+		run.scavenge.bots = ["driver"]
 
 
 func _physics_process(delta: float) -> void:
 	_build_something(delta)
 	if _join_address:
 		_watch_ride()
+		_run_around()
 	elif _game.duel.crew > 1:
 		_play()
 
@@ -108,6 +114,16 @@ func _play() -> void:
 			get_tree().quit()
 		else:
 			_game.next_run()
+
+
+## The friend runs in circles, grabbing and swinging at whatever is there.
+func _run_around() -> void:
+	var feet: FootInput = _game._feet.input
+	feet.yaw = _run.clock * 0.5
+	feet.move = Vector3.FORWARD.rotated(Vector3.UP, feet.yaw)
+	if Engine.get_physics_frames() % 90 == 0:
+		feet.uses += 1
+		feet.grabs += 1
 
 
 func _watch_ride() -> void:

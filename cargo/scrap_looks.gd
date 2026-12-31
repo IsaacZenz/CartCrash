@@ -1,5 +1,5 @@
 class_name ScrapLooks
-## Models for small loose scrap. Each returns {model, size}.
+## Models for small loose scrap. Each returns {model, size, title, material}.
 
 const WOOD := Color("b58a58")
 const STEEL := Color("a9adb0")
@@ -18,14 +18,15 @@ static func pick(number: int) -> Dictionary:
 
 static func _plank(rng: RandomNumberGenerator) -> Dictionary:
 	var size := Vector3(rng.randf_range(0.3, 0.55), 0.03, 0.1)
-	return {model = Meshes.box(size, WOOD.darkened(rng.randf() * 0.3), Vector3.ZERO, "wood", 0.006), size = size}
+	var plank := Meshes.box(size, WOOD.darkened(rng.randf() * 0.3), Vector3.ZERO, "wood", 0.006)
+	return {model = plank, size = size, title = "plank", material = "wood"}
 
 
 static func _pipe(rng: RandomNumberGenerator) -> Dictionary:
 	var length := rng.randf_range(0.25, 0.5)
 	var pipe := Meshes.cylinder(0.025, length, STEEL, Vector3.ZERO, -1.0, "metal")
 	pipe.add_child(Meshes.cylinder(0.035, 0.05, STEEL.darkened(0.3), Vector3.UP * length * 0.45, -1.0, "metal"))
-	return {model = pipe, size = Vector3(0.06, length, 0.06)}
+	return {model = pipe, size = Vector3(0.06, length, 0.06), title = "pipe", material = "metal"}
 
 
 static func _gear(_rng: RandomNumberGenerator) -> Dictionary:
@@ -34,7 +35,7 @@ static func _gear(_rng: RandomNumberGenerator) -> Dictionary:
 		var teeth := Meshes.box(Vector3(0.23, 0.034, 0.035), STEEL.darkened(0.15), Vector3.ZERO, "metal", 0.004)
 		teeth.rotation.y = PI * i / 4.0
 		gear.add_child(teeth)
-	return {model = gear, size = Vector3(0.21, 0.04, 0.21)}
+	return {model = gear, size = Vector3(0.21, 0.04, 0.21), title = "gear", material = "metal"}
 
 
 static func _battery(_rng: RandomNumberGenerator) -> Dictionary:
@@ -42,14 +43,14 @@ static func _battery(_rng: RandomNumberGenerator) -> Dictionary:
 	var box := Meshes.box(size, BLACK, Vector3.ZERO, "plain")
 	for x in [-0.06, 0.06]:
 		box.add_child(Meshes.cylinder(0.013, 0.03, COPPER, Vector3(x, 0.085, 0), -1.0, "gold"))
-	return {model = box, size = size}
+	return {model = box, size = size, title = "battery", material = "electrical"}
 
 
 static func _coil(_rng: RandomNumberGenerator) -> Dictionary:
 	var coil := Node3D.new()
 	for y in [-0.02, 0.0, 0.02]:
 		coil.add_child(Meshes.ring(0.11, 0.022, COPPER, Vector3(0, y, 0), "gold"))
-	return {model = coil, size = Vector3(0.2, 0.06, 0.2)}
+	return {model = coil, size = Vector3(0.2, 0.06, 0.2), title = "coil of wire", material = "electrical"}
 
 
 static func _bone(_rng: RandomNumberGenerator) -> Dictionary:
@@ -57,4 +58,4 @@ static func _bone(_rng: RandomNumberGenerator) -> Dictionary:
 	for x in [-0.02, 0.02]:
 		for y in [-0.12, 0.12]:
 			bone.add_child(Meshes.ball(0.028, BONE, Vector3(x, y, 0)))
-	return {model = bone, size = Vector3(0.07, 0.29, 0.05)}
+	return {model = bone, size = Vector3(0.07, 0.29, 0.05), title = "bone", material = "bone"}

@@ -20,5 +20,5 @@ func throw(from: Transform3D, velocity: Vector3) -> void:
 	add_piece(hand, from, velocity)
 	add_joint(hand, from)
 	add_model([arm, hand])
-	add_arm_bone(arm)
+	add_limb_bone(arm)
 	pieces[arm].angular_velocity = random_spin(SPIN)

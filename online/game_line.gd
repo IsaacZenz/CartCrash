@@ -1,7 +1,8 @@
 class_name GameLine
 extends Node
 ## Everything the computers say to each other during a game. The host sends runs,
-## happenings and poses. A friend only sends which way they lean.
+## happenings and poses. A friend sends what they do and what they
+## want to build.
 
 ## A new run is being set up. See RunCodec.
 signal run_told(run: Dictionary)
@@ -10,13 +11,17 @@ signal happenings_told(list: Array)
 ## Where everything is at one moment. See PosePacket.
 signal poses_told(packet: PackedByteArray)
 
-## The cart being built, as rows. See PlannedPart.
-signal build_told(rows: Array)
+## The cart being built, as rows, what the team owns, and who is at the stand. See
+## PlannedPart, Shop and Counter.
+signal build_told(rows: Array, shop: Dictionary, customer: int)
+signal counter_asked(friend: int, wants_in: bool)
 ## A friend wants to change the cart. See Blueprint.
 signal edit_asked(friend: int, edit: Array)
 
 ## The friend's last lean, from -1 to 1. Only the host uses it.
 var friend_lean := 0.0
+## What the friend wants to do on foot. Only the host uses it.
+var friend_feet := FootInput.new()
 
 
 func tell_run(to: Array[int], run: Dictionary) -> void:
@@ -38,18 +43,31 @@ func tell_lean(lean: float) -> void:
 	_hear_lean.rpc_id(1, lean)
 
 
-func tell_build(to: Array[int], rows: Array) -> void:
+func tell_feet(feet: FootInput) -> void:
+	_hear_feet.rpc_id(1, feet.pack())
+
+
+func tell_build(to: Array[int], rows: Array, shop: Dictionary, customer: int) -> void:
 	for id in to:
-		_hear_build.rpc_id(id, rows)
+		_hear_build.rpc_id(id, rows, shop, customer)
 
 
 func ask_edit(edit: Array) -> void:
 	_hear_edit.rpc_id(1, edit)
 
 
+func ask_counter(wants_in: bool) -> void:
+	_hear_counter.rpc_id(1, wants_in)
+
+
+@rpc("any_peer", "reliable")
+func _hear_counter(wants_in: bool) -> void:
+	counter_asked.emit(multiplayer.get_remote_sender_id(), wants_in)
+
+
 @rpc("authority", "reliable")
-func _hear_build(rows: Array) -> void:
-	build_told.emit(rows)
+func _hear_build(rows: Array, shop: Dictionary, customer: int) -> void:
+	build_told.emit(rows, shop, customer)
 
 
 @rpc("any_peer", "reliable")
@@ -78,3 +96,8 @@ func _hear_poses(packet: PackedByteArray) -> void:
 func _hear_lean(lean: float) -> void:
 	if is_finite(lean):
 		friend_lean = clampf(lean, -1.0, 1.0)
+
+
+@rpc("any_peer", "unreliable_ordered", "call_remote", 2)
+func _hear_feet(packed: Array) -> void:
+	friend_feet.unpack(packed)

@@ -13,3 +13,4 @@ finish = "metal"
 look = ExtResource("2")
 family = 7
 about = "60 kg, to move your balance point"
+cost = Dictionary[String, int]({"metal": 14})

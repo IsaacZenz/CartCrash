@@ -14,3 +14,4 @@ look = ExtResource("2")
 family = 4
 about = "From a car that no longer needs it"
 points_out = true
+cost = Dictionary[String, int]({"metal": 16})

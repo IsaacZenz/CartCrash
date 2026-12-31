@@ -11,10 +11,14 @@ extends RigidBody3D
 signal crashed(at: Vector3, strength: float)
 signal part_broke(at: Vector3, color: Color)
 signal rider_lost(cart: Cart, is_little_guy: bool, ragdoll: Ragdoll)
-signal arm_lost(at: Vector3)
+## `limb` is a name from Limbs.
+signal limb_lost(at: Vector3, limb: String)
 ## An arm came off someone still seated.
 signal arm_torn(arm: LooseArm)
 signal chunk_lost(chunk: Debris)
+
+## Slower than this (m/s) counts as standing still.
+const PARKED_SPEED := 0.4
 
 var parts: Array[CartPart] = []
 ## -1 is full left, 1 is full right.
@@ -22,10 +26,13 @@ var steer := 0.0
 var braking := false
 ## Which way the passenger leans. -1 is left, 1 is right.
 var lean := 0.0
-## Sides ("l", "r") the driver has lost while still seated.
+## Arms the driver has lost while still seated, by name. See Limbs.
 var arms_off: Array[String] = []
 ## Speed change from the hardest single hit, for tuning.
 var hardest_hit := 0.0
+
+## Standing still after a crash. Nothing wears it down any more.
+var is_parked := false
 
 var joins := CartJoins.new(self)
 var riders := CartRiders.new(self)
@@ -59,6 +66,12 @@ func launch(speed: float) -> void:
 	_damage.expect(linear_velocity)
 
 
+## Brakes until it stands still, and then holds it there.
+func park() -> void:
+	is_parked = true
+	braking = true
+
+
 func has_little_guy() -> bool:
 	return parts.any(func(p: CartPart) -> bool: return p.attached and p.is_little_guy())
 
@@ -82,9 +95,19 @@ func condition() -> float:
 func _physics_process(delta: float) -> void:
 	_wheels.roll(delta)
 	_lean.shift(delta)
-	riders.spill_if_flipped(delta)
+	if is_parked:
+		_come_to_rest()
+	else:
+		riders.spill_if_flipped(delta)
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	_damage.check(state)
+	if not is_parked:
+		_damage.check(state)
 	CartDig.scrape(self, state)
+
+
+func _come_to_rest() -> void:
+	if linear_velocity.length() < PARKED_SPEED and angular_velocity.length() < PARKED_SPEED:
+		freeze = true
+		set_physics_process(false)

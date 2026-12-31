@@ -9,21 +9,25 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  24 runs by itself, tests the workshop and odd carts, and plays 6 runs between pairs of copies.
+  24 runs by itself, tests the workshop, the shop, running around and odd carts, and plays 6
+  runs between pairs of copies.
 
 ## Folders
 
 | Folder | Its job | Start with |
 | --- | --- | --- |
-| `fight_flow` | The run: go, ride, crash, result, next run. Who steers | `crash_run.gd` |
+| `fight_flow` | The run: go, ride, crash, scavenge, result, next run. Who steers | `crash_run.gd` |
 | `cart` | One cart: rolling, damage, parts and people coming off | `cart.gd` |
 | `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
 | `building` | The rules of building: changing a plan, where parts go, what fits, balance, patching up | `blueprint.gd` |
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
-| `saving` | Keeping your cart between sessions | `cart_file.gd` |
-| `rivals` | Making up a rival cart | `rival_carts.gd` |
+| `shop` | Materials, prices, clearance and whose turn it is | `shop.gd` |
+| `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
+| `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
+| `saving` | Keeping your cart and materials between sessions | `cart_file.gd` |
+| `rivals` | Making up a rival cart, and how rivals think on foot | `rival_carts.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart | `cargo_load.gd` |
-| `players` | People: models, floppy bodies, arms coming off | `body_plan.gd` |
+| `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
 | `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
@@ -42,7 +46,8 @@
 2. Set its size, mass, strength, color and finish. Finishes are listed in `shared/finishes.gd`.
 3. Pick a model from `parts/looks`, or copy `block.gd` there and change `build()`.
 4. Set `family` and `about`. That puts it in the parts list, picture included.
-5. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
+5. Set `cost`, such as `{"wood": 4}`. Without one the part is free. Its scrap is worth half.
+6. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
    harder it wears what it hits, `steering` for steering parts.
 
 **Make crashes gentler or wilder.**
@@ -71,13 +76,36 @@ place in the list, because that changes. Use its `id`.
 
 Nothing changes a plan directly. The workshop asks for one small edit, such as "move part 12
 here", and `Blueprint` on the host checks it and does it. Then everyone is shown the new plan.
-That is why two people can build at once. The shop can later refuse an edit that costs too much.
+That is why two people can build at once. `Blueprint` also takes the payment from `Shop`, and
+refuses a part the team can't pay for.
 
 `Placement` works out where a held part goes, `FitRules` says why it can't, and `CartCheck`
 gives the warnings. Those three are plain sums and know nothing about the screen.
 
 A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
 holds up its share and rolls the way it faces.
+
+## How scavenging works
+
+`Scavenge` runs on the host and makes every decision. It has one `Scavenger` for each person on
+foot, with what they carry (`Carrying`), how they fight (`Brawler`) and, for rivals, a
+`ScavengerBrain`. Whoever decides for someone only fills in a `FootInput`, so a keyboard, a
+friend and a brain all work the same way.
+
+`Crowd` is the part that every computer has: the walkers, the bins and what happened to them. The
+host calls its functions, and a friend's computer calls the same ones through `FootReplay`.
+
+A walker has no animations. `WalkPose` works out where each piece of the body goes. When someone
+is knocked out, a `Ragdoll` takes over from the same pose, and hands back when they get up.
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `SCAVENGE_TIME`: seconds to grab scrap | `fight_flow/crash_run.gd` | 60 |
+| `OUT_TIME`: seconds a knockout lasts | `scavenging/scavenger.gd` | 5 |
+| `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
+| `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
+| `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
+| `START`, `CLEARANCE`, `AGAIN`: first materials and discounts | `shop/shop.gd` | |
 
 ## How a hit works
 
@@ -100,7 +128,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 | Happenings: a part broke, someone was thrown | In order, always arrives | `happenings.gd` writes, `replay.gd` repeats |
 | Poses: where everything is | 30 times a second, may get lost | `pose_packet.gd`, `pose_history.gd` |
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
-| The friend's lean | 30 times a second, may get lost | `game_line.gd` |
+| What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
+| The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
 - The friend sees everything about a tenth of a second late, which hides lost packets.
 - **When something new can happen in a run,** add it to `happenings.gd`, and a function with
@@ -117,6 +146,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | --- | --- |
 | `--rounds=20` | How many runs to play |
 | `--cart=Brick` | Box, Soapbox, Brick or Lancer |
+| `--scavenge=60` | Seconds of grabbing scrap after each crash, 6 if left out. A brain plays your side |
 | `--build=8` | Sticks this many random parts on before each run |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |

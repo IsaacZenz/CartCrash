@@ -5,9 +5,11 @@ extends Node3D
 
 signal started
 signal crash_started(at: Vector3)
+## Who won is known now. `crashed` is false when the carts missed each other.
+signal decided(crashed: bool)
 signal finished(crashed: bool)
 
-enum Phase { READY, RIDE, CRASH, RESULT }
+enum Phase { READY, RIDE, CRASH, SCAVENGE, RESULT }
 
 const START_Z := 84.0
 const START_SPEED := 6.0
@@ -17,6 +19,8 @@ const RIVAL_TRIM := Color("7d6f78")
 const DROP := 0.13
 const RIDE_LIMIT := 16.0
 const CRASH_TIME := 5.5
+## Seconds to grab scrap after the crash.
+const SCAVENGE_TIME := 60.0
 ## A softer touch than this (m/s) doesn't count as the crash.
 const REAL_CRASH := 2.0
 
@@ -27,12 +31,20 @@ var player: Cart
 var rival: Cart
 ## Scrap the rival is carrying.
 var cargo: CargoLoad
+## Everyone who runs around after the crash.
+var crowd: Crowd
+## Null on a friend's computer.
+var scavenge: Scavenge
+## 0 skips the scramble for scrap.
+var scavenge_time := SCAVENGE_TIME
 ## What this run was built from.
 var setup: RunSetup
 var player_pilot: Pilot
 ## Whoever sits beside the driver. Null when nobody does.
 var passenger_pilot: Pilot
 var rival_pilot: Pilot
+## The FootInput of each seat on your cart that a person plays.
+var feet := {}
 
 
 func _init(from: RunSetup) -> void:
@@ -44,6 +56,9 @@ func _init(from: RunSetup) -> void:
 	_place(player, setup.player_plan, 0.0, START_Z, 0.0)
 	_place(rival, setup.rival_plan, setup.rival_x, -START_Z, PI)
 	cargo = CargoLoad.new(rival, setup.cargo_size, setup.cargo_seed)
+	crowd = Crowd.new(self)
+	add_child(crowd)
+	_prepare_scavenge()
 
 
 func start_ride() -> void:
@@ -61,9 +76,9 @@ func is_won() -> bool:
 
 ## Who is still aboard and how many parts are left, in a few words.
 func outcome() -> String:
-	return "yours: %s %d parts, theirs: %s %d parts" % [
+	return "yours: %s %d parts, theirs: %s %d parts, got %s" % [
 		"in" if player.has_little_guy() else "out", player.attached_count(),
-		"in" if rival.has_little_guy() else "out", rival.attached_count()]
+		"in" if rival.has_little_guy() else "out", rival.attached_count(), Materials.words(crowd.earned)]
 
 
 func _place(cart: Cart, plan: Array[PlannedPart], x: float, z: float, facing: float) -> void:
@@ -74,6 +89,13 @@ func _place(cart: Cart, plan: Array[PlannedPart], x: float, z: float, facing: fl
 	add_child(cart)
 
 
+## Only the host decides who picks up what.
+func _prepare_scavenge() -> void:
+	scavenge = Scavenge.new(crowd, LootList.new(self))
+	scavenge.finished.connect(func() -> void: finish(true))
+	add_child(scavenge)
+
+
 func _enter(next: Phase) -> void:
 	phase = next
 	clock = 0.0
@@ -81,16 +103,27 @@ func _enter(next: Phase) -> void:
 
 func _physics_process(delta: float) -> void:
 	clock += delta
-	if phase == Phase.READY or phase == Phase.RESULT:
+	if phase not in [Phase.RIDE, Phase.CRASH]:
 		return
 	player_pilot.drive(player)
 	if passenger_pilot:
 		passenger_pilot.drive(player)
 	rival_pilot.drive(rival)
 	if phase == Phase.RIDE and clock > RIDE_LIMIT:
+		decided.emit(false)
 		finish(false)
 	elif phase == Phase.CRASH and clock > CRASH_TIME:
-		finish(true)
+		start_scavenge()
+
+
+## From here on nothing changes who won.
+func start_scavenge() -> void:
+	_enter(Phase.SCAVENGE)
+	player.park()
+	rival.park()
+	if scavenge:
+		scavenge.start(scavenge_time, feet)
+	decided.emit(true)
 
 
 func finish(crashed: bool) -> void:

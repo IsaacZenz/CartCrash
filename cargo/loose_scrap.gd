@@ -8,6 +8,9 @@ const LIFT := 4.0
 
 ## The number that decided what this piece is.
 var look_number: int
+## What to call it, such as "pipe".
+var title: String
+var worth: Dictionary
 
 var _age := 0.0
 
@@ -15,6 +18,8 @@ var _age := 0.0
 func _init(number: int) -> void:
 	look_number = number
 	var look := ScrapLooks.pick(number)
+	title = look.title
+	worth = {look.material: ScrapValue.PIECE}
 	add_child(look.model)
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()

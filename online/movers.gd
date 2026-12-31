@@ -22,6 +22,14 @@ func add(things: Array) -> int:
 	return first
 
 
+func number_of(thing: Node3D) -> int:
+	return _things.find(thing)
+
+
+func thing_number(number: int) -> Node3D:
+	return _things[number]
+
+
 func count() -> int:
 	return _things.size()
 

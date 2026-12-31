@@ -3,6 +3,8 @@ extends Node
 ## Turns key presses into what the player wants. Steering is in KeyboardPilot.
 
 signal go
+## Enter, for heading back early.
+signal enough
 signal start_over
 signal build
 signal rival_rule_switched
@@ -14,7 +16,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.is_echo():
 		return
 	match event.physical_keycode:
-		KEY_SPACE, KEY_ENTER:
+		KEY_SPACE:
+			go.emit()
+		KEY_ENTER, KEY_KP_ENTER:
+			enough.emit()
 			go.emit()
 		KEY_R:
 			start_over.emit()

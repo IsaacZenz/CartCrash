@@ -1,0 +1,35 @@
+class_name GrabWords
+## Says what your hands, or whatever you have left, can do right now.
+
+
+static func describe(person: Scavenger) -> String:
+	var missing := person.walker.missing
+	if person.is_out():
+		return "There isn't much left of you. You'll be fine next run"
+	if person.walker.is_down:
+		return "You're seeing birds..."
+	var lines: Array[String] = []
+	var wanted := person.carrying.target()
+	if wanted:
+		lines.append("Right click: " + _picking_up(wanted, missing))
+	elif person.carrying.loot:
+		lines.append("Take it to your bin     Right click: put it down")
+	lines.append("Left click: " + _using(person.carrying.top(), missing))
+	return "\n".join(lines)
+
+
+static func _picking_up(wanted: Loot, missing: Array[String]) -> String:
+	if wanted.kind == Loot.Kind.BIG:
+		if Limbs.arms(missing) == 0:
+			return "drag the %s with your teeth" % wanted.title
+		return "%s the %s" % ["drag" if Limbs.legs(missing) == 0 else "heave up", wanted.title]
+	var how := " with your teeth" if Limbs.arms(missing) == 0 else ""
+	return "pick up the %s%s" % [wanted.title, how]
+
+
+static func _using(held: Loot, missing: Array[String]) -> String:
+	if held and held.kind == Loot.Kind.LIMB:
+		return "throw the " + held.title
+	if held and held.kind == Loot.Kind.SMALL and Limbs.arms(missing) > 0:
+		return "swing the " + held.title
+	return "headbutt" if Limbs.arms(missing) == 0 else "punch"

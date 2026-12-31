@@ -1,6 +1,6 @@
 """Builds the game's people from MakeHuman's public-domain (CC0) data.
 
-Run it only to change someone or add a new one: python3 make_people.py <output folder>
+Run it only to change someone or add a new one: python3 make_people.py <output folder> [names]
 """
 import io,json,sys,numpy as np
 from PIL import Image
@@ -23,6 +23,10 @@ PEOPLE={
     hair='ponytail01',outfit='female_casualsuit01',shoes='shoes04',cloth=RED,jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
  'passenger_blue':dict(shape=macro('female','young','asian'),height=1.66,skin='young_asian_female',eyes='darkbrown',brow='eyebrow010',
     hair='bob01',outfit='female_casualsuit01',shoes='shoes04',cloth=BLUE,jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
+ 'passenger_red':dict(shape=macro('male','young','caucasian'),height=1.82,skin='middleage_caucasian_male',eyes='green',brow='eyebrow006',
+    hair='short03',outfit='male_casualsuit02',shoes='shoes01',cloth=RED,jeans=(0,.4,.77,1),logo=(.48,.08,.64,.25)),
+ 'shopkeeper':dict(shape=macro('male','old','caucasian'),height=1.74,skin='old_caucasian_male',eyes='brown',brow='eyebrow008',
+    hair='short04',outfit='male_worksuit01',shoes='shoes02',cloth=(255,255,255),whole=True),
  'little_blue':dict(shape=macro('male','old','caucasian'),height=1.70,skin='old_caucasian_male',eyes='blue',brow='eyebrow008',
     hair='short04',outfit='toigo_suit_with_dinner_jacket',shoes='shoes02',cloth=BLUE,whole=True),
  'little_red':dict(shape=macro('male','old','asian'),height=1.70,skin='old_asian_male',eyes='darkbrown',brow='eyebrow006',
@@ -108,4 +112,4 @@ def build(name,p,folder):
     print('  ',{a:b.round(3).tolist() for a,b in seat.items() if not a.endswith('_r')})
 
 if __name__=='__main__':
-    for name,p in PEOPLE.items(): build(name,p,sys.argv[1])
+    for name in sys.argv[2:] or PEOPLE: build(name,PEOPLE[name],sys.argv[1])

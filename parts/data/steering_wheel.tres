@@ -14,3 +14,4 @@ look = ExtResource("2")
 family = 7
 about = "Real steering, or nearly"
 steering = 1.0
+cost = Dictionary[String, int]({"metal": 12, "electrical": 12})

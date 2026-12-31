@@ -16,3 +16,4 @@ family = 2
 about = "Light, tall and easily bent"
 basic_version = "wood_wheel"
 grip = 0.95
+cost = Dictionary[String, int]({"metal": 6})

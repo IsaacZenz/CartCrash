@@ -1,6 +1,6 @@
 class_name FriendShow
 extends Node
-## On a friend's computer: shows the host's run, and sends back which way you lean.
+## On a friend's computer: shows the host's run, and sends back what you do.
 
 ## The host has set up a run and this is a copy of it.
 signal run_ready(run: ReplayRun)
@@ -8,6 +8,9 @@ signal disagreed(host_says: String, i_say: String)
 
 ## Times a second that the lean goes out.
 const RATE := 30.0
+
+## What you want to do on foot. Filled in by the keyboard.
+var feet: FootInput
 
 var _connection: Connection
 var _line: GameLine
@@ -74,3 +77,4 @@ func _physics_process(delta: float) -> void:
 	if _since > 1.0 / RATE and _connection.is_guest():
 		_since = 0.0
 		_line.tell_lean(KeyboardPilot.sideways())
+		_line.tell_feet(feet)

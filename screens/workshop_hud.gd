@@ -4,11 +4,13 @@ extends CanvasLayer
 
 const WARNING := Color("ff9a7a")
 const FINE := Color("9fe8a8")
-const EMPTY_KEYS := "Right click: pick up     X: throw away     Z: undo     E: parts     %s"
+const EMPTY_KEYS := "Right click: pick up     X: throw away     Z: undo     E: shop, at the stand     %s"
 const FULL_KEYS := (
 	"Left click: stick it on     Scroll: turn     Shift or Ctrl + scroll: tip     T: straighten\n"
-	+ "Q: snapping (%s)     Right click: %s     X: throw away     E: parts")
+	+ "Q: snapping (%s)     Right click: %s     X: throw away")
 
+var _pile := PileRow.new()
+var _news := Words.make(24)
 var _weight := Words.make(22)
 var _warnings := Words.make(20)
 var _held := Words.make(26)
@@ -22,13 +24,16 @@ var _done := ""
 func _ready() -> void:
 	var root := Words.layer()
 	add_child(root)
-	Words.put(root, _weight, 0.0, 18, 46)
-	Words.put(root, _warnings, 0.0, 50, 140)
+	Words.put(root, _weight, 0.0, 50, 78)
+	Words.put(root, _warnings, 0.0, 82, 172)
 	Words.put(root, _dot, 0.5, -20, 20)
 	Words.put(root, _held, 1.0, -164, -130)
 	Words.put(root, _problem, 1.0, -130, -104)
 	Words.put(root, _keys, 1.0, -100, -46)
 	Words.put(root, _walk, 1.0, -40, -16)
+	_pile.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 14)
+	root.add_child(_pile)
+	Words.put(root, _news, 0.5, 40, 74)
 	_problem.modulate = WARNING
 
 
@@ -36,7 +41,16 @@ func start(is_host: bool) -> void:
 	_done = "Enter: done building" if is_host else "The host says when it's done"
 
 
-func describe(check: CartCheck, hands: Hands) -> void:
+## Shows a line for a moment.
+func tell(words: String) -> void:
+	_news.text = words
+	get_tree().create_timer(3.0).timeout.connect(func() -> void:
+		if _news.text == words:
+			_news.text = "")
+
+
+func describe(check: CartCheck, hands: Hands, shop: Shop) -> void:
+	_pile.show_pile(shop.pile)
 	_weight.text = "Your cart weighs %d kg" % roundi(check.weight)
 	_warnings.text = "\n".join(check.warnings) if check.warnings else "It should ride fine"
 	_warnings.modulate = WARNING if check.warnings else FINE
@@ -46,8 +60,10 @@ func describe(check: CartCheck, hands: Hands) -> void:
 		_keys.text = EMPTY_KEYS % _done
 	else:
 		_held.text = _describe_part(hands.held.def())
+		if hands.held.is_new():
+			_held.text += ", " + Materials.words(shop.price(hands.held.parts[0].type), "free")
 		_problem.text = hands.problem
-		var is_new := hands.held.id == 0
+		var is_new := hands.held.is_new()
 		_keys.text = FULL_KEYS % ["on" if hands.snapping else "off", "empty your hands" if is_new else "put it back"]
 
 
