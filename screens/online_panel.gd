@@ -1,6 +1,6 @@
 class_name OnlinePanel
 extends CanvasLayer
-## The box for playing with a friend. O opens and closes it.
+## The box for playing with friends. O opens and closes it.
 
 signal host_pressed
 signal join_pressed(address: String)
@@ -31,7 +31,7 @@ func _ready() -> void:
 	rows.add_theme_constant_override("separation", 14)
 	edge.add_child(rows)
 	_address.join_pressed.connect(func(address: String) -> void: join_pressed.emit(address))
-	for row: Control in [_words("Play with a friend", 30), _host, _address, _leave, _news, _words("O or Esc: close", 16)]:
+	for row: Control in [_words("Play with friends", 30), _host, _address, _leave, _news, _words("O or Esc: close", 16)]:
 		rows.add_child(row)
 
 

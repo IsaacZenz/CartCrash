@@ -10,13 +10,13 @@ var _list := TriggerList.new()
 
 func _init(online: Online) -> void:
 	_online = online
-	online.fire_asked.connect(func(number: int) -> void: _run.fire("passenger", number))
+	online.fire_asked.connect(func(seat: String, number: int) -> void: _run.fire(seat, number))
 	add_child(_list)
 
 
 func follow(run: CrashRun) -> void:
 	_run = run
-	_list.follow(run, _my_seat())
+	_list.follow(run)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -26,11 +26,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func press(number: int) -> void:
-	if number and _run.player.triggers.operator() == _my_seat():
+	if number and _run.player.triggers.operator() == _run.my_seat:
 		if _online.is_guest():
 			_online.ask_fire(number)
 		else:
-			_run.fire(_my_seat(), number)
+			_run.fire(_run.my_seat, number)
 
 
 ## 1 to 9, or 0 for any other key.
@@ -39,7 +39,3 @@ static func number_of(key: Key) -> int:
 		if key > first and key <= first + Triggers.MOST:
 			return key - first
 	return 0
-
-
-func _my_seat() -> String:
-	return "passenger" if _online.is_guest() else "driver"

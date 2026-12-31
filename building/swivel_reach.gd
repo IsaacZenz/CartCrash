@@ -11,7 +11,7 @@ static func in_the_way(plan: Array[PlannedPart], platform: int) -> Array[String]
 	var on_it := PlanTree.hanging_from(plan, platform)
 	var swinging: Array[PlannedPart] = []
 	for i in on_it:
-		if i != platform and plan[i].type != "passenger":
+		if i != platform and not Crew.is_passenger(plan[i].type):
 			swinging.append(plan[i])
 	var names: Array[String] = []
 	for i in plan.size():
@@ -27,7 +27,9 @@ static func in_the_way(plan: Array[PlannedPart], platform: int) -> Array[String]
 
 
 static func _title(part: PlannedPart) -> String:
-	return {"little_guy": "your Little Guy", "driver": "the driver", "passenger": "your friend"}.get(
+	if Crew.is_passenger(part.type):
+		return "your friend"
+	return {"little_guy": "your Little Guy", "driver": "the driver"}.get(
 		part.type, "the " + part.def().name_shown())
 
 

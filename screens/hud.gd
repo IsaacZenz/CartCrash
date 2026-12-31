@@ -57,6 +57,11 @@ func tell_news(words: String) -> void:
 			_news.text = "")
 
 
+## On a friend's computer: whether both saw the same crash, for testing the connection.
+func tell_tally(same: int, runs: int, delay: int) -> void:
+	_bottom.text += "\nSame result as the host: %d of %d     Delay: %d ms" % [same, runs, delay]
+
+
 ## You joined, but the host is in the middle of a run.
 func wait_for_host() -> void:
 	_clear()
@@ -89,13 +94,13 @@ func _show_ready() -> void:
 	_detail.text = _duel.note
 	if _is_guest:
 		_bottom.text = (
-			"Your friend drives. A and D: %s     V: first or third person     O: play with a friend     Esc: pause\n"
-			% ("swing your platform" if _run.player.swivel.is_manned() else "lean")
+			"Your friend drives. A and D: %s     V: first or third person     O: play with friends     Esc: pause\n"
+			% ("swing your platform" if _run.player.swivel.is_manned_by(_run.my_seat) else "lean")
 			+ "Mouse: look around     Wheel: zoom")
 		return
 	_bottom.text = (
 		"Space: go     B: back to building     A and D: steer     S: brake     V: first or third person\n"
-		+ "Mouse: look around     Wheel: zoom     O: play with a friend     R: start over     Esc: pause")
+		+ "Mouse: look around     Wheel: zoom     O: play with friends     R: start over     Esc: pause")
 	show_rival_rule(_duel.rival_keeps_damage)
 
 

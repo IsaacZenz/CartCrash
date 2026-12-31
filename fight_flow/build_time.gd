@@ -60,9 +60,18 @@ func finish() -> void:
 	finished.emit(plan)
 
 
-## The cart as it is now, for when someone joins halfway. Only for the host.
-func plan_now() -> Array[PlannedPart]:
-	return _blueprint.plan
+## Someone joined, left or plays someone else. Everyone goes on building where they were.
+func change_crew(cast: Array[String]) -> void:
+	var is_same := Crew.seats_of(cast) == Crew.seats_of(Crew.cast)
+	Crew.cast = cast
+	if not _blueprint:
+		workshop.show_plan(workshop.plan)
+		return
+	_counter.keep_only(_online.connection.friends())
+	if is_same:
+		_on_changed()
+	else:
+		_blueprint.change_crew(Crew.seats_of(cast))
 
 
 func let_go() -> void:

@@ -47,6 +47,6 @@ func _update() -> void:
 	if is_alone:
 		menu.say("The game stands still.")
 	elif is_host_of_friends:
-		menu.say("The game goes on.\nIf you exit, it ends for your friend too.")
+		menu.say("The game goes on.\nIf you exit, it ends for your friends too.")
 	else:
 		menu.say("The game goes on without you.")

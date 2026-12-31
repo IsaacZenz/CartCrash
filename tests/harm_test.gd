@@ -32,11 +32,11 @@ func _check_own_swing() -> void:
 	var bumps := []
 	cart.bumped.connect(func(_at: Vector3, speed: float) -> void: bumps.append([absf(pole.tilt.y), speed]))
 	cart.crashed.connect(func(_at: Vector3, _speed: float) -> void: _expect(false, "this isn't a crash"))
-	cart.lean = 1.0
+	cart.lean_all(1.0)
 	await _wait(25)
 	_expect(bumps.is_empty() and absf(pole.tilt.y) > 0.9, "the way to the side is free: %.2f" % pole.tilt.y)
 	for i in 8:
-		cart.lean = 1.0 if i % 2 == 0 else -1.0
+		cart.lean_all(1.0 if i % 2 == 0 else -1.0)
 		await _wait(60 if i % 2 == 0 else 25)
 	print("bumps at [angle, m/s]: ", bumps)
 	_expect(bumps.size() > 0 and bumps[0][0] > PI / 2.0, "further around it hits our own cart")

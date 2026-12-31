@@ -43,6 +43,15 @@ static func find_type(plan: Array[PlannedPart], type: String) -> int:
 	return plan.find_custom(func(part: PlannedPart) -> bool: return part.type == type)
 
 
+## Everyone but the driver and the Little Guy, as places in the plan.
+static func passengers(plan: Array[PlannedPart]) -> Array[int]:
+	var found: Array[int] = []
+	for i in plan.size():
+		if Crew.is_passenger(plan[i].type):
+			found.append(i)
+	return found
+
+
 static func find_id(plan: Array[PlannedPart], id: int) -> int:
 	return plan.find_custom(func(part: PlannedPart) -> bool: return part.id == id)
 

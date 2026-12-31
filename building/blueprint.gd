@@ -69,6 +69,14 @@ func apply(edit: Array) -> bool:
 	return done
 
 
+## Someone joined or left, and these seats are taken now. Undo can't go back to before that.
+func change_crew(seats: Array[String]) -> void:
+	CrewSeats.fit_seats(plan, seats)
+	_before.clear()
+	_number_new_parts()
+	changed.emit()
+
+
 static func is_in_reach(at: Vector3) -> bool:
 	return at.abs() == at.abs().min(REACH)
 

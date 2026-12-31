@@ -23,10 +23,27 @@ signal fire_asked(friend: int, number: int)
 signal roster_told(picks: Dictionary)
 signal person_asked(friend: int, person: String)
 
-## The friend's last lean, from -1 to 1. Only the host uses it.
-var friend_lean := 0.0
-## What the friend wants to do on foot. Only the host uses it.
-var friend_feet := FootInput.new()
+## Each friend's last lean, from -1 to 1. Only the host uses it.
+var _leans := {}
+## What each friend wants to do on foot. Only the host uses it.
+var _feet := {}
+
+
+func lean_of(friend: int) -> float:
+	return _leans.get(friend, 0.0)
+
+
+func feet_of(friend: int) -> FootInput:
+	if not _feet.has(friend):
+		_feet[friend] = FootInput.new()
+	return _feet[friend]
+
+
+## A friend left. Without this they would keep walking the way they last went.
+func forget(friend: int) -> void:
+	feet_of(friend).move = Vector3.ZERO
+	_feet.erase(friend)
+	_leans.erase(friend)
 
 
 func tell_run(to: Array[int], run: Dictionary) -> void:
@@ -128,9 +145,9 @@ func _hear_poses(packet: PackedByteArray) -> void:
 @rpc("any_peer", "unreliable_ordered", "call_remote", 2)
 func _hear_lean(lean: float) -> void:
 	if is_finite(lean):
-		friend_lean = clampf(lean, -1.0, 1.0)
+		_leans[multiplayer.get_remote_sender_id()] = clampf(lean, -1.0, 1.0)
 
 
 @rpc("any_peer", "unreliable_ordered", "call_remote", 2)
 func _hear_feet(packed: Array) -> void:
-	friend_feet.unpack(packed)
+	feet_of(multiplayer.get_remote_sender_id()).unpack(packed)

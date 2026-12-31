@@ -37,7 +37,7 @@ func count() -> int:
 ## Wheels roll, passengers lean and swivel platforms turn. What is on a platform follows it, see
 ## CartSwivel. Every other part stays put on its cart.
 static func _moves(p: CartPart) -> bool:
-	return p.is_wheel() or p.type == "passenger" or p.def.is_swivel()
+	return p.is_wheel() or Crew.is_passenger(p.type) or p.def.is_swivel()
 
 
 ## Wheels and passengers are measured from their cart, everything
