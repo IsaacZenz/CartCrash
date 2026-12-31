@@ -9,6 +9,12 @@ const HOST := 1
 var customer := NOBODY
 
 
+## `friends` are the computers still in the game. Whoever left no longer holds up the others.
+func keep_only(friends: Array[int]) -> void:
+	if customer != HOST and customer not in friends:
+		customer = NOBODY
+
+
 ## Returns true when that changes who is being served.
 func ask(who: int, wants_in: bool) -> bool:
 	if wants_in and customer == NOBODY:

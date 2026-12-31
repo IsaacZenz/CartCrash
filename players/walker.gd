@@ -13,7 +13,7 @@ const ROOM := Vector2(26, 60)
 
 var team: String
 var def: PartDef
-## The seat they came from: "driver" or "passenger".
+## The seat they came from. See Crew.SEATS.
 var type: String
 var missing: Array[String] = []
 var input := FootInput.new()

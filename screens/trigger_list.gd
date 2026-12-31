@@ -8,7 +8,6 @@ const MARGIN := 16
 
 var _rows := VBoxContainer.new()
 var _run: CrashRun
-var _seat := ""
 
 
 func _ready() -> void:
@@ -21,10 +20,8 @@ func _ready() -> void:
 	root.add_child(_rows)
 
 
-## `seat` is the kind of part you are: "driver" or "passenger".
-func follow(run: CrashRun, seat: String) -> void:
+func follow(run: CrashRun) -> void:
 	_run = run
-	_seat = seat
 	for row in _rows.get_children():
 		row.queue_free()
 	var parts := run.player.triggers.all()
@@ -37,7 +34,7 @@ func follow(run: CrashRun, seat: String) -> void:
 func _process(_delta: float) -> void:
 	var is_on := _run.phase in [CrashRun.Phase.READY, CrashRun.Phase.RIDE, CrashRun.Phase.CRASH]
 	# The cart is hidden while you build.
-	visible = is_on and _run.player.visible and _run.player.triggers.operator() == _seat
+	visible = is_on and _run.player.visible and _run.player.triggers.operator() == _run.my_seat
 	if not visible:
 		return
 	var parts := _run.player.triggers.all()

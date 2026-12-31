@@ -24,7 +24,7 @@ var note := ""
 var shop := Shop.new()
 ## Gives both sides the same cart and start. Only the automatic test uses this.
 var is_mirrored := false
-## Who plays on your cart, host first. See Crew.cast.
+## Who plays on your cart. See Crew.cast.
 var cast: Array[String] = [Crew.PLAYABLE.keys()[0]]
 var rng := RandomNumberGenerator.new()
 
@@ -64,7 +64,7 @@ func make_run() -> CrashRun:
 
 
 func _make_setup() -> RunSetup:
-	CrewSeats.fit(player_plan, cast.size())
+	CrewSeats.fit_seats(player_plan, Crew.seats_of(cast))
 	var setup := RunSetup.new()
 	setup.cast = cast.duplicate()
 	setup.player_plan = player_plan

@@ -14,7 +14,6 @@ var _hint := Words.make(24)
 var _keys := Words.make(17)
 var _run: CrashRun
 var _shop: Shop
-var _seat := "driver"
 var _news_for := 0.0
 
 
@@ -36,7 +35,6 @@ func _ready() -> void:
 func follow(run: CrashRun, shop: Shop, is_guest: bool) -> void:
 	_run = run
 	_shop = shop
-	_seat = "passenger" if is_guest else "driver"
 	_keys.text = KEYS % ("" if is_guest else "Enter: head back early")
 	run.decided.connect(_on_decided)
 	run.crowd.banked.connect(_on_banked)
@@ -60,7 +58,7 @@ func _process(delta: float) -> void:
 	_clock.text = str(ceili(left))
 	_clock.modulate = LATE if left < HURRY else Color.WHITE
 	_pile.show_pile(_shop.pile)
-	var me := _run.crowd.find("blue", _seat)
+	var me := _run.crowd.find("blue", _run.my_seat)
 	_hint.text = _run.crowd.hints[_run.crowd.walkers.find(me)] if me else ""
 	_hands.visible = me != null and not me.is_down
 	if _hands.visible:

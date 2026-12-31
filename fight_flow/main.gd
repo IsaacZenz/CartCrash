@@ -15,7 +15,7 @@ var pause := PauseSwitch.new(online)
 var _tests: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, HarmTest,
 	UnlockTest, SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest,
-	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest,
+	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, CrewTest,
 ]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
@@ -24,6 +24,7 @@ var _scavenge_hud := ScavengeHud.new()
 var _feet := LocalFeet.new(camera)
 var _triggers := TriggerKeys.new(online)
 var _keys := HostKeys.new(self, _controls)
+var _crew := CrewChanges.new(self, _hud)
 var _earnings: Earnings
 ## Only set when a test plays the game.
 var _test: Node
@@ -62,7 +63,7 @@ func _ready() -> void:
 ## A clean cart and a new rival.
 func start_over() -> void:
 	duel.start_over()
-	_begin_run()
+	begin_run()
 
 
 ## Back to the start menu, with your last saved game behind it.
@@ -70,7 +71,7 @@ func go_home(news := "") -> void:
 	build.close()
 	duel.cast = online.casting.roster.cast()
 	progress.reload()
-	_begin_run()
+	begin_run()
 	door.open(news)
 
 
@@ -81,7 +82,7 @@ func open_build() -> void:
 
 func next_run() -> void:
 	duel.next_run(run)
-	_begin_run()
+	begin_run()
 
 
 func start_ride() -> void:
@@ -100,15 +101,18 @@ func _connect_online() -> void:
 		camera.look.pause(is_open)
 		if is_open:
 			build.let_go())
-	online.casting.changed.connect(_on_cast_changed)
+	online.casting.changed.connect(_crew.update)
 	door.switched.connect(_on_door_switched)
 	door.game_chosen.connect(_on_game_chosen)
 	door.entered.connect(_on_entered)
 	online.run_ready.connect(_on_friends_run)
 	online.went_home.connect(go_home)
+	online.show.compared.connect(func(same: int, runs: int) -> void:
+		_hud.tell_tally(same, runs, online.connection.delay()))
 
 
-func _begin_run() -> void:
+## Another trip with the carts as they are now.
+func begin_run() -> void:
 	_show(duel.make_run())
 	online.share(run, duel)
 
@@ -122,13 +126,14 @@ func _show(next: CrashRun) -> void:
 	run = next
 	add_child(run)
 	run.started.connect(camera.snap)
+	run.my_seat = online.casting.my_seat()
 	run.feet.driver = _feet.input
 	_earnings = Earnings.new(run, duel.shop, null if online.is_guest() else progress)
 	_feet.follow(run)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	_effects.follow(run)
 	_triggers.follow(run)
-	camera.follow(run, "passenger" if online.is_guest() else "driver")
+	camera.follow(run)
 	camera.take_over()
 	_hud.follow(run, duel, online.is_guest())
 	if _test:
@@ -137,27 +142,7 @@ func _show(next: CrashRun) -> void:
 
 func _on_built(plan: Array[PlannedPart]) -> void:
 	duel.player_plan = plan
-	_begin_run()
-
-
-## Someone joined, left, or plays someone else. Whoever joins during a ride gets on at the
-## next run.
-func _on_cast_changed() -> void:
-	var cast := online.casting.roster.cast()
-	# There is no run yet when the game starts up and finds who you played last time.
-	if not run or online.is_guest() or run is ReplayRun or cast == duel.cast:
-		return
-	if cast.size() != duel.cast.size():
-		door.panel.close()
-		_hud.tell_news("Your friend is in!" if cast.size() > duel.cast.size() else "Your friend left.")
-	duel.cast = cast
-	var was_building := build.is_open()
-	if was_building:
-		duel.player_plan = build.plan_now()
-	if run.phase == CrashRun.Phase.READY:
-		_begin_run()
-	if was_building:
-		open_build()
+	begin_run()
 
 
 func _on_door_switched(is_open: bool) -> void:
@@ -176,7 +161,7 @@ func _on_pause_switched(is_open: bool) -> void:
 
 func _on_game_chosen(slot: SaveSlot, is_new: bool) -> void:
 	progress.begin(slot, is_new)
-	_begin_run()
+	begin_run()
 
 
 func _on_entered() -> void:

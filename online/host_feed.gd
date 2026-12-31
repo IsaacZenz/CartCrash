@@ -14,6 +14,8 @@ var _line: GameLine
 var _movers: Movers
 var _happenings: Happenings
 var _run_id := 0
+## Friends who have this run.
+var _told: Array[int] = []
 var _sent := {}
 var _since := 0.0
 var _count := 0
@@ -28,18 +30,29 @@ func _ready() -> void:
 	set_process(false)
 
 
-func follow(run: CrashRun, duel: Duel) -> void:
+func follow(run: CrashRun, duel: Duel, roster: Roster) -> void:
 	_run_id = (_run_id + 1) % 256
 	_movers = Movers.new(run)
 	_happenings = Happenings.new(run, _movers)
 	_sent.clear()
 	_count = 0
-	run.passenger_pilot = FriendPilot.new(_line)
-	run.feet.passenger = _line.friend_feet
+	var seats := {}
+	for friend in _connection.friends():
+		seats[roster.seat_of(friend)] = friend
+		run.feet[roster.seat_of(friend)] = _line.feet_of(friend)
+	run.passenger_pilot = FriendPilot.new(_line, seats)
+	_told.clear()
+	set_process(true)
+	catch_up(run, duel)
+
+
+## Shows the run to whoever hasn't seen it yet.
+func catch_up(run: CrashRun, duel: Duel) -> void:
 	var message := RunCodec.pack(run.setup, duel)
 	message.id = _run_id
-	_line.tell_run(_connection.friends(), message)
-	set_process(true)
+	var newcomers := _connection.friends().filter(func(id: int) -> bool: return id not in _told)
+	_line.tell_run(newcomers, message)
+	_told.append_array(newcomers)
 
 
 func stop() -> void:

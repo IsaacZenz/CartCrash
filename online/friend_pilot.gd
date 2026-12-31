@@ -1,13 +1,17 @@
 class_name FriendPilot
 extends Pilot
-## Passes on what a friend does with A and D: leaning, or swinging their platform.
+## Passes on what friends do with A and D: leaning, or swinging their platform.
 
 var _line: GameLine
+## {seat: friend's number}
+var _seats: Dictionary
 
 
-func _init(line: GameLine) -> void:
+func _init(line: GameLine, seats: Dictionary) -> void:
 	_line = line
+	_seats = seats
 
 
 func drive(cart: Cart) -> void:
-	cart.lean = _line.friend_lean
+	for seat: String in _seats:
+		cart.leans[seat] = _line.lean_of(_seats[seat])

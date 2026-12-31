@@ -9,11 +9,25 @@ const PLAYABLE := {
 	"otis": "Overdressed. Wants it to look like an accident.",
 	"dolores": "Told her grandkids she's at bingo.",
 }
-## The seats people play, in the order they join: the host first.
-const SEATS: Array[String] = ["driver", "passenger"]
+## The seats people play: the host's first. Each is also the name of a part in parts/data.
+const SEATS: Array[String] = ["driver", "passenger", "passenger_2", "passenger_3"]
+## Models for the other team, in the order of SEATS.
+const RIVALS: Array[String] = ["driver_red", "passenger_red", "driver_red", "passenger_red"]
 
-## Who plays each seat on your cart, in the order of SEATS. A new run sets it.
+## Who plays each seat on your cart, in the order of SEATS, or "" for a seat that nobody has.
+## A new run sets it.
 static var cast: Array[String] = []
+
+
+## Everyone on a cart but the driver and the Little Guy.
+static func is_passenger(type: String) -> bool:
+	return SEATS.find(type) > 0
+
+
+## The seats that someone in this cast has.
+static func seats_of(people: Array[String]) -> Array[String]:
+	return SEATS.filter(func(seat: String) -> bool:
+		return SEATS.find(seat) < people.size() and people[SEATS.find(seat)] != "")
 
 
 static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
@@ -26,8 +40,7 @@ static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
 static func _model_name(team: String, def: PartDef, is_little: bool) -> String:
 	if is_little:
 		return "little_" + team
-	var seat := def.resource_path.get_file().get_basename()
+	var number := SEATS.find(def.resource_path.get_file().get_basename())
 	if team != "blue":
-		return "%s_%s" % [seat, team]
-	var number := SEATS.find(seat)
-	return cast[number] if number < cast.size() else PLAYABLE.keys()[number]
+		return RIVALS[number]
+	return cast[number] if number < cast.size() and cast[number] else PLAYABLE.keys()[number]

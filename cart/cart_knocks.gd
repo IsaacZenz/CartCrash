@@ -44,7 +44,7 @@ func _knock_thrown(state: PhysicsDirectBodyState3D, contact: int) -> void:
 
 func _take(other: Cart, theirs: int, ours: int, at: Vector3, speed: Vector3) -> void:
 	var load := _hurt(other, theirs, _cart, ours, speed.length())
-	other.swivel.bounce()
+	other.swivel.bounce(other.parts[theirs])
 	var shove := speed.normalized() * load * SHOVE
 	_shove.call_deferred(_cart, shove, at)
 	_shove.call_deferred(other, -shove, at)
