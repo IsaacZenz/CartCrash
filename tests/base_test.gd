@@ -104,17 +104,17 @@ func _check_selling() -> void:
 	shop.pile = {"wood": 20, "metal": 20}
 	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
 	var plan := blueprint.plan
-	_add(blueprint, "plank")
-	var plank := plan[-1]
-	blueprint.apply(["add", "spike", Vector3(0, 1.2, 0), Vector3.ZERO, plank.id])
-	_expect(shop.pile == {"wood": 16, "metal": 15}, "both are paid for")
-	_expect(blueprint.apply(["sell", plank.id]), "a part can be sold")
-	_expect(shop.pile == {"wood": 18, "metal": 18}, "with what hangs from it, for half: %s" % shop.pile)
+	_add(blueprint, "beam")
+	var beam := plan[-1]
+	blueprint.apply(["add", "spike", Vector3(0, 1.2, 0), Vector3.ZERO, beam.id])
+	_expect(shop.pile == {"wood": 14, "metal": 15}, "both are paid for")
+	_expect(blueprint.apply(["sell", beam.id]), "a part can be sold")
+	_expect(shop.pile == {"wood": 17, "metal": 18}, "with what hangs from it, for half: %s" % shop.pile)
 	blueprint.apply(["undo"])
-	_expect(shop.pile == {"wood": 16, "metal": 15} and _find(plan, "spike") != null, "undo buys them back for the same")
+	_expect(shop.pile == {"wood": 14, "metal": 15} and _find(plan, "spike") != null, "undo buys them back for the same")
 	shop.pile = {"wood": 1}
 	var board := _find(plan, "low_board")
-	_expect(blueprint.apply(["sell", board.id]) and shop.pile == {"wood": 1}, "free parts sell for nothing")
+	_expect(blueprint.apply(["sell", board.id]) and shop.pile == {"wood": 1}, "cheap parts sell for nothing")
 	_expect(not blueprint.apply(["sell", plan[_find(plan, "little_guy").parent].id]), "a seat with someone on it stays")
 	_expect(not blueprint.apply(["sell", 9999]) and not blueprint.apply(["sell", "plank"]), "nonsense is refused")
 

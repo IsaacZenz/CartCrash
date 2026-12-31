@@ -15,4 +15,4 @@ family = 8
 about = "Heavy, and still cold"
 cost = Dictionary[String, int]({"metal": 12, "electrical": 4})
 unlock_price = 35
-comes_after = "toilet"
+comes_after = "barrel"

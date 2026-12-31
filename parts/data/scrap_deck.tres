@@ -17,5 +17,5 @@ family = 1
 about = "Makes the cart bigger"
 title = "extra floor"
 cost = Dictionary[String, int]({"wood": 10})
-unlock_price = 50
+unlock_price = 45
 comes_after = "beam"

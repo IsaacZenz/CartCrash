@@ -14,5 +14,5 @@ look = ExtResource("2")
 family = 6
 about = "Steel for along the side"
 cost = Dictionary[String, int]({"metal": 12})
-unlock_price = 45
-comes_after = "mattress"
+unlock_price = 40
+comes_after = "lid"
