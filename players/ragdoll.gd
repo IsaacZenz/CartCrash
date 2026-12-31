@@ -2,7 +2,7 @@ class_name Ragdoll
 extends LimpBody
 ## A person thrown off a cart. Hard knocks can pop an arm off, and birds circle once they land.
 
-signal arm_popped(at: Vector3)
+signal arm_popped(at: Vector3, arm: String)
 
 ## Speed change (m/s) in one step that pops an arm off.
 const ARM_POP := 10.0
@@ -15,6 +15,11 @@ var torso: RigidBody3D
 var head: RigidBody3D
 var arms_lost := 0
 var is_little: bool
+## The seat on the cart this person came from.
+var part: CartPart
+var thrown_from: Transform3D
+## Off when another computer decides whether arms come off.
+var decides := true
 
 ## Sides ("l", "r") whose arm already came off on the cart.
 var _missing: Array[String]
@@ -30,6 +35,7 @@ func _init(def: PartDef, team: String, little: bool, missing: Array[String] = []
 
 
 func throw(from: Transform3D, velocity: Vector3) -> void:
+	thrown_from = from
 	for piece: String in _plan:
 		if not _is_missing(piece):
 			add_piece(piece, from, velocity + random_spin(FLAIL))
@@ -49,7 +55,7 @@ func throw(from: Transform3D, velocity: Vector3) -> void:
 
 ## True once it has stopped flying.
 func has_landed() -> bool:
-	return _age > 1.0 and torso.linear_velocity.length() < 2.5
+	return _age > 1.0 and Motion.speed(torso) < 2.5
 
 
 ## For looking out of its eyes.
@@ -70,11 +76,11 @@ func _physics_process(delta: float) -> void:
 		var now: Vector3 = pieces[arm].linear_velocity
 		var before: Vector3 = _arm_speed.get(arm, now)
 		_arm_speed[arm] = now
-		if not is_little and _age > 0.1 and now.distance_to(before) > ARM_POP:
-			_pop_arm(arm)
+		if decides and not is_little and _age > 0.1 and now.distance_to(before) > ARM_POP:
+			pop_arm(arm)
 
 
-func _pop_arm(arm: String) -> void:
+func pop_arm(arm: String) -> void:
 	var shoulder: Joint3D = _shoulders[arm]
 	_shoulders.erase(arm)
 	shoulder.queue_free()
@@ -87,4 +93,4 @@ func _pop_arm(arm: String) -> void:
 	var body: RigidBody3D = pieces[arm]
 	body.linear_velocity = torso.linear_velocity + Vector3(randf_range(-2, 2), randf_range(3, 6), randf_range(-2, 2))
 	body.angular_velocity = random_spin(ARM_SPIN)
-	arm_popped.emit(body.global_position)
+	arm_popped.emit(body.global_position, arm)

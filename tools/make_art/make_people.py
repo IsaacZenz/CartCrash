@@ -21,6 +21,8 @@ PEOPLE={
     hair='short02',outfit='male_casualsuit02',shoes='shoes01',cloth=BLUE,jeans=(0,.4,.77,1),logo=(.48,.08,.64,.25)),
  'driver_red':dict(shape=macro('female','young','african'),height=1.70,skin='young_african_female',eyes='brown',brow='eyebrow010',
     hair='ponytail01',outfit='female_casualsuit01',shoes='shoes04',cloth=RED,jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
+ 'passenger_blue':dict(shape=macro('female','young','asian'),height=1.66,skin='young_asian_female',eyes='darkbrown',brow='eyebrow010',
+    hair='bob01',outfit='female_casualsuit01',shoes='shoes04',cloth=BLUE,jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
  'little_blue':dict(shape=macro('male','old','caucasian'),height=1.70,skin='old_caucasian_male',eyes='blue',brow='eyebrow008',
     hair='short04',outfit='toigo_suit_with_dinner_jacket',shoes='shoes02',cloth=BLUE,whole=True),
  'little_red':dict(shape=macro('male','old','asian'),height=1.70,skin='old_asian_male',eyes='darkbrown',brow='eyebrow006',

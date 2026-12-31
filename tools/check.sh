@@ -13,5 +13,6 @@ for cart in Soapbox Brick Lancer; do
 	[ "$runs" = 4 ] || status=1
 	if grep -E "SCRIPT ERROR|Parse Error|handle_crash|is_finite" <<<"$log"; then status=1; fi
 done
+python3 tools/check_online.py --runs 2 || status=1
 [ $status = 0 ] && echo "All checks passed." || echo "Something needs fixing."
 exit $status

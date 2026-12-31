@@ -17,14 +17,20 @@ func _init(cart: Cart) -> void:
 
 
 func throw(p: CartPart, before: Vector3, violence: float) -> void:
+	var lift := Vector3.UP * violence * PERSON_LIFT
+	release(p, _cart.global_transform.translated_local(p.at), before * 0.85 + lift)
+
+
+## Turns a rider who has come off into a floppy body.
+func release(p: CartPart, from: Transform3D, velocity: Vector3) -> void:
 	var missing: Array[String] = []
-	if not p.is_little_guy():
+	if p.type == "driver":
 		missing = _cart.arms_off
 	var ragdoll := Ragdoll.new(p.def, p.team, p.is_little_guy(), missing)
+	ragdoll.part = p
 	_cart.get_parent().add_child(ragdoll)
-	ragdoll.arm_popped.connect(func(at: Vector3) -> void: _cart.arm_lost.emit(at))
-	var lift := Vector3.UP * violence * PERSON_LIFT
-	ragdoll.throw(_cart.global_transform.translated_local(p.at), before * 0.85 + lift)
+	ragdoll.arm_popped.connect(func(at: Vector3, _arm: String) -> void: _cart.arm_lost.emit(at))
+	ragdoll.throw(from, velocity)
 	_cart.rider_lost.emit(_cart, p.is_little_guy(), ragdoll)
 
 
@@ -46,12 +52,16 @@ func check_arm(index: int, load: float, velocity: Vector3) -> void:
 func _lose_arm(p: CartPart, velocity: Vector3) -> void:
 	if not p.attached or not _cart.arms_off.is_empty():
 		return
-	var side: String = ["l", "r"].pick_random()
+	var up := Vector3(randf_range(-2, 2), randf_range(5, 8), randf_range(-2, 2))
+	tear_arm(p, ["l", "r"].pick_random(), velocity * 0.4 + up)
+
+
+func tear_arm(p: CartPart, side: String, velocity: Vector3) -> void:
 	_cart.arms_off.append(side)
 	p.visual.take_off(["arm_" + side, "hand_" + side])
 	p.visual.sit()
-	var up := Vector3(randf_range(-2, 2), randf_range(5, 8), randf_range(-2, 2))
 	var arm := LooseArm.new(p.def, p.team, side)
 	_cart.get_parent().add_child(arm)
-	arm.throw(_cart.global_transform.translated_local(p.at), velocity * 0.4 + up)
+	arm.throw(_cart.global_transform.translated_local(p.at), velocity)
+	_cart.arm_torn.emit(arm)
 	_cart.arm_lost.emit(_cart.to_global(p.at))

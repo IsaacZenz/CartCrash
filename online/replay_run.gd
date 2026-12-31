@@ -1,0 +1,25 @@
+class_name ReplayRun
+extends CrashRun
+## A run that is really happening on the host's computer. Nothing is decided here.
+
+
+func _init(from: RunSetup) -> void:
+	super(from)
+	cargo.decides = false
+	for cart: Cart in [player, rival]:
+		Puppet.make(cart)
+
+
+func _ready() -> void:
+	# The host rolls the wheels and tips people out.
+	player.set_physics_process(false)
+	rival.set_physics_process(false)
+
+
+func start_ride() -> void:
+	_enter(Phase.RIDE)
+	started.emit()
+
+
+func _physics_process(delta: float) -> void:
+	clock += delta

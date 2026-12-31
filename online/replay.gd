@@ -1,0 +1,111 @@
+class_name Replay
+extends RefCounted
+## Repeats on a friend's computer what the host wrote down in Happenings.
+## Every happening has a function here with the same name.
+
+## The two computers ended up with a different result. This is a bug if it ever happens.
+signal disagreed(host_says: String, i_say: String)
+
+var _run: ReplayRun
+var _movers: Movers
+var _carts: Array[Cart]
+var _waiting: Array = []
+## Thrown people, by the number of their first piece.
+var _thrown := {}
+var _doers := {
+	"go": _go, "hit": _hit, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
+	"popped": _popped, "arm": _arm, "cargo": _cargo, "finish": _finish,
+}
+
+
+func _init(run: ReplayRun, movers: Movers) -> void:
+	_run = run
+	_movers = movers
+	_carts = [run.player, run.rival]
+
+
+func add(list: Array) -> void:
+	_waiting.append_array(list)
+
+
+## Does everything that had happened by `time` on the host's clock.
+func catch_up(time: float) -> void:
+	while _waiting and _waiting[0][0] <= time:
+		var happening: Array = _waiting.pop_front()
+		if _doers.has(happening[1]):
+			_doers[happening[1]].callv(happening.slice(2))
+
+
+func _go() -> void:
+	_run.start_ride()
+
+
+func _hit(number: int, at: Vector3, strength: float) -> void:
+	_carts[number].crashed.emit(at, strength)
+
+
+func _broke(number: int, at: Vector3, color: Color) -> void:
+	_carts[number].part_broke.emit(at, color)
+
+
+func _worn(number: int, worn: Array) -> void:
+	for row: Array in worn:
+		_carts[number].parts[row[0]].match_wear(row[1], row[2])
+
+
+func _chunk(number: int, pieces: Array, center: Vector3) -> void:
+	var chunk := Debris.new()
+	for piece: Array in pieces:
+		var p := _carts[number].parts[piece[0]]
+		p.detach()
+		chunk.pieces.append({part = p, at = piece[1]})
+	Puppet.make(chunk)
+	_run.add_child(chunk)
+	chunk.build(center)
+	_movers.add([chunk])
+
+
+func _throw(number: int, index: int, from: Transform3D) -> void:
+	var cart := _carts[number]
+	cart.parts[index].detach()
+	cart.rider_lost.connect(_on_rider_lost, CONNECT_ONE_SHOT)
+	cart.riders.release(cart.parts[index], from, Vector3.ZERO)
+
+
+func _on_rider_lost(_cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll) -> void:
+	ragdoll.decides = false
+	ragdoll.pieces.values().map(Puppet.make)
+	_thrown[_movers.add(ragdoll.pieces.values())] = ragdoll
+
+
+func _popped(first: int, arm: String) -> void:
+	_thrown[first].pop_arm(arm)
+
+
+func _arm(number: int, side: String) -> void:
+	var cart := _carts[number]
+	cart.arm_torn.connect(_on_arm_torn, CONNECT_ONE_SHOT)
+	cart.riders.tear_arm(cart.parts[StarterCarts.DRIVER], side, Vector3.ZERO)
+
+
+func _on_arm_torn(arm: LooseArm) -> void:
+	arm.pieces.values().map(Puppet.make)
+	_movers.add(arm.pieces.values())
+
+
+func _cargo(container: int, looks: Array) -> void:
+	_run.cargo.opened.connect(_on_cargo_opened, CONNECT_ONE_SHOT)
+	var numbers: Array[int] = []
+	numbers.assign(looks)
+	_run.cargo.open_number(container, numbers, 0.0)
+
+
+func _on_cargo_opened(_container: int, pieces: Array[LooseScrap]) -> void:
+	pieces.map(Puppet.make)
+	_movers.add(pieces)
+
+
+func _finish(crashed: bool, host_says: String) -> void:
+	_run.finish(crashed)
+	if _run.outcome() != host_says:
+		disagreed.emit(host_says, _run.outcome())

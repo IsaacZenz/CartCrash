@@ -4,9 +4,11 @@ extends RigidBody3D
 
 const GRACE := 0.35
 
+## Each is {part, at}, where `at` is its place in the world when it broke off.
+var pieces: Array[Dictionary] = []
+
 var _age := 0.0
 var _center := Vector3.ZERO
-var _pieces: Array = []
 
 
 func _init() -> void:
@@ -19,18 +21,24 @@ func _init() -> void:
 
 
 func is_empty() -> bool:
-	return _pieces.is_empty()
+	return pieces.is_empty()
 
 
 func add_part(p: CartPart, cart_transform: Transform3D) -> void:
-	_pieces.append({part = p, at = cart_transform * p.visual.transform})
+	pieces.append({part = p, at = cart_transform * p.visual.transform})
 	_center = _center + (cart_transform * p.at - _center) * p.def.mass / (mass + p.def.mass)
 	mass += p.def.mass
 
 
 func release(velocity: Vector3, spin: float) -> void:
-	global_position = _center
-	for piece in _pieces:
+	build(_center)
+	linear_velocity = velocity
+	angular_velocity = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * spin
+
+
+func build(center: Vector3) -> void:
+	global_position = center
+	for piece in pieces:
 		var p: CartPart = piece.part
 		var local: Transform3D = global_transform.affine_inverse() * piece.at
 		var shape := CollisionShape3D.new()
@@ -41,8 +49,6 @@ func release(velocity: Vector3, spin: float) -> void:
 		var visual := p.make_look()
 		visual.transform = local
 		add_child(visual)
-	linear_velocity = velocity
-	angular_velocity = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * spin
 	reset_physics_interpolation()
 
 

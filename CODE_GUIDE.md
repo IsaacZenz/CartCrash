@@ -9,7 +9,7 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  12 runs by itself.
+  12 runs by itself, and 6 more between pairs of game copies.
 
 ## Folders
 
@@ -25,7 +25,8 @@
 | `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
-| `screens` | Words on the screen | `hud.gd` |
+| `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
+| `screens` | Words and boxes on the screen | `hud.gd` |
 | `shared` | Shapes, materials and physics layers that everything uses | `finishes.gd` |
 | `tests` | Plays runs without a person | `test_runner.gd` |
 | `tools` | Checks, and the scripts that made the sounds, people and textures | `check.sh` |
@@ -67,6 +68,25 @@ off once it is worn out.
 Keep `continuous_cd` off for carts. With it on, physics reports one contact per step, and
 one cart takes about twice the damage of the other.
 
+## How online play works
+
+The host's computer runs all the physics. A friend's computer decides nothing: it builds the
+same run (`RunSetup`), then repeats what the host tells it.
+
+| What is sent | How | Files |
+| --- | --- | --- |
+| The run: both carts and the cargo | Once per run, always arrives | `run_codec.gd` |
+| Happenings: a part broke, someone was thrown | In order, always arrives | `happenings.gd` writes, `replay.gd` repeats |
+| Poses: where everything is | 30 times a second, may get lost | `pose_packet.gd`, `pose_history.gd` |
+| The friend's lean | 30 times a second, may get lost | `game_line.gd` |
+
+- The friend sees everything about a tenth of a second late, which hides lost packets.
+- **When something new can happen in a run,** add it to `happenings.gd`, and a function with
+  the same name to `replay.gd`. If it moves by itself, give it to `Movers` on both sides, in
+  the same order.
+- Both copies need the same version number, in `project.godot`. Raise it with every build.
+- `connection.gd` is the only file that knows how the computers reach each other.
+
 ## Automatic test
 
 `godot --headless --fixed-fps 60 -- --rounds=20 --seed=1 --cart=Brick --aim=0`
@@ -80,6 +100,10 @@ one cart takes about twice the damage of the other.
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |
+
+`python3 tools/check_online.py` plays runs between pairs of game copies, through a pretend
+slow connection, and fails if they disagree on a result. `--runs 4` plays more, and `--good`
+uses a direct line.
 
 ## Remaking the art
 

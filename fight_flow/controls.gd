@@ -7,6 +7,7 @@ signal start_over
 signal cart_picked(index: int)
 signal rival_rule_switched
 signal view_switched
+signal online_pressed
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -23,6 +24,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			rival_rule_switched.emit()
 		KEY_V:
 			view_switched.emit()
+		KEY_O:
+			online_pressed.emit()
 		KEY_F11:
 			_switch_full_screen()
 		KEY_ESCAPE:
