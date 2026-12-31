@@ -1,0 +1,91 @@
+class_name Online
+extends Node
+## Playing with a friend. This is the only file here that the rest of the game talks to.
+
+## Someone sat down in your cart, or got out of it.
+signal crew_changed(size: int)
+## You joined a friend, and this is what to show now.
+signal run_ready(run: ReplayRun)
+## You are back in your own game.
+signal went_home(reason: String)
+## News about connecting, for the player.
+signal said(words: String)
+
+var connection := Connection.new()
+var show: FriendShow
+var _line := GameLine.new()
+var _feed: HostFeed
+
+
+func _init(duel: Duel) -> void:
+	name = "Online"
+	connection.name = "Connection"
+	_line.name = "Line"
+	show = FriendShow.new(connection, _line, duel)
+	_feed = HostFeed.new(connection, _line)
+	for node: Node in [connection, _line, show, _feed]:
+		add_child(node)
+	connection.friend_joined.connect(_on_friend_joined)
+	connection.friend_left.connect(_on_friend_left)
+	connection.joined.connect(func() -> void: said.emit("You're in! You ride along from the next run."))
+	connection.lost.connect(_on_lost)
+	show.run_ready.connect(func(run: ReplayRun) -> void: run_ready.emit(run))
+
+
+## True while someone else's computer runs the game.
+func is_guest() -> bool:
+	return connection.is_guest()
+
+
+func host() -> void:
+	if connection.is_hosting() or connection.host():
+		var addresses := HomeAddress.list()
+		if addresses:
+			said.emit("Waiting for a friend. They type: " + "  or  ".join(addresses))
+		else:
+			said.emit("Waiting for a friend, but this computer doesn't seem to be on a home network.")
+	else:
+		said.emit("Could not start. Is another game already hosting on this computer?")
+
+
+func join(address: String) -> void:
+	if is_guest() or connection.friends():
+		said.emit("You are already playing together.")
+	elif connection.join(address):
+		said.emit("Looking for %s..." % address)
+	else:
+		said.emit("That doesn't look like an address.")
+
+
+## Shows a run to whoever has joined.
+func share(run: CrashRun, duel: Duel) -> void:
+	if connection.friends().is_empty():
+		_feed.stop()
+	else:
+		_feed.follow(run, duel)
+
+
+func leave() -> void:
+	var was_guest := is_guest()
+	var had_friend := not connection.friends().is_empty()
+	connection.close()
+	show.stop()
+	_feed.stop()
+	if was_guest:
+		went_home.emit("You left.")
+	elif had_friend:
+		crew_changed.emit(1)
+
+
+func _on_friend_joined(_id: int) -> void:
+	crew_changed.emit(2)
+
+
+func _on_friend_left() -> void:
+	_feed.stop()
+	crew_changed.emit(1)
+
+
+func _on_lost(reason: String) -> void:
+	show.stop()
+	went_home.emit(reason)

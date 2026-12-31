@@ -1,0 +1,11 @@
+class_name RunSetup
+extends RefCounted
+## Everything needed to build a run. Two computers with the same setup build the same run.
+
+var player_plan: Array[PlannedPart] = []
+var rival_plan: Array[PlannedPart] = []
+## How far to the side the rival starts, in metres.
+var rival_x := 0.0
+var cargo_size := 0
+## Decides which containers the rival carries.
+var cargo_seed := 0

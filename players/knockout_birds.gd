@@ -25,7 +25,7 @@ func _init(ragdoll: Ragdoll) -> void:
 func _process(delta: float) -> void:
 	_age += delta
 	if not visible:
-		visible = _age > DELAY and _owner_body.torso.linear_velocity.length() < STILL
+		visible = _age > DELAY and Motion.speed(_owner_body.torso) < STILL
 	global_position = _owner_body.head.get_global_transform_interpolated().origin + Vector3.UP * 0.45
 	rotation.y += delta * 5.0
 	for bird in get_children():

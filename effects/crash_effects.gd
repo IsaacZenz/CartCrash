@@ -30,7 +30,7 @@ func follow(run: CrashRun) -> void:
 
 func _process(_delta: float) -> void:
 	var is_riding := _run.phase == CrashRun.Phase.RIDE
-	_sounds.set_rumble(_run.player.linear_velocity.length() if is_riding else 0.0)
+	_sounds.set_rumble(Motion.speed(_run.player) if is_riding else 0.0)
 
 
 func _on_hit(_at: Vector3, strength: float) -> void:

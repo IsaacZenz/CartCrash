@@ -18,6 +18,8 @@ var rival_plan: Array[PlannedPart] = []
 var note := ""
 ## Gives both sides the same cart and start. Only the automatic test uses this.
 var is_mirrored := false
+## People on your cart: 1, or 2 with a friend online.
+var crew := 1
 var rng := RandomNumberGenerator.new()
 
 var _new_rival_plan: Array[PlannedPart] = []
@@ -46,12 +48,21 @@ func next_run(last: CrashRun) -> void:
 
 
 func make_run() -> CrashRun:
-	var rival_x := 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
-	var run := CrashRun.new(player_plan, rival_plan, rival_x)
-	run.cargo = CargoLoad.new(run.rival, _cargo_size(), rng)
+	var run := CrashRun.new(_make_setup())
 	run.player_pilot = KeyboardPilot.new()
 	run.rival_pilot = AimingPilot.new(run.player, rng.randf_range(-0.9, 0.9))
 	return run
+
+
+func _make_setup() -> RunSetup:
+	CrewSeats.fit(player_plan, crew)
+	var setup := RunSetup.new()
+	setup.player_plan = player_plan
+	setup.rival_plan = rival_plan
+	setup.rival_x = 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
+	setup.cargo_size = _cargo_size()
+	setup.cargo_seed = rng.randi()
+	return setup
 
 
 ## The first crash against a rival pays best, so nobody keeps an easy one around.

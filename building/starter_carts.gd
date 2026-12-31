@@ -4,6 +4,11 @@ class_name StarterCarts
 
 const NAMES: Array[String] = ["Soapbox", "Brick", "Lancer"]
 
+## Rows of BASE that other files need.
+const BACK_DECK := 2
+const DRIVER_SEAT := 9
+const DRIVER := 10
+
 ## Shared by every cart: three deck pieces, four wheels, two seats, two riders.
 ## Row 0 is the middle of the deck, which everything else hangs off.
 const BASE := [

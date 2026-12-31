@@ -70,6 +70,15 @@ func wear(load: float) -> bool:
 	return health <= 0.0
 
 
+## Sets the damage straight, when another computer worked it out.
+func match_wear(new_health: float, new_tilt: Vector3) -> void:
+	health = new_health
+	if not is_wheel():
+		tilt = new_tilt
+		visual.rotation = tilt
+	_show_wear()
+
+
 ## Takes the part off the cart. Whatever it turns into is made elsewhere.
 func detach() -> void:
 	attached = false

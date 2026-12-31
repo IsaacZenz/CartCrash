@@ -1,0 +1,82 @@
+class_name Happenings
+extends RefCounted
+## Writes down what happens in a run on the host, so a friend's computer can repeat it.
+## Replay reads the list back. The names here and there have to match.
+
+var _run: CrashRun
+var _movers: Movers
+var _carts: Array[Cart]
+var _list: Array = []
+## Health of each part when it was last written down, one list per cart.
+var _known_health: Array = []
+
+
+func _init(run: CrashRun, movers: Movers) -> void:
+	_run = run
+	_movers = movers
+	_carts = [run.player, run.rival]
+	run.started.connect(func() -> void: _note("go", []))
+	run.finished.connect(_on_finished)
+	run.cargo.opened.connect(_on_cargo_opened)
+	for cart in _carts:
+		var number := _carts.find(cart)
+		_known_health.append(cart.parts.map(func(p: CartPart) -> float: return p.health))
+		cart.crashed.connect(func(at: Vector3, strength: float) -> void: _note("hit", [number, at, strength]))
+		cart.part_broke.connect(func(at: Vector3, color: Color) -> void: _note("broke", [number, at, color]))
+		cart.chunk_lost.connect(_on_chunk_lost.bind(number))
+		cart.rider_lost.connect(_on_rider_lost.bind(number))
+		cart.arm_torn.connect(_on_arm_torn.bind(number))
+
+
+## Hands over everything since the last time.
+func take() -> Array:
+	_note_wear()
+	var list := _list
+	_list = []
+	return list
+
+
+func _note(name: String, details: Array) -> void:
+	_list.append([Time.get_ticks_msec(), name] + details)
+
+
+func _note_wear() -> void:
+	for number in _carts.size():
+		var worn := []
+		var known: Array = _known_health[number]
+		for i in known.size():
+			var p := _carts[number].parts[i]
+			if p.attached and p.health != known[i]:
+				known[i] = p.health
+				worn.append([i, p.health, p.tilt])
+		if worn:
+			_note("worn", [number, worn])
+
+
+func _on_chunk_lost(chunk: Debris, number: int) -> void:
+	var pieces := chunk.pieces.map(func(piece: Dictionary) -> Array:
+		return [_carts[number].parts.find(piece.part), piece.at])
+	_note("chunk", [number, pieces, chunk.global_position])
+	_movers.add([chunk])
+
+
+func _on_rider_lost(cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll, number: int) -> void:
+	var first := _movers.add(ragdoll.pieces.values())
+	_note("thrown", [number, cart.parts.find(ragdoll.part), ragdoll.thrown_from])
+	ragdoll.arm_popped.connect(func(_at: Vector3, arm: String) -> void: _note("popped", [first, arm]))
+
+
+func _on_arm_torn(arm: LooseArm, number: int) -> void:
+	_note("arm", [number, arm.side])
+	_movers.add(arm.pieces.values())
+
+
+func _on_cargo_opened(container: int, pieces: Array[LooseScrap]) -> void:
+	_note("cargo", [container, pieces.map(func(piece: LooseScrap) -> int: return piece.look_number)])
+	_movers.add(pieces)
+
+
+## The result goes along so the friend's computer can check that it agrees.
+func _on_finished(crashed: bool) -> void:
+	_note_wear()
+	_note("finish", [crashed, _run.outcome()])

@@ -4,17 +4,18 @@ extends LimpBody
 
 const SPIN := 14.0
 
-var _side: String
+## Which arm: "l" or "r".
+var side: String
 
 
-func _init(def: PartDef, team: String, side: String) -> void:
+func _init(def: PartDef, team: String, which: String) -> void:
 	super(def, team, false)
-	_side = side
+	side = which
 
 
 func throw(from: Transform3D, velocity: Vector3) -> void:
-	var arm := "arm_" + _side
-	var hand := "hand_" + _side
+	var arm := "arm_" + side
+	var hand := "hand_" + side
 	add_piece(arm, from, velocity)
 	add_piece(hand, from, velocity)
 	add_joint(hand, from)

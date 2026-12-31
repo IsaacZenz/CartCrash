@@ -33,4 +33,5 @@ func break_off(index: int, before: Vector3, violence: float) -> void:
 	else:
 		_cart.get_parent().add_child(chunk)
 		chunk.release(before.lerp(_cart.linear_velocity, 0.6) + pop, violence * 0.5)
+		_cart.chunk_lost.emit(chunk)
 	CartBalance.update(_cart)

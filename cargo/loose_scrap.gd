@@ -6,11 +6,15 @@ const GRACE := 0.25
 const SPREAD := 3.2
 const LIFT := 4.0
 
+## The number that decided what this piece is.
+var look_number: int
+
 var _age := 0.0
 
 
-func _init() -> void:
-	var look := ScrapLooks.pick()
+func _init(number: int) -> void:
+	look_number = number
+	var look := ScrapLooks.pick(number)
 	add_child(look.model)
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()

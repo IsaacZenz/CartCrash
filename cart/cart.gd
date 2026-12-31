@@ -5,17 +5,22 @@ extends RigidBody3D
 ##
 ## This file holds the cart together. The work is done by CartWheels (rolling),
 ## CartDamage (what a hit does), CartBreakage (parts coming off), CartRiders
-## (people coming off) and CartBalance (weight).
+## (people coming off), CartLean (the passenger's weight) and CartBalance (weight).
 
 signal crashed(at: Vector3, strength: float)
 signal part_broke(at: Vector3, color: Color)
 signal rider_lost(cart: Cart, is_little_guy: bool, ragdoll: Ragdoll)
 signal arm_lost(at: Vector3)
+## An arm came off someone still seated.
+signal arm_torn(arm: LooseArm)
+signal chunk_lost(chunk: Debris)
 
 var parts: Array[CartPart] = []
 ## -1 is full left, 1 is full right.
 var steer := 0.0
 var braking := false
+## Which way the passenger leans. -1 is left, 1 is right.
+var lean := 0.0
 ## Sides ("l", "r") the driver has lost while still seated.
 var arms_off: Array[String] = []
 ## Speed change from the hardest single hit, for tuning.
@@ -25,6 +30,7 @@ var joins := CartJoins.new(self)
 var riders := CartRiders.new(self)
 var breakage := CartBreakage.new(self)
 var _wheels := CartWheels.new(self)
+var _lean := CartLean.new(self)
 var _damage := CartDamage.new(self)
 
 
@@ -74,6 +80,7 @@ func condition() -> float:
 
 func _physics_process(delta: float) -> void:
 	_wheels.roll(delta)
+	_lean.shift(delta)
 	riders.spill_if_flipped(delta)
 
 

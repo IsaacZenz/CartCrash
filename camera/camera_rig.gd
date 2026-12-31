@@ -28,10 +28,11 @@ func _ready() -> void:
 	_showcase.showing.connect(func(cart: Cart, is_mine: bool) -> void: showing.emit(cart, is_mine))
 
 
-func follow(run: CrashRun) -> void:
+## `seat` is the kind of rider you are: "driver" or "passenger".
+func follow(run: CrashRun, seat: String) -> void:
 	_run = run
 	_shake = 0.0
-	_first_person.start_run()
+	_first_person.start_run(seat)
 	run.crash_started.connect(func(at: Vector3) -> void: _crash.start(_camera, at))
 	for cart: Cart in [run.player, run.rival]:
 		cart.crashed.connect(_on_hit)
@@ -79,8 +80,8 @@ func _on_hit(_at: Vector3, strength: float) -> void:
 	_shake = minf(_shake + strength * 0.06, 1.0)
 
 
-func _on_rider_lost(cart: Cart, is_little_guy: bool, ragdoll: Ragdoll) -> void:
+func _on_rider_lost(cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll) -> void:
 	var is_mine := cart == _run.player
 	_crash.consider(ragdoll, is_mine)
-	if is_mine and not is_little_guy:
+	if is_mine:
 		_first_person.thrown(ragdoll)

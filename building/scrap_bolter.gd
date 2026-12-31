@@ -37,5 +37,5 @@ static func crooked(rng: RandomNumberGenerator, most: float) -> Vector3:
 
 
 static func _is_free(at: Vector3, plan: Array[PlannedPart]) -> bool:
-	return plan.slice(StarterCarts.BASE.size()).all(func(part: PlannedPart) -> bool:
+	return plan.slice(StarterCarts.DRIVER_SEAT).all(func(part: PlannedPart) -> bool:
 		return part.at.distance_to(at) > SPOT_GAP)
