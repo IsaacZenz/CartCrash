@@ -16,7 +16,7 @@ anything. When you join a friend, the game is saved on their computer. Then you 
 game everyone is someone else, so a person who is taken can't be picked. The game remembers
 who you were.
 
-Esc opens the pause menu. Alone, the game stops until you go on. With a friend it keeps going, but
+Esc opens the pause menu. Alone, the game stops until you go on. With friends it keeps going, but
 your keys and mouse do nothing until you close the menu. From there you can exit to the start
 menu. Your cart, materials and unlocked parts are kept, dents included. The rival isn't.
 
@@ -75,14 +75,14 @@ Boosters go on the rear and push the cart the way they point: from a shaken bott
 cola to a rocket engine. Some push hard and briefly, others softly and for long. The digger scoop
 goes on the front: fire it right as you crash, and it throws up the rival's cart. Each works once a
 ride. Nothing fires without a control panel, which is free and goes on a seat. Alone, any seat but
-the Little Guy's will do. With a friend aboard, they sit at it.
+the Little Guy's will do. With friends aboard, one of them sits at it.
 
 Saws never stop spinning, and cut whatever they lean against, people included, yours or theirs. They point away from what you stick them
 to, so they work on the front and on the sides. Wheel spikes go on the outside of a wheel and turn with
 it, and so do ordinary spikes that you stick on a wheel.
 
 A swivel platform turns with everything on it. Put one seat on it and stick on whatever you like, such as
-a pole for jousting or boards for a shield. During the ride, the second player sits there and swings it
+a pole for jousting or boards for a shield. During the ride, a friend sits there and swings it
 with A and D. Each platform holds only so much weight, people not counted: 30 kg for the wooden one,
 60 for iron, 120 for steel. Tougher ones also hit harder. Mind your own cart:
 what you swing hits your boards, your driver and your Little Guy just as hard. The top of the screen
@@ -107,7 +107,7 @@ tip over. A red part carries more than its join can hold in a crash.
 | Mouse | Look around, in third person during the ride and the crash |
 | Mouse wheel | Zoom in and out, in third person |
 | B | Go back to building before a run |
-| O | Play with a friend |
+| O | Play with friends |
 | R | Give up and start over with a clean cart and a new rival |
 | K | Switch whether the rival keeps its damage between runs (starts off) |
 | F11 / Esc | Full screen / pause menu |
@@ -142,16 +142,24 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 - Beating a rival pays a prize: $50 for the first, $8 more for each one after that, up to $120.
   Cash belongs to the whole team.
 
-## Playing with a friend
+## Playing with friends
 
-One person picks "Host a game" in the menu. The other picks "Join a game" and types the address
-the host sees. During a game, O does the same. Both can build at the same time, and the host says when it's done.
-The host drives. The friend sits beside them, leans with A and D to keep the cart from tipping (or swings
-their swivel platform), and fires the boosters if there is a control panel.
+Up to four people can play, each on their own computer. One picks "Host a game" in the menu. The others
+pick "Join a game" and type the address the host sees. During a game, O does the same. Friends can
+join and leave at any time. Whoever joins during a ride gets on at the next one. Everyone can build
+at the same time, and the host says when it's done.
 
-For now both computers have to be on the same home network, and need the same version of
+The host drives. Each friend has a job:
+
+- At the control panel you fire the boosters and the scoop with the number keys. Put the panel on
+  someone's seat to choose who that is.
+- On a swivel platform you swing it with A and D. Every platform with a seat is for another friend.
+- Anywhere else you lean with A and D, to keep the cart from tipping. The one at the panel can too.
+
+For now all computers have to be on the same home network, and need the same version of
 the game. Windows may ask the host to let the game through the firewall. Say yes for private
-networks.
+networks. After each run, a friend's screen says whether it saw the same result as the host, and how
+long the delay is.
 
 To try it on one computer, open the game twice and join `127.0.0.1`.
 
