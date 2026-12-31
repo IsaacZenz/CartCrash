@@ -72,8 +72,14 @@ To change a seat, point the new one at the old one or at whoever sits there. The
 traded in for half its price. Rivals get a stool or a chair too, once you have beaten a few.
 
 Boosters go on the rear and push the cart the way they point: from a shaken bottle of
-cola to a rocket engine. Some push hard and briefly, others softly and for long. Nothing fires without a control panel, which is free and goes on
-a seat. Alone, any seat but the Little Guy's will do. With a friend aboard, they sit at it.
+cola to a rocket engine. Some push hard and briefly, others softly and for long. The digger scoop
+goes on the front: fire it right as you crash, and it throws up the rival's cart. Each works once a
+ride. Nothing fires without a control panel, which is free and goes on a seat. Alone, any seat but
+the Little Guy's will do. With a friend aboard, they sit at it.
+
+Saws never stop spinning, and cut whatever they lean against. They point away from what you stick them
+to, so they work on the front and on the sides. Wheel spikes go on the outside of a wheel and turn with
+it, and so do ordinary spikes that you stick on a wheel.
 
 Most junk is only heavy, but two kinds do something. A garden gnome shatters at a touch, and pays your
 team $15 if it comes through a crash whole. Only one gnome a run pays. A caged chicken gets out in
@@ -89,7 +95,7 @@ tip over. A red part carries more than its join can hold in a crash.
 | Space | Go, and go back to building after a result |
 | A / D or arrow keys | Steer |
 | S or down arrow | Brake |
-| 1 to 9 | Fire a booster, once each ride. The list on the right shows which key is which |
+| 1 to 9 | Fire a booster or a scoop, once each ride. The list on the right shows which key is which |
 | V | Switch between third and first person |
 | Mouse | Look around, in third person during the ride and the crash |
 | Mouse wheel | Zoom in and out, in third person |

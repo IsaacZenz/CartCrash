@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/digger_scoop.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(1.3, 0.55, 0.8)
+mass = 26.0
+strength = 900.0
+color = Color(0.93, 0.68, 0.12, 1)
+finish = "paint"
+look = ExtResource("2")
+family = 11
+title = "digger scoop"
+about = "Goes in front. Throws them up when you fire it, once a ride"
+points_out = true
+trigger = "Scoop"
+lift = 9000.0
+lift_time = 0.35
+cost = Dictionary[String, int]({"metal": 18, "electrical": 4})
+unlock_price = 60
+comes_after = "control_panel"

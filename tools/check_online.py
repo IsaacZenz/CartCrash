@@ -58,7 +58,10 @@ for cart, line, host, friend, network in pairs:
         problems.append(f"The friend only built {asked} times")
     fired = [re.findall(r"^FIRED.*", log, re.M) for log in (host_log, friend_log)]
     if fired[0] != fired[1] or not fired[0]:
-        problems.append(f"The boosters differ: host {fired[0]}, friend {fired[1]}")
+        problems.append(f"What was fired differs: host {fired[0]}, friend {fired[1]}")
+    sawed = [re.findall(r"^SAWED.*", log, re.M) for log in (host_log, friend_log)]
+    if sawed[0] != sawed[1] or not sawed[0]:
+        problems.append(f"The sawing differs: {len(sawed[0])} on the host, {len(sawed[1])} for the friend")
     if "UNLOCKED" not in friend_log:
         problems.append("The friend couldn't unlock a part")
     if not all("cast hank,dolores" in result for result in friend_results):
@@ -67,7 +70,7 @@ for cart, line, host, friend, network in pairs:
     failed = failed or not good
     steps = re.findall(r"^SMOOTH worst step (.*)", friend_log, re.M)
     print(f"{cart} {'direct' if GOOD else line}: {'same results' if good else 'PROBLEM'}, "
-          f"{len(host_results)} runs, worst step {steps[-1] if steps else '?'}")
+          f"{len(host_results)} runs, sawed {len(sawed[0])} times, worst step {steps[-1] if steps else '?'}")
     if not good:
         print("\n".join(["host:", *host_results, "friend:", *friend_results, *problems[:12]]))
 sys.exit(failed)

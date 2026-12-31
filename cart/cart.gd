@@ -6,8 +6,8 @@ extends RigidBody3D
 ## This file holds the cart together. The work is done by CartWheels (rolling),
 ## CartDamage (what a hit does), CartBreakage (parts coming off), CartRiders
 ## (people coming off), CartTriggers (what the control panel fires), CartBoosters (pushing),
-## CartLean (the passenger's weight), CartDig (scraping the
-## ground) and CartBalance (weight).
+## CartScoops (throwing up the other cart), CartSaws (being cut), CartHubs (what turns with a
+## wheel), CartLean (the passenger's weight), CartDig (scraping the ground) and CartBalance (weight).
 
 signal crashed(at: Vector3, strength: float)
 signal part_broke(at: Vector3, color: Color)
@@ -21,6 +21,8 @@ signal chunk_lost(chunk: Debris)
 signal shattered(index: int)
 ## Someone pressed this trigger's key. It counts from 1.
 signal fired(number: int, part: CartPart)
+## Something sharp on the other cart keeps cutting into this one here.
+signal sawed(at: Vector3)
 
 ## Slower than this (m/s) counts as standing still.
 const PARKED_SPEED := 0.4
@@ -43,11 +45,13 @@ var joins := CartJoins.new(self)
 var riders := CartRiders.new(self)
 var breakage := CartBreakage.new(self)
 var boosters := CartBoosters.new(self)
+var scoops := CartScoops.new(self)
 ## Set once the parts are there.
 var triggers: CartTriggers
 var _wheels := CartWheels.new(self)
 var _lean := CartLean.new(self)
 var _damage := CartDamage.new(self)
+var _saws := CartSaws.new(self)
 
 
 func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
@@ -106,18 +110,22 @@ func condition() -> float:
 
 func _physics_process(delta: float) -> void:
 	_wheels.roll(delta)
+	CartHubs.turn(self)
 	_lean.shift(delta)
 	if is_parked:
 		_come_to_rest()
 	else:
 		boosters.burn(delta)
 		boosters.push()
+		scoops.swing(delta)
+		scoops.push()
 		riders.spill_if_flipped(delta)
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not is_parked:
 		_damage.check(state)
+		_saws.feel(state)
 	CartDig.scrape(self, state)
 
 

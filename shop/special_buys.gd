@@ -5,7 +5,7 @@ const COUNT := 2
 ## The share of the materials you pay for one.
 const ON_SALE := 0.5
 ## How many times likelier something you unlocked is than something locked.
-const UNLOCKED_ODDS := 4.0
+const UNLOCKED_ODDS := 6.0
 
 
 ## Two different ones. A locked part can be among them, but further along a branch is rarer.

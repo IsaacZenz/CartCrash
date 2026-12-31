@@ -31,7 +31,7 @@ var friend_feet := FootInput.new()
 
 func tell_run(to: Array[int], run: Dictionary) -> void:
 	for id in to:
-		_hear_run.rpc_id(id, run)
+		_hear_run.rpc_id(id, Squeeze.pack(run))
 
 
 func tell_happenings(to: Array[int], list: Array) -> void:
@@ -54,7 +54,7 @@ func tell_feet(feet: FootInput) -> void:
 
 func tell_build(to: Array[int], rows: Array, shop: Dictionary, customer: int) -> void:
 	for id in to:
-		_hear_build.rpc_id(id, rows, shop, customer)
+		_hear_build.rpc_id(id, Squeeze.pack([rows, shop, customer]))
 
 
 func ask_edit(edit: Array) -> void:
@@ -99,8 +99,8 @@ func _hear_counter(wants_in: bool) -> void:
 
 
 @rpc("authority", "reliable")
-func _hear_build(rows: Array, shop: Dictionary, customer: int) -> void:
-	build_told.emit(rows, shop, customer)
+func _hear_build(packed: PackedByteArray) -> void:
+	build_told.emit.callv(Squeeze.unpack(packed))
 
 
 @rpc("any_peer", "reliable")
@@ -109,8 +109,8 @@ func _hear_edit(edit: Array) -> void:
 
 
 @rpc("authority", "reliable")
-func _hear_run(run: Dictionary) -> void:
-	run_told.emit(run)
+func _hear_run(packed: PackedByteArray) -> void:
+	run_told.emit(Squeeze.unpack(packed))
 
 
 @rpc("authority", "reliable")

@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  running around, odd carts, junk and every single part, and plays 6
+  saws, spikes and the scoop, running around, odd carts, junk and every single part, and plays 6
   runs between pairs of copies.
 
 ## Folders
@@ -83,6 +83,18 @@ through a crash whole. Only one part a run pays, see `survivor()` in `crash_run.
 gets a number key and a row in the list by itself. `CartTriggers.pull()` starts whatever it does,
 the way it lights a booster.
 
+**Add a saw, or something else that keeps cutting.** Give a part `cuts`, which is how fast it wears down
+what it leans against. `cart/cart_saws.gd` does the rest, and leaves people alone. `sharpness` is still
+what counts in a hit. In the model, put what spins in a `Spinner`.
+
+**Add something for wheels.** `turns_with_wheel` makes a part go around with the wheel it is stuck to
+(`cart/cart_hubs.gd`). Only the picture turns: what it hits is judged as if it stood still. With
+`only_on_wheels` it goes nowhere else, and `building/wheel_mount.gd` picks its place.
+
+**Add a scoop.** Give a part `lift` (newtons), `lift_time` (seconds) and a `trigger`. It throws up
+whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node called `Arms`, which
+`effects/scoop_swing.gd` swings.
+
 **Make crashes gentler or wilder.**
 
 | Constant | File | Now |
@@ -93,6 +105,8 @@ the way it lights a booster.
 | `PERSON_LIFT`: how high people fly | `cart/cart_riders.gd` | 0.75 |
 | `MOST_SPEED`: where boosters stop helping, in m/s | `cart/cart_boosters.gd` | 40 |
 | `LEVER`: how much a booster up high tips the cart | `cart/cart_boosters.gd` | 0.3 |
+| `REACH`: how far in front of a scoop it grabs a cart, in metres | `cart/cart_scoops.gd` | 0.7 |
+| `KICK`: how much of a scoop's push its own cart feels | `cart/cart_scoops.gd` | 0.35 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
@@ -214,7 +228,7 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
 | `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
 | `START`: what you start with | `shop/shop.gd` | $30, 14 wood, 10 metal |
-| `ON_SALE`, `UNLOCKED_ODDS`: special buys, and how often one is unlocked | `shop/special_buys.gd` | 0.5, 4 |
+| `ON_SALE`, `UNLOCKED_ODDS`: special buys, and how often one is unlocked | `shop/special_buys.gd` | 0.5, 6 |
 | `LIMB`: bones for a limb. About one limb comes off per run, and nothing else gives bones | `shop/scrap_value.gd` | 4 |
 | `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 60, 10, 150 |
 | `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
@@ -255,6 +269,8 @@ same run (`RunSetup`), then repeats what the host tells it.
   the same name to `replay.gd`. If it moves by itself, give it to `Movers` on both sides, in
   the same order.
 - Both copies need the same version number, in `project.godot`. Raise it with every build.
+- Carts and shops are squeezed before they are sent (`squeeze.gd`). Big messages arrive late on a bad
+  connection, and a run that arrives late starts with a jump.
 - `connection.gd` is the only file that knows how the computers reach each other.
 
 ## Automatic test
@@ -268,6 +284,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--scavenge=60` | Seconds of grabbing scrap after each crash, 6 if left out. A brain plays your side |
 | `--build=8` | Sticks this many random parts on before each run |
 | `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
+| `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |

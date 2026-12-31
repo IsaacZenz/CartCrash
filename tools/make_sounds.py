@@ -93,3 +93,8 @@ for start in rng.uniform(0, 0.3, 14):
     late = np.clip(t - start, 0, None)
     shatter += (t > start) * np.exp(-late * 38) * np.sin(late * 6.283 * rng.uniform(2300, 6200)) * 0.6
 save("shatter", shatter, 0.7)
+
+# A saw biting: a rough buzz with teeth in it.
+t = times(0.22)
+buzz = sum(np.sin(6.283 * hz * t + 2 * np.sin(6.283 * 70 * t)) / n for n, hz in enumerate([940, 1870, 2830, 4100], 1))
+save("saw", (buzz + lowpass(rng.normal(size=len(t)), 6000) * 0.8) * np.minimum(t * 80, 1) * np.exp(-t * 11), 0.6)

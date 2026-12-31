@@ -6,6 +6,7 @@ const DUST := Color("b8a383")
 const BONE_WHITE := Color("fbf7ea")
 const FEATHER := Color("f7f3ea")
 const BONK := Color("ffd75e")
+const SPARK := Color("ffb347")
 
 var _run: CrashRun
 var _sounds := Sounds.new()
@@ -35,6 +36,7 @@ func follow(run: CrashRun) -> void:
 		cart.shattered.connect(_on_shattered.bind(cart))
 		cart.rider_lost.connect(_on_rider_lost)
 		cart.fired.connect(_on_fired)
+		cart.sawed.connect(_on_sawed)
 		cart.limb_lost.connect(_on_limb_lost)
 
 
@@ -74,7 +76,14 @@ func _on_fired(_number: int, part: CartPart) -> void:
 		part.visual.add_child(Exhaust.new(part.def))
 		if part.visual.has_node("Fan"):
 			part.visual.add_child(FanSpin.new(part.visual.get_node("Fan"), part.def.burn))
-		_sounds.play("whoosh", -4.0)
+	if part.def.lift > 0.0:
+		part.visual.add_child(ScoopSwing.new(part))
+	_sounds.play("whoosh", -4.0)
+
+
+func _on_sawed(at: Vector3) -> void:
+	_run.add_child(Burst.new(at, SPARK, 7, 4.5, 0.03))
+	_sounds.play("saw", -9.0)
 
 
 func _on_cargo_burst(at: Vector3, color: Color) -> void:

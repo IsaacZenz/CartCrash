@@ -19,6 +19,8 @@ static func find(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping: b
 		target._pick_seat(plan, held)
 	elif held.def().is_control_panel:
 		target._pick_panel_seat(plan, held)
+	elif held.def().only_on_wheels:
+		target._pick_wheel(plan, held)
 	elif held.def().is_base():
 		target._pick_base(plan, held)
 	elif held.is_new() and SeatSwap.is_swap(plan, held.parts[0].type, aim.part):
@@ -55,6 +57,15 @@ func _pick_base(plan: Array[PlannedPart], held: HeldPart) -> void:
 	# A little bigger, so the old one doesn't shine through it.
 	spot = Transform3D(Basis.from_scale(Vector3.ONE * 1.02), Vector3.ZERO)
 	problem = CartBase.problem(plan, held.parts[0].type)
+
+
+## Wheel spikes have one place on each wheel.
+func _pick_wheel(plan: Array[PlannedPart], held: HeldPart) -> void:
+	onto = WheelMount.wheel_of(plan, onto)
+	problem = WheelMount.problem(plan, held.def(), onto)
+	if problem == "":
+		spot = WheelMount.mount(plan[onto], held.def())
+		problem = FitRules.problem(plan, held.placed(spot))
 
 
 ## A new seat takes the place of an old one, and whoever sits there stays.

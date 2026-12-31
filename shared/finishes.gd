@@ -16,6 +16,9 @@ const ALL := {
 	"gold": ["", "", 0.28, 0.9, 1.0],
 }
 
+## Kept, because loading one again in the middle of a crash takes long enough to see.
+static var _pictures := {}
+
 
 ## Makes a new material each time, because worn parts change theirs.
 static func make(finish: String, color: Color) -> StandardMaterial3D:
@@ -25,10 +28,16 @@ static func make(finish: String, color: Color) -> StandardMaterial3D:
 	material.roughness = info[2]
 	material.metallic = info[3]
 	if info[0]:
-		material.albedo_texture = load(FOLDER % info[0])
+		material.albedo_texture = _picture(info[0])
 		material.uv1_triplanar = true
 		material.uv1_scale = Vector3.ONE * info[4]
 	if info[1]:
 		material.normal_enabled = true
-		material.normal_texture = load(FOLDER % info[1])
+		material.normal_texture = _picture(info[1])
 	return material
+
+
+static func _picture(name: String) -> Texture2D:
+	if not _pictures.has(name):
+		_pictures[name] = load(FOLDER % name)
+	return _pictures[name]

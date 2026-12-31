@@ -36,7 +36,14 @@ func state(part: CartPart) -> State:
 		return State.LOST
 	if part not in _used:
 		return State.READY
-	return State.ACTIVE if _cart.boosters.left(part) > 0.0 else State.USED
+	return State.ACTIVE if share_left(part) > 0.0 else State.USED
+
+
+## How much of its time is left while it works, from 1 to 0.
+func share_left(part: CartPart) -> float:
+	if part.def.lift > 0.0:
+		return _cart.scoops.left(part) / part.def.lift_time
+	return _cart.boosters.left(part) / maxf(part.def.burn, 0.01)
 
 
 ## Fires the one with this key, counted from 1. False when it can't.
@@ -47,5 +54,7 @@ func pull(number: int) -> bool:
 	_used.append(part)
 	if part.def.push > 0.0:
 		_cart.boosters.light(part)
+	if part.def.lift > 0.0:
+		_cart.scoops.fling(part)
 	_cart.fired.emit(number, part)
 	return true

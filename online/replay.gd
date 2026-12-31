@@ -16,7 +16,7 @@ var _foot: FootReplay
 var _doers := {
 	"go": _go, "hit": _hit, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
 	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
-	"shatter": _shatter, "chicken": _chicken, "peck": _peck,
+	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed,
 }
 
 
@@ -101,6 +101,10 @@ func _arm(number: int, side: String) -> void:
 
 func _fired(number: int, which: int) -> void:
 	_carts[number].triggers.pull(which)
+
+
+func _sawed(number: int, at: Vector3) -> void:
+	_carts[number].sawed.emit(at)
 
 
 func _find_driver(cart: Cart) -> CartPart:
