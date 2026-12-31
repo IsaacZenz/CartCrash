@@ -1,12 +1,18 @@
 extends Node3D
-## Runs the crash test: ride, crash, result, again.
+## Runs a duel: crash, patch up what is left, and go again until a Little Guy loses for good.
 
 enum Phase { READY, RIDE, CRASH, RESULT }
 
 const START_Z := 84.0
 const START_SPEED := 6.0
 const RIDE_LIMIT := 16.0
-const CRASH_TIME := 5.0
+const CRASH_TIME := 5.5
+## How long the ready screen looks at each cart, in seconds.
+const LOOK_TIME := 3.5
+
+## The rival is good as new each run. That is a "for now" decision, so K switches it
+## while playing: on means the rival comes back as battered as you left it.
+var rival_keeps_damage := false
 
 var phase := Phase.READY
 var player: Cart
@@ -23,9 +29,11 @@ var _orbit := 0.0
 var _rival_aim := 0.0
 var _focus := Vector3.ZERO
 var _watched: Ragdoll
-var _rounds := 0
-var _saved := 0
-var _knocked_out := 0
+var _build: Array[Dictionary] = []
+var _rival_build: Array[Dictionary] = []
+var _rival_new: Array[Dictionary] = []
+var _run := 1
+var _beaten := 0
 var _camera := Camera3D.new()
 var _hud := Hud.new()
 var _sounds := Sounds.new()
@@ -43,7 +51,7 @@ func _ready() -> void:
 		add_child(test)
 		_rng.seed = test.first_seed
 		seed(test.first_seed)
-	_new_round()
+	_start_over()
 
 
 func _build_world() -> void:
@@ -76,7 +84,49 @@ func _build_world() -> void:
 
 #region Rounds
 
-func _new_round() -> void:
+## A new rival and a clean cart.
+func _start_over() -> void:
+	_build = PartCatalog.fresh_build(layout_name)
+	_beaten = 0
+	_next_rival()
+
+
+func _next_rival() -> void:
+	var other := PartCatalog.rival_build(_rng)
+	if test and test.mirror:
+		other = {name = layout_name, build = PartCatalog.fresh_build(layout_name)}
+	rival_name = other.name
+	_rival_build = other.build
+	_rival_new = other.build
+	_run = 1
+	_new_run("")
+
+
+## Called after a result. Broken parts stay broken, so carts get stranger every run.
+func advance() -> void:
+	var won := _won()
+	var patched := PartCatalog.patch_up(player, true, _rng)
+	_build = patched.build
+	var note := "Patched with: " + ", ".join(patched.notes)
+	if won:
+		_beaten += 1
+		_next_rival()
+		_hud.set_note(note)
+		return
+	if rival_keeps_damage:
+		_rival_build = PartCatalog.patch_up(rival, false, _rng).build
+	else:
+		_rival_build = _rival_new
+	_run += 1
+	_new_run(note)
+
+
+## Losing both Little Guys in one crash counts for nobody, and is run again.
+func _won() -> bool:
+	return player.has_little_guy and not rival.has_little_guy
+
+
+func _new_run(note: String) -> void:
 	if arena:
 		arena.queue_free()
 	arena = Node3D.new()
@@ -86,20 +136,17 @@ func _new_round() -> void:
 	_shake = 0.0
 	_watched = null
 	_clock = 0.0
-	var other := PartCatalog.rival_layout(_rng)
-	if test and test.mirror:
-		other = {name = layout_name, rows = PartCatalog.layout(layout_name)}
-	rival_name = other.name
-	player = _place(PartCatalog.layout(layout_name), 1.0, Color("3f7fe0"), Color("a8713f"))
-	rival = _place(other.rows, -1.0, Color("d5483e"), Color("8a5a86"))
+	player = _place(_build, 1.0, Color("3f7fe0"), Color("a8713f"))
+	rival = _place(_rival_build, -1.0, Color("d5483e"), Color("8a5a86"))
 	_rival_aim = _rng.randf_range(-0.9, 0.9) if not (test and test.mirror) else -test.aim
 	phase = Phase.READY
-	_hud.show_ready(layout_name, rival_name)
+	_hud.show_ready(_run, _beaten, note)
+	_hud.set_rival_rule(rival_keeps_damage)
 	_move_camera(1.0, true)
 
 
-func _place(rows: Array, side: float, shirt: Color, trim: Color) -> Cart:
-	var cart := Cart.new(rows, shirt, trim)
+func _place(build: Array[Dictionary], side: float, shirt: Color, trim: Color) -> Cart:
+	var cart := Cart.new(build, shirt, trim)
 	var x := _rng.randf_range(-2.5, 2.5) if side < 0.0 and not (test and test.mirror) else 0.0
 	var z := START_Z * side
 	var slope := atan2(Hill.height(x, z + 1.0) - Hill.height(x, z - 1.0), 2.0)
@@ -109,6 +156,7 @@ func _place(rows: Array, side: float, shirt: Color, trim: Color) -> Cart:
 	cart.crashed.connect(_on_crashed)
 	cart.part_broke.connect(_on_part_broke)
 	cart.rider_lost.connect(_on_rider_lost)
+	cart.arm_lost.connect(_on_arm_lost)
 	arena.add_child(cart)
 	return cart
 
@@ -120,18 +168,14 @@ func start_ride() -> void:
 	for cart: Cart in [player, rival]:
 		cart.freeze = false
 		cart.launch(START_SPEED)
+	_move_camera(1.0, true)
 
 
 func _finish() -> void:
 	var crashed := phase == Phase.CRASH
 	phase = Phase.RESULT
-	var safe := player.has_little_guy
-	var got_rival := not rival.has_little_guy
-	_rounds += int(crashed)
-	_saved += int(crashed and safe)
-	_knocked_out += int(got_rival)
-	_hud.show_result(crashed, safe, got_rival, "Crashes: %d     Little Guy saved: %d     Rivals knocked out: %d" % [_rounds, _saved, _knocked_out])
-	_sounds.play("win" if safe else "lose", -6.0)
+	_hud.show_result(crashed, player.has_little_guy, not rival.has_little_guy, _run, player.condition())
+	_sounds.play("win" if _won() else "lose", -6.0)
 	if test:
 		test.round_finished(crashed)
 
@@ -147,14 +191,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			if phase == Phase.READY:
 				start_ride()
 			elif phase == Phase.RESULT:
-				_new_round()
-				start_ride()
+				advance()
 		KEY_R:
-			_new_round()
+			_start_over()
+		KEY_K:
+			rival_keeps_damage = not rival_keeps_damage
+			_hud.set_rival_rule(rival_keeps_damage)
 		KEY_1, KEY_2, KEY_3:
 			if phase == Phase.READY or phase == Phase.RESULT:
 				layout_name = PartCatalog.LAYOUT_NAMES[event.physical_keycode - KEY_1]
-				_new_round()
+				_start_over()
 		KEY_F11:
 			var full := get_window().mode == Window.MODE_FULLSCREEN
 			get_window().mode = Window.MODE_WINDOWED if full else Window.MODE_FULLSCREEN
@@ -204,7 +250,10 @@ func _move_camera(delta: float, snap := false) -> void:
 	var from := player.get_global_transform_interpolated() if not snap else player.global_transform
 	var want: Vector3
 	var look: Vector3
-	if phase == Phase.READY or phase == Phase.RIDE:
+	if phase == Phase.READY:
+		_show_off_carts(delta)
+		return
+	if phase == Phase.RIDE:
 		var ahead := -from.basis.z
 		ahead.y *= 0.6
 		want = from.origin - ahead.normalized() * 6.4 + Vector3.UP * 3.3
@@ -213,18 +262,45 @@ func _move_camera(delta: float, snap := false) -> void:
 		_camera.position = want if snap else _camera.position.lerp(want, 1.0 - exp(-delta * 9.0))
 	else:
 		var target := from.origin
-		if _watched and _clock > 0.12:
+		var apart := player.global_position.distance_to(rival.global_position)
+		if apart < 14.0:
+			target = target.lerp(rival.get_global_transform_interpolated().origin, 0.5)
+		var back := clampf(5.0 + apart * 0.45, 6.5, 10.0)
+		if _watched and _clock > 0.5:
+			back = 4.2
+			if _view_blocked(target):
+				_orbit += delta * 2.2
 			target = _watched.torso.get_global_transform_interpolated().origin
 		_focus = _focus.lerp(target, 1.0 - exp(-delta * 4.0))
 		look = _focus + Vector3.UP * 0.4
 		_orbit += delta * 0.22
-		want = _focus + Vector3(cos(_orbit) * 7.0, 2.8, sin(_orbit) * 7.0)
+		want = _focus + Vector3(cos(_orbit) * back, 1.0 + back * 0.32, sin(_orbit) * back)
 		_camera.position = _camera.position.lerp(want, 1.0 - exp(-delta * 3.5))
 	var floor_y := Hill.height(_camera.position.x, _camera.position.z) + 1.0
 	_camera.position.y = maxf(_camera.position.y, floor_y)
 	_camera.look_at(look)
 	var jolt := _shake * _shake
 	_camera.rotation += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * jolt * 0.05
+
+
+## True when a cart or loose part stands between the camera and what it is watching.
+func _view_blocked(target: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(_camera.position, target + Vector3.UP * 0.3, 2 | 4)
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Circles your cart, then the rival's, so you can see what you are up against.
+func _show_off_carts(delta: float) -> void:
+	_orbit += delta * 0.5
+	var mine := fmod(_clock, LOOK_TIME * 2.0) < LOOK_TIME
+	var cart := player if mine else rival
+	var center := cart.global_position + Vector3.UP * 0.6
+	# Swings around the front corner, where the damage and the weapons are.
+	var angle := cart.global_rotation.y + PI + 0.7 * sin(_orbit) + 0.35
+	_camera.position = center + Vector3(sin(angle) * 5.4, 1.9, cos(angle) * 5.4)
+	_camera.position.y = maxf(_camera.position.y, Hill.height(_camera.position.x, _camera.position.z) + 0.8)
+	_camera.look_at(center)
+	_hud.name_cart("Your cart" if mine else "Their cart", cart.condition())
 
 #endregion
 
@@ -253,9 +329,17 @@ func _on_part_broke(at: Vector3, color: Color) -> void:
 func _on_rider_lost(cart: Cart, is_little_guy: bool, ragdoll: Ragdoll) -> void:
 	if is_little_guy:
 		_sounds.play("yelp", -4.0)
-		if cart == player or not _watched:
+		if cart == player or not _watched or not _watched.is_little:
 			_watched = ragdoll
 		_hud.show_knockout(cart == player)
+	elif not _watched:
+		_watched = ragdoll
+
+
+func _on_arm_lost(at: Vector3) -> void:
+	_sounds.play("pop")
+	_burst(at, Color("fbf7ea"), 10, 4.0, 0.09)
+	_hud.show_arm()
 
 
 func _burst(at: Vector3, color: Color, amount: int, speed: float, size: float) -> void:

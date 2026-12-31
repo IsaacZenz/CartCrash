@@ -45,6 +45,9 @@ t = times(0.7)
 save("yelp", np.sign(np.sin(6.283 * np.cumsum(520 + 480 * np.sin(t * 4.2) + 40 * np.sin(t * 60)) / RATE)) * 0.3 * np.exp(-t * 2.5)
      + np.sin(6.283 * np.cumsum(520 + 480 * np.sin(t * 4.2) + 40 * np.sin(t * 60)) / RATE) * np.exp(-t * 2.5), 0.5)
 
+t = times(0.22)
+save("pop", np.sin(6.283 * np.cumsum(260 + 900 * np.exp(-((t - 0.05) / 0.03) ** 2)) / RATE) * np.exp(-t * 22), 0.8)
+
 
 def tune(name, notes, length):
     t = times(length * len(notes) + 0.4)

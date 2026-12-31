@@ -10,7 +10,7 @@ var _rumble_bus := 0
 
 
 func _ready() -> void:
-	for sound in ["crack1", "crack2", "crack3", "boom", "yelp", "win", "lose"]:
+	for sound in ["crack1", "crack2", "crack3", "boom", "yelp", "pop", "win", "lose"]:
 		_streams[sound] = load("res://sounds/%s.wav" % sound)
 	for i in 14:
 		var player := AudioStreamPlayer.new()

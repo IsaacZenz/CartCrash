@@ -7,6 +7,7 @@ var _big := _label(64)
 var _detail := _label(28)
 var _bottom := _label(24)
 var _speed := _label(34)
+var _rule := _label(18)
 
 
 func _ready() -> void:
@@ -19,45 +20,69 @@ func _ready() -> void:
 	_put(root, _detail, 0.0, 176, 216)
 	_put(root, _bottom, 1.0, -86, -20)
 	_put(root, _speed, 1.0, -70, -20)
+	_put(root, _rule, 1.0, -112, -88)
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
-func show_ready(mine: String, theirs: String) -> void:
-	_top.text = "You: %s     Rival: %s" % [mine, theirs]
-	_big.text = "Ready to roll?"
-	_detail.text = "Press Space to go"
-	_bottom.text = "Pick a cart: 1 Soapbox   2 Brick   3 Lancer\nSteer: A and D or arrow keys     Brake: S     New crash: R"
+func show_ready(run: int, beaten: int, note: String) -> void:
+	_top.text = "Run %d against this rival     Rivals beaten: %d" % [run, beaten]
+	_big.text = ""
+	_detail.text = note
+	_bottom.text = "Space: go     A and D: steer     S: brake     R: give up and start over\nNew cart: 1 Soapbox   2 Brick   3 Lancer"
+
+
+func name_cart(title: String, condition: float) -> void:
+	_big.text = "%s: %d%%" % [title, roundi(condition * 100.0)]
+
+
+func set_note(note: String) -> void:
+	_detail.text = note
+
+
+func set_rival_rule(keeps_damage: bool) -> void:
+	_rule.text = "K: rival keeps its damage (%s)" % ("on" if keeps_damage else "off")
 
 
 func show_ride() -> void:
-	_big.text = ""
-	_detail.text = ""
-	_bottom.text = ""
+	for label: Label in [_top, _big, _detail, _bottom, _rule]:
+		label.text = ""
 
 
 func show_crash() -> void:
-	_top.text = ""
-	_big.text = ""
+	show_ride()
 
 
 func show_knockout(is_mine: bool) -> void:
-	_detail.text = "" if is_mine else "Their Little Guy is down!"
 	if is_mine:
 		_big.text = "Your Little Guy!"
+	else:
+		_detail.text = "Their Little Guy is down!"
 
 
-func show_result(crashed: bool, safe: bool, got_rival: bool, tally: String) -> void:
+func show_arm() -> void:
+	_top.text = "There goes an arm!"
+
+
+func show_result(crashed: bool, safe: bool, got_rival: bool, run: int, condition: float) -> void:
+	_top.text = "Your cart: %d%% left" % roundi(condition * 100.0)
+	if got_rival and safe:
+		_big.text = "You got their Little Guy!"
+		_detail.text = "It took %d %s." % [run, "run" if run == 1 else "runs"]
+		_bottom.text = "Space: patch up and face a new rival     R: start over     Esc: quit"
+		return
 	if not crashed:
 		_big.text = "You missed each other"
-		_detail.text = "No crash this time."
+		_detail.text = ""
+	elif got_rival:
+		_big.text = "Both Little Guys are out"
+		_detail.text = "Nobody wins that one. Run it again."
 	elif safe:
-		_big.text = "Little Guy is safe!"
-		_detail.text = "And you knocked theirs out." if got_rival else "Theirs held on too."
+		_big.text = "Both Little Guys held on"
+		_detail.text = "What's left of your cart goes again."
 	else:
-		_big.text = "Little Guy is out cold"
-		_detail.text = "At least you got theirs." if got_rival else "Theirs is still sitting there."
-	_top.text = tally
-	_bottom.text = "Space: crash again     1 Soapbox   2 Brick   3 Lancer     Esc: quit"
+		_big.text = "They got your Little Guy"
+		_detail.text = "He climbs back on. Try again."
+	_bottom.text = "Space: patch up and go again     R: give up and start over     Esc: quit"
 
 
 func set_speed(metres_per_second: float, riding: bool) -> void:

@@ -6,16 +6,27 @@ extends RigidBody3D
 signal crashed(at: Vector3, strength: float)
 signal part_broke(at: Vector3, color: Color)
 signal rider_lost(cart: Cart, is_little_guy: bool, ragdoll: Ragdoll)
+signal arm_lost(at: Vector3)
 
 ## A hit smaller than this speed change (m/s) can't break anything.
 const MIN_HIT := 0.9
-## Even when parts shatter, at least this share of the hit slows the cart.
-const MIN_SHARE := 0.12
-## Joins this close in strength both snap when they meet.
+## However weak the parts in front are, at least this share of a hit slows the cart.
+const MIN_SHARE := 0.3
+## How fast parts wear when pushed past what they can hold. Higher breaks more per crash.
+const WEAR := 1.4
+## One hit can't take more than this off a part, so no part shatters on first contact.
+const MOST_WEAR := 0.8
+## Force on a seated driver that pulls an arm off.
+const ARM_FORCE := 125.0
+## Joins this close in strength both wear when they meet.
 const EVEN_MATCH := 1.25
 const MAX_STEER := 0.42
 const SPRING_TRAVEL := 0.28
 const GRIP := 1.5
+## The back slides out more easily than the front, which keeps the steering loose.
+const REAR_GRIP := 0.62
+## How far the cart wanders by itself at speed, as a share of full steering.
+const WANDER := 0.3
 
 class Part:
 	var def: Dictionary
@@ -25,6 +36,10 @@ class Part:
 	var at: Vector3
 	var color: Color
 	var strength: float
+	var hold := 1.0
+	## 1 is new, 0 falls off.
+	var health := 1.0
+	var visual_tilt := Vector3.ZERO
 	var shape: CollisionShape3D
 	var visual: Node3D
 	var attached := true
@@ -35,6 +50,7 @@ var steer := 0.0
 var braking := false
 var has_little_guy := true
 var has_driver := true
+var arms_off: Array[String] = []
 ## Speed change from the hardest single hit, for tuning.
 var hardest_hit := 0.0
 
@@ -42,9 +58,10 @@ var _wheel_angle := 0.0
 var _last_velocity := Vector3.ZERO
 var _last_spin := Vector3.ZERO
 var _flipped_for := 0.0
+var _wander_clock := randf() * 100.0
 
 
-func _init(rows: Array, shirt: Color, trim: Color) -> void:
+func _init(build: Array[Dictionary], shirt: Color, trim: Color) -> void:
 	collision_layer = 2
 	collision_mask = 1 | 2 | 4 | 8
 	contact_monitor = true
@@ -55,7 +72,7 @@ func _init(rows: Array, shirt: Color, trim: Color) -> void:
 	physics_material_override = PhysicsMaterial.new()
 	physics_material_override.friction = 0.35
 	physics_material_override.bounce = 0.1
-	for row in rows:
+	for row in build:
 		_add_part(row, shirt, trim)
 	_update_mass()
 
@@ -69,15 +86,26 @@ func attached_count() -> int:
 	return parts.reduce(func(n: int, p: Part) -> int: return n + int(p.attached), 0)
 
 
-func _add_part(row: Array, shirt: Color, trim: Color) -> void:
+## How much of the cart is still on it and in good shape, from 0 to 1.
+func condition() -> float:
+	var left := 0.0
+	for p in parts:
+		left += p.health if p.attached else 0.0
+	return left / parts.size()
+
+
+func _add_part(row: Dictionary, shirt: Color, trim: Color) -> void:
 	var p := Part.new()
-	p.type = row[0]
+	p.type = row.type
 	p.def = PartCatalog.PARTS[p.type]
 	p.kind = p.def.get("kind", "")
-	p.at = row[1]
-	p.parent = row[2]
+	p.at = row.at
+	p.parent = row.parent
+	p.health = row.health
+	p.visual_tilt = row.tilt
 	p.color = p.def.color
-	p.strength = p.def.strength
+	p.hold = row.get("hold", 1.0)
+	p.strength = p.def.strength * p.hold
 	if p.type == "deck":
 		p.color = trim
 	elif p.kind == "rider":
@@ -88,13 +116,16 @@ func _add_part(row: Array, shirt: Color, trim: Color) -> void:
 	p.shape = CollisionShape3D.new()
 	p.shape.shape = box
 	p.shape.position = p.at
+	p.shape.rotation = p.visual_tilt
 	add_child(p.shape)
 	if p.kind == "rider":
 		p.visual = Looks.person(p.def, p.color, p.type == "little_guy")
 	else:
 		p.visual = Looks.part(p.def, p.color)
 	p.visual.position = p.at
+	p.visual.rotation = p.visual_tilt
 	add_child(p.visual)
+	_show_wear(p)
 	parts.append(p)
 
 
@@ -124,7 +155,11 @@ func _update_mass() -> void:
 #region Rolling
 
 func _physics_process(delta: float) -> void:
-	_wheel_angle = move_toward(_wheel_angle, steer if has_driver else 0.0, delta * 4.0)
+	# The steering is slow to answer and never quite straight, more so at speed.
+	_wander_clock += delta
+	var wander := sin(_wander_clock * 1.7) * 0.6 + sin(_wander_clock * 3.9 + 1.0) * 0.4
+	var wanted := (steer if has_driver else 0.0) + wander * WANDER * clampf(linear_velocity.length() / 18.0, 0.0, 1.0)
+	_wheel_angle = lerpf(_wheel_angle, wanted, 1.0 - exp(-delta * 3.2))
 	for p in parts:
 		if p.attached and p.kind == "wheel":
 			_roll_wheel(p, delta)
@@ -163,11 +198,11 @@ func _roll_wheel(p: Part, delta: float) -> void:
 		var drag := -roll * share * 0.012
 		if braking and has_driver:
 			drag -= signf(roll) * minf(absf(roll) * share / delta * 0.2, press * 0.7)
-		push = (push + forward * drag).limit_length(press * GRIP)
+		push = (push + forward * drag).limit_length(press * GRIP * p.def.get("grip", 1.0) * (1.0 if is_front else REAR_GRIP))
 		# Applied near the balance point height, which keeps turns from tipping the cart.
 		apply_force(push, offset + up * 0.4)
 		p.spin -= roll / radius * delta
-	p.visual.basis = Basis(Vector3.UP, -angle) * Basis(Vector3.RIGHT, p.spin)
+	p.visual.basis = Basis(Vector3.UP, -angle) * Basis(Vector3.RIGHT, p.spin) * Basis(Vector3.UP, p.def.get("wobble", 0.0))
 
 
 func _check_flipped(delta: float) -> void:
@@ -215,7 +250,8 @@ func _take_hit(state: PhysicsDirectBodyState3D, change: Vector3, count: int) -> 
 	if total <= 0.0:
 		return
 
-	# First, the parts that were hit directly. Two carts always feel the same
+	# First, the parts that were hit directly. They wear down, and only fall off once
+	# worn out, so most of a cart survives a crash. Two carts always feel the same
 	# force, and neither can push harder than the weaker of the two parts can hold.
 	# So the stronger part wins, and weak parts work as a crumple zone.
 	var momentum := mass * change.length()
@@ -229,23 +265,24 @@ func _take_hit(state: PhysicsDirectBodyState3D, change: Vector3, count: int) -> 
 		if hit.other and hit.other_index >= 0:
 			limit = minf(load, hit.other._holding_strength(hit.other_index) * EVEN_MATCH)
 		passed += minf(limit, _holding_strength(hit.index))
+		var struck := parts[hit.index]
+		if struck.type == "driver" and struck.attached and limit > ARM_FORCE and arms_off.is_empty():
+			_lose_arm.call_deferred(_last_velocity)
 		var at: int = hit.index
 		while parts[at].attached and parts[at].parent >= 0:
 			var p := parts[at]
-			if limit > p.strength:
+			if _wear(p, limit):
 				snapped[at] = true
-				limit = p.strength
-			elif limit > p.strength * 0.35:
-				_loosen(p, limit)
+			limit = minf(limit, p.strength)
 			at = p.parent
 	var share := clampf(passed / momentum, MIN_SHARE, 1.0)
 	var felt := change * share
 
-	# Second, everything else: a sudden stop throws parts and riders forward.
+	# Second, everything else: a sudden stop tugs on parts and riders.
 	for index in parts.size():
 		var p := parts[index]
 		if p.attached and p.parent >= 0 and not by_part.has(index):
-			if _weight_beyond(index) * felt.length() > p.strength:
+			if _wear(p, _weight_beyond(index) * felt.length()):
 				snapped[index] = true
 
 	hardest_hit = maxf(hardest_hit, felt.length())
@@ -278,10 +315,50 @@ func _part_of_shape(shape_index: int) -> int:
 	return -1
 
 
-func _loosen(p: Part, load: float) -> void:
-	p.strength = maxf(p.strength - load * 0.35, p.def.strength * 0.3)
-	if p.kind == "" and p.type != "deck":
-		p.visual.rotation += Vector3(randf_range(-0.12, 0.12), randf_range(-0.08, 0.08), randf_range(-0.12, 0.12))
+## Wears a part down by how far the push goes past what it can hold. True once it gives out.
+func _wear(p: Part, load: float) -> bool:
+	var over := load / p.strength - 0.6
+	if over <= 0.0:
+		return false
+	# People have nothing to crumple, so a big enough jolt throws them straight off.
+	p.health -= over * WEAR if p.kind == "rider" else minf(over * WEAR, MOST_WEAR)
+	if p.kind == "" and p.type != "deck" and p.type != "scrap_deck":
+		var knock := minf(over, 1.0) * 0.16
+		p.visual_tilt += Vector3(randf_range(-knock, knock), randf_range(-knock, knock), randf_range(-knock, knock))
+		p.visual.rotation = p.visual_tilt
+	_show_wear(p)
+	return p.health <= 0.0
+
+
+## Battered parts get darker and dirtier.
+func _show_wear(p: Part) -> void:
+	if p.kind == "rider" or p.health > 0.98:
+		return
+	for mesh: MeshInstance3D in p.visual.find_children("*", "MeshInstance3D", true, false):
+		var paint: StandardMaterial3D = mesh.mesh.material
+		if not paint.has_meta("clean"):
+			paint.set_meta("clean", paint.albedo_color)
+		paint.albedo_color = paint.get_meta("clean").lerp(Color("4a3c30"), (1.0 - maxf(p.health, 0.0)) * 0.6)
+
+
+func _lose_arm(velocity: Vector3) -> void:
+	if not has_driver or not arms_off.is_empty():
+		return
+	var side: String = ["l", "r"].pick_random()
+	arms_off.append(side)
+	for p in parts:
+		if p.type == "driver":
+			var arm := p.visual.get_node("arm_" + side) as Node3D
+			var shoulder := arm.position + Vector3(0, 0.12, 0)
+			arm.visible = false
+			(p.visual.get_node("hand_" + side) as Node3D).visible = false
+			var bone := Looks.bone(0.09)
+			bone.position = shoulder
+			bone.rotation.z = PI / 2.0 if side == "l" else -PI / 2.0
+			p.visual.add_child(bone)
+			var up := Vector3(randf_range(-2, 2), randf_range(5, 8), randf_range(-2, 2))
+			get_parent().add_child(Ragdoll.loose_arm(p.def, p.color, side, global_transform.translated_local(p.at), velocity * 0.4 + up))
+			arm_lost.emit(to_global(p.at))
 
 
 func _weight_beyond(index: int) -> float:
@@ -331,8 +408,9 @@ func _throw_rider(p: Part, before: Vector3, violence: float) -> void:
 		has_little_guy = false
 	else:
 		has_driver = false
-	var ragdoll := Ragdoll.new(p.def, p.color, is_little)
+	var ragdoll := Ragdoll.new(p.def, p.color, is_little, [] as Array[String] if is_little else arms_off)
 	get_parent().add_child(ragdoll)
+	ragdoll.arm_popped.connect(func(at: Vector3) -> void: arm_lost.emit(at))
 	var lift := Vector3.UP * minf(violence, 14.0) * 0.5
 	ragdoll.throw(global_transform.translated_local(p.at), before * 0.85 + lift)
 	rider_lost.emit(self, is_little, ragdoll)
