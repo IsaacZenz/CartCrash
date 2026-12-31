@@ -103,6 +103,11 @@ func let_go() -> void:
 	_builder.release_control()
 
 
+## Uses the mouse again after let_go().
+func take_back() -> void:
+	_builder.take_control()
+
+
 ## What the plan would be with the held part in it, for judging balance.
 func _process(_delta: float) -> void:
 	if not cart or not _is_stale:

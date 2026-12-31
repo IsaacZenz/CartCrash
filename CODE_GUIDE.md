@@ -16,7 +16,7 @@
 
 | Folder | Its job | Start with |
 | --- | --- | --- |
-| `fight_flow` | The run: go, ride, crash, scavenge, result, next run. Who steers, and what you earn | `crash_run.gd` |
+| `fight_flow` | The way into a game, then the run: go, ride, crash, scavenge, result, next run. Who steers, and what you earn | `crash_run.gd` |
 | `cart` | One cart: rolling, damage, parts and people coming off | `cart.gd` |
 | `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
 | `building` | The rules of building: changing a plan, where parts go, what fits, balance, patching up | `blueprint.gd` |
@@ -58,6 +58,10 @@ by itself. A family becomes a branch when one of its parts has an `unlock_price`
 locked part in it needs a `comes_after` from the same family. Two parts can come after the same
 one, and then the cheaper one gets a row of its own.
 
+**Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
+(see the end of this guide), and add their name and a line about them to `PLAYABLE` in
+`players/crew.gd`. The screen and the online game pick it up from there.
+
 **Make crashes gentler or wilder.**
 
 | Constant | File | Now |
@@ -76,6 +80,16 @@ free start at 0.25, and `race_wheel.tres` is full control. To add a tier, copy o
 build its model with `parts/looks/steering_column.gd`.
 
 **Change how much every cart wanders by itself.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
+
+## How choosing a person works
+
+`FrontDoor` shows the start menu (`StartMenu`), then the choice (`PersonPicker`). `Roster` has who
+plays whom and keeps two players from being the same person. `Casting` keeps it the same on
+every computer: the host decides, and friends ask. Both work for any number of players.
+
+Each run has a `cast` in its `RunSetup`: one person for each seat in `Crew.SEATS`, host first. For
+more than two players, add their seats there and raise `MOST_FRIENDS` in `connection.gd`. The
+seats on the cart (`CrewSeats`) and what friends send (`GameLine`) still know one friend only.
 
 ## How building works
 
@@ -153,6 +167,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | The run: both carts and the cargo | Once per run, always arrives | `run_codec.gd` |
 | Happenings: a part broke, someone was thrown | In order, always arrives | `happenings.gd` writes, `replay.gd` repeats |
 | Poses: where everything is | 30 times a second, may get lost | `pose_packet.gd`, `pose_history.gd` |
+| Who plays which person | On every change, always arrives | `casting.gd`, `roster.gd` |
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
@@ -181,7 +196,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--first-person` | Uses the first-person view |
 
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
-the hill, such as one with 24 wheels. Both replace the flags above.
+the hill, such as one with 24 wheels. `-- --menu` goes
+through the start menu and the choice of person. These replace the flags above.
 
 `python3 tools/check_online.py` plays runs between pairs of game copies, through a pretend
 slow connection, and fails if they disagree on a result. `--runs 4` plays more, and `--good`

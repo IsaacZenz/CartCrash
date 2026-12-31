@@ -8,6 +8,15 @@ Made with Godot 4.7.2. To change it, open `project.godot` in that version and pr
 [CODE_GUIDE.md](CODE_GUIDE.md) says where everything is. [CREDITS.md](CREDITS.md) lists the
 free models and textures it uses.
 
+## Starting
+
+The game opens on a menu: play alone, host a game, join a game, or quit. Then you choose who to
+be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and D. In an online
+game everyone is someone else, so a person who is taken can't be picked. The game remembers
+who you were.
+
+Esc brings you back to the menu. Your cart, materials and unlocked parts are kept. The rival isn't.
+
 ## Building
 
 You start at the hilltop with a plain wooden box on wheels. Stick anything anywhere, at any
@@ -35,7 +44,7 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | X | Throw the part away |
 | Z | Undo |
 | Enter | Done building |
-| Esc | Free the mouse. Press it again to quit |
+| Esc | Free the mouse. Press it again for the menu |
 
 A cart has exactly one steering wheel, and whoever drives sits behind it. To drive from another
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
@@ -60,7 +69,7 @@ tip over. A red part carries more than its join can hold in a crash.
 | O | Play with a friend |
 | R | Give up and start over with a clean cart and a new rival |
 | K | Switch whether the rival keeps its damage between runs (starts off) |
-| F11 / Esc | Full screen / quit |
+| F11 / Esc | Full screen / back to the menu |
 
 ## Grabbing scrap
 
@@ -91,8 +100,8 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 
 ## Playing with a friend
 
-One person presses O and picks "Host a game". The other presses O, types the address the host
-sees, and picks "Join". Both can build at the same time, and the host says when it's done.
+One person picks "Host a game" in the menu. The other picks "Join a game" and types the address
+the host sees. During a game, O does the same. Both can build at the same time, and the host says when it's done.
 The host drives. The friend sits beside them and leans with A and D
 to keep the cart from tipping.
 

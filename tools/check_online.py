@@ -58,6 +58,8 @@ for cart, line, host, friend, network in pairs:
         problems.append(f"The friend only built {asked} times")
     if "UNLOCKED" not in friend_log:
         problems.append("The friend couldn't unlock a part")
+    if not all("cast hank,dolores" in result for result in friend_results):
+        problems.append("The friend didn't get to play who they picked")
     good = host_results == friend_results and len(host_results) == RUNS and not problems
     failed = failed or not good
     steps = re.findall(r"^SMOOTH worst step (.*)", friend_log, re.M)

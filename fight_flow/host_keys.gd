@@ -1,0 +1,48 @@
+class_name HostKeys
+extends RefCounted
+## What the keys do during a run. A friend's keys do nothing here, because the host decides.
+
+## Seconds before a result can be left, so that a last jump doesn't skip it.
+const BREATHER := 0.8
+
+var _game: Node
+
+
+## `game` is fight_flow/main.gd.
+func _init(game: Node, controls: Controls) -> void:
+	_game = game
+	controls.go.connect(_for_host(_go))
+	controls.enough.connect(_for_host(_head_back))
+	controls.build.connect(_for_host(_build))
+	controls.start_over.connect(_for_host(_start_over))
+	controls.rival_rule_switched.connect(_for_host(_game.switch_rival_rule))
+
+
+func _for_host(action: Callable) -> Callable:
+	return func() -> void:
+		if not _game.online.is_guest():
+			action.call()
+
+
+func _go() -> void:
+	var run: CrashRun = _game.run
+	if run.phase == CrashRun.Phase.READY:
+		_game.start_ride()
+	elif run.phase == CrashRun.Phase.RESULT and run.clock > BREATHER:
+		_game.next_run()
+		_game.open_build()
+
+
+func _build() -> void:
+	if _game.run.phase == CrashRun.Phase.READY:
+		_game.open_build()
+
+
+func _start_over() -> void:
+	_game.start_over()
+	_game.open_build()
+
+
+func _head_back() -> void:
+	if _game.run.phase == CrashRun.Phase.SCAVENGE:
+		_game.run.scavenge.finish()

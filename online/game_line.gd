@@ -17,6 +17,9 @@ signal build_told(rows: Array, shop: Dictionary, customer: int)
 signal counter_asked(friend: int, wants_in: bool)
 ## A friend wants to change the cart. See Blueprint.
 signal edit_asked(friend: int, edit: Array)
+## Who plays which person now. See Roster.
+signal roster_told(picks: Dictionary)
+signal person_asked(friend: int, person: String)
 
 ## The friend's last lean, from -1 to 1. Only the host uses it.
 var friend_lean := 0.0
@@ -58,6 +61,25 @@ func ask_edit(edit: Array) -> void:
 
 func ask_counter(wants_in: bool) -> void:
 	_hear_counter.rpc_id(1, wants_in)
+
+
+func tell_roster(to: Array[int], picks: Dictionary) -> void:
+	for id in to:
+		_hear_roster.rpc_id(id, picks)
+
+
+func ask_person(person: String) -> void:
+	_hear_person.rpc_id(1, person)
+
+
+@rpc("authority", "reliable")
+func _hear_roster(picks: Dictionary) -> void:
+	roster_told.emit(picks)
+
+
+@rpc("any_peer", "reliable")
+func _hear_person(person: String) -> void:
+	person_asked.emit(multiplayer.get_remote_sender_id(), person)
 
 
 @rpc("any_peer", "reliable")

@@ -9,24 +9,29 @@ from packs import A,load
 from glb import Glb
 
 CATALOG=json.load(open(A+'catalog.json'))
-UNIVERSAL='macrodetails/universal-%s-averagemuscle-averageweight'
-def macro(sex,age,folk,**more):
-    d={'macrodetails/%s-%s-%s'%(folk,sex,age):1.0,UNIVERSAL%(sex+'-'+age):1.0}
+UNIVERSAL='macrodetails/universal-%s-%s'
+def macro(sex,age,folk,build='averagemuscle-averageweight',**more):
+    d={'macrodetails/%s-%s-%s'%(folk,sex,age):1.0,UNIVERSAL%(sex+'-'+age,build):1.0}
     d.update({k.replace('__','/').replace('_','-'):v for k,v in more.items()}); return d
 
-BLUE=(52,104,190); RED=(196,48,42)
+BLUE=(52,104,190); RED=(196,48,42); OWN=(255,255,255)
 # cloth: tint for the top. jeans: parts of the texture that keep their own colour (left,top,right,bottom).
 PEOPLE={
- 'driver_blue':dict(shape=macro('male','young','caucasian'),height=1.76,skin='young_caucasian_male',eyes='brown',brow='eyebrow001',
-    hair='short02',outfit='male_casualsuit02',shoes='shoes01',cloth=BLUE,jeans=(0,.4,.77,1),logo=(.48,.08,.64,.25)),
+ # The four that players choose from. Crew.PLAYABLE lists them.
+ 'hank':dict(shape=macro('male','old','caucasian','averagemuscle-maxweight'),height=1.80,skin='middleage_caucasian_male',eyes='blue',brow='eyebrow006',
+    hair='short03',outfit='male_casualsuit05',shoes='shoes02',cloth=OWN,whole=True),
+ 'june':dict(shape=macro('female','young','asian'),height=1.66,skin='young_asian_female',eyes='darkbrown',brow='eyebrow010',
+    hair='ponytail01',outfit='female_casualsuit01',shoes='shoes04',cloth=(236,168,38),jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
+ 'otis':dict(shape=macro('male','young','african','averagemuscle-minweight'),height=1.86,skin='young_african_male',eyes='brown',brow='eyebrow001',
+    hair='afro01',outfit='toigo_suit_with_jacket_and_bowtie',shoes='shoes02',cloth=OWN,whole=True),
+ 'dolores':dict(shape=macro('female','old','caucasian'),height=1.60,skin='old_caucasian_female',eyes='green',brow='eyebrow010',
+    hair='bob02',outfit='toigo_cut_out_dress',shoes='shoes04',cloth=OWN,whole=True),
  'driver_red':dict(shape=macro('female','young','african'),height=1.70,skin='young_african_female',eyes='brown',brow='eyebrow010',
     hair='ponytail01',outfit='female_casualsuit01',shoes='shoes04',cloth=RED,jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
- 'passenger_blue':dict(shape=macro('female','young','asian'),height=1.66,skin='young_asian_female',eyes='darkbrown',brow='eyebrow010',
-    hair='bob01',outfit='female_casualsuit01',shoes='shoes04',cloth=BLUE,jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
  'passenger_red':dict(shape=macro('male','young','caucasian'),height=1.82,skin='middleage_caucasian_male',eyes='green',brow='eyebrow006',
     hair='short03',outfit='male_casualsuit02',shoes='shoes01',cloth=RED,jeans=(0,.4,.77,1),logo=(.48,.08,.64,.25)),
  'shopkeeper':dict(shape=macro('male','old','caucasian'),height=1.74,skin='old_caucasian_male',eyes='brown',brow='eyebrow008',
-    hair='short04',outfit='male_worksuit01',shoes='shoes02',cloth=(255,255,255),whole=True),
+    hair='short04',outfit='male_worksuit01',shoes='shoes02',cloth=OWN,whole=True),
  'little_blue':dict(shape=macro('male','old','caucasian'),height=1.70,skin='old_caucasian_male',eyes='blue',brow='eyebrow008',
     hair='short04',outfit='toigo_suit_with_dinner_jacket',shoes='shoes02',cloth=BLUE,whole=True),
  'little_red':dict(shape=macro('male','old','asian'),height=1.70,skin='old_asian_male',eyes='darkbrown',brow='eyebrow006',
