@@ -37,12 +37,13 @@ func _check_prices() -> void:
 	_expect(shop.pile.metal == 15 and shop.price("spike") == {"metal": 5}, "the next one costs the same")
 	shop.specials = ["fridge"]
 	_expect(shop.price("fridge") == {"metal": 6, "electrical": 2}, "a special buy is half price")
+	_expect(shop.sale_value("fridge") == {"metal": 6, "electrical": 2}, "and selling it again earns nothing")
 	shop.earn({}, "saw_blade")
 	_expect(shop.can_take("saw_blade") and shop.price("saw_blade").is_empty(), "a perfect part is free")
 	shop.take("saw_blade")
 	_expect(not shop.can_take("saw_blade"), "but only once")
 	shop.restock(RandomNumberGenerator.new())
-	_expect(shop.specials.size() == Shop.SPECIALS, "special buys are restocked")
+	_expect(shop.specials.size() == SpecialBuys.COUNT, "special buys are restocked")
 
 
 func _check_building() -> void:

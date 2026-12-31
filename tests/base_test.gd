@@ -113,8 +113,8 @@ func _check_selling() -> void:
 	blueprint.apply(["undo"])
 	_expect(shop.pile == {"wood": 14, "metal": 15} and _find(plan, "spike") != null, "undo buys them back for the same")
 	shop.pile = {"wood": 1}
-	var board := _find(plan, "low_board")
-	_expect(blueprint.apply(["sell", board.id]) and shop.pile == {"wood": 1}, "cheap parts sell for nothing")
+	_add(blueprint, "plank")
+	_expect(blueprint.apply(["sell", plan[-1].id]) and shop.pile == {"wood": 0}, "cheap parts sell for nothing")
 	_expect(not blueprint.apply(["sell", plan[_find(plan, "little_guy").parent].id]), "a seat with someone on it stays")
 	_expect(not blueprint.apply(["sell", 9999]) and not blueprint.apply(["sell", "plank"]), "nonsense is refused")
 
@@ -124,8 +124,6 @@ func _check_stand() -> void:
 	_shop().edit_wanted.emit(["add", "fridge", Vector3(0, 0.71, 0.5), Vector3.ZERO, _plan()[0].id])
 	await _wait(4)
 	shop.pile = {"metal": 0, "electrical": 0}
-	# As a special buy it would be worth less.
-	shop.specials = []
 	await _look(Vector3(2.4, 0, 0.5), Vector3(0, 0.71, 0.5))
 	await _click(MOUSE_BUTTON_RIGHT)
 	_expect(_hands().held.def() == PartLibrary.find("fridge"), "the fridge is in your hands")

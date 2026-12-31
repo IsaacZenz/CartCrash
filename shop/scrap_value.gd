@@ -7,6 +7,7 @@ const PART := 0.5
 const PIECE := 2
 ## One wad of cash.
 const CASH := 10
+## Nothing else gives bones, apart from broken parts that were made of them.
 const LIMB := {"bone": 4}
 const FREE_WOOD := {"wood": 1}
 const FREE_METAL := {"metal": 1}

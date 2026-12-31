@@ -15,7 +15,8 @@ var type: String
 var _picture: Texture2D
 var _grey_picture: Texture2D
 var _is_locked := false
-var _is_next := false
+## What to do to get it, for the line at the bottom.
+var _advice := ""
 
 
 ## A wide one has its picture on the left instead of on top.
@@ -41,28 +42,57 @@ func set_pictures(in_color: Texture2D, grey: Texture2D) -> void:
 ## What it costs in materials, or in cash when it is the next step.
 func show_step(shop: Shop) -> void:
 	_is_locked = not shop.is_unlocked(type)
-	_is_next = shop.is_next(type)
-	icon = _grey_picture if _is_locked else _picture
-	add_theme_font_size_override("font_size", PRICE_TAG if _is_locked else SMALL_PRINT)
-	remove_theme_color_override("font_color")
-	if _is_locked:
-		disabled = not shop.can_unlock(type)
-		text = Materials.words(shop.unlock_price(type)) if _is_next else " "
-		add_theme_color_override("font_color", ShopLook.FOR_CASH)
+	if not _is_locked:
+		show_yours(shop)
+		return
+	icon = _grey_picture
+	add_theme_font_size_override("font_size", PRICE_TAG)
+	add_theme_color_override("font_color", ShopLook.FOR_CASH)
+	disabled = not shop.can_unlock(type)
+	if shop.is_next(type):
+		text = Materials.words(shop.unlock_price(type))
+		var def := PartLibrary.find(type)
+		_say("After unlocking it costs %s." % Materials.words(def.cost) if def.is_one_per_cart()
+			else "Unlock it and you get one for free.")
 	else:
-		disabled = not shop.can_take(type)
-		text = "%s\n%s" % [_title(shop), Materials.words(shop.price(type), "free")]
+		text = " "
+		_say("Unlock the %s first." % PartLibrary.find(PartLibrary.find(type).comes_after).name_shown())
+
+
+## One you can have now, even if that kind is still locked.
+func show_yours(shop: Shop) -> void:
+	_show_in_color("%s\n%s" % [_title(shop), Materials.words(shop.price(type), "free")])
+	disabled = not shop.can_take(type)
+	_say("")
+
+
+## A special buy, with what it costs otherwise.
+func show_sale(shop: Shop) -> void:
+	var def := PartLibrary.find(type)
+	if shop.sold.has(type):
+		_show_in_color("%s\nSOLD OUT" % def.name_shown())
+		disabled = true
+		_say("There was only one. New special buys come after every run.")
+		return
+	var prices := [def.name_shown(), Materials.words(shop.special_price(type)), Materials.words(def.cost)]
+	_show_in_color("%s\n%s\n(was %s)" % prices)
+	disabled = not shop.can_take(type)
+	_say("Only one at this price." + ("" if shop.is_unlocked(type) else " You don't need to unlock it."))
+
+
+func _show_in_color(words: String) -> void:
+	_is_locked = false
+	icon = _picture
+	text = words
+	add_theme_font_size_override("font_size", SMALL_PRINT)
+	remove_theme_color_override("font_color")
+
+
+func _say(advice: String) -> void:
+	_advice = advice
 	if is_hovered():
 		# It may just have been unlocked.
 		pointed_at.emit(_describe())
-
-
-## The same for a special buy, with what it cost before.
-func show_sale(shop: Shop) -> void:
-	show_step(shop)
-	var def := PartLibrary.find(type)
-	var before := {"cash": def.unlock_price} if _is_locked else Dictionary(def.cost)
-	text += (" (was %s)" if _is_locked else "\n(was %s)") % Materials.words(before)
 
 
 func _title(shop: Shop) -> String:
@@ -79,8 +109,4 @@ func _describe() -> String:
 			words += " Everything on it lasts %s times as long." % String.num(def.toughness, 1)
 	if def.steering_words():
 		words += " " + def.steering_words() + "."
-	if _is_next:
-		words += " Unlock it and you get one for free."
-	elif _is_locked:
-		words += " Unlock the %s first." % PartLibrary.find(def.comes_after).name_shown()
-	return words
+	return words + (" " + _advice if _advice else "")

@@ -14,3 +14,4 @@ look = ExtResource("2")
 family = 8
 about = "Something rattles inside"
 cost = Dictionary[String, int]({"wood": 2})
+unlock_price = 5

@@ -17,6 +17,7 @@ func _ready() -> void:
 	await _wait(5)
 	_check_branches()
 	_check_steps()
+	_check_no_free_one()
 	_check_rival_part()
 	_check_old_save()
 	_check_cash_on_the_ground()
@@ -31,9 +32,11 @@ func _check_branches() -> void:
 	_expect(wheels.little_wheel == Vector2(2, 0) and wheels.wheel == Vector2(2, 1), "each path has a row")
 	for family: PartDef.Family in ShopPanel.FAMILIES:
 		var starter := PartLibrary.find(Branches.after("", family)[0])
-		var most := 0 if family in NEEDED else 2
-		var is_cheap := starter.unlock_price == 0 and Materials.total(starter.cost) <= most
-		_expect(is_cheap, "%s start cheap, or free if a cart needs them" % ShopPanel.FAMILIES[family])
+		var is_open := starter.unlock_price == 0
+		_expect(is_open == (family in NEEDED or family == PartDef.Family.BUILDING),
+			"%s start open only if you can't do without" % ShopPanel.FAMILIES[family])
+		_expect(starter.cost.is_empty() == (family in NEEDED), "and free only if a cart needs them")
+		_expect(starter.unlock_price <= 5 and Materials.total(starter.cost) <= 2, "and cheap otherwise")
 		var spots := Branches.places(family).values()
 		_expect_quietly(spots.all(func(spot: Vector2) -> bool: return spot.y <= 2.0), "a tab fits without scrolling")
 		_expect(spots.all(func(spot: Vector2) -> bool: return spots.count(spot) == 1), "and nothing overlaps")
@@ -41,7 +44,7 @@ func _check_branches() -> void:
 		var def := PartLibrary.find(type)
 		_expect(Branches.places(def.family).has(type), type + " is in the shop")
 		_expect(def.unlock_price == 0 or not def.cost.is_empty(), type + " costs something after unlocking")
-		if def.unlock_price > 0:
+		if def.comes_after:
 			_expect(PartLibrary.find(def.comes_after).family == def.family, type + " comes after something")
 
 
@@ -60,15 +63,15 @@ func _check_steps() -> void:
 	blueprint.apply(["undo"])
 	_expect(shop.pile.cash == 65 and not shop.is_unlocked("wheel"), "undo gives the cash back")
 	_expect(shop.is_unlocked("bicycle_wheel"), "and leaves the step before alone")
-	for i in 20:
-		shop.restock(RandomNumberGenerator.new())
-		_expect_quietly(shop.specials.size() == 2, "there are two special buys")
-		_expect_quietly(shop.specials.all(func(type: String) -> bool:
-			return shop.is_unlocked(type) or shop.is_next(type)), "none is too far ahead: %s" % [shop.specials])
-	shop.specials = ["wheel"]
-	shop.pile = {"cash": 30, "metal": 4}
-	_expect(blueprint.apply(["unlock", "wheel"]) and shop.pile.cash == 0, "a special buy unlocks for half")
-	_expect(_add(blueprint, "wheel") and _add(blueprint, "wheel") and shop.pile.metal == 0, "and then costs half")
+
+
+## Nobody would ever pay for something a cart has only one of, if the first one was free.
+func _check_no_free_one() -> void:
+	for type in ["handlebars", "aluminum_base"]:
+		var shop := Shop.new()
+		shop.pile = {"cash": 90}
+		shop.unlock(type)
+		_expect(shop.is_unlocked(type) and not shop.can_take(type), type + " costs materials right away")
 
 
 func _check_rival_part() -> void:
@@ -87,6 +90,8 @@ func _check_old_save() -> void:
 	shop.unpack({"pile": {"wood": 3}, "owned": {"wheel": true}, "spares": {}, "specials": ["wheel", "fridge"]})
 	_expect(shop.pile == {"wood": 3} and shop.specials.is_empty(), "materials from an older version are kept")
 	_expect(not shop.can_unlock("bicycle_wheel"), "and there is no cash yet")
+	shop.unpack({"pile": {}, "unlocked": {"log_ram": true}, "spares": {}, "specials": ["deck"]})
+	_expect(shop.is_unlocked("plank_bumper"), "what came before something unlocked is unlocked too")
 
 
 func _check_cash_on_the_ground() -> void:
@@ -94,6 +99,7 @@ func _check_cash_on_the_ground() -> void:
 	for number in 2000:
 		var piece := LooseScrap.new(hash(number))
 		cash += int(piece.worth.has("cash"))
+		_expect_quietly(not piece.worth.has("bone"), "bones only come from limbs")
 		piece.free()
 	_expect(cash > 80 and cash < 200, "about 7 in 100 pieces are cash: %d of 2000" % cash)
 
@@ -112,7 +118,7 @@ func _check_prize() -> void:
 func _check_stand() -> void:
 	var shop: Shop = _game.duel.shop
 	shop.pile = {"cash": 75, "wood": 14, "metal": 10}
-	shop.specials = ["plank_wall", "mattress"]
+	shop.specials = ["pipe", "lance"]
 	_game.open_build()
 	# With a screen, the parts get their pictures now. The hill would only slow that down.
 	get_viewport().disable_3d = true
@@ -152,14 +158,7 @@ func _press(type: String) -> void:
 		await _wait(2)
 		panel._scroll.ensure_control_visible(button)
 		await _wait(2)
-		for is_down: bool in [true, false]:
-			var event := InputEventMouseButton.new()
-			event.position = button.get_global_rect().get_center()
-			event.global_position = event.position
-			event.button_index = MOUSE_BUTTON_LEFT
-			event.pressed = is_down
-			get_viewport().push_input(event, true)
-		await _wait(4)
+		await _click_on(button)
 
 
 func _add(blueprint: Blueprint, type: String) -> bool:

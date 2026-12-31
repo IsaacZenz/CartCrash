@@ -51,7 +51,6 @@ func _ready() -> void:
 	edge.add_child(rows)
 	rows.add_child(ShopAwning.new())
 	rows.add_child(_pile)
-	_sale.unlock_wanted.connect(func(type: String) -> void: unlock_wanted.emit(type))
 	_put_up(_sale, rows)
 	rows.add_child(_tabs)
 	_fill_scroll()

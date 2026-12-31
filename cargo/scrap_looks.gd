@@ -18,7 +18,7 @@ static func pick(number: int) -> Dictionary:
 	rng.seed = number
 	if rng.randf() < CASH_CHANCE:
 		return _cash()
-	var makers: Array[Callable] = [_plank, _plank, _pipe, _gear, _battery, _coil, _bone]
+	var makers: Array[Callable] = [_plank, _plank, _pipe, _gear, _battery, _coil]
 	return makers[rng.randi() % makers.size()].call(rng)
 
 
@@ -64,11 +64,3 @@ static func _coil(_rng: RandomNumberGenerator) -> Dictionary:
 	for y in [-0.02, 0.0, 0.02]:
 		coil.add_child(Meshes.ring(0.11, 0.022, COPPER, Vector3(0, y, 0), "gold"))
 	return {model = coil, size = Vector3(0.2, 0.06, 0.2), title = "coil of wire", material = "electrical"}
-
-
-static func _bone(_rng: RandomNumberGenerator) -> Dictionary:
-	var bone := Meshes.cylinder(0.018, 0.24, BONE)
-	for x in [-0.02, 0.02]:
-		for y in [-0.12, 0.12]:
-			bone.add_child(Meshes.ball(0.028, BONE, Vector3(x, y, 0)))
-	return {model = bone, size = Vector3(0.07, 0.29, 0.05), title = "bone", material = "bone"}

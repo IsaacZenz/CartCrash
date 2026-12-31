@@ -15,4 +15,5 @@ family = 5
 about = "It means well"
 points_out = true
 sharpness = 1.3
-cost = Dictionary[String, int]({"wood": 1})
+cost = Dictionary[String, int]({"wood": 2})
+unlock_price = 5

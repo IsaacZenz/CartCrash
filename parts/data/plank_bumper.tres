@@ -15,3 +15,4 @@ family = 4
 about = "Better than nothing"
 points_out = true
 cost = Dictionary[String, int]({"wood": 2})
+unlock_price = 5

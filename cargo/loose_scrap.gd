@@ -1,6 +1,6 @@
 class_name LooseScrap
 extends RigidBody3D
-## One small piece of scrap from a burst container: wood, metal, electrical, bone or cash.
+## One small piece of scrap from a burst container: wood, metal, electrical or cash.
 
 const GRACE := 0.25
 const SPREAD := 3.2

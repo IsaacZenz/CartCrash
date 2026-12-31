@@ -81,6 +81,11 @@ func is_base() -> bool:
 	return holds > 0.0
 
 
+## A cart always has exactly one of these, so a new one takes the place of the old.
+func is_one_per_cart() -> bool:
+	return is_steering() or is_base()
+
+
 func name_shown() -> String:
 	return title if title else resource_path.get_file().get_basename().replace("_", " ")
 

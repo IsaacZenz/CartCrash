@@ -23,6 +23,16 @@ static func after(before: String, family: PartDef.Family) -> Array[String]:
 	return next
 
 
+## Everything you have to unlock before this part.
+static func before(type: String) -> Array[String]:
+	var steps: Array[String] = []
+	var step := PartLibrary.find(type).comes_after
+	while step:
+		steps.append(step)
+		step = PartLibrary.find(step).comes_after
+	return steps
+
+
 ## Puts down a part and everything after it, from this row on. Returns the next empty row.
 static func _place(type: String, step: int, row: int, family: PartDef.Family, found: Dictionary) -> int:
 	var next := after(type, family)

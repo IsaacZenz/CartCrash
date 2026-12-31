@@ -3,7 +3,6 @@ extends PanelContainer
 ## The two special buys, in a loud box at the top of the shop.
 
 signal picked(type: String)
-signal unlock_wanted(type: String)
 signal pointed_at(words: String)
 
 var _row := HBoxContainer.new()
@@ -25,18 +24,14 @@ func show_sale(shop: Shop, pictures: PartPictures) -> void:
 			button.queue_free()
 		_buttons.clear()
 		for type in shop.specials:
-			_add_button(type, shop, pictures)
+			_add_button(type, pictures)
 	for button in _buttons:
 		button.show_sale(shop)
 
 
-func _add_button(type: String, shop: Shop, pictures: PartPictures) -> void:
+func _add_button(type: String, pictures: PartPictures) -> void:
 	var button := PartButton.new(type, true)
-	button.pressed.connect(func() -> void:
-		if shop.is_unlocked(type):
-			picked.emit(type)
-		else:
-			unlock_wanted.emit(type))
+	button.pressed.connect(func() -> void: picked.emit(type))
 	button.pointed_at.connect(func(words: String) -> void: pointed_at.emit(words))
 	_buttons.append(button)
 	_row.add_child(button)
