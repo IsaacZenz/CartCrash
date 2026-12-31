@@ -1,0 +1,72 @@
+class_name CargoLoad
+extends Node3D
+## Containers of loose scrap strapped to a cart. They are not part of its structure: they
+## hold nothing together, stop nothing, and burst open in a crash.
+
+signal burst(at: Vector3, color: Color)
+
+## Places on the deck, and which deck piece is underneath (its index in the cart's parts).
+const SPOTS := [
+	[Vector3(-0.58, 0.11, 1.38), 2], [Vector3(0.58, 0.11, 1.38), 2],
+	[Vector3(-0.58, 0.11, 0.92), 2], [Vector3(0.58, 0.11, 0.92), 2],
+	[Vector3(-0.56, 0.11, 0.42), 0], [Vector3(0.56, 0.11, 0.42), 0],
+	[Vector3(-0.56, 0.11, -0.9), 1], [Vector3(0.56, 0.11, -0.9), 1],
+	[Vector3(-0.58, 0.51, 1.36), 2], [Vector3(0.58, 0.51, 1.36), 2],
+]
+const ROOM := 0.42
+## A hit this hard (m/s) bursts everything. Softer ones burst fewer.
+const FULL_BURST := 11.0
+const PIECES_EACH := 5
+
+## How many loose pieces have come out so far.
+var spilled := 0
+
+var _cart: Cart
+var _containers: Array[Container3D] = []
+var _loaded := 0
+
+
+func _init(cart: Cart, count: int, rng: RandomNumberGenerator) -> void:
+	_cart = cart
+	for spot: Array in SPOTS:
+		if _containers.size() < count and _has_room(spot[0]):
+			var container := Container3D.new(rng.randi() % Container3D.KINDS, spot[1])
+			container.position = spot[0]
+			container.rotation.y = rng.randf_range(-0.25, 0.25)
+			add_child(container)
+			_containers.append(container)
+	_loaded = _containers.size()
+	cart.crashed.connect(_on_crashed)
+	cart.add_child(self)
+
+
+## Leaves out spots where something is bolted on.
+func _has_room(at: Vector3) -> bool:
+	return _cart.parts.slice(StarterCarts.BASE.size()).all(func(p: CartPart) -> bool:
+		var gap := (p.at - at - Vector3.UP * 0.2).abs() - p.def.size / 2.0
+		return maxf(gap.x, maxf(gap.y, gap.z)) > ROOM / 2.0 - 0.06)
+
+
+## The harder the hit, the more of it comes loose.
+func _on_crashed(_at: Vector3, strength: float) -> void:
+	for i in ceili(_loaded * clampf(strength / FULL_BURST, 0.0, 1.0)):
+		if not _containers.is_empty():
+			_open.call_deferred(_containers.pop_back(), strength)
+
+
+func _physics_process(_delta: float) -> void:
+	for container: Container3D in _containers.duplicate():
+		if not _cart.parts[container.deck].attached:
+			_containers.erase(container)
+			_open(container, 4.0)
+
+
+func _open(container: Container3D, violence: float) -> void:
+	var at := container.global_position + Vector3.UP * 0.25
+	for i in PIECES_EACH:
+		var piece := LooseScrap.new()
+		_cart.get_parent().add_child(piece)
+		piece.fling(at, _cart.linear_velocity, violence)
+	spilled += PIECES_EACH
+	burst.emit(at, container.dust)
+	container.queue_free()

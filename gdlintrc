@@ -1,0 +1,3 @@
+max-file-lines: 300
+max-line-length: 120
+function-arguments-number: 7

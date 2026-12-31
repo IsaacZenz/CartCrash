@@ -1,0 +1,49 @@
+class_name StarterCarts
+## The carts you can pick at the start.
+## Each row is [part name, position, index of the part it is attached to].
+
+const NAMES: Array[String] = ["Soapbox", "Brick", "Lancer"]
+
+## Shared by every cart: three deck pieces, four wheels, two seats, two riders.
+## Row 0 is the middle of the deck, which everything else hangs off.
+const BASE := [
+	["deck", Vector3(0, 0, 0), -1],
+	["deck", Vector3(0, 0, -1.1), 0],
+	["deck", Vector3(0, 0, 1.1), 0],
+	["wheel", Vector3(-0.95, -0.12, -1.2), 1],
+	["wheel", Vector3(0.95, -0.12, -1.2), 1],
+	["wheel", Vector3(-0.95, -0.12, 1.2), 2],
+	["wheel", Vector3(0.95, -0.12, 1.2), 2],
+	["chair", Vector3(0, 0.29, -0.15), 0],
+	["little_guy", Vector3(0, 0.86, -0.1), 7],
+	["stool", Vector3(0, 0.29, 1.1), 2],
+	["driver", Vector3(0, 0.98, 1.1), 9],
+]
+
+const EXTRAS := {
+	"Soapbox": [
+		["plank_wall", Vector3(0, 0.49, -1.55), 1],
+		["log_ram", Vector3(0, 0.1, -2.4), 1],
+		["side_plank", Vector3(-0.8, 0.36, -0.1), 0],
+		["side_plank", Vector3(0.8, 0.36, -0.1), 0],
+	],
+	"Brick": [
+		["metal_wall", Vector3(0, 0.56, -1.55), 1],
+		["metal_wall", Vector3(0, 0.56, -1.75), 1],
+		["metal_side", Vector3(-0.82, 0.46, -0.1), 0],
+		["metal_side", Vector3(0.82, 0.46, -0.1), 0],
+	],
+	"Lancer": [
+		["lance_post", Vector3(0.35, 0.53, -1.3), 1],
+		["lance", Vector3(0.35, 1.0, -2.7), 11],
+		["mattress", Vector3(-0.1, 0.56, -0.95), 1],
+	],
+}
+
+
+static func rows(cart_name: String) -> Array:
+	return BASE + EXTRAS[cart_name]
+
+
+static func plan(cart_name: String) -> Array[PlannedPart]:
+	return PlannedPart.from_rows(rows(cart_name))

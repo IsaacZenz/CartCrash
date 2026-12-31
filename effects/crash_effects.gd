@@ -1,0 +1,67 @@
+class_name CrashEffects
+extends Node
+## Sounds, sparks and slow motion for whatever happens in a run.
+
+const DUST := Color("b8a383")
+const BONE_WHITE := Color("fbf7ea")
+
+var _run: CrashRun
+var _sounds := Sounds.new()
+var _slow_motion := SlowMotion.new()
+
+
+func _ready() -> void:
+	add_child(_slow_motion)
+	add_child(_sounds)
+
+
+func follow(run: CrashRun) -> void:
+	_run = run
+	_slow_motion.stop()
+	run.crash_started.connect(_on_crash_started)
+	run.finished.connect(_on_finished)
+	run.cargo.burst.connect(_on_cargo_burst)
+	for cart: Cart in [run.player, run.rival]:
+		cart.crashed.connect(_on_hit)
+		cart.part_broke.connect(_on_part_broke)
+		cart.rider_lost.connect(_on_rider_lost)
+		cart.arm_lost.connect(_on_arm_lost)
+
+
+func _process(_delta: float) -> void:
+	var is_riding := _run.phase == CrashRun.Phase.RIDE
+	_sounds.set_rumble(_run.player.linear_velocity.length() if is_riding else 0.0)
+
+
+func _on_hit(_at: Vector3, strength: float) -> void:
+	_sounds.play("boom", linear_to_db(clampf(strength / 12.0, 0.15, 1.0)))
+
+
+func _on_crash_started(at: Vector3) -> void:
+	_slow_motion.start()
+	_run.add_child(Dust.new(at, DUST, 34, 6.0, 1.3))
+
+
+func _on_part_broke(at: Vector3, color: Color) -> void:
+	_run.add_child(Burst.new(at, color, 14, 5.0, 0.06))
+	_sounds.play("crack%d" % randi_range(1, 3), randf_range(-9.0, -3.0))
+
+
+func _on_cargo_burst(at: Vector3, color: Color) -> void:
+	_run.add_child(Burst.new(at, color, 16, 5.0, 0.05))
+	_run.add_child(Dust.new(at, DUST, 8, 2.5, 0.7))
+	_sounds.play("crack%d" % randi_range(1, 3), -6.0)
+
+
+func _on_rider_lost(_cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:
+	if is_little_guy:
+		_sounds.play("yelp", -4.0)
+
+
+func _on_arm_lost(at: Vector3) -> void:
+	_sounds.play("pop")
+	_run.add_child(Burst.new(at, BONE_WHITE, 10, 4.0, 0.09))
+
+
+func _on_finished(_crashed: bool) -> void:
+	_sounds.play("win" if _run.is_won() else "lose", -6.0)
