@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/turntable.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(1.2, 0.12, 1.2)
+mass = 30.0
+strength = 2200.0
+color = Color(0.72, 0.75, 0.78, 1)
+finish = "metal"
+look = ExtResource("2")
+stays_straight = true
+family = 10
+title = "steel swivel"
+about = "Off an old tank. Only a second player can turn it"
+swivel_holds = 120.0
+cost = Dictionary[String, int]({"metal": 36})
+unlock_price = 160
+comes_after = "iron_swivel"

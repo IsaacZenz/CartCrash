@@ -1,6 +1,6 @@
 class_name FriendPilot
 extends Pilot
-## Passes a friend's leaning on to the cart.
+## Passes on what a friend does with A and D: leaning, or swinging their platform.
 
 var _line: GameLine
 

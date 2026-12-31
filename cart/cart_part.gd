@@ -17,8 +17,12 @@ const DIRT := Color("4a3c30")
 var type: String
 var def: PartDef
 var parent: int
+## Where it is now, measured from the middle of the deck.
 var at: Vector3
 var tilt: Vector3
+## The same while its swivel platform faces the way it was built. Only differs on a platform.
+var rest_at: Vector3
+var rest_tilt: Vector3
 var color: Color
 var team: String
 var hold: float
@@ -38,15 +42,19 @@ var visual: Node3D
 var spin := 0.0
 ## How far a wheel hangs from where it was mounted, because of its spring.
 var sag := Vector3.ZERO
+## How far its swivel platform has turned it.
+var _swing := Transform3D.IDENTITY
 
 
 func _init(planned: PlannedPart, team_name: String, trim: Color) -> void:
 	type = planned.type
 	def = PartLibrary.find(type)
 	parent = planned.parent
-	at = planned.at
+	rest_at = planned.at
+	at = rest_at
 	team = team_name
-	tilt = planned.tilt
+	rest_tilt = planned.tilt
+	tilt = rest_tilt
 	health = planned.health
 	hold = planned.hold
 	strength = def.strength * hold
@@ -65,6 +73,18 @@ func is_rider() -> bool:
 
 func is_little_guy() -> bool:
 	return type == "little_guy"
+
+
+func rest() -> Transform3D:
+	return Transform3D(Basis.from_euler(rest_tilt), rest_at)
+
+
+## Turns it along with its platform.
+func swing_to(swing: Transform3D) -> void:
+	_swing = swing
+	at = swing * rest_at
+	_face()
+	shape.transform = Transform3D(Basis.from_euler(tilt), at)
 
 
 ## Tells a rider what they sit on. A belt shows on them, so it is gone once they are thrown out.
@@ -103,12 +123,12 @@ func cut(amount: float) -> bool:
 	return health <= 0.0
 
 
-## Sets the damage straight, when another computer worked it out.
+## Sets the damage straight, when another computer worked it out. `new_tilt` is a rest_tilt.
 func match_wear(new_health: float, new_tilt: Vector3) -> void:
 	health = new_health
 	if not is_wheel():
-		tilt = new_tilt
-		visual.rotation = tilt
+		rest_tilt = new_tilt
+		_face()
 	_show_wear()
 
 
@@ -156,8 +176,17 @@ func _swing_open(look: Node3D) -> void:
 
 
 func _knock_crooked(most: float) -> void:
-	tilt += Vector3(randf_range(-most, most), randf_range(-most, most), randf_range(-most, most))
-	visual.rotation = tilt
+	rest_tilt += Vector3(randf_range(-most, most), randf_range(-most, most), randf_range(-most, most))
+	_face()
+
+
+func _face() -> void:
+	tilt = rest_tilt
+	if _swing != Transform3D.IDENTITY:
+		tilt = (_swing.basis * Basis.from_euler(rest_tilt)).get_euler()
+	if not is_wheel():
+		visual.position = at
+		visual.rotation = tilt
 
 
 ## Battered parts get darker and dirtier.

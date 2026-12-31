@@ -26,6 +26,16 @@ func expect(velocity: Vector3) -> void:
 	_last_velocity = velocity
 
 
+## A blow to one part that the cart's own speed has nothing to do with. `violence` is how fast it
+## came in, in m/s.
+func strike(index: int, load: float, velocity: Vector3, violence: float) -> void:
+	var worn_out: Array[int] = []
+	_wear_down_to_deck(index, load, worn_out)
+	_cart.riders.check_arm(index, load, velocity)
+	for gone in worn_out:
+		_cart.breakage.break_off.call_deferred(gone, velocity, violence)
+
+
 func check(state: PhysicsDirectBodyState3D) -> void:
 	var change := state.linear_velocity - _last_velocity
 	if state.get_contact_count() > 0 and change.length() > MIN_HIT:

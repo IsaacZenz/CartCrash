@@ -4,6 +4,7 @@ python3 tools/check_online.py [--runs 3] [--good]
 Three pairs play at once, each through a pretend connection (see bad_network.py).
 --good uses a direct line instead. Needs Godot as "godot".
 """
+import math
 import re
 import subprocess
 import sys
@@ -62,6 +63,12 @@ for cart, line, host, friend, network in pairs:
     sawed = [re.findall(r"^SAWED.*", log, re.M) for log in (host_log, friend_log)]
     if sawed[0] != sawed[1] or not sawed[0]:
         problems.append(f"The sawing differs: {len(sawed[0])} on the host, {len(sawed[1])} for the friend")
+    turned = [re.findall(r"^PLATFORM (\w+) (\S+)", log, re.M) for log in (host_log, friend_log)]
+    agree = len(turned[0]) == len(turned[1]) and all(
+        a[0] == b[0] and (a[0] == "off" or abs(math.remainder(float(a[1]) - float(b[1]), math.tau)) < 0.15)
+        for a, b in zip(*turned))
+    if not agree or not turned[0]:
+        problems.append(f"The platform differs: host {turned[0]}, friend {turned[1]}")
     if "UNLOCKED" not in friend_log:
         problems.append("The friend couldn't unlock a part")
     if not all("cast hank,dolores" in result for result in friend_results):

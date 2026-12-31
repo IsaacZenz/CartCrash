@@ -1,6 +1,6 @@
 class_name CrewSeats
-## Makes sure everyone riding has a seat. A friend takes any empty one. Without one, they
-## get a metal pail.
+## Makes sure everyone riding has a seat. A friend takes an empty one, best of all on a swivel
+## platform, because only they can turn it. Without one, they get a metal pail.
 
 const EXTRA_SEAT := "bucket"
 ## On a cart whose driver still sits in the usual spot, the driver moves over for a friend.
@@ -16,14 +16,16 @@ static func fit(plan: Array[PlannedPart], crew: int) -> void:
 		var seat := plan[friend].parent
 		PlanTree.take_out(plan, friend)
 		seat -= int(seat > friend)
-		if plan[seat].type == EXTRA_SEAT:
+		if plan[seat].type == EXTRA_SEAT and SwivelPlatform.under(plan, seat) < 0:
 			ControlSeat.save_from(plan, seat)
 			PlanTree.take_out(plan, seat)
 		_slide_driver(plan, -SIDE, 0.0)
 
 
 static func _seat_friend(plan: Array[PlannedPart]) -> void:
-	var seat := ControlSeat.find_empty(plan)
+	var seat := SwivelPlatform.empty_seat(plan)
+	if seat < 0:
+		seat = ControlSeat.find_empty(plan)
 	if seat < 0:
 		seat = PlanTree.find_empty_seat(plan)
 	if seat < 0:

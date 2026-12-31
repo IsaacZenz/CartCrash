@@ -56,7 +56,7 @@ func _note_wear() -> void:
 			var p := _carts[number].parts[i]
 			if p.attached and p.health != known[i]:
 				known[i] = p.health
-				worn.append([i, p.health, p.tilt])
+				worn.append([i, p.health, p.rest_tilt])
 		if worn:
 			_note("worn", [number, worn])
 

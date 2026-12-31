@@ -1,6 +1,6 @@
 class_name MountTest
 extends PretendBuilder
-## Checks where saws, wheel spikes and the scoop go, by the rules and with a pretend mouse.
+## Checks where saws, wheel spikes, the scoop and swivel platforms go, by the rules and with a pretend mouse.
 ## godot --headless --fixed-fps 60 -- --mounts
 
 
@@ -46,12 +46,17 @@ func _check_workshop() -> void:
 	get_viewport().disable_3d = false
 	RenderingServer.render_loop_enabled = false
 	var panel := _shop()._panel
-	for family: PartDef.Family in [PartDef.Family.WEAPONS, PartDef.Family.BOOSTERS]:
+	for family: PartDef.Family in [PartDef.Family.WEAPONS, PartDef.Family.BOOSTERS, PartDef.Family.BASES]:
 		panel.open()
 		panel._tabs.open(panel._branches[ShopPanel.FAMILIES.keys().find(family)])
 		await _wait(4)
 		await _shoot("shop_%d" % family)
 		panel.close()
+	await _check_wheel_and_front()
+	await _check_platform()
+
+
+func _check_wheel_and_front() -> void:
 	_shop()._on_part_picked("wheel_spikes")
 	await _look(Vector3(-3.2, 0, -1.2), Vector3(-0.3, 0.05, 0.1))
 	_expect("wheel" in _hands().problem, "pointing at the floor says it needs a wheel: " + _hands().problem)
@@ -75,3 +80,36 @@ func _check_workshop() -> void:
 	_hands().put_back()
 	await _look(Vector3(-3.0, 0, -3.4), Vector3(-0.8, 0, -0.6))
 	await _shoot("on_the_side")
+
+
+## Builds a jousting turret with the mouse.
+func _check_platform() -> void:
+	var from := Vector3(-1.6, 0, -4.0)
+	_shop()._on_part_picked("wooden_swivel")
+	await _look(from, Vector3(0, 0.11, -1.0))
+	_expect(_hands().problem == "", "a swivel platform goes on the floor: " + _hands().problem)
+	await _click(MOUSE_BUTTON_LEFT)
+	_hands().put_back()
+	var platform := _plan()[PlanTree.find_type(_plan(), "wooden_swivel")]
+	var top := platform.at + Vector3.UP * 0.06
+	_shop()._on_part_picked("stool")
+	await _look(from, top)
+	await _click(MOUSE_BUTTON_LEFT)
+	var stool := PlanTree.find_type(_plan(), "stool")
+	var off := _plan()[stool].at - platform.at
+	_expect(stool >= 0 and Vector2(off.x, off.z).length() < 0.01, "a stool snaps to its middle: %s" % off)
+	await _look(from, top + Vector3(-0.45, 0, 0.0))
+	_expect("only one seat" in _hands().problem, "a second one doesn't fit: " + _hands().problem)
+	_shop()._on_part_picked("fridge")
+	await _look(from, top + Vector3(-0.45, 0, 0.0))
+	_expect("platform can hold" in _hands().problem, "a fridge is too heavy: " + _hands().problem)
+	await _shoot("platform_too_heavy")
+	_shop()._on_part_picked("lance")
+	await _look(Vector3(0, 0, -4.6), _plan()[stool].at + Vector3(0, 0, -0.2))
+	_expect(_hands().problem == "", "a pole goes on the stool: " + _hands().problem)
+	await _click(MOUSE_BUTTON_LEFT)
+	_hands().put_back()
+	var pole := PlanTree.find_type(_plan(), "lance")
+	_expect(pole >= 0 and SwivelPlatform.under(_plan(), pole) >= 0, "and turns with the platform")
+	await _look(Vector3(-3.2, 0, -3.4), Vector3(0, 0.4, -1.4))
+	await _shoot("turret")

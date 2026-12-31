@@ -17,6 +17,9 @@ func _init(cart: Cart) -> void:
 
 
 func shift(delta: float) -> void:
+	if _cart.swivel.is_manned():
+		# The same keys turn the platform.
+		return
 	for p in _cart.parts:
 		if p.type == "passenger" and p.attached:
 			_now = move_toward(_now, _cart.lean, delta * SPEED)
