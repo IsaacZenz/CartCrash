@@ -26,7 +26,7 @@ func operator() -> String:
 	if panel < 0:
 		return ""
 	for p in _cart.parts:
-		if p.attached and p.type == "passenger" and p.parent == _cart.parts[panel].parent:
+		if p.attached and Crew.is_passenger(p.type) and p.parent == _cart.parts[panel].parent:
 			return p.type
 	return "driver" if _cart.has_driver() else ""
 

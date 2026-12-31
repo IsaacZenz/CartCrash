@@ -44,9 +44,11 @@ var scavenge_time := SCAVENGE_TIME
 ## What this run was built from.
 var setup: RunSetup
 var player_pilot: Pilot
-## Whoever sits beside the driver. Null when nobody does.
+## Everyone who sits beside the driver. Null when nobody does.
 var passenger_pilot: Pilot
 var rival_pilot: Pilot
+## The seat this computer plays. See Crew.SEATS.
+var my_seat := "driver"
 ## The FootInput of each seat on your cart that a person plays.
 var feet := {}
 
@@ -81,7 +83,7 @@ func start_ride() -> void:
 
 
 ## Someone at your cart's controls presses a number key. Returns false when that does nothing.
-## `who` is the kind of part they are: "driver" or "passenger".
+## `who` is their seat, from Crew.SEATS.
 func fire(who: String, number: int) -> bool:
 	return phase in [Phase.RIDE, Phase.CRASH] and player.triggers.operator() == who and player.triggers.pull(number)
 

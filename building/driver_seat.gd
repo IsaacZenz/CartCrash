@@ -37,11 +37,14 @@ static func attach(plan: Array[PlannedPart], seat: int) -> void:
 	PlanTree.move(plan, wheel, mount(plan[seat], plan[wheel].def()), seat)
 	var driver := PlanTree.find_type(plan, "driver")
 	var old_seat := plan[driver].parent
-	for part in plan:
-		if part.parent == seat and part.def().role == PartDef.Role.RIDER:
-			sit(plan, part, old_seat)
+	var had_panel := ""
+	for i in plan.size():
+		if plan[i].parent == seat and i != driver and plan[i].def().role == PartDef.Role.RIDER:
+			if Crew.is_passenger(plan[i].type) and ControlSeat.is_at_it(plan, i):
+				had_panel = plan[i].type
+			sit(plan, plan[i], old_seat)
 	sit(plan, plan[driver], seat)
-	ControlSeat.settle(plan)
+	ControlSeat.settle(plan, had_panel)
 
 
 ## Turns the steering wheel into another kind, good as new. What is stuck to it stays.

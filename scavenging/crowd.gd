@@ -18,6 +18,9 @@ signal carried(who: int, things: Array)
 signal banked(team: String, bodies: Array, amount: Dictionary, perfect: String)
 signal hinted(who: int, words: String)
 
+## People get up at least this far from each other, in metres.
+const ROOM := 0.8
+
 var walkers: Array[Walker] = []
 ## The last floppy body of each walker, or null.
 var fallen: Array[Ragdoll] = []
@@ -83,6 +86,7 @@ func starting_rows() -> Array:
 			if _thrown.has(part):
 				at = _thrown[part].torso.global_position
 				missing = _thrown[part].missing
+			at = _make_room(at, rows)
 			var yaw := atan2(at.x, at.z)
 			rows.append([number, carts[number].parts.find(part), Hill.on_ground(at.x, at.z), yaw, missing.duplicate()])
 	return rows
@@ -165,6 +169,13 @@ func _leave_wreck(walker: Walker, part: CartPart) -> void:
 		_thrown[part].stand_up()
 	else:
 		part.visual.visible = false
+
+
+## Moves back along the road until nobody else gets up in the same place.
+func _make_room(at: Vector3, rows: Array) -> Vector3:
+	while rows.any(func(row: Array) -> bool: return Vector2(row[2].x - at.x, row[2].z - at.z).length() < ROOM):
+		at.z += signf(at.z if at.z else 1.0) * ROOM / 2.0
+	return at
 
 
 ## On the side of the cart that is further from the other one.

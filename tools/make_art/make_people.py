@@ -37,14 +37,53 @@ PEOPLE={
  'little_red':dict(shape=macro('male','old','asian'),height=1.70,skin='old_asian_male',eyes='darkbrown',brow='eyebrow006',
     hair='short01',outfit='toigo_suit_with_dinner_jacket',shoes='shoes02',cloth=RED,whole=True),
 }
+# The kinds of rivals. RivalKind files in rivals/kinds list them. paint: colour for the top, second colour
+# for stripes, stripes per picture, colour for the trousers. shade: darkens or tints the outfit as it is.
+SHIRT=dict(jeans=(0,.4,.77,1),logo=(.48,.08,.64,.25)); WOMANS=dict(jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28))
+WHITE=(236,234,226); BLACK=(38,38,42); HIVIS=(255,112,20); LIME=(196,232,40); SILVER=(214,218,220)
+RIVALS={
+ 'police_1':dict(shape=macro('male','old','caucasian','averagemuscle-maxweight'),height=1.82,skin='middleage_caucasian_male',eyes='blue',brow='eyebrow008',
+    hair='short04',outfit='toigo_male_double-breasted_suit',shoes='shoes02',shade=(.34,.36,.5)),
+ 'police_2':dict(shape=macro('female','young','african'),height=1.72,skin='young_african_female',eyes='brown',brow='eyebrow010',
+    hair='bob01',outfit='toigo_female_double-breasted_suit',shoes='shoes02',shade=(.34,.42,.62)),
+ 'granny_1':dict(shape=macro('female','old','caucasian'),height=1.55,skin='old_caucasian_female',eyes='blue',brow='eyebrow010',
+    hair='rehmanpolanski_hair_bun_brown',grey=True,outfit='toigo_dress_with_tiered_skirt',shoes='shoes04',shade=(1,1,1)),
+ 'granny_2':dict(shape=macro('female','old','african','averagemuscle-maxweight'),height=1.52,skin='old_african_female',eyes='brown',brow='eyebrow010',
+    hair='toigo_curled_under_bob',grey=True,outfit='aethelraed_flapper_dress',shoes='shoes04',shade=(1,1,1)),
+ 'businessman_1':dict(shape=macro('male','young','caucasian'),height=1.84,skin='middleage_caucasian_male',eyes='green',brow='eyebrow006',
+    hair='short02',outfit='male_elegantsuit01',shoes='shoes02',shade=(1.5,1.5,1.6)),
+ 'businessman_2':dict(shape=macro('female','young','asian'),height=1.70,skin='middleage_asian_female',eyes='darkbrown',brow='eyebrow010',
+    hair='toigo_blunt_bob',outfit='toigo_female_suit',shoes='shoes02',shade=(1.6,1.6,1.7)),
+ 'builder_1':dict(shape=macro('male','old','african','maxmuscle-averageweight'),height=1.86,skin='middleage_african_male',eyes='brown',brow='eyebrow001',
+    hair='short03',outfit='male_casualsuit04',shoes='shoes01',paint=(HIVIS,SILVER,6,None),**SHIRT),
+ 'builder_2':dict(shape=macro('female','young','caucasian'),height=1.72,skin='middleage_caucasian_female',eyes='green',brow='eyebrow010',
+    hair='braid01',outfit='female_casualsuit01',shoes='shoes01',paint=(LIME,SILVER,6,None),**WOMANS),
+ 'farmer_1':dict(shape=macro('male','old','caucasian','averagemuscle-maxweight'),height=1.78,skin='old_caucasian_male',eyes='blue',brow='eyebrow008',
+    hair='short01',outfit='male_worksuit01',shoes='shoes01',shade=(.75,.75,.8)),
+ 'farmer_2':dict(shape=macro('male','young','asian'),height=1.75,skin='young_asian_male',eyes='brown',brow='eyebrow006',
+    hair='short02',outfit='male_casualsuit03',shoes='shoes01',shade=(1.1,1,1)),
+ 'pirate_1':dict(shape=macro('male','old','caucasian'),height=1.80,skin='middleage_caucasian_male',eyes='green',brow='eyebrow001',
+    hair='long01',outfit='male_casualsuit02',shoes='shoes02',paint=(WHITE,(178,36,34),14,(62,48,40)),**SHIRT),
+ 'pirate_2':dict(shape=macro('female','young','african'),height=1.70,skin='middleage_african_female',eyes='brown',brow='eyebrow010',
+    hair='braid01',outfit='female_casualsuit01',shoes='shoes02',paint=(WHITE,(36,52,110),14,(48,42,44)),**WOMANS),
+ 'prisoner_1':dict(shape=macro('male','young','caucasian','averagemuscle-minweight'),height=1.80,skin='young_caucasian_male',eyes='brown',brow='eyebrow006',
+    hair='short01',outfit='male_casualsuit02',shoes='shoes03',paint=(WHITE,BLACK,11,WHITE),**SHIRT),
+ 'prisoner_2':dict(shape=macro('female','young','asian'),height=1.66,skin='young_asian_female',eyes='darkbrown',brow='eyebrow010',
+    hair='bob02',outfit='female_casualsuit01',shoes='shoes03',paint=(WHITE,BLACK,11,WHITE),**WOMANS),
+ 'trooper_1':dict(shape=macro('male','young','caucasian'),height=1.80,skin='middleage_caucasian_male',eyes='green',brow='eyebrow006',
+    hair='short01',outfit='male_casualsuit02',shoes='shoes02',paint=((58,62,82),(58,62,82),1,(58,62,82)),**SHIRT),
+}
+PEOPLE.update(RIVALS)
 
 def item(kind,id): return next(x for x in CATALOG[kind] if x['id']==id)
 def picture(name,size): return Image.open(A+'textures/'+name).convert('RGBA').resize((size,size),Image.LANCZOS)
 
 def cloth_picture(p,out):
-    own=picture(out['diffuse'],1024).convert('RGB'); tint=np.array(p['cloth'])/255.0
+    own=picture(out['diffuse'],1024).convert('RGB'); tint=np.array(p.get('cloth',OWN))/255.0
     a=np.asarray(own).astype(float)/255
-    if p.get('whole'):
+    if 'shade' in p: a=a*np.array(p['shade'])
+    elif 'paint' in p: a=painted(p,a,np.asarray(picture(out['solid'],1024).convert('RGB')).astype(float)/255)
+    elif p.get('whole'):
         # A white jacket takes the team colour, dark trousers and gold trim stay as they are.
         light=a.min(2,keepdims=True); white=np.clip((light-.55)/.2,0,1)
         a=a*(1-white)+a*tint*white
@@ -55,6 +94,25 @@ def cloth_picture(p,out):
         c=np.clip(grey*tint*1.05,0,1); l,t,r,b=[int(k*1024) for k in p['jeans']]
         c[t:b,l:r]=a[t:b,l:r]; a=c
     return Image.fromarray((np.clip(a,0,1)*255).astype('u1'))
+
+def hair_picture(p,m):
+    pic=np.asarray(picture(m['diffuse'],512 if p in RIVALS.values() else 1024)).astype(float)
+    if p.get('grey'):
+        light=pic[...,:3].mean(2,keepdims=True); pic=np.concatenate([np.clip(light*.45+140,0,235).repeat(3,2),pic[...,3:]],2)
+    return Image.fromarray(pic.astype('u1'))
+
+def painted(p,a,grey):
+    """Stripes for the top. The trousers get the same stripes when the first colour is theirs too."""
+    top,second,count,legs=p['paint']; grey=grey/np.median(grey[:380])
+    l,t,r,b=[int(k*1024) for k in p['logo']]; grey[t:b,l:r]=np.median(grey[t:b,l:r],axis=(0,1))
+    rows=(np.arange(1024)*count*2//1024)%2; rows=rows[:,None,None]
+    c=grey*np.where(rows,np.array(second),np.array(top))/255
+    l,t,r,b=[int(k*1024) for k in p['jeans']]; jeans=a[t:b,l:r]
+    if legs:
+        cloth=jeans.mean(2,keepdims=True); cloth=.55+.45*cloth/np.median(cloth)
+        jeans=cloth*(np.where(rows[t:b],np.array(second),np.array(legs)) if legs==top else np.array(legs))/255
+    c[t:b,l:r]=jeans
+    return c
 
 def mesh_part(pos,W,q,u,uvs):
     """Splits shared corners by texture position, and makes triangles and smooth normals."""
@@ -79,13 +137,13 @@ def build(name,p,folder):
         parts.append((mat,mesh_part(pos,pw,q,u,a['uvs']),pic,mime,cut,rough,both))
     o=item('outfits',p['outfit']); add(o['file'],'clothes',cloth_picture(p,o['material']),'jpeg',hide=True,rough=.9,both=True)
     s=item('shoes',p['shoes']); add(s['file'],'shoes',picture(s['material']['diffuse'],512).convert('RGB'),'jpeg',hide=True,rough=.6)
-    h=item('hair',p['hair']); add(h['file'],'hair',picture(h['material']['diffuse'],1024),'png',cut=True,rough=.7,both=True)
+    h=item('hair',p['hair']); add(h['file'],'hair',hair_picture(p,h['material']),'png',cut=True,rough=.7,both=True)
     b=item('eyebrows',p['brow']); add(b['file'],'brows',picture(b['material']['diffuse'],256),'png',cut=True,both=True)
     e=item('eyes',p['eyes']); add('proxies/eyes_low-poly.pack','eyes',picture(e['material']['diffuse'],256).convert('RGB'),'jpeg',rough=.15)
     q=shape.BASE_ARR['faceVerts'].reshape(-1,4); u=shape.BASE_ARR['faceUVs'].reshape(-1,4)
     keep=(q<shape.SKIN_VERTS).all(1)&~hidden[q].any(1)
     k=item('skins',p['skin'])
-    parts.insert(0,('skin',mesh_part(v,W,q[keep],u[keep],shape.BASE_ARR['uvs']),picture(k['material']['diffuse'],1024).convert('RGB'),'jpeg',False,.55,False))
+    parts.insert(0,('skin',mesh_part(v,W,q[keep],u[keep],shape.BASE_ARR['uvs']),picture(k['material']['diffuse'],768 if name in RIVALS else 1024).convert('RGB'),'jpeg',False,.55,False))
 
     turn=np.diag([-1.,1.,-1.])*scale   # metres, facing -Z
     J=shape.joints(v); J={a:turn@b for a,b in J.items()}; R,seat=shape.sit(J); origin=seat['hips'].copy()

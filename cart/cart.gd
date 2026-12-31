@@ -7,8 +7,8 @@ extends RigidBody3D
 ## CartDamage (what a hit does), CartBreakage (parts coming off), CartRiders
 ## (people coming off), CartTriggers (what the control panel fires), CartBoosters (pushing),
 ## CartScoops (throwing up the other cart), CartSaws (being cut), CartHubs (what turns with a
-## wheel), CartSwivel (the turning platform), CartKnocks (being hit by one), CartLean (the
-## passenger's weight), CartDig (scraping the ground) and CartBalance (weight).
+## wheel), CartSwivel (turning platforms), CartKnocks (being hit by one), CartLean (your
+## friends' weight), CartDig (scraping the ground) and CartBalance (weight).
 
 signal crashed(at: Vector3, strength: float)
 signal part_broke(at: Vector3, color: Color)
@@ -36,8 +36,8 @@ var steer := 0.0
 var braking := false
 ## How much more this driver gets out of a steering wheel than you do. Never beyond full control.
 var driver_skill := 1.0
-## Which way the passenger leans, or swings the platform they sit on. -1 is left, 1 is right.
-var lean := 0.0
+## Which way each friend leans, or swings the platform they sit on, by seat. -1 is left, 1 is right.
+var leans := {}
 ## Arms the driver has lost while still seated, by name. See Limbs.
 var arms_off: Array[String] = []
 ## Speed change from the hardest single hit, for tuning.
@@ -94,6 +94,15 @@ func launch(speed: float) -> void:
 func park() -> void:
 	is_parked = true
 	braking = true
+
+
+func lean_of(seat: String) -> float:
+	return leans.get(seat, 0.0)
+
+
+func lean_all(way: float) -> void:
+	for seat in Crew.SEATS:
+		leans[seat] = way
 
 
 func has_little_guy() -> bool:

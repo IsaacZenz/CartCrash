@@ -1,6 +1,6 @@
 class_name Online
 extends Node
-## Playing with a friend. This is the only file here that the rest of the game talks to.
+## Playing with friends. This is the only file here that the rest of the game talks to.
 
 ## You are in a friend's game now. The first run may take a while to come.
 signal joined
@@ -13,7 +13,7 @@ signal edit_asked(edit: Array)
 ## A friend steps up to the stand, or away from it.
 signal counter_asked(friend: int, wants_in: bool)
 ## A friend presses a number key at the control panel.
-signal fire_asked(number: int)
+signal fire_asked(seat: String, number: int)
 ## You were in a friend's game, and that is over.
 signal went_home(reason: String)
 ## News about connecting, for the player.
@@ -58,9 +58,9 @@ func host() -> void:
 	if connection.is_hosting() or connection.host():
 		var addresses := HomeAddress.list()
 		if addresses:
-			said.emit("Waiting for a friend. They type: " + "  or  ".join(addresses))
+			said.emit("Waiting for friends. They type: " + "  or  ".join(addresses))
 		else:
-			said.emit("Waiting for a friend, but this computer doesn't seem to be on a home network.")
+			said.emit("Waiting for friends, but this computer doesn't seem to be on a home network.")
 	else:
 		said.emit("Could not start. Is another game already hosting on this computer?")
 
@@ -79,7 +79,16 @@ func share(run: CrashRun, duel: Duel) -> void:
 	if connection.friends().is_empty():
 		_feed.stop()
 	else:
-		_feed.follow(run, duel)
+		_feed.follow(run, duel, casting.roster)
+
+
+## For someone who joins while the others are building: they get the last run, to have something behind
+## the workshop. The others aren't disturbed.
+func catch_up(run: CrashRun, duel: Duel) -> void:
+	if _feed.is_processing():
+		_feed.catch_up(run, duel)
+	else:
+		share(run, duel)
 
 
 ## Shows the cart being built to whoever has joined.
@@ -119,7 +128,7 @@ func _on_edit_asked(friend: int, edit: Array) -> void:
 
 func _on_fire_asked(friend: int, number: int) -> void:
 	if friend in connection.friends():
-		fire_asked.emit(number)
+		fire_asked.emit(casting.roster.seat_of(friend), number)
 
 
 func _on_counter_asked(friend: int, wants_in: bool) -> void:
@@ -132,10 +141,10 @@ func _on_joined() -> void:
 	joined.emit()
 
 
-func _on_friend_left(_id: int) -> void:
-	# Or they would keep walking the way they last went.
-	_line.friend_feet.move = Vector3.ZERO
-	_feed.stop()
+func _on_friend_left(id: int) -> void:
+	_line.forget(id)
+	if connection.friends().is_empty():
+		_feed.stop()
 
 
 func _on_lost(reason: String) -> void:

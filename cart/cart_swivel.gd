@@ -1,100 +1,45 @@
 class_name CartSwivel
-## Turns the platform your friend sits on, with everything on it. What it does to another cart is
-## up to CartKnocks. With nobody but the driver aboard, every platform stays as it was built.
+## All swivel platforms on a cart that have a friend on them. CartPlatform does the work for each. A
+## platform without a friend stays as it was built.
 
-## How fast it turns with A or D held, in radians per second.
-const SPEED := 3.2
-## How quickly it gets there, in radians per second, every second.
-const PICK_UP := 14.0
-## Slower than this it doesn't hurt anyone.
-const HARMLESS := 1.5
-## How much of its speed is left, the other way, after it hit something.
-const BOUNCE := 0.4
-
-var _cart: Cart
-var _platform: CartPart
-var _friend: CartPart
-## Everything that turns, the platform included.
-var _parts: Array[CartPart] = []
-var _sweep: CartSweep
-var _angle := 0.0
-var _rate := 0.0
+var _platforms: Array[CartPlatform] = []
 
 
 func _init(cart: Cart) -> void:
-	_cart = cart
 	for part in cart.parts:
-		if part.type == "passenger":
-			_friend = part
-	var up := _friend
-	while up and not up.def.is_swivel():
-		up = cart.parts[up.parent] if up.parent >= 0 else null
-	_platform = up
-	if _platform:
-		for i in cart.joins.hanging_from(cart.parts.find(_platform)):
-			_parts.append(cart.parts[i])
-		_sweep = CartSweep.new(cart, _parts, _platform, _friend)
+		var up := part if Crew.is_passenger(part.type) else null
+		while up and not up.def.is_swivel():
+			up = cart.parts[up.parent] if up.parent >= 0 else null
+		if up:
+			_platforms.append(CartPlatform.new(cart, up, part))
 
 
-## Whether there is someone who can turn it.
-func is_manned() -> bool:
-	return _platform != null and _platform.attached and _friend.attached
+## Whether whoever has this seat can turn a platform. See Crew.SEATS.
+func is_manned_by(seat: String) -> bool:
+	return _platforms.any(func(platform: CartPlatform) -> bool: return platform.is_manned_by(seat))
 
 
 func turn(delta: float) -> void:
-	if not is_manned():
-		_rate = 0.0
-		return
-	_rate = move_toward(_rate, -_cart.lean * SPEED, delta * PICK_UP)
-	if not _rate:
-		return
-	var next := wrapf(_angle + _rate * delta, -PI, PI)
-	var hit := _sweep.find(_place_at(next) * _place_at(_angle).affine_inverse())
-	if hit:
-		_hit_ourselves(hit[0], hit[1])
-		return
-	_angle = next
-	_swing(_place_at(_angle))
-	CartBalance.update(_cart)
+	for platform in _platforms:
+		platform.turn(delta)
 
 
-## On a friend's computer: only the platform itself is told where to be, and the rest goes along.
+## On a friend's computer: only the platforms are told where to be, and the rest goes along.
 func follow() -> void:
-	if is_manned():
-		_swing(_platform.visual.transform)
+	for platform in _platforms:
+		platform.follow()
 
 
 ## How fast this part moves at a spot because of the turning, in the world.
-## Your friend's knees and the round edge of the platform don't count.
 func speed_at(part: CartPart, spot: Vector3) -> Vector3:
-	if absf(_rate) < HARMLESS or part not in _parts or not part.attached or part in [_platform, _friend]:
-		return Vector3.ZERO
-	var axle := _cart.global_basis * _platform.rest().basis.y
-	return (axle * _rate).cross(spot - _cart.to_global(_platform.at))
+	for platform in _platforms:
+		if platform.has(part):
+			return platform.speed_at(part, spot)
+	return Vector3.ZERO
 
 
-## It hit something and swings back. That also keeps it from hitting again right away.
-func bounce() -> void:
-	_rate = clampf(-_rate * BOUNCE, -HARMLESS * 0.9, HARMLESS * 0.9)
-
-
-## Your own cart and people take a knock like anyone else's.
-func _hit_ourselves(part: CartPart, other: CartPart) -> void:
-	var at := _cart.to_global(part.at.lerp(other.at, 0.5))
-	var speed := speed_at(part, at)
-	if speed:
-		CartKnocks.bump(_cart, _cart.parts.find(part), _cart.parts.find(other), at, speed.length())
-		bounce()
-	else:
-		_rate = 0.0
-
-
-func _place_at(angle: float) -> Transform3D:
-	return _platform.rest() * Transform3D(Basis(Vector3.UP, angle))
-
-
-func _swing(platform_now: Transform3D) -> void:
-	var swing := platform_now * _platform.rest().affine_inverse()
-	for part in _parts:
-		if part.attached:
-			part.swing_to(swing)
+## The platform with this part hit something and swings back.
+func bounce(part: CartPart) -> void:
+	for platform in _platforms:
+		if platform.has(part):
+			platform.bounce()
