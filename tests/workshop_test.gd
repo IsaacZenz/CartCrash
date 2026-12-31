@@ -31,11 +31,27 @@ func _check_parts_list() -> void:
 	await _key(KEY_E)
 	await _shoot("parts")
 	_expect(_shop()._panel.is_open() and not _shop()._builder.has_control, "E opens the shop at the stand")
+	# Once in the middle of the list, and once beside the box.
+	for at: Vector2 in [get_viewport().get_visible_rect().get_center(), Vector2(5, 5)]:
+		await _scroll_past_the_end(at)
+		_expect(_shop()._panel.is_open() and not _shop()._builder.has_control, "scrolling at %s keeps the pointer" % at)
 	await _key(KEY_ESCAPE)
 	_expect(_shop()._builder.has_control, "Esc leaves the stand")
 	await _look(Vector3(-4, 0, -3), Vector3.ZERO)
 	await _key(KEY_E)
 	_expect(not _shop()._panel.is_open(), "the shop is only at the stand")
+
+
+func _scroll_past_the_end(at: Vector2) -> void:
+	for button: MouseButton in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_UP]:
+		for i in 60:
+			var event := InputEventMouseButton.new()
+			event.position = at
+			event.global_position = at
+			event.button_index = button
+			event.pressed = true
+			get_viewport().push_input(event)
+	await _wait(2)
 
 
 func _check_keys() -> void:
@@ -44,6 +60,8 @@ func _check_keys() -> void:
 	_expect(_game.run.phase == CrashRun.Phase.READY and _game.build.is_open(), "ride keys do nothing here")
 	await _key(KEY_ESCAPE)
 	_expect(not _shop()._builder.has_control, "Esc frees the mouse")
+	await _wheel(1)
+	_expect(not _shop()._builder.has_control, "scrolling doesn't take it back")
 	await _click(MOUSE_BUTTON_LEFT)
 	_expect(_shop()._builder.has_control, "a click takes it back")
 

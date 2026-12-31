@@ -140,13 +140,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is not InputEventMouse:
+	# The shop needs the pointer, also when you scroll past the end of its list.
+	if event is not InputEventMouse or _panel.is_open():
 		return
 	if _builder.has_control:
 		if not _builder.look(event) and not _is_for_keeper(event):
 			_hands.use(event)
 	elif event is InputEventMouseButton and event.pressed:
-		_builder.take_control()
+		# Scrolling counts as pressing a button too, but only a real click takes the mouse back.
+		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			_builder.take_control()
 
 
 ## A right click on the stand means the shopkeeper, unless you point at the cart.
