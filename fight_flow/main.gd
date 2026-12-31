@@ -50,6 +50,7 @@ func start_ride() -> void:
 
 func _connect_online() -> void:
 	_controls.online_pressed.connect(_panel.toggle)
+	_panel.switched.connect(camera.look.pause)
 	_panel.host_pressed.connect(online.host)
 	_panel.join_pressed.connect(online.join)
 	_panel.leave_pressed.connect(online.leave)

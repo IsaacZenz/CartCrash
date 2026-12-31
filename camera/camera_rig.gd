@@ -9,13 +9,14 @@ const MOST_SHAKE := 0.05
 
 ## V switches this. It stays how you left it from run to run.
 var is_first_person := false
+var look := MouseLook.new()
 
 var _run: CrashRun
 var _shake := 0.0
 var _camera := Camera3D.new()
 var _showcase := ShowcaseView.new()
-var _chase := ChaseView.new()
-var _crash := CrashView.new()
+var _chase := ChaseView.new(look)
+var _crash := CrashView.new(look)
 var _first_person := FirstPersonView.new()
 var _view: CameraView = _showcase
 
@@ -25,6 +26,7 @@ func _ready() -> void:
 	_camera.far = 400.0
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_camera)
+	add_child(look)
 	_showcase.showing.connect(func(cart: Cart, is_mine: bool) -> void: showing.emit(cart, is_mine))
 
 
@@ -61,6 +63,8 @@ func _move(delta: float, snapping: bool) -> void:
 	if next != _view:
 		_view.leave()
 		_view = next
+	look.use(_view == _chase or _view == _crash)
+	look.glide_zoom(delta)
 	_camera.fov = FirstPersonView.NORMAL_FIELD
 	_view.move(_camera, _run, delta, snapping)
 	if _run.phase != CrashRun.Phase.READY:

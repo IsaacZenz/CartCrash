@@ -81,11 +81,13 @@ func _show_ready() -> void:
 	_rule.text = ""
 	_detail.text = _duel.note
 	if _is_guest:
-		_bottom.text = "Your friend drives. A and D: lean     V: first or third person     O: leave"
+		_bottom.text = (
+			"Your friend drives. A and D: lean     V: first or third person     O: leave\n"
+			+ "Mouse: look around     Wheel: zoom")
 		return
 	_bottom.text = (
 		"Space: go     O: play with a friend     A and D: steer     S: brake     V: first or third person     R: start over\n"
-		+ "New cart: 1 Soapbox   2 Brick   3 Lancer")
+		+ "Mouse: look around     Wheel: zoom     New cart: 1 Soapbox   2 Brick   3 Lancer")
 	show_rival_rule(_duel.rival_keeps_damage)
 
 

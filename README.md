@@ -17,6 +17,8 @@ free models and textures it uses.
 | A / D or arrow keys | Steer |
 | S or down arrow | Brake |
 | V | Switch between third and first person |
+| Mouse | Look around, in third person during the ride and the crash |
+| Mouse wheel | Zoom in and out, in third person |
 | 1, 2, 3 | Start over with Soapbox, Brick or Lancer |
 | O | Play with a friend |
 | R | Give up and start over with a clean cart and a new rival |

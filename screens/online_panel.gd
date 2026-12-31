@@ -5,6 +5,7 @@ extends CanvasLayer
 signal host_pressed
 signal join_pressed(address: String)
 signal leave_pressed
+signal switched(is_open: bool)
 
 const LAST_ADDRESS := "user://last_address.txt"
 
@@ -23,6 +24,7 @@ func _ready() -> void:
 	_box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_box.custom_minimum_size = Vector2(560, 0)
 	_box.visible = false
+	_box.visibility_changed.connect(func() -> void: switched.emit(_box.visible))
 	add_child(_box)
 	var edge := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
