@@ -26,6 +26,8 @@ func _check_branches() -> void:
 	_expect(wheels[0] == ["wood_wheel", "bicycle_wheel", "wheel", "tractor_tire"], "the wheels: %s" % [wheels])
 	var steering := Branches.lines(PartDef.Family.STEERING)
 	_expect(steering == [["pot_lid_wheel", "handlebars", "steering_wheel", "race_wheel"]], "the steering: %s" % [steering])
+	var bases := Branches.lines(PartDef.Family.BASES)
+	_expect(bases == [["deck", "aluminum_base", "junker_base", "banana_base"]], "the bases: %s" % [bases])
 	_expect(not Branches.has(PartDef.Family.SEATS), "seats have no branch yet")
 	for type in PartLibrary.for_building():
 		var def := PartLibrary.find(type)

@@ -50,7 +50,7 @@ func _add_chunk(chunk: Debris) -> void:
 	all.append(loot)
 	if chunk.pieces.size() > 1:
 		loot.title += " and more"
-	elif not first.cost.is_empty() and randf() < PERFECT_CHANCE:
+	elif not first.cost.is_empty() and not first.is_base() and randf() < PERFECT_CHANCE:
 		loot.perfect = chunk.pieces[0].part.type
 		loot.title = "perfect " + loot.title
 		# Later, so that everyone who numbers things has seen the piece first.

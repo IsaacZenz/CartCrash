@@ -23,6 +23,8 @@ var hold: float
 var strength: float
 ## 1 is new, 0 falls off.
 var health: float
+## Divides the wear. It comes from the cart's base, and does nothing for people.
+var toughness := 1.0
 var attached := true
 var shape := CollisionShape3D.new()
 var visual: Node3D
@@ -65,7 +67,7 @@ func wear(load: float) -> bool:
 	if over <= 0.0:
 		return false
 	# People have nothing to crumple, so a big enough jolt throws them straight off.
-	health -= over * RIDER_WEAR if is_rider() else minf(over * WEAR, MOST_WEAR)
+	health -= over * RIDER_WEAR if is_rider() else minf(over * WEAR, MOST_WEAR) / toughness
 	if def.role == PartDef.Role.STRUCTURE and not def.stays_straight:
 		_knock_crooked(minf(over, 1.0) * MOST_KNOCK)
 	_show_wear()

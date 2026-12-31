@@ -146,6 +146,8 @@ func _check_moving() -> void:
 
 func _check_warnings() -> void:
 	_expect(not CartCheck.of(_plan()).is_unbalanced, "the starting cart is balanced")
+	_shop().edit_wanted.emit(["add", "banana_base", Vector3.ZERO, Vector3.ZERO, _plan()[0].id])
+	await _wait(4)
 	_shop()._on_part_picked("pole")
 	await _look(Vector3(0.5, 0, -4.4), Vector3(0.0, 0.0, -1.65))
 	await _click(MOUSE_BUTTON_LEFT)

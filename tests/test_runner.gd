@@ -10,6 +10,8 @@ var _game: Node
 var _run: CrashRun
 var _rounds: int
 var _aim: float
+## Only set to play with another base than the wooden box.
+var _base: String
 ## How many random parts to stick on before each run.
 var _build: int
 ## Seconds of grabbing scrap after each crash. Your side is played by a rival's brain.
@@ -33,6 +35,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	_game = game
 	_rounds = int(options.rounds)
 	_aim = float(options.get("aim", "0"))
+	_base = options.get("base", "")
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
@@ -68,7 +71,10 @@ func _physics_process(_delta: float) -> void:
 
 ## Each run is set up again after something was built, like after the workshop.
 func _start() -> void:
-	if _build and not _is_built:
+	if _base and _game.duel.player_plan[0].type != _base:
+		CartBase.change(_game.duel.player_plan, _base)
+		_game.build.finished.emit(_game.duel.player_plan)
+	elif _build and not _is_built:
 		_is_built = true
 		var plan := RandomBuilder.add_parts(_game.duel.player_plan, _build, _game.duel.rng)
 		_game.build.finished.emit(plan)

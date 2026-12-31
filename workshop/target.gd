@@ -17,8 +17,12 @@ static func find(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping: b
 		target.problem = "Point at the cart"
 	elif held.def().is_steering():
 		target._pick_seat(plan, held)
+	elif held.def().is_base():
+		target._pick_base(plan, held)
 	else:
 		target._pick_surface(plan, held, aim, snapping)
+	if held.is_new() and target.problem == "":
+		target.problem = WeightLimit.problem(plan, held.parts[0].type)
 	return target
 
 
@@ -38,6 +42,14 @@ func _pick_surface(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping:
 		problem = "People don't hold parts"
 	else:
 		problem = FitRules.problem(plan, held.placed(spot))
+
+
+## A base goes under the whole cart, wherever you point.
+func _pick_base(plan: Array[PlannedPart], held: HeldPart) -> void:
+	onto = 0
+	# A little bigger, so the old one doesn't shine through it.
+	spot = Transform3D(Basis.from_scale(Vector3.ONE * 1.02), Vector3.ZERO)
+	problem = CartBase.problem(plan, held.parts[0].type)
 
 
 ## A steering wheel has one place on each seat. People make room for it, and it takes the
