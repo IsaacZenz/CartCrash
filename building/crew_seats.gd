@@ -1,6 +1,6 @@
 class_name CrewSeats
 ## Makes sure everyone riding has a seat. A friend takes any empty one. Without one, they
-## get a bucket.
+## get a metal pail.
 
 const EXTRA_SEAT := "bucket"
 ## On a cart whose driver still sits in the usual spot, the driver moves over for a friend.

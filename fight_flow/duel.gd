@@ -98,7 +98,7 @@ func _rival_crew() -> int:
 
 
 func _meet_rival() -> void:
-	var rival := RivalCarts.make(rng, _rival_crew())
+	var rival := RivalCarts.make(rng, _rival_crew(), rivals_beaten)
 	rival_name = rival.name
 	_new_rival_plan = rival.plan
 	if is_mirrored:

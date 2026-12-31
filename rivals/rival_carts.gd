@@ -3,9 +3,14 @@ class_name RivalCarts
 
 ## How firmly a rival's Little Guy holds on, against 1 for yours. The rival resets every
 ## run, so without this a duel drags on for about eight crashes.
-const LITTLE_GUY_HOLD := 0.55
+const LITTLE_GUY_HOLD := 0.5
 ## Your cart can barely steer at first. Rivals can, or half the runs would miss.
 const STEERING := "race_wheel"
+
+## What everyone on a rival cart sits on, better after every few rivals you beat. No car seat,
+## because then hardly anyone comes off and a duel never ends.
+const SEATS: Array[String] = ["bucket", "stool", "chair"]
+const RIVALS_PER_SEAT := 2
 
 ## Junk a rival may have bolted on, so no two look quite the same.
 const JUNK := [
@@ -18,8 +23,9 @@ const JUNK := [
 ]
 
 
-## Returns {name, plan}. `crew` counts the people besides the Little Guy.
-static func make(rng: RandomNumberGenerator, crew: int) -> Dictionary:
+## Returns {name, plan}. `crew` counts the people besides the Little Guy, and `beaten`
+## the rivals you beat so far.
+static func make(rng: RandomNumberGenerator, crew: int, beaten := 0) -> Dictionary:
 	var cart_name := StarterCarts.RIVAL_NAMES[rng.randi() % StarterCarts.RIVAL_NAMES.size()]
 	var rows := StarterCarts.rows(cart_name)
 	for junk in JUNK:
@@ -29,6 +35,10 @@ static func make(rng: RandomNumberGenerator, crew: int) -> Dictionary:
 			rows.append(junk)
 	var plan := PlannedPart.from_rows(rows)
 	CrewSeats.fit(plan, crew)
+	var seat := SEATS[mini(beaten / RIVALS_PER_SEAT, SEATS.size() - 1)]
+	for i in plan.size():
+		if plan[i].def().is_seat:
+			SeatSwap.change(plan, i, seat)
 	for part in plan:
 		if part.type == "little_guy":
 			part.hold = LITTLE_GUY_HOLD

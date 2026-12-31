@@ -14,6 +14,8 @@ var _rounds: int
 var _aim: float
 ## Only set to play with another base than the wooden box.
 var _base: String
+## The same for what your people sit on.
+var _seat: String
 ## Only set to put this booster on the rear before each run, and fire it.
 var _boost: String
 ## How many random parts to stick on before each run.
@@ -40,6 +42,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	_rounds = int(options.rounds)
 	_aim = float(options.get("aim", "0"))
 	_base = options.get("base", "")
+	_seat = options.get("seat", "")
 	_boost = options.get("boost", "")
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
@@ -81,6 +84,12 @@ func _start() -> void:
 	if _base and _game.duel.player_plan[0].type != _base:
 		CartBase.change(_game.duel.player_plan, _base)
 		_game.build.finished.emit(_game.duel.player_plan)
+	elif _seat and _game.duel.player_plan.any(_is_other_seat):
+		var plan: Array[PlannedPart] = _game.duel.player_plan
+		for i in plan.size():
+			if _is_other_seat(plan[i]):
+				SeatSwap.change(plan, i, _seat)
+		_game.build.finished.emit(plan)
 	elif _boost and PlanTree.find_type(_game.duel.player_plan, _boost) < 0:
 		_game.build.finished.emit(BoosterTest.add_booster(_game.duel.player_plan, _boost))
 	elif _build and not _is_built:
@@ -90,6 +99,10 @@ func _start() -> void:
 	else:
 		_is_built = false
 		_game.start_ride()
+
+
+func _is_other_seat(part: PlannedPart) -> bool:
+	return part.def().is_seat and part.type != _seat
 
 
 func _finish_round() -> void:

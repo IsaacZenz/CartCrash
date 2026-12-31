@@ -63,6 +63,11 @@ too: wooden ones and huge ones turn slowly, light ones turn quickly. The top of 
 what it adds up to. Steadiness is the other half: the free parts have slop, answer late and pull
 from side to side, so you have to steer against them. Better ones go where you point them.
 
+Everyone starts on a metal pail, which barely keeps them on the cart. A stool, a chair and a car
+seat each hold better, last longer and weigh more. The car seat's strap also holds upside down.
+To change a seat, point the new one at the old one or at whoever sits there. The old one is
+traded in for half its price. Rivals get a stool or a chair too, once you have beaten a few.
+
 Boosters go on the rear and push the cart the way they point: fireworks, a fire extinguisher, a
 jet engine and a rocket engine. Nothing fires without a control panel, which is free and goes on
 a seat. Alone, any seat but the Little Guy's will do. With a friend aboard, they sit at it.

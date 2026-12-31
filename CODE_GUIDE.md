@@ -9,7 +9,8 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases and selling, running around and odd carts, and plays 6
+  24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
+  running around and odd carts, and plays 6
   runs between pairs of copies.
 
 ## Folders
@@ -87,7 +88,8 @@ the way it lights a booster.
 | `PERSON_LIFT`: how high people fly | `cart/cart_riders.gd` | 0.75 |
 | `MOST_SPEED`: where boosters stop helping, in m/s | `cart/cart_boosters.gd` | 40 |
 | `LEVER`: how much a booster up high tips the cart | `cart/cart_boosters.gd` | 0.3 |
-| `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.55 |
+| `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
+| `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
 | `MOST_CARGO`: containers on a fresh rival | `fight_flow/duel.gd` | 7 |
 
@@ -96,6 +98,12 @@ carry, and `toughness` is how many times as long everything on it lasts. Leave `
 `size` as they are: a stronger base gives way less and passes a harder hit on to the rest of the
 cart, and another size would leave parts hanging in the air. `basic_version` is the base itself,
 because an upgraded base is never lost.
+
+**Make a seat hold better or worse.** `keeps_in` in the seat's data file is how many times harder a
+jolt it takes to throw someone out than on a metal pail. `strength` is how well the seat itself stays on,
+and `has_belt` keeps people in when the cart rolls over. How firmly people hold on by themselves is
+`strength` in `driver.tres`, `passenger.tres` and `little_guy.tres`. After a change, compare a few
+dozen runs with `--seat=bucket` and `--seat=car_seat`.
 
 **Change how much the driver can steer.** It is `steering` of the steering wheel times
 `turning` of the wheels in front. Both are in the part's data file. `pot_lid_wheel.tres` is the
@@ -136,6 +144,10 @@ refuses a part the team can't pay for.
 
 `Placement` works out where a held part goes, `FitRules` says why it can't, and `CartCheck`
 gives the warnings. Those three are plain sums and know nothing about the screen.
+
+`SeatSwap` puts a new seat in the place of an old one, with whoever sits there, because people
+can't be moved by themselves. `Swaps` has everything that takes the place of an old part like that,
+and trades the old one in.
 
 `DriverSeat` keeps the rule that a cart has one steering wheel, on the driver's seat. Adding one
 replaces the old one, and putting it on another seat swaps the people. It also fixes carts saved
@@ -244,6 +256,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |
+| `--seat=chair` | Puts your people on another seat, again after each run |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |

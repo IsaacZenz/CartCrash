@@ -25,6 +25,8 @@ var strength: float
 var health: float
 ## Divides the wear. It comes from the cart's base, and does nothing for people.
 var toughness := 1.0
+## What a rider sits on, or null.
+var seat: PartDef
 var attached := true
 var shape := CollisionShape3D.new()
 var visual: Node3D
@@ -61,9 +63,19 @@ func is_little_guy() -> bool:
 	return type == "little_guy"
 
 
+## Tells a rider what they sit on. A belt shows on them, so it is gone once they are thrown out.
+func sit_on(new_seat: PartDef) -> void:
+	seat = new_seat
+	if seat.has_belt:
+		visual.add_child(SeatBelt.new(def.body_scale))
+
+
 ## Wears the part down by how far the push goes past what it can hold. True once it gives out.
 func wear(load: float) -> bool:
-	var over := load / strength - WEAR_FROM
+	# The seat takes the jolt out of what someone feels. If it made them stronger instead, they
+	# would pass a harder hit on to the cart.
+	var felt := load / seat.keeps_in if seat else load
+	var over := felt / strength - WEAR_FROM
 	if over <= 0.0:
 		return false
 	# People have nothing to crumple, so a big enough jolt throws them straight off.

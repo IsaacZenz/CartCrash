@@ -21,9 +21,10 @@ static func limit_of(plan: Array[PlannedPart]) -> float:
 	return CartBase.def_of(plan).holds
 
 
-## Why this new part is too much for the cart, or "" when it isn't. Changing the base or the
-## steering wheel takes the old one off first, and a second control panel only moves the first.
-static func problem(plan: Array[PlannedPart], type: String) -> String:
+## Why this new part is too much for the cart, or "" when it isn't. Changing the base, the
+## steering wheel or a seat takes the old one off first, and a second control panel only moves
+## the first. `onto` is the part it goes on.
+static func problem(plan: Array[PlannedPart], type: String, onto := -1) -> String:
 	var def := PartLibrary.find(type)
 	var over_now := load_of(plan) - limit_of(plan)
 	var over := over_now
@@ -31,6 +32,8 @@ static func problem(plan: Array[PlannedPart], type: String) -> String:
 		over += limit_of(plan) - def.holds
 	elif def.is_steering():
 		over += def.mass - plan[DriverSeat.find_wheel(plan)].def().mass
+	elif SeatSwap.is_swap(plan, type, onto):
+		over += def.mass - plan[DriverSeat.seat_of(plan, onto)].def().mass
 	elif not def.is_control_panel or ControlSeat.find(plan) < 0:
 		over += def.mass
 	if over <= maxf(over_now, 0.0) + ROUNDING:

@@ -21,11 +21,13 @@ static func find(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping: b
 		target._pick_panel_seat(plan, held)
 	elif held.def().is_base():
 		target._pick_base(plan, held)
+	elif held.is_new() and SeatSwap.is_swap(plan, held.parts[0].type, aim.part):
+		target._pick_old_seat(plan, held)
 	else:
 		target._pick_surface(plan, held, aim, snapping)
 	if held.is_new() and target.problem == "":
 		var type := held.parts[0].type
-		target.problem = WeightLimit.problem(plan, type) + Triggers.problem(plan, type)
+		target.problem = WeightLimit.problem(plan, type, target.onto) + Triggers.problem(plan, type)
 	return target
 
 
@@ -53,6 +55,13 @@ func _pick_base(plan: Array[PlannedPart], held: HeldPart) -> void:
 	# A little bigger, so the old one doesn't shine through it.
 	spot = Transform3D(Basis.from_scale(Vector3.ONE * 1.02), Vector3.ZERO)
 	problem = CartBase.problem(plan, held.parts[0].type)
+
+
+## A new seat takes the place of an old one, and whoever sits there stays.
+func _pick_old_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
+	onto = DriverSeat.seat_of(plan, onto)
+	spot = SeatSwap.place(plan[onto], held.def())
+	problem = SeatSwap.problem(plan, onto, held.parts[0].type)
 
 
 ## A steering wheel has one place on each seat. People make room for it, and it takes the

@@ -44,6 +44,13 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export var points_out := false
 @export var is_seat := false
 
+@export_group("Seats")
+## Only for seats: how many times harder a jolt it takes to throw out whoever sits on it. 1 is a
+## metal pail.
+@export var keeps_in := 1.0
+## Strapped in, so nobody drops out when the cart rolls over.
+@export var has_belt := false
+
 @export_group("Weapons")
 ## How many times harder it wears down what it hits.
 @export var sharpness := 1.0
@@ -101,6 +108,16 @@ func is_one_per_cart() -> bool:
 
 func name_shown() -> String:
 	return title if title else resource_path.get_file().get_basename().replace("_", " ")
+
+
+## How well it keeps someone on the cart, or "" when it isn't a seat.
+func seat_words() -> String:
+	if not is_seat:
+		return ""
+	var words := "Barely keeps anyone in"
+	if keeps_in > 1.0:
+		words = "Keeps people in %s times as well as a metal pail" % String.num(keeps_in, 2)
+	return words + (", even upside down" if has_belt else "")
 
 
 ## How good it is for steering, or "" when it has nothing to do with that.

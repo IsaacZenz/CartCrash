@@ -30,24 +30,24 @@ func _check_panel() -> void:
 	_expect(not _add(blueprint, "control_panel", 0), "the panel doesn't go on the floor")
 	_expect(not _add(blueprint, "control_panel", _seat(plan, "little_guy")), "or on the Little Guy's seat")
 	_expect(_add(blueprint, "control_panel", _seat(plan, "driver")), "alone, the driver can have it, for free")
-	var stool := _add_stool(blueprint)
-	_expect(_add(blueprint, "control_panel", stool), "and it can move to another seat")
-	var on := plan[stool]
-	_expect(_count(plan, "control_panel") == 1 and _seat(plan, "control_panel") == stool, "there is still only one")
+	var pail := _add_pail(blueprint)
+	_expect(_add(blueprint, "control_panel", pail), "and it can move to another seat")
+	var on := plan[pail]
+	_expect(_count(plan, "control_panel") == 1 and _seat(plan, "control_panel") == pail, "there is still only one")
 	_expect(blueprint.apply(["remove", plan[ControlSeat.find(plan)].id]), "it can come off")
-	stool = plan.find(on)
-	_expect(_add(blueprint, "control_panel", stool), "and go back on")
-	DriverSeat.attach(plan, stool)
-	_expect(_seat(plan, "driver") == stool and PlanTree.is_sound(plan), "the steering wheel fits next to it")
+	pail = plan.find(on)
+	_expect(_add(blueprint, "control_panel", pail), "and go back on")
+	DriverSeat.attach(plan, pail)
+	_expect(_seat(plan, "driver") == pail and PlanTree.is_sound(plan), "the steering wheel fits next to it")
 	DriverSeat.attach(plan, _seat(plan, "little_guy"))
 	_expect(_seat(plan, "control_panel") != _seat(plan, "little_guy"), "the Little Guy never ends up with it")
 
 
 func _check_friend() -> void:
-	for has_stool: bool in [false, true]:
+	for has_pail: bool in [false, true]:
 		var blueprint := Blueprint.new(StarterCarts.plan("Box"))
 		var plan := blueprint.plan
-		_add(blueprint, "control_panel", _add_stool(blueprint) if has_stool else _seat(plan, "driver"))
+		_add(blueprint, "control_panel", _add_pail(blueprint) if has_pail else _seat(plan, "driver"))
 		CrewSeats.fit(plan, 2)
 		_expect(_seat(plan, "passenger") == _seat(plan, "control_panel"), "a friend gets the panel")
 		_expect(ControlSeat.problem(plan, _seat(plan, "driver")) != "", "and the driver can't take it")
@@ -147,8 +147,8 @@ static func add_booster(from: Array[PlannedPart], kind: String) -> Array[Planned
 
 
 ## Returns its place in the plan.
-func _add_stool(blueprint: Blueprint) -> int:
-	blueprint.apply(["add", "stool", STOOL_AT, Vector3.ZERO, blueprint.plan[0].id])
+func _add_pail(blueprint: Blueprint) -> int:
+	blueprint.apply(["add", "bucket", STOOL_AT, Vector3.ZERO, blueprint.plan[0].id])
 	return blueprint.plan.size() - 1
 
 

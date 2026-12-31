@@ -9,3 +9,5 @@ static func fill(shop: Shop) -> void:
 		shop.pile[kind] = PLENTY
 	for type in PartLibrary.for_building():
 		shop.unlocked[type] = true
+	# Your hands are empty after a special buy, so it shouldn't be up to chance whether a test meets one.
+	shop.specials = ["tusks", "rib_cage"]
