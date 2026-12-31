@@ -28,6 +28,8 @@ var shape := CollisionShape3D.new()
 var visual: Node3D
 ## How far a wheel has turned.
 var spin := 0.0
+## How far a wheel hangs from where it was mounted, because of its spring.
+var sag := Vector3.ZERO
 
 
 func _init(planned: PlannedPart, team_name: String, trim: Color) -> void:

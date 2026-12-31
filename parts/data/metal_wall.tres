@@ -11,3 +11,5 @@ strength = 950.0
 color = Color(0.647, 0.659, 0.651, 1)
 finish = "metal"
 look = ExtResource("2")
+family = 6
+about = "A wide steel wall"

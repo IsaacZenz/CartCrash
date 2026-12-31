@@ -13,3 +13,6 @@ color = Color(0.133, 0.129, 0.125, 1)
 finish = "rubber"
 look = ExtResource("2")
 basic_version = "wood_wheel"
+family = 2
+about = "Rolls straight and grips well"
+title = "rubber tire"

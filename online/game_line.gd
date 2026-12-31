@@ -10,6 +10,11 @@ signal happenings_told(list: Array)
 ## Where everything is at one moment. See PosePacket.
 signal poses_told(packet: PackedByteArray)
 
+## The cart being built, as rows. See PlannedPart.
+signal build_told(rows: Array)
+## A friend wants to change the cart. See Blueprint.
+signal edit_asked(friend: int, edit: Array)
+
 ## The friend's last lean, from -1 to 1. Only the host uses it.
 var friend_lean := 0.0
 
@@ -31,6 +36,25 @@ func tell_poses(to: Array[int], packet: PackedByteArray) -> void:
 
 func tell_lean(lean: float) -> void:
 	_hear_lean.rpc_id(1, lean)
+
+
+func tell_build(to: Array[int], rows: Array) -> void:
+	for id in to:
+		_hear_build.rpc_id(id, rows)
+
+
+func ask_edit(edit: Array) -> void:
+	_hear_edit.rpc_id(1, edit)
+
+
+@rpc("authority", "reliable")
+func _hear_build(rows: Array) -> void:
+	build_told.emit(rows)
+
+
+@rpc("any_peer", "reliable")
+func _hear_edit(edit: Array) -> void:
+	edit_asked.emit(multiplayer.get_remote_sender_id(), edit)
 
 
 @rpc("authority", "reliable")

@@ -11,3 +11,5 @@ strength = 420.0
 color = Color(0.722, 0.545, 0.341, 1)
 finish = "wood"
 look = ExtResource("2")
+family = 1
+about = "A wooden wall that stands up"

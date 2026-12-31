@@ -12,3 +12,6 @@ color = Color(0.541, 0.184, 0.149, 1)
 finish = "paint"
 look = ExtResource("2")
 basic_version = "bucket"
+family = 3
+about = "Comfort, more or less"
+is_seat = true

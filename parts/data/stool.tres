@@ -13,3 +13,6 @@ finish = "wood"
 look = ExtResource("2")
 basic_version = "bucket"
 steering = 0.2
+family = 3
+about = "A place for one more"
+is_seat = true

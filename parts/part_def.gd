@@ -3,6 +3,8 @@ extends Resource
 ## One kind of part. Each file in parts/data is one of these, and can be edited in Godot.
 
 enum Role { STRUCTURE, WHEEL, RIDER }
+## Where it is listed in the workshop. NONE keeps it out.
+enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK }
 
 @export var role := Role.STRUCTURE
 ## Metres.
@@ -23,6 +25,20 @@ enum Role { STRUCTURE, WHEEL, RIDER }
 ## Painted in the owner's color instead of its own.
 @export var uses_trim_color := false
 
+@export_group("Building")
+@export var family := Family.NONE
+## Shown in the workshop. Left empty, the file name is used.
+@export var title := ""
+## One short line for the workshop.
+@export var about := ""
+## Points straight away from whatever it is stuck to, like a spike.
+@export var points_out := false
+@export var is_seat := false
+
+@export_group("Weapons")
+## How many times harder it wears down what it hits.
+@export var sharpness := 1.0
+
 @export_group("Wheels")
 @export var grip := 1.0
 @export var wobble := 0.0
@@ -34,3 +50,7 @@ enum Role { STRUCTURE, WHEEL, RIDER }
 
 @export_group("Riders")
 @export var body_scale := 1.0
+
+
+func name_shown() -> String:
+	return title if title else resource_path.get_file().get_basename().replace("_", " ")

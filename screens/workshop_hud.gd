@@ -1,0 +1,70 @@
+class_name WorkshopHud
+extends CanvasLayer
+## Words on screen while building: what you hold, what the cart weighs, and what is wrong.
+
+const WARNING := Color("ff9a7a")
+const FINE := Color("9fe8a8")
+const EMPTY_KEYS := "Right click: pick up     X: throw away     Z: undo     E: parts     %s"
+const FULL_KEYS := (
+	"Left click: stick it on     Scroll: turn     Shift or Ctrl + scroll: tip     T: straighten\n"
+	+ "Q: snapping (%s)     Right click: %s     X: throw away     E: parts")
+
+var _weight := Words.make(22)
+var _warnings := Words.make(20)
+var _held := Words.make(26)
+var _problem := Words.make(20)
+var _keys := Words.make(18)
+var _walk := Words.make(16, "WASD: walk     Shift: faster     Space: jump     C: crouch     Esc: free the mouse")
+var _dot := Words.make(26, "+")
+var _done := ""
+
+
+func _ready() -> void:
+	var root := Words.layer()
+	add_child(root)
+	Words.put(root, _weight, 0.0, 18, 46)
+	Words.put(root, _warnings, 0.0, 50, 140)
+	Words.put(root, _dot, 0.5, -20, 20)
+	Words.put(root, _held, 1.0, -164, -130)
+	Words.put(root, _problem, 1.0, -130, -104)
+	Words.put(root, _keys, 1.0, -100, -46)
+	Words.put(root, _walk, 1.0, -40, -16)
+	_problem.modulate = WARNING
+
+
+func start(is_host: bool) -> void:
+	_done = "Enter: done building" if is_host else "The host says when it's done"
+
+
+func describe(check: CartCheck, hands: Hands) -> void:
+	_weight.text = "Your cart weighs %d kg" % roundi(check.weight)
+	_warnings.text = "\n".join(check.warnings) if check.warnings else "It should ride fine"
+	_warnings.modulate = WARNING if check.warnings else FINE
+	if hands.held.is_empty():
+		_describe_pointed(hands.pointed_part())
+		_problem.text = ""
+		_keys.text = EMPTY_KEYS % _done
+	else:
+		_held.text = _describe_part(hands.held.def())
+		_problem.text = hands.problem
+		var is_new := hands.held.id == 0
+		_keys.text = FULL_KEYS % ["on" if hands.snapping else "off", "empty your hands" if is_new else "put it back"]
+
+
+func show_control(has_control: bool) -> void:
+	_dot.visible = has_control
+	if not has_control:
+		_problem.text = "Click to go on building"
+
+
+func _describe_pointed(part: PlannedPart) -> void:
+	if not part:
+		_held.text = ""
+	elif part.def().role == PartDef.Role.RIDER:
+		_held.text = "Little Guy" if part.type == "little_guy" else "Your seat" if part.type == "driver" else "Friend"
+	else:
+		_held.text = "%s, %d%% left" % [_describe_part(part.def()), roundi(part.health * 100.0)]
+
+
+func _describe_part(def: PartDef) -> String:
+	return "%s, %s kg" % [def.name_shown().capitalize(), String.num(def.mass, 1).trim_suffix(".0")]

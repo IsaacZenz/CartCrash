@@ -13,3 +13,6 @@ finish = "wood"
 look = ExtResource("2")
 basic_version = "scrap_deck"
 stays_straight = true
+family = 1
+about = "Makes the cart bigger"
+title = "extra floor"

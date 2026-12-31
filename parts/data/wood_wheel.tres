@@ -15,3 +15,6 @@ look = ExtResource("2")
 basic_version = "wood_wheel"
 grip = 0.75
 wobble = 0.13
+family = 2
+about = "Free, wobbly and always there"
+title = "wooden wheel"

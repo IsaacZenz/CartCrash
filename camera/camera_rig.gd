@@ -47,6 +47,12 @@ func switch_view() -> void:
 	snap()
 
 
+## Takes the screen back after another camera had it.
+func take_over() -> void:
+	_camera.make_current()
+	snap()
+
+
 ## Jumps straight to where the camera should be.
 func snap() -> void:
 	_move(1.0, true)

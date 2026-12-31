@@ -11,3 +11,5 @@ strength = 420.0
 color = Color(0.863, 0.863, 0.824, 1)
 finish = "paint"
 look = ExtResource("2")
+family = 8
+about = "Heavy, and still cold"

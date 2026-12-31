@@ -1,51 +1,50 @@
 class_name CrewSeats
-## Makes room on a cart for the people riding it. With a friend aboard, the driver moves
-## over and the friend sits beside them.
+## Makes sure everyone riding has a seat. A friend takes any empty one. Without one, they
+## get a bucket.
 
+const EXTRA_SEAT := "bucket"
+## On a cart whose driver still sits in the usual spot, the driver moves over for a friend.
 const SIDE := 0.42
-const FRIEND_SEAT := Vector3(SIDE, 0.29, 1.1)
-const FRIEND := Vector3(SIDE, 0.98, 1.1)
+const USUAL_SPOT := Vector3(0, 0.29, 1.1)
 
 
 static func fit(plan: Array[PlannedPart], crew: int) -> void:
-	var driver_x := -SIDE if crew > 1 else 0.0
-	plan[StarterCarts.DRIVER_SEAT].at.x = driver_x
-	plan[StarterCarts.DRIVER].at.x = driver_x
-	if crew > 1:
+	var friend := PlanTree.find_type(plan, "passenger")
+	if crew > 1 and friend < 0:
 		_seat_friend(plan)
-	else:
-		_take_out(plan, _find_friend(plan))
-		_take_out(plan, _find_seat(plan))
+	elif crew < 2 and friend >= 0:
+		var seat := plan[friend].parent
+		PlanTree.take_out(plan, friend)
+		seat -= int(seat > friend)
+		if plan[seat].type == EXTRA_SEAT:
+			PlanTree.take_out(plan, seat)
+		_slide_driver(plan, -SIDE, 0.0)
 
 
-## A friend who was thrown climbs back on, and gets a bucket if the seat is gone.
 static func _seat_friend(plan: Array[PlannedPart]) -> void:
-	if _find_friend(plan) >= 0:
-		return
-	var seat := _find_seat(plan)
+	var seat := PlanTree.find_empty_seat(plan)
 	if seat < 0:
+		_slide_driver(plan, 0.0, -SIDE)
 		seat = plan.size()
-		plan.append(_part("bucket", FRIEND_SEAT, StarterCarts.BACK_DECK))
-	plan.append(_part("passenger", FRIEND, seat))
+		plan.append(PlannedPart.from_rows([[EXTRA_SEAT, USUAL_SPOT, StarterCarts.BACK_DECK]])[0])
+		plan.append(_friend_on(plan, seat))
+		FreeSpot.give(plan, seat)
+	else:
+		plan.append(_friend_on(plan, seat))
 
 
-static func _part(type: String, at: Vector3, parent: int) -> PlannedPart:
-	return PlannedPart.from_rows([[type, at, parent]])[0]
+static func _friend_on(plan: Array[PlannedPart], seat: int) -> PlannedPart:
+	var friend := PlannedPart.new()
+	friend.type = "passenger"
+	friend.put(PlanTree.on_seat(plan[seat]))
+	friend.parent = seat
+	return friend
 
 
-static func _find_friend(plan: Array[PlannedPart]) -> int:
-	return plan.find_custom(func(part: PlannedPart) -> bool: return part.type == "passenger")
-
-
-static func _find_seat(plan: Array[PlannedPart]) -> int:
-	return plan.find_custom(func(part: PlannedPart) -> bool: return part.at.is_equal_approx(FRIEND_SEAT))
-
-
-## Removes a part that nothing hangs from, and keeps the others attached to the right parts.
-static func _take_out(plan: Array[PlannedPart], index: int) -> void:
-	if index < 0:
-		return
-	plan.remove_at(index)
-	for part in plan:
-		if part.parent > index:
-			part.parent -= 1
+## Only touches a driver who sits exactly where they were put, not one the player moved.
+static func _slide_driver(plan: Array[PlannedPart], from_x: float, to_x: float) -> void:
+	var driver := PlanTree.find_type(plan, "driver")
+	var seat := plan[driver].parent
+	if plan[seat].at.is_equal_approx(USUAL_SPOT + Vector3(from_x, 0, 0)):
+		plan[seat].at.x = to_x
+		plan[driver].at.x = to_x

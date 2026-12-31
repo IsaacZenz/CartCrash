@@ -22,9 +22,18 @@ static func _turning_weight(cart: Cart, center: Vector3) -> Vector3:
 	for p in cart.parts:
 		if p.attached:
 			var r := p.at - center
-			var s := p.def.size
+			var s := _spread(p)
 			turn += p.def.mass * Vector3(
-				r.y * r.y + r.z * r.z + (s.y * s.y + s.z * s.z) / 12.0,
-				r.x * r.x + r.z * r.z + (s.x * s.x + s.z * s.z) / 12.0,
-				r.x * r.x + r.y * r.y + (s.x * s.x + s.y * s.y) / 12.0)
+				r.y * r.y + r.z * r.z + s.y + s.z,
+				r.x * r.x + r.z * r.z + s.x + s.z,
+				r.x * r.x + r.y * r.y + s.x + s.y)
 	return turn
+
+
+## How far the part's own weight is spread along each of the cart's axes, squared.
+static func _spread(p: CartPart) -> Vector3:
+	var turned := Basis.from_euler(p.tilt)
+	var spread := Vector3.ZERO
+	for axis in 3:
+		spread += turned[axis] * turned[axis] * p.def.size[axis] * p.def.size[axis] / 12.0
+	return spread

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/wheel.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+role = 1
+size = Vector3(0.1, 0.32, 0.32)
+mass = 2.5
+strength = 380.0
+color = Color(0.165, 0.157, 0.149, 1)
+finish = "rubber"
+look = ExtResource("2")
+family = 2
+about = "Fits under a long arm"
+basic_version = "wood_wheel"
+grip = 0.8

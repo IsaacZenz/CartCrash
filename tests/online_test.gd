@@ -6,6 +6,9 @@ extends Node
 
 const WAIT_BEFORE := 1.0
 const WAIT_AFTER := 1.5
+## Both sides build something in the workshop before each run.
+const BUILD_TIME := 2.0
+const PARTS_EACH := 3
 
 var _game: Node
 var _runs: int
@@ -16,6 +19,10 @@ var _run: CrashRun
 var _worst_jump := 0.0
 var _top_speed := 0.0
 var _last_place := Vector3.ZERO
+var _build_clock := 0.0
+var _to_build := 0
+var _is_built := false
+var _rng := RandomNumberGenerator.new()
 
 
 static func from_command_line(game: Node) -> OnlineTest:
@@ -53,6 +60,7 @@ func _ready() -> void:
 			print("DISAGREED host=%s friend=%s" % [host_says, i_say]))
 	else:
 		_game.online.host.call_deferred()
+		_game.online.edit_asked.connect(func(edit: Array) -> void: print("FRIEND ASKED ", edit[0]))
 
 
 func follow(run: CrashRun) -> void:
@@ -63,15 +71,37 @@ func follow(run: CrashRun) -> void:
 		run.player_pilot = AimingPilot.new(run.rival, 0.0)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_build_something(delta)
 	if _join_address:
 		_watch_ride()
 	elif _game.duel.crew > 1:
 		_play()
 
 
+## Sticks on a few parts, a moment apart, while the workshop is open.
+func _build_something(delta: float) -> void:
+	if not _game.build.is_open():
+		_build_clock = 0.0
+		_to_build = PARTS_EACH
+		return
+	_build_clock += delta
+	if _to_build and _build_clock > 0.3 * (PARTS_EACH + 1 - _to_build):
+		var edit := RandomBuilder.random_edit(_game.build.workshop.plan, _rng)
+		if edit:
+			_to_build -= 1
+			_game.build.workshop.edit_wanted.emit(edit)
+
+
 func _play() -> void:
-	if _run.phase == CrashRun.Phase.READY and _run.clock > WAIT_BEFORE:
+	if _game.build.is_open():
+		if _build_clock > BUILD_TIME:
+			_is_built = true
+			_game.build.finish()
+	elif _run.phase == CrashRun.Phase.READY and not _is_built:
+		_game.open_build()
+	elif _run.phase == CrashRun.Phase.READY and _run.clock > WAIT_BEFORE:
+		_is_built = false
 		_game.start_ride()
 	elif _run.phase == CrashRun.Phase.RESULT and _run.clock > WAIT_AFTER:
 		if _done >= _runs:

@@ -85,7 +85,11 @@ func _popped(first: int, arm: String) -> void:
 func _arm(number: int, side: String) -> void:
 	var cart := _carts[number]
 	cart.arm_torn.connect(_on_arm_torn, CONNECT_ONE_SHOT)
-	cart.riders.tear_arm(cart.parts[StarterCarts.DRIVER], side, Vector3.ZERO)
+	cart.riders.tear_arm(_find_driver(cart), side, Vector3.ZERO)
+
+
+func _find_driver(cart: Cart) -> CartPart:
+	return cart.parts[cart.parts.find_custom(func(p: CartPart) -> bool: return p.type == "driver")]
 
 
 func _on_arm_torn(arm: LooseArm) -> void:

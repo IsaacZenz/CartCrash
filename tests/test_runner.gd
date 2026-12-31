@@ -1,7 +1,7 @@
 class_name TestRunner
 extends Node
 ## Plays runs without a person, for checking and tuning.
-## godot --headless --fixed-fps 60 -- --rounds=20 --seed=1 --cart=Soapbox --aim=0
+## godot --headless --fixed-fps 60 -- --rounds=20 --seed=1 --cart=Soapbox --aim=0 --build=6
 
 const WAIT_BEFORE := 0.5
 const WAIT_AFTER := 1.5
@@ -10,7 +10,10 @@ var _game: Node
 var _run: CrashRun
 var _rounds: int
 var _aim: float
+## How many random parts to stick on before each run.
+var _build: int
 var _done := 0
+var _is_built := false
 var _report: RunReport
 
 
@@ -28,6 +31,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	_game = game
 	_rounds = int(options.rounds)
 	_aim = float(options.get("aim", "0"))
+	_build = int(options.get("build", "0"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
 	game.duel.is_mirrored = options.has("mirror")
 	game.duel.rival_keeps_damage = options.has("worn-rival")
@@ -49,12 +53,23 @@ func _physics_process(_delta: float) -> void:
 	match _run.phase:
 		CrashRun.Phase.READY:
 			if _run.clock > WAIT_BEFORE:
-				_game.start_ride()
+				_start()
 		CrashRun.Phase.RIDE:
 			_report.note_speed()
 		CrashRun.Phase.RESULT:
 			if _run.clock > WAIT_AFTER:
 				_finish_round()
+
+
+## Each run is set up again after something was built, like after the workshop.
+func _start() -> void:
+	if _build and not _is_built:
+		_is_built = true
+		var plan := RandomBuilder.add_parts(_game.duel.player_plan, _build, _game.duel.rng)
+		_game.build.finished.emit(plan)
+	else:
+		_is_built = false
+		_game.start_ride()
 
 
 func _finish_round() -> void:

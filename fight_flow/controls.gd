@@ -4,7 +4,7 @@ extends Node
 
 signal go
 signal start_over
-signal cart_picked(index: int)
+signal build
 signal rival_rule_switched
 signal view_switched
 signal online_pressed
@@ -18,8 +18,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			go.emit()
 		KEY_R:
 			start_over.emit()
-		KEY_1, KEY_2, KEY_3:
-			cart_picked.emit(event.physical_keycode - KEY_1)
+		KEY_B:
+			build.emit()
 		KEY_K:
 			rival_rule_switched.emit()
 		KEY_V:

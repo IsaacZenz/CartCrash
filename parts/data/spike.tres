@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/spikes.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.16, 0.16, 0.55)
+mass = 3.0
+strength = 520.0
+color = Color(0.639, 0.659, 0.671, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 5
+about = "Wears down whatever it hits"
+points_out = true
+sharpness = 2.0
