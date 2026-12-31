@@ -6,6 +6,7 @@ extends CrashRun
 func _init(from: RunSetup) -> void:
 	super(from)
 	cargo.decides = false
+	coop.decides = false
 	for cart: Cart in [player, rival]:
 		Puppet.make(cart)
 

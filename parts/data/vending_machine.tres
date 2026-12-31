@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/vending_machine.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.85, 1.7, 0.7)
+mass = 110.0
+strength = 700.0
+color = Color(0.710, 0.125, 0.114, 1)
+finish = "paint"
+look = ExtResource("2")
+family = 8
+about = "It still owes someone a snack"
+cost = Dictionary[String, int]({"metal": 24, "electrical": 14})
+unlock_price = 140
+comes_after = "jukebox"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/dragon_skull.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.7, 0.6, 0.9)
+mass = 20.0
+strength = 900.0
+color = Color(0.910, 0.875, 0.776, 1)
+finish = "plain"
+look = ExtResource("2")
+family = 11
+about = "One last breath, every single ride"
+push = 4200.0
+burn = 1.8
+exhaust = Color(1, 0.38, 0.1, 1)
+trigger = "Boost"
+cost = Dictionary[String, int]({"bone": 14, "electrical": 8})
+unlock_price = 200
+comes_after = "propeller"

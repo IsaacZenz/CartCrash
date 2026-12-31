@@ -73,7 +73,8 @@ func _show_hands(me: Walker) -> void:
 
 func _on_decided(crashed: bool) -> void:
 	if crashed:
-		tell(ResultText.headline(_run) + "\nGrab what you can and take it to your bin!", 5.0)
+		var news := ResultText.headline(_run) + "\n" + ResultText.good_news(_run)
+		tell(news + "Grab what you can and take it to your bin!", 5.0)
 
 
 func _on_banked(team: String, _bodies: Array, amount: Dictionary, perfect: String) -> void:

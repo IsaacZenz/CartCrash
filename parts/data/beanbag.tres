@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/beanbag.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.6, 0.3, 0.6)
+mass = 3.0
+strength = 500.0
+color = Color(0.478, 0.310, 0.627, 1)
+finish = "fabric"
+look = ExtResource("2")
+family = 3
+about = "Like being hugged by a potato"
+keeps_in = 1.25
+basic_version = "bucket"
+is_seat = true
+cost = Dictionary[String, int]({"wood": 5})
+unlock_price = 25
+comes_after = "bucket"

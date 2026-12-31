@@ -137,6 +137,10 @@ func _add_booster() -> void:
 		_game.build.workshop.edit_wanted.emit(["add", "control_panel", Vector3.ZERO, Vector3.ZERO, seat])
 		var rear := BoosterTest.REAR + Vector3.UP * 0.3 * _done
 		_game.build.workshop.edit_wanted.emit(["add", "fireworks", rear, Vector3.ZERO, plan[0].id])
+		for type: String in ["chicken_cage", "garden_gnome"]:
+			var at: Vector3 = {"chicken_cage": JunkTest.CAGE, "garden_gnome": JunkTest.FRONT}[type]
+			if PlanTree.find_type(plan, type) < 0:
+				_game.build.workshop.edit_wanted.emit(["add", type, at, Vector3.ZERO, plan[0].id])
 
 
 ## Only believes it once the host says so.

@@ -16,6 +16,7 @@ var _foot: FootReplay
 var _doers := {
 	"go": _go, "hit": _hit, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
 	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
+	"shatter": _shatter, "chicken": _chicken, "peck": _peck,
 }
 
 
@@ -66,6 +67,19 @@ func _chunk(number: int, pieces: Array, center: Vector3) -> void:
 	_run.add_child(chunk)
 	chunk.build(center)
 	_movers.add([chunk])
+
+
+func _shatter(number: int, index: int) -> void:
+	_carts[number].parts[index].detach()
+	_carts[number].shattered.emit(index)
+
+
+func _chicken(number: int, index: int) -> void:
+	_movers.add([_run.coop.open(_carts[number], index)])
+
+
+func _peck(at: Vector3) -> void:
+	_run.coop.pecked.emit(at)
 
 
 func _throw(number: int, index: int, from: Transform3D) -> void:

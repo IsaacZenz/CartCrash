@@ -19,12 +19,15 @@ func _init(run: CrashRun, movers: Movers) -> void:
 	run.started.connect(func() -> void: _note("go", []))
 	run.finished.connect(_on_finished)
 	run.cargo.opened.connect(_on_cargo_opened)
+	run.coop.let_out.connect(_on_chicken_out)
+	run.coop.pecked.connect(func(at: Vector3) -> void: _note("peck", [at]))
 	_foot = FootHappenings.new(run, movers, _note)
 	for cart in _carts:
 		var number := _carts.find(cart)
 		_known_health.append(cart.parts.map(func(p: CartPart) -> float: return p.health))
 		cart.crashed.connect(func(at: Vector3, strength: float) -> void: _note("hit", [number, at, strength]))
 		cart.part_broke.connect(func(at: Vector3, color: Color) -> void: _note("broke", [number, at, color]))
+		cart.shattered.connect(func(index: int) -> void: _note("shatter", [number, index]))
 		cart.chunk_lost.connect(_on_chunk_lost.bind(number))
 		cart.rider_lost.connect(_on_rider_lost.bind(number))
 		cart.fired.connect(func(which: int, _part: CartPart) -> void: _note("fired", [number, which]))
@@ -62,6 +65,11 @@ func _on_chunk_lost(chunk: Debris, number: int) -> void:
 		return [_carts[number].parts.find(piece.part), piece.at])
 	_note("chunk", [number, pieces, chunk.global_position])
 	_movers.add([chunk])
+
+
+func _on_chicken_out(cart: Cart, index: int, chicken: Chicken) -> void:
+	_note("chicken", [_carts.find(cart), index])
+	_movers.add([chicken])
 
 
 func _on_rider_lost(cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll, number: int) -> void:

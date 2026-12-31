@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/swordfish.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.3, 0.4, 1.7)
+mass = 12.0
+strength = 620.0
+color = Color(0.353, 0.463, 0.565, 1)
+finish = "ceramic"
+look = ExtResource("2")
+family = 5
+about = "Frozen solid. Don't let it thaw"
+sharpness = 3.0
+points_out = true
+cost = Dictionary[String, int]({"bone": 10})
+unlock_price = 110
+comes_after = "tusks"

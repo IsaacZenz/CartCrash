@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/ship_wheel.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.44, 0.85, 0.4)
+mass = 8.0
+strength = 560.0
+color = Color(0.541, 0.353, 0.188, 1)
+finish = "wood"
+look = ExtResource("2")
+family = 9
+title = "ship's wheel"
+about = "Takes its time, but holds its course"
+steering = 0.55
+steadiness = 0.95
+basic_version = "pot_lid_wheel"
+cost = Dictionary[String, int]({"wood": 14})
+unlock_price = 70
+comes_after = "handlebars"

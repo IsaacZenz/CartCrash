@@ -17,6 +17,8 @@ signal limb_lost(at: Vector3, limb: String)
 ## An arm came off someone still seated.
 signal arm_torn(arm: LooseArm)
 signal chunk_lost(chunk: Debris)
+## A fragile part is gone, and left nothing behind.
+signal shattered(index: int)
 ## Someone pressed this trigger's key. It counts from 1.
 signal fired(number: int, part: CartPart)
 

@@ -25,6 +25,8 @@ func break_off(index: int, before: Vector3, violence: float) -> void:
 		p.detach()
 		if p.is_rider():
 			_cart.riders.throw(p, before, violence)
+		elif p.def.is_fragile:
+			_cart.shattered.emit(i)
 		else:
 			chunk.add_part(p, _cart.global_transform)
 			_cart.part_broke.emit(_cart.to_global(p.at), p.color)

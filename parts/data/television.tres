@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/television.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.65, 0.55, 0.5)
+mass = 16.0
+strength = 260.0
+color = Color(0.431, 0.290, 0.173, 1)
+finish = "wood"
+look = ExtResource("2")
+family = 8
+title = "old television"
+about = "Only gets one channel, and it's this"
+cost = Dictionary[String, int]({"metal": 3, "electrical": 4})
+unlock_price = 45
+comes_after = "fridge"

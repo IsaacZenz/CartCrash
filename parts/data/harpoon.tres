@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/harpoon.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.2, 0.2, 2.8)
+mass = 14.0
+strength = 900.0
+color = Color(0.490, 0.522, 0.545, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 5
+about = "For very large fish and very small carts"
+sharpness = 2.4
+points_out = true
+cost = Dictionary[String, int]({"metal": 26, "electrical": 4})
+unlock_price = 150
+comes_after = "swordfish"

@@ -91,6 +91,14 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export_group("Riders")
 @export var body_scale := 1.0
 
+@export_group("Junk")
+## Gone for good at the slightest knock, with nothing left to carry home.
+@export var is_fragile := false
+## Cash your team gets when this is still in one piece after a crash. Only the best one counts.
+@export var survival_bonus := 0
+## A chicken sits inside, and gets out in a crash.
+@export var has_chicken := false
+
 
 func is_steering() -> bool:
 	return steering > 0.0

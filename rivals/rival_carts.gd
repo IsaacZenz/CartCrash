@@ -12,14 +12,15 @@ const STEERING := "race_wheel"
 const SEATS: Array[String] = ["bucket", "stool", "chair"]
 const RIVALS_PER_SEAT := 2
 
-## Junk a rival may have bolted on, so no two look quite the same.
+## Junk a rival may have bolted on, so no two look quite the same. Each spot has a few parts to pick
+## from, about as heavy and strong as each other, then where its underside is and what it is on.
 const JUNK := [
-	["barrel", Vector3(-0.5, 0.48, 0.6), 0],
-	["crate", Vector3(0.5, 0.39, 0.6), 0],
-	["fridge", Vector3(0, 0.71, 1.75), 2],
-	["lid", Vector3(0, 0.95, -1.85), 1],
-	["barrel", Vector3(0.52, 0.48, -1.15), 1],
-	["crate", Vector3(-0.52, 0.39, -1.15), 1],
+	[["barrel", "television"], Vector3(-0.5, 0.11, 0.6), 0],
+	[["crate", "disco_ball"], Vector3(0.5, 0.11, 0.6), 0],
+	[["fridge"], Vector3(0, 0.11, 1.75), 2],
+	[["lid", "stop_sign"], Vector3(0, 0.57, -1.85), 1],
+	[["barrel", "television"], Vector3(0.52, 0.11, -1.15), 1],
+	[["crate", "disco_ball"], Vector3(-0.52, 0.11, -1.15), 1],
 ]
 
 
@@ -32,7 +33,9 @@ static func make(rng: RandomNumberGenerator, crew: int, beaten := 0) -> Dictiona
 		# The Lancer's pole is already in the way at the front.
 		var blocked: bool = cart_name == "Lancer" and junk[1].z < -1.0
 		if not blocked and rng.randf() < 0.4:
-			rows.append(junk)
+			var type: String = junk[0][rng.randi() % junk[0].size()]
+			var up := Vector3.UP * PartLibrary.find(type).size.y / 2.0
+			rows.append([type, junk[1] + up, junk[2]])
 	var plan := PlannedPart.from_rows(rows)
 	CrewSeats.fit(plan, crew)
 	var seat := SEATS[mini(beaten / RIVALS_PER_SEAT, SEATS.size() - 1)]

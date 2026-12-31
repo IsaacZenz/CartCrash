@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  running around and odd carts, and plays 6
+  running around, odd carts, junk and every single part, and plays 6
   runs between pairs of copies.
 
 ## Folders
@@ -27,6 +27,7 @@
 | `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
 | `saving` | Keeping your cart and materials between sessions | `cart_file.gd` |
 | `rivals` | Making up a rival cart, and how rivals think on foot | `rival_carts.gd` |
+| `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
 | `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
@@ -56,7 +57,7 @@
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
 the cash it takes and `comes_after` to the part before it. That is all: the shop draws the branch
 by itself. Parts with the same `comes_after` split the branch into paths, and `screens/branch_tree.gd`
-draws the lines. Three paths side by side fit without scrolling. Taking one path doesn't close
+draws the lines. Three paths side by side and six steps in a row fit without scrolling. Taking one path doesn't close
 the other. If that should change, `is_next()` in `shop/shop.gd` is the only place.
 
 The first part of a family has no `comes_after`, and costs $5 and 1 or 2 of a material. Only what
@@ -73,6 +74,10 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 
 **Add a booster.** Give a part `push` (newtons), `burn` (seconds), `exhaust` and `trigger = "Boost"`.
 It pushes towards its own front, and the flame comes out of its back.
+
+**Add something fragile.** Set `is_fragile`, and it shatters at the first knock harder than 0.6 times
+its `strength`, leaving nothing behind. `survival_bonus` is the cash your team gets if it comes
+through a crash whole. Only one part a run pays, see `survivor()` in `crash_run.gd`.
 
 **Add a gadget that a key fires.** Give the part a `trigger`, which is the word on the screen. It
 gets a number key and a row in the list by itself. `CartTriggers.pull()` starts whatever it does,
@@ -199,6 +204,8 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `SCAVENGE_TIME`: seconds to grab scrap | `fight_flow/crash_run.gd` | 60 |
 | `OUT_TIME`: seconds a knockout lasts | `scavenging/scavenger.gd` | 5 |
 | `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
+| `fury`: seconds a loose chicken chases rivals | `chickens/chicken.gd` | 12 |
+| `PANIC`: seconds a pecked rival runs around | `rivals/scavenger_brain.gd` | 2.5 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
 | `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
 | `START`: what you start with | `shop/shop.gd` | $30, 14 wood, 10 metal |
@@ -208,6 +215,9 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
 | `PART`: the share of the price you get for selling | `shop/scrap_value.gd` | 0.5 |
 | `CASH`: what one wad is worth | `shop/scrap_value.gd` | 10 |
+
+`Coop` opens the cages in a crash and picks whom each chicken chases. A pecked rival drops
+everything and runs: `get_pecked()` in `scavenger_brain.gd`.
 
 ## How a hit works
 
@@ -263,7 +273,9 @@ same run (`RunSetup`), then repeats what the host tells it.
 
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
 the hill, such as one with 24 wheels. `-- --menu` goes
-through the start menu and the choice of person. These replace the flags above.
+through the start menu and the choice of person. `-- --junk` crashes with a gnome and a caged chicken. `-- --parts` tries
+every part there is, so a new one is tested without changing anything: its model has to fit its
+box, and carts with it have to roll. These replace the flags above.
 
 `python3 tools/check_online.py` plays runs between pairs of game copies, through a pretend
 slow connection, and fails if they disagree on a result. `--runs 4` plays more, and `--good`
