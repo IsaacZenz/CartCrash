@@ -40,7 +40,10 @@ func _check_workshop() -> void:
 	RichShop.fill(_game.duel.shop)
 	_game.duel.player_plan = StarterCarts.plan("Box")
 	_game.open_build()
-	await _wait(160 if _shots else 10)
+	# With a screen, the parts get their pictures now. The hill would only slow that down.
+	get_viewport().disable_3d = true
+	await _wait(240 if _shots else 10)
+	get_viewport().disable_3d = false
 	RenderingServer.render_loop_enabled = false
 	var panel := _shop()._panel
 	for family: PartDef.Family in [PartDef.Family.WEAPONS, PartDef.Family.BOOSTERS]:

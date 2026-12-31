@@ -24,6 +24,8 @@ static func from_command_line(game: Node) -> GadgetTest:
 func _ready() -> void:
 	seed(1)
 	await _wait(5)
+	# Nothing here has to be drawn between pictures.
+	RenderingServer.render_loop_enabled = not _shots
 	await _check_turning()
 	await _check_sawing()
 	await _check_scoop()
