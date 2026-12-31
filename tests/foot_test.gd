@@ -67,9 +67,13 @@ func _check_carrying() -> void:
 func _check_big() -> void:
 	var chunk := Debris.new()
 	var fridge := PlannedPart.from_rows([["fridge", Vector3.ZERO, 0]])[0]
-	chunk.add_part(CartPart.new(fridge, "red", Color.WHITE), Transform3D.IDENTITY)
+	var part := CartPart.new(fridge, "red", Color.WHITE)
+	chunk.add_part(part, Transform3D.IDENTITY)
 	_run.add_child(chunk)
 	chunk.release(Vector3.ZERO, 0.0)
+	# This part was never on a cart, so nothing else cleans it up.
+	part.visual.free()
+	part.shape.free()
 	chunk.global_position = Hill.on_ground(4, 4) + Vector3.UP
 	chunk.make_perfect()
 	var loot := Loot.new(Loot.Kind.BIG, [chunk], {"metal": 6}, "perfect fridge")
