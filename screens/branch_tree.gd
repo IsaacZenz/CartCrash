@@ -8,7 +8,7 @@ signal unlock_wanted(type: String)
 signal pointed_at(words: String)
 
 ## From one part to the next: along a path, and from row to row.
-const STEP := Vector2(PartButton.SIZE.x + 44.0, PartButton.SIZE.y + 8.0)
+const STEP := Vector2(PartButton.SIZE.x + 38.0, PartButton.SIZE.y + 8.0)
 const LINE := 4.0
 
 var _buttons := {}

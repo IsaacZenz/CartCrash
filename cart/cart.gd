@@ -34,6 +34,8 @@ var parts: Array[CartPart] = []
 ## -1 is full left, 1 is full right.
 var steer := 0.0
 var braking := false
+## How much more this driver gets out of a steering wheel than you do. Never beyond full control.
+var driver_skill := 1.0
 ## Which way the passenger leans, or swings the platform they sit on. -1 is left, 1 is right.
 var lean := 0.0
 ## Arms the driver has lost while still seated, by name. See Limbs.

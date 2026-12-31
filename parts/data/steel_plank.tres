@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/steel_plank.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.24, 0.06, 1.6)
+mass = 14.0
+strength = 1000.0
+color = Color(0.6, 0.63, 0.66, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 1
+title = "steel plank"
+about = "Heavy, and hard to break"
+cost = Dictionary[String, int]({"metal": 9})
+unlock_price = 50
+comes_after = "fortified_plank"

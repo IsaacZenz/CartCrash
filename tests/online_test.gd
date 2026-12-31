@@ -91,9 +91,11 @@ func follow(run: CrashRun) -> void:
 	run.finished.connect(func(_crashed: bool) -> void: _print_platform(run.player))
 	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	if not _join_address:
-		# Not every run ends with a saw in someone's cart.
-		run.started.connect(func() -> void: run.rival.sawed.emit(run.rival.global_position))
-		run.started.connect(func() -> void: run.passenger_pilot = SwingPilot.new(run))
+		# Not every run ends with a saw in someone's cart, or with cash on the road.
+		run.started.connect(func() -> void:
+			run.rival.sawed.emit(run.rival.global_position)
+			run.passenger_pilot = SwingPilot.new(run)
+			run.purse.spill(run.player.global_position))
 		run.player_pilot = AimingPilot.new(run.rival, 0.0)
 		run.scavenge_time = SCAVENGE_TIME
 		run.scavenge.bots = ["driver"]
@@ -189,6 +191,7 @@ func _on_finished(_crashed: bool) -> void:
 	if not _join_address and _game.duel.cast.size() < 2:
 		return
 	_done += 1
-	print("RESULT %d %s scrap %d cast %s" % [_done, _run.outcome(), _run.cargo.spilled, ",".join(_run.setup.cast)])
+	print("RESULT %d %s scrap %d dropped $%d owns %s cast %s" % [_done, _run.outcome(), _run.cargo.spilled,
+		_run.purse.lost, Materials.words(_game.duel.shop.pile), ",".join(_run.setup.cast)])
 	if _join_address:
 		print("SMOOTH worst step %.2f m, top speed %.0f m/s" % [_worst_jump, _top_speed])

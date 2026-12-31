@@ -13,7 +13,10 @@ var all: Array[Loot] = []
 
 
 func _init(run: CrashRun) -> void:
-	run.cargo.opened.connect(func(_number: int, pieces: Array[LooseScrap]) -> void: pieces.map(_add_scrap))
+	run.cargo.opened.connect(func(_number: int, _looks: Array[int], pieces: Array[LooseScrap]) -> void:
+		pieces.map(_add_scrap))
+	run.purse.spilled.connect(func(_at: Vector3, _amount: int, wads: Array[LooseScrap]) -> void:
+		wads.map(_add_scrap))
 	for cart: Cart in [run.player, run.rival]:
 		cart.chunk_lost.connect(_add_chunk)
 		cart.arm_torn.connect(func(arm: LooseArm) -> void: add_limb(arm, "arm_" + arm.side))

@@ -28,6 +28,7 @@ func follow(run: CrashRun) -> void:
 	run.crowd.grabbed.connect(func(_at: Vector3) -> void: _sounds.play("grab", -10.0))
 	run.crowd.banked.connect(_on_banked)
 	run.cargo.burst.connect(_on_cargo_burst)
+	run.purse.spilled.connect(_on_cash_spilled)
 	run.coop.let_out.connect(func(_cart: Cart, _index: int, bird: Chicken) -> void: _ruffle(bird.position))
 	run.coop.pecked.connect(_ruffle)
 	for cart: Cart in [run.player, run.rival]:
@@ -91,6 +92,10 @@ func _on_cargo_burst(at: Vector3, color: Color) -> void:
 	_run.add_child(Burst.new(at, color, 16, 5.0, 0.05))
 	_run.add_child(Dust.new(at, DUST, 8, 2.5, 0.7))
 	_sounds.play("crack%d" % randi_range(1, 3), -6.0)
+
+
+func _on_cash_spilled(at: Vector3, _amount: int, _wads: Array[LooseScrap]) -> void:
+	_run.add_child(Burst.new(at, ScrapLooks.MONEY, 24, 5.0, 0.07))
 
 
 func _on_rider_lost(_cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:

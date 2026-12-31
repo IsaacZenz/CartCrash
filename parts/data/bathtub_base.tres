@@ -19,5 +19,5 @@ stays_straight = true
 holds = 300.0
 toughness = 1.5
 cost = Dictionary[String, int]({"metal": 28})
-unlock_price = 85
+unlock_price = 180
 comes_after = "deck"

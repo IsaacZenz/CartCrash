@@ -19,8 +19,8 @@ func follow(run: CrashRun) -> void:
 
 
 func _ready() -> void:
-	seed(5)
-	_game.duel.rng.seed = 5
+	seed(6)
+	_game.duel.rng.seed = 6
 	await _wait(5)
 	# Drawing only happens for pictures, see _shoot().
 	RenderingServer.render_loop_enabled = false
@@ -114,7 +114,7 @@ func _check_fighting() -> void:
 
 
 func _check_limbs() -> void:
-	for lost: Array in [["leg_l"], ["arm_r"], ["arm_l", "arm_r"], ["leg_l", "leg_r"]]:
+	for lost: Array in [["leg_l"], ["arm_r"], ["arm_l", "arm_r"], ["leg_l", "leg_r"], Limbs.ALL]:
 		var missing: Array[String] = []
 		missing.assign(lost)
 		_me().walker.lose(missing)
@@ -128,7 +128,7 @@ func _check_limbs() -> void:
 		_expect(gone > 0.5, "you still move without %s: %.1f m" % [", ".join(lost), gone])
 		if lost == ["arm_r"]:
 			await _check_one_thing("one_arm")
-		if "arm_l" in lost:
+		if "arm_l" in lost and "leg_l" not in lost:
 			await _stand_at(_loot(Loot.Kind.SMALL)[0].at())
 			_expect("teeth" in GrabWords.describe(_me()), "no arms means teeth")
 			await _check_one_thing("teeth")

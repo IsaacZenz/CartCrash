@@ -9,8 +9,6 @@ signal finished
 const SKIP_SPEED := 3.0
 ## Seconds of lying there before it speeds up, so you can enjoy the landing.
 const SKIP_AFTER := 1.5
-## Seconds left on the clock when nobody will get up again.
-const LAST_LOOK := 3.0
 
 var crowd: Crowd
 var loot: LootList
@@ -88,8 +86,6 @@ func _check_naps(delta: float) -> void:
 		_asleep_for += delta
 	else:
 		_asleep_for = 0.0
-	if team.all(func(person: Scavenger) -> bool: return person.is_out()):
-		crowd.time_left = minf(crowd.time_left, LAST_LOOK)
 	_skip(_asleep_for > SKIP_AFTER)
 
 

@@ -16,7 +16,7 @@ var _foot: FootReplay
 var _doers := {
 	"go": _go, "hit": _hit, "bump": _bump, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
 	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
-	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed,
+	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed, "purse": _purse,
 }
 
 
@@ -127,9 +127,19 @@ func _cargo(container: int, looks: Array) -> void:
 	_run.cargo.open_number(container, numbers, 0.0)
 
 
-func _on_cargo_opened(_container: int, pieces: Array[LooseScrap]) -> void:
+func _on_cargo_opened(_container: int, _looks: Array[int], pieces: Array[LooseScrap]) -> void:
 	pieces.map(Puppet.make)
 	_movers.add(pieces)
+
+
+func _purse(at: Vector3) -> void:
+	_run.purse.spilled.connect(_on_cash_spilled, CONNECT_ONE_SHOT)
+	_run.purse.spill(at)
+
+
+func _on_cash_spilled(_at: Vector3, _amount: int, wads: Array[LooseScrap]) -> void:
+	wads.map(Puppet.make)
+	_movers.add(wads)
 
 
 func _finish(crashed: bool, host_says: String) -> void:

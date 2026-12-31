@@ -73,7 +73,7 @@ func _show_hands(me: Walker) -> void:
 
 func _on_decided(crashed: bool) -> void:
 	if crashed:
-		var news := ResultText.headline(_run) + "\n" + ResultText.good_news(_run)
+		var news := ResultText.headline(_run) + "\n" + ResultText.bad_news(_run) + ResultText.good_news(_run)
 		tell(news + "Grab what you can and take it to your bin!", 5.0)
 
 
