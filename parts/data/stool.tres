@@ -12,3 +12,4 @@ color = Color(0.580, 0.420, 0.259, 1)
 finish = "wood"
 look = ExtResource("2")
 basic_version = "bucket"
+steering = 0.2

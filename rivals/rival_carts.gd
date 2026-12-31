@@ -4,6 +4,8 @@ class_name RivalCarts
 ## How firmly a rival's Little Guy holds on, against 1 for yours. The rival resets every
 ## run, so without this a duel drags on for about eight crashes.
 const LITTLE_GUY_HOLD := 0.55
+## Your cart can barely steer at first. Rivals can, or half the runs would miss.
+const SEAT := "steering_stool"
 
 ## Junk a rival may have bolted on, so no two look quite the same.
 const JUNK := [
@@ -33,4 +35,6 @@ static func make(rng: RandomNumberGenerator) -> Dictionary:
 	for part in plan:
 		if part.type == "little_guy":
 			part.hold = LITTLE_GUY_HOLD
+		elif part.type == "stool":
+			part.type = SEAT
 	return {name = cart_name, plan = plan}
