@@ -1,0 +1,89 @@
+# Code guide
+
+## Rules
+
+- One job per file. Most files are under 120 lines, and `tools/check_sizes.py` fails past
+  200 lines, or 40 lines in one function.
+- Numbers that are about a part live in that part's data file. Other numbers are named
+  constants at the top of the file that uses them.
+- Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
+- Comments say why, or what isn't obvious. They don't repeat the code.
+- Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
+  12 runs by itself.
+
+## Folders
+
+| Folder | Its job | Start with |
+| --- | --- | --- |
+| `fight_flow` | The run: go, ride, crash, result, next run. Who steers | `crash_run.gd` |
+| `cart` | One cart: rolling, damage, parts and people coming off | `cart.gd` |
+| `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
+| `building` | Starter carts, and patching a cart up between runs | `starter_carts.gd` |
+| `rivals` | Making up a rival cart | `rival_carts.gd` |
+| `cargo` | Loose scrap that bursts out of the rival's cart | `cargo_load.gd` |
+| `players` | People: models, floppy bodies, arms coming off | `body_plan.gd` |
+| `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
+| `camera` | One file per view, and `camera_rig.gd` picks between them | `camera_rig.gd` |
+| `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
+| `screens` | Words on the screen | `hud.gd` |
+| `shared` | Shapes, materials and physics layers that everything uses | `finishes.gd` |
+| `tests` | Plays runs without a person | `test_runner.gd` |
+| `tools` | Checks, and the scripts that made the sounds, people and textures | `check.sh` |
+
+## Common changes
+
+**Tune a part.** Double-click its file in `parts/data` in Godot and change the numbers.
+
+**Add a part.**
+1. Copy a file in `parts/data` and rename it. The file name is the part's name.
+2. Set its size, mass, strength, color and finish. Finishes are listed in `shared/finishes.gd`.
+3. Pick a model from `parts/looks`, or copy `block.gd` there and change `build()`.
+4. Add the name to a cart in `starter_carts.gd`, or to a spot in `scrap_bolter.gd`.
+
+**Make crashes gentler or wilder.**
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `WEAR`: how fast parts wear out | `cart/cart_part.gd` | 0.8 |
+| `RIDER_WEAR`: how easily people get thrown | `cart/cart_part.gd` | 1.4 |
+| `FLING`: how far broken parts fly | `cart/cart_breakage.gd` | 0.6 |
+| `PERSON_LIFT`: how high people fly | `cart/cart_riders.gd` | 0.75 |
+| `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.55 |
+| `MOST_CARGO`: containers on a fresh rival | `fight_flow/duel.gd` | 7 |
+
+**Change how loose the steering is.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
+
+## How a hit works
+
+A cart is one physics object plus a list of what is attached to what. In a hit, both carts
+feel the same force, limited by the weaker of the two parts that touch. So the stronger
+part wins, and weak parts work as a crumple zone. Hits wear a part down, and it only falls
+off once it is worn out.
+
+Keep `continuous_cd` off for carts. With it on, physics reports one contact per step, and
+one cart takes about twice the damage of the other.
+
+## Automatic test
+
+`godot --headless --fixed-fps 60 -- --rounds=20 --seed=1 --cart=Brick --aim=0`
+
+| Flag | Does |
+| --- | --- |
+| `--rounds=20` | How many runs to play |
+| `--cart=Brick` | Soapbox, Brick or Lancer |
+| `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
+| `--aim=0.5` | Shifts the hit sideways, in metres |
+| `--mirror` | Both sides get the same cart, to check neither has an edge |
+| `--worn-rival` | The rival keeps its damage |
+| `--first-person` | Uses the first-person view |
+
+## Remaking the art
+
+The scripts in `tools/make_art` built the people and textures from free packages. To change
+someone's clothes, hair or face, edit `PEOPLE` in `make_people.py`. Unpack the npm packages
+`ara3d-data`, `aframe-enviropacks` and `@dgreenheck/ez-tree`, then run:
+
+```
+ARA3D_DATA=<ara3d-data>/assets python3 tools/make_art/make_people.py players/people
+ENVIROPACKS=<aframe-enviropacks> EZ_TREE=<ez-tree> python3 tools/make_art/make_textures.py textures
+```

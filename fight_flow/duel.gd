@@ -2,6 +2,9 @@ class_name Duel
 extends RefCounted
 ## Remembers the fight between runs: both carts' plans, which rival, and how many runs.
 
+const MOST_CARGO := 7
+const LEAST_CARGO := 2
+
 var cart_name := "Soapbox"
 var rival_name := ""
 ## The rival is good as new each run. That is a "for now" decision, so K switches it
@@ -45,9 +48,15 @@ func next_run(last: CrashRun) -> void:
 func make_run() -> CrashRun:
 	var rival_x := 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
 	var run := CrashRun.new(player_plan, rival_plan, rival_x)
+	run.cargo = CargoLoad.new(run.rival, _cargo_size(), rng)
 	run.player_pilot = KeyboardPilot.new()
 	run.rival_pilot = AimingPilot.new(run.player, rng.randf_range(-0.9, 0.9))
 	return run
+
+
+## The first crash against a rival pays best, so nobody keeps an easy one around.
+func _cargo_size() -> int:
+	return maxi(MOST_CARGO - (run_number - 1) * 2, LEAST_CARGO)
 
 
 func _meet_rival() -> void:

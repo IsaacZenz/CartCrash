@@ -3,6 +3,8 @@ class_name CartRiders
 
 ## Force on a seated driver that pulls an arm off.
 const ARM_FORCE := 125.0
+## How high people fly. Higher is sillier.
+const PERSON_LIFT := 0.75
 ## Seconds upside down before everyone falls out.
 const FLIP_TIME := 0.35
 
@@ -18,10 +20,10 @@ func throw(p: CartPart, before: Vector3, violence: float) -> void:
 	var missing: Array[String] = []
 	if not p.is_little_guy():
 		missing = _cart.arms_off
-	var ragdoll := Ragdoll.new(p.def, p.color, p.is_little_guy(), missing)
+	var ragdoll := Ragdoll.new(p.def, p.team, p.is_little_guy(), missing)
 	_cart.get_parent().add_child(ragdoll)
 	ragdoll.arm_popped.connect(func(at: Vector3) -> void: _cart.arm_lost.emit(at))
-	var lift := Vector3.UP * violence * 0.5
+	var lift := Vector3.UP * violence * PERSON_LIFT
 	ragdoll.throw(_cart.global_transform.translated_local(p.at), before * 0.85 + lift)
 	_cart.rider_lost.emit(_cart, p.is_little_guy(), ragdoll)
 
@@ -46,9 +48,10 @@ func _lose_arm(p: CartPart, velocity: Vector3) -> void:
 		return
 	var side: String = ["l", "r"].pick_random()
 	_cart.arms_off.append(side)
-	PersonLook.remove_arm(p.visual, side)
+	p.visual.take_off(["arm_" + side, "hand_" + side])
+	p.visual.sit()
 	var up := Vector3(randf_range(-2, 2), randf_range(5, 8), randf_range(-2, 2))
-	var arm := LooseArm.new(p.def, p.color, side)
+	var arm := LooseArm.new(p.def, p.team, side)
 	_cart.get_parent().add_child(arm)
 	arm.throw(_cart.global_transform.translated_local(p.at), velocity * 0.4 + up)
 	_cart.arm_lost.emit(_cart.to_global(p.at))

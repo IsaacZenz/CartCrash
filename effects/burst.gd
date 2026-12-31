@@ -6,7 +6,7 @@ extends CPUParticles3D
 func _init(at: Vector3, color: Color, count: int, speed: float, size: float) -> void:
 	var block := BoxMesh.new()
 	block.size = Vector3.ONE * size
-	block.material = Meshes.paint(color)
+	block.material = Finishes.make("plain", color)
 	mesh = block
 	position = at
 	amount = count

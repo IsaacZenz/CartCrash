@@ -26,6 +26,7 @@ func line(crashed: bool) -> String:
 		"hit=%.1f/%.1f" % [mine.hardest_hit, theirs.hardest_hit],
 		"lost=%d/%d %d/%d" % [_lost(mine), mine.parts.size(), _lost(theirs), theirs.parts.size()],
 		"little=%s/%s" % [mine.has_little_guy(), theirs.has_little_guy()],
+		"cargo=%d" % _run.cargo.spilled,
 		"driver=%s/%s" % [mine.has_driver(), theirs.has_driver()],
 		"at=%s,%s" % [_place(mine), _place(theirs)],
 		"speed=%.1f/%.1f" % [mine.linear_velocity.length(), theirs.linear_velocity.length()],

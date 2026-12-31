@@ -2,7 +2,7 @@ class_name CrashEffects
 extends Node
 ## Sounds, sparks and slow motion for whatever happens in a run.
 
-const DUST := Color("efe3c8")
+const DUST := Color("b8a383")
 const BONE_WHITE := Color("fbf7ea")
 
 var _run: CrashRun
@@ -20,6 +20,7 @@ func follow(run: CrashRun) -> void:
 	_slow_motion.stop()
 	run.crash_started.connect(_on_crash_started)
 	run.finished.connect(_on_finished)
+	run.cargo.burst.connect(_on_cargo_burst)
 	for cart: Cart in [run.player, run.rival]:
 		cart.crashed.connect(_on_hit)
 		cart.part_broke.connect(_on_part_broke)
@@ -38,12 +39,18 @@ func _on_hit(_at: Vector3, strength: float) -> void:
 
 func _on_crash_started(at: Vector3) -> void:
 	_slow_motion.start()
-	_run.add_child(Burst.new(at, DUST, 46, 7.0, 0.32))
+	_run.add_child(Dust.new(at, DUST, 34, 6.0, 1.3))
 
 
 func _on_part_broke(at: Vector3, color: Color) -> void:
-	_run.add_child(Burst.new(at, color, 9, 5.0, 0.13))
+	_run.add_child(Burst.new(at, color, 14, 5.0, 0.06))
 	_sounds.play("crack%d" % randi_range(1, 3), randf_range(-9.0, -3.0))
+
+
+func _on_cargo_burst(at: Vector3, color: Color) -> void:
+	_run.add_child(Burst.new(at, color, 16, 5.0, 0.05))
+	_run.add_child(Dust.new(at, DUST, 8, 2.5, 0.7))
+	_sounds.play("crack%d" % randi_range(1, 3), -6.0)
 
 
 func _on_rider_lost(_cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:

@@ -9,4 +9,4 @@ size = Vector3(0.5, 1.1, 0.45)
 mass = 32.0
 strength = 260.0
 color = Color(0.247059, 0.498039, 0.878431, 1)
-body_scale = 1.0
+body_scale = 0.95

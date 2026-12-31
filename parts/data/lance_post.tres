@@ -1,12 +1,13 @@
 [gd_resource type="Resource" script_class="PartDef" format=3]
 
 [ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
-[ext_resource type="Script" path="res://parts/looks/plain.gd" id="2"]
+[ext_resource type="Script" path="res://parts/looks/block.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
 size = Vector3(0.22, 0.85, 0.22)
 mass = 7.0
 strength = 800.0
-color = Color(0.658824, 0.443137, 0.247059, 1)
+color = Color(0.541, 0.408, 0.267, 1)
+finish = "wood"
 look = ExtResource("2")

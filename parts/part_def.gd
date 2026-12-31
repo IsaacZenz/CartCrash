@@ -12,6 +12,8 @@ enum Role { STRUCTURE, WHEEL, RIDER }
 ## How hard a push its join holds without wearing, in kg*m/s.
 @export var strength := 300.0
 @export var color := Color.WHITE
+## What it is made of: a name from shared/finishes.gd.
+@export var finish := "plain"
 ## The script in parts/looks that builds the model.
 @export var look: Script
 ## The free part that replaces this one when a cart can't roll without it.

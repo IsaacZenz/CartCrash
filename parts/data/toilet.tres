@@ -8,5 +8,6 @@ script = ExtResource("1")
 size = Vector3(0.5, 0.7, 0.65)
 mass = 24.0
 strength = 420.0
-color = Color(0.952941, 0.960784, 0.968627, 1)
+color = Color(0.925, 0.914, 0.886, 1)
+finish = "ceramic"
 look = ExtResource("2")

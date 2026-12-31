@@ -3,6 +3,8 @@ class_name CartBreakage
 
 ## Violence past this speed change (m/s) doesn't throw things any harder.
 const MOST_VIOLENCE := 14.0
+## How far broken parts fly. Higher is sillier.
+const FLING := 0.6
 
 var _cart: Cart
 
@@ -17,7 +19,7 @@ func break_off(index: int, before: Vector3, violence: float) -> void:
 		return
 	violence = minf(violence, MOST_VIOLENCE)
 	var chunk := Debris.new()
-	var pop := Vector3(randf_range(-1, 1), randf_range(0.6, 1.6), randf_range(-1, 1)) * violence * 0.42
+	var pop := Vector3(randf_range(-1, 1), randf_range(0.6, 1.6), randf_range(-1, 1)) * violence * FLING
 	for i in _cart.joins.hanging_from(index):
 		var p := _cart.parts[i]
 		p.detach()

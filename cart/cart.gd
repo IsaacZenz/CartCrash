@@ -28,7 +28,7 @@ var _wheels := CartWheels.new(self)
 var _damage := CartDamage.new(self)
 
 
-func _init(plan: Array[PlannedPart], shirt: Color, trim: Color) -> void:
+func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
 	collision_layer = Layers.CARTS
 	collision_mask = Layers.GROUND | Layers.CARTS | Layers.DEBRIS | Layers.PEOPLE
 	contact_monitor = true
@@ -40,7 +40,7 @@ func _init(plan: Array[PlannedPart], shirt: Color, trim: Color) -> void:
 	physics_material_override.friction = 0.35
 	physics_material_override.bounce = 0.1
 	for planned in plan:
-		var part := CartPart.new(planned, shirt, trim)
+		var part := CartPart.new(planned, team, trim)
 		add_child(part.shape)
 		add_child(part.visual)
 		parts.append(part)

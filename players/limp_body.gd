@@ -3,23 +3,23 @@ extends Node3D
 ## Loose body pieces pinned together at joints that bend like a person's.
 ## Ragdoll is a whole person made this way, and LooseArm is just an arm.
 
-const MAX_SPIN := 25.0
+const MAX_SPIN := 28.0
 ## Seconds before pieces can hit carts and scrap, so they clear the crash first.
 const GRACE := 0.3
-const BONE := 0.09
 
 var pieces := {}
 
 var _def: PartDef
-var _shirt: Color
+var _team: String
 var _is_little: bool
+var _models: Array[PersonModel] = []
 var _plan: Dictionary
 var _age := 0.0
 
 
-func _init(def: PartDef, shirt: Color, is_little: bool) -> void:
+func _init(def: PartDef, team: String, is_little: bool) -> void:
 	_def = def
-	_shirt = shirt
+	_team = team
 	_is_little = is_little
 	_plan = BodyPlan.make(def.body_scale)
 
@@ -30,17 +30,27 @@ func add_piece(piece: String, from: Transform3D, velocity: Vector3) -> void:
 	body.mass = _def.mass * info.mass
 	body.collision_layer = 0
 	body.collision_mask = Layers.GROUND
-	body.angular_damp = 2.0
+	body.angular_damp = 0.9
 	body.physics_material_override = PhysicsMaterial.new()
 	body.physics_material_override.friction = 0.6
 	body.physics_material_override.bounce = 0.3
 	body.add_child(_piece_shape(piece, info.size))
-	body.add_child(BodyLook.piece(piece, info.size, _shirt, _is_little))
 	add_child(body)
 	body.global_transform = from.translated_local(info.at)
 	body.linear_velocity = velocity
 	body.reset_physics_interpolation()
 	pieces[piece] = body
+
+
+## Dresses these pieces. Anything not in the list stays hidden.
+func add_model(shown: Array) -> PersonModel:
+	var model := Crew.person(_team, _def, _is_little)
+	model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	model.take_off(_plan.keys().filter(func(piece: String) -> bool: return piece not in shown))
+	model.set_meta("lead", shown[0])
+	add_child(model)
+	_models.append(model)
+	return model
 
 
 ## Pins a piece to the one it hangs from.
@@ -62,7 +72,7 @@ func add_joint(piece: String, from: Transform3D) -> Joint3D:
 
 
 func add_bone(piece: String, at: Vector3, lean := 0.0) -> void:
-	var bone := BodyLook.bone(BONE * _def.body_scale)
+	var bone := BoneEnd.make(BoneEnd.SIZE * _def.body_scale)
 	bone.position = at
 	bone.rotation.z = lean
 	pieces[piece].add_child(bone)
@@ -87,6 +97,18 @@ func _piece_shape(piece: String, size: Vector3) -> CollisionShape3D:
 		shape.shape = BoxShape3D.new()
 		shape.shape.size = size
 	return shape
+
+
+func _process(_delta: float) -> void:
+	for model in _models:
+		# Move the whole model along too, so it is never culled while in sight.
+		var lead: RigidBody3D = pieces[model.get_meta("lead")]
+		model.position = lead.get_global_transform_interpolated().origin
+		var places := {}
+		for piece: String in pieces:
+			var place: Transform3D = pieces[piece].get_global_transform_interpolated()
+			places[piece] = Transform3D(place.basis, place.origin - model.position)
+		model.pose(places)
 
 
 func _physics_process(delta: float) -> void:

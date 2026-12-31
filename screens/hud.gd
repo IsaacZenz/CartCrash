@@ -84,7 +84,8 @@ func _on_finished(crashed: bool) -> void:
 	_big.text = message[0]
 	_detail.text = message[1]
 	_bottom.text = message[2]
-	_top.text = "Your cart: %d%% left" % roundi(_run.player.condition() * 100.0)
+	var left := roundi(_run.player.condition() * 100.0)
+	_top.text = "Your cart: %d%% left     Scrap knocked loose: %d" % [left, _run.cargo.spilled]
 
 
 func _label(size: int) -> Label:

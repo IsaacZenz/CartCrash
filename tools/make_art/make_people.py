@@ -1,0 +1,109 @@
+"""Builds the game's people from MakeHuman's public-domain (CC0) data.
+
+Run it only to change someone or add a new one: python3 make_people.py <output folder>
+"""
+import io,json,sys,numpy as np
+from PIL import Image
+import shape
+from packs import A,load
+from glb import Glb
+
+CATALOG=json.load(open(A+'catalog.json'))
+UNIVERSAL='macrodetails/universal-%s-averagemuscle-averageweight'
+def macro(sex,age,folk,**more):
+    d={'macrodetails/%s-%s-%s'%(folk,sex,age):1.0,UNIVERSAL%(sex+'-'+age):1.0}
+    d.update({k.replace('__','/').replace('_','-'):v for k,v in more.items()}); return d
+
+BLUE=(52,104,190); RED=(196,48,42)
+# cloth: tint for the top. jeans: parts of the texture that keep their own colour (left,top,right,bottom).
+PEOPLE={
+ 'driver_blue':dict(shape=macro('male','young','caucasian'),height=1.76,skin='young_caucasian_male',eyes='brown',brow='eyebrow001',
+    hair='short02',outfit='male_casualsuit02',shoes='shoes01',cloth=BLUE,jeans=(0,.4,.77,1),logo=(.48,.08,.64,.25)),
+ 'driver_red':dict(shape=macro('female','young','african'),height=1.70,skin='young_african_female',eyes='brown',brow='eyebrow010',
+    hair='ponytail01',outfit='female_casualsuit01',shoes='shoes04',cloth=RED,jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
+ 'little_blue':dict(shape=macro('male','old','caucasian'),height=1.70,skin='old_caucasian_male',eyes='blue',brow='eyebrow008',
+    hair='short04',outfit='toigo_suit_with_dinner_jacket',shoes='shoes02',cloth=BLUE,whole=True),
+ 'little_red':dict(shape=macro('male','old','asian'),height=1.70,skin='old_asian_male',eyes='darkbrown',brow='eyebrow006',
+    hair='short01',outfit='toigo_suit_with_dinner_jacket',shoes='shoes02',cloth=RED,whole=True),
+}
+
+def item(kind,id): return next(x for x in CATALOG[kind] if x['id']==id)
+def picture(name,size): return Image.open(A+'textures/'+name).convert('RGBA').resize((size,size),Image.LANCZOS)
+
+def cloth_picture(p,out):
+    own=picture(out['diffuse'],1024).convert('RGB'); tint=np.array(p['cloth'])/255.0
+    a=np.asarray(own).astype(float)/255
+    if p.get('whole'):
+        # A white jacket takes the team colour, dark trousers and gold trim stay as they are.
+        light=a.min(2,keepdims=True); white=np.clip((light-.55)/.2,0,1)
+        a=a*(1-white)+a*tint*white
+    else:
+        grey=np.asarray(picture(out['solid'],1024).convert('RGB')).astype(float)/255; grey=grey/np.median(grey[:380])
+        l,t,r,b=[int(k*1024) for k in p['logo']]; patch=grey[t:b,l:r]
+        grey[t:b,l:r]=np.median(patch,axis=(0,1))+(np.random.default_rng(1).normal(0,.008,patch.shape[:2]))[...,None]
+        c=np.clip(grey*tint*1.05,0,1); l,t,r,b=[int(k*1024) for k in p['jeans']]
+        c[t:b,l:r]=a[t:b,l:r]; a=c
+    return Image.fromarray((np.clip(a,0,1)*255).astype('u1'))
+
+def mesh_part(pos,W,q,u,uvs):
+    """Splits shared corners by texture position, and makes triangles and smooth normals."""
+    tri=np.concatenate([q[:,[0,1,2]],q[:,[0,2,3]]]); tu=np.concatenate([u[:,[0,1,2]],u[:,[0,2,3]]])
+    ok=(tri[:,0]!=tri[:,1])&(tri[:,1]!=tri[:,2])&(tri[:,0]!=tri[:,2]); tri=tri[ok]; tu=tu[ok]
+    n=np.cross(pos[tri[:,1]]-pos[tri[:,0]],pos[tri[:,2]]-pos[tri[:,0]]); N=np.zeros_like(pos)
+    for c in range(3): np.add.at(N,tri[:,c],n)
+    N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
+    key,inv=np.unique(np.stack([tri.ravel(),tu.ravel()],1),axis=0,return_inverse=True)
+    v=key[:,0]; uv=uvs.reshape(-1,2)[key[:,1]].copy(); uv[:,1]=1-uv[:,1]
+    order=np.argsort(-W[v],1)[:,:4]; w=np.take_along_axis(W[v],order,1); w/=w.sum(1,keepdims=True)
+    return dict(pos=pos[v],nrm=N[v],uv=uv,j=order.astype('u1'),w=w.astype('f4'),idx=inv.reshape(-1).astype('u4'))
+
+def build(name,p,folder):
+    v=shape.body(p['shape']); W=shape.skin_weights()
+    skin=v[:shape.SKIN_VERTS]; scale=p['height']/(skin[:,1].max()-skin[:,1].min())
+    parts=[]; hidden=np.zeros(len(v),bool)
+    def add(file,mat,pic,mime,quality=88,cut=False,hide=False,rough=.8,both=False):
+        meta,a=load(file); pos,pw=shape.fit((meta,a),v,W)
+        q=a['faceVerts'].reshape(-1,4); u=a['faceUVs'].reshape(-1,4)
+        if hide: hidden[a['deleteVerts']]=True
+        parts.append((mat,mesh_part(pos,pw,q,u,a['uvs']),pic,mime,cut,rough,both))
+    o=item('outfits',p['outfit']); add(o['file'],'clothes',cloth_picture(p,o['material']),'jpeg',hide=True,rough=.9,both=True)
+    s=item('shoes',p['shoes']); add(s['file'],'shoes',picture(s['material']['diffuse'],512).convert('RGB'),'jpeg',hide=True,rough=.6)
+    h=item('hair',p['hair']); add(h['file'],'hair',picture(h['material']['diffuse'],1024),'png',cut=True,rough=.7,both=True)
+    b=item('eyebrows',p['brow']); add(b['file'],'brows',picture(b['material']['diffuse'],256),'png',cut=True,both=True)
+    e=item('eyes',p['eyes']); add('proxies/eyes_low-poly.pack','eyes',picture(e['material']['diffuse'],256).convert('RGB'),'jpeg',rough=.15)
+    q=shape.BASE_ARR['faceVerts'].reshape(-1,4); u=shape.BASE_ARR['faceUVs'].reshape(-1,4)
+    keep=(q<shape.SKIN_VERTS).all(1)&~hidden[q].any(1)
+    k=item('skins',p['skin'])
+    parts.insert(0,('skin',mesh_part(v,W,q[keep],u[keep],shape.BASE_ARR['uvs']),picture(k['material']['diffuse'],1024).convert('RGB'),'jpeg',False,.55,False))
+
+    turn=np.diag([-1.,1.,-1.])*scale   # metres, facing -Z
+    J=shape.joints(v); J={a:turn@b for a,b in J.items()}; R,seat=shape.sit(J); origin=seat['hips'].copy()
+    seat={a:b-origin for a,b in seat.items()}
+    g=Glb(); n=len(shape.PIECES)
+    for i,pc in enumerate(shape.PIECES):
+        par=shape.PARENT.get(pc); at=seat[pc]-(seat[par] if par else 0)
+        g.j['nodes'].append({'name':pc,'translation':at.tolist(),'children':[shape.PIECES.index(c) for c in shape.PIECES if shape.PARENT.get(c)==pc]})
+    for nd in g.j['nodes']:
+        if not nd['children']: del nd['children']
+    ibm=[]
+    for pc in shape.PIECES:
+        m=np.eye(4); m[:3,:3]=R[pc]; m[:3,3]=-R[pc]@J[pc]; ibm.append(m.T)
+    prims=[]
+    for mat,m,pic,mime,cut,rough,both in parts:
+        buf=io.BytesIO(); pic.save(buf,mime.upper(),**({'quality':88} if mime=='jpeg' else {'optimize':True}))
+        mt={'name':mat,'pbrMetallicRoughness':{'baseColorTexture':{'index':g.image(buf.getvalue(),'image/'+mime)},'metallicFactor':0,'roughnessFactor':rough},'doubleSided':both}
+        if cut: mt.update(alphaMode='MASK',alphaCutoff=.4)
+        g.j['materials'].append(mt)
+        prims.append({'attributes':{'POSITION':g.acc((m['pos']@turn.T).astype('f4'),'VEC3',5126,34962),'NORMAL':g.acc((m['nrm']@(turn/scale).T).astype('f4'),'VEC3',5126,34962),
+          'TEXCOORD_0':g.acc(m['uv'].astype('f4'),'VEC2',5126,34962),'JOINTS_0':g.acc(m['j'],'VEC4',5121,34962),'WEIGHTS_0':g.acc(m['w'],'VEC4',5126,34962)},
+          'indices':g.acc(m['idx'],'SCALAR',5125,34963),'material':len(g.j['materials'])-1})
+    g.j['meshes'].append({'name':'body','primitives':prims})
+    g.j['skins']=[{'joints':list(range(n)),'skeleton':0,'inverseBindMatrices':g.acc(np.array(ibm).astype('f4'),'MAT4',5126)}]
+    g.j['nodes'].append({'name':'person','mesh':0,'skin':0}); g.j['scenes']=[{'nodes':[0,n]}]; g.j['scene']=0
+    g.save(folder+'/'+name+'.glb')
+    top=(turn@skin[skin[:,1].argmax()]-J['head'])
+    print(name,'triangles',sum(len(m['idx'])//3 for _,m,*_ in parts),'top of head above neck',top.round(3).tolist())
+    print('  ',{a:b.round(3).tolist() for a,b in seat.items() if not a.endswith('_r')})
+
+if __name__=='__main__':
+    for name,p in PEOPLE.items(): build(name,p,sys.argv[1])

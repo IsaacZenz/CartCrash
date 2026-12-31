@@ -15,9 +15,9 @@ const BASE := [
 	["wheel", Vector3(-0.95, -0.12, 1.2), 2],
 	["wheel", Vector3(0.95, -0.12, 1.2), 2],
 	["chair", Vector3(0, 0.29, -0.15), 0],
-	["little_guy", Vector3(0, 0.95, -0.12), 7],
-	["stool", Vector3(0, 0.24, 1.1), 2],
-	["driver", Vector3(0, 0.92, 1.1), 9],
+	["little_guy", Vector3(0, 0.86, -0.1), 7],
+	["stool", Vector3(0, 0.29, 1.1), 2],
+	["driver", Vector3(0, 0.98, 1.1), 9],
 ]
 
 const EXTRAS := {

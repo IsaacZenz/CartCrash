@@ -20,6 +20,8 @@ var phase := Phase.READY
 var clock := 0.0
 var player: Cart
 var rival: Cart
+## Scrap the rival is carrying.
+var cargo: CargoLoad
 var player_pilot: Pilot
 var rival_pilot: Pilot
 
@@ -28,8 +30,8 @@ var rival_pilot: Pilot
 func _init(player_plan: Array[PlannedPart], rival_plan: Array[PlannedPart], rival_x: float) -> void:
 	# Steering has to be decided before the carts move in the same step.
 	process_physics_priority = -2
-	player = Cart.new(player_plan, Color("3f7fe0"), Color("a8713f"))
-	rival = Cart.new(rival_plan, Color("d5483e"), Color("8a5a86"))
+	player = Cart.new(player_plan, "blue", Color("a8713f"))
+	rival = Cart.new(rival_plan, "red", Color("7d6f78"))
 	_place(player, 0.0, START_Z, 0.0)
 	_place(rival, rival_x, -START_Z, PI)
 

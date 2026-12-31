@@ -7,8 +7,8 @@ const SPIN := 14.0
 var _side: String
 
 
-func _init(def: PartDef, shirt: Color, side: String) -> void:
-	super(def, shirt, false)
+func _init(def: PartDef, team: String, side: String) -> void:
+	super(def, team, false)
 	_side = side
 
 
@@ -18,5 +18,6 @@ func throw(from: Transform3D, velocity: Vector3) -> void:
 	add_piece(arm, from, velocity)
 	add_piece(hand, from, velocity)
 	add_joint(hand, from)
+	add_model([arm, hand])
 	add_arm_bone(arm)
 	pieces[arm].angular_velocity = random_spin(SPIN)

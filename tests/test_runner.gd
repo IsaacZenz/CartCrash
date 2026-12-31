@@ -31,6 +31,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	game.duel.cart_name = options.get("cart", "Soapbox")
 	game.duel.is_mirrored = options.has("mirror")
 	game.duel.rival_keeps_damage = options.has("worn-rival")
+	game.camera.is_first_person = options.has("first-person")
 	game.duel.rng.seed = int(options.get("seed", "1"))
 	seed(int(options.get("seed", "1")))
 

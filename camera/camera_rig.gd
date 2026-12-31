@@ -70,7 +70,7 @@ func _move(delta: float, snapping: bool) -> void:
 func _pick_view() -> CameraView:
 	if _run.phase == CrashRun.Phase.READY:
 		return _showcase
-	if is_first_person:
+	if is_first_person and not _first_person.is_over():
 		return _first_person
 	return _chase if _run.phase == CrashRun.Phase.RIDE else _crash
 
