@@ -80,6 +80,11 @@ func added_to(plan: Array[PlannedPart], onto: int, spot: Transform3D) -> Array[P
 	if def().is_steering():
 		DriverSeat.change(after, parts[0].type, onto)
 		return after
+	if def().is_control_panel:
+		if ControlSeat.find(after) < 0:
+			after.append(PlannedPart.copy(parts)[0])
+		ControlSeat.attach(after, onto)
+		return after
 	if def().is_base():
 		CartBase.change(after, parts[0].type)
 		return after

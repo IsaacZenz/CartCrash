@@ -28,7 +28,7 @@ func show_parts(parts: Array[PlannedPart]) -> void:
 		var model := CartPart.new(part, "blue", CrashRun.PLAYER_TRIM)
 		model.shape.free()
 		add_child(model.visual)
-	if parts[0].def().role == PartDef.Role.WHEEL:
+	if parts[0].def().role == PartDef.Role.WHEEL or parts[0].def().push > 0.0:
 		add_child(_make_arrow(parts[0].def().size.y / 2.0))
 
 
@@ -50,7 +50,7 @@ func _make_arrow(radius: float) -> Arrow:
 	return arrow
 
 
-## Points the way a held wheel will roll.
+## Points the way a held wheel will roll or a held booster will push.
 class Arrow extends Node3D:
 	func _init() -> void:
 		name = "Arrow"

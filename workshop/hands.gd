@@ -169,7 +169,7 @@ func _stick_on() -> void:
 	else:
 		# Your hands stay full while you can pay for another, so a row goes quickly.
 		var type := held.parts[0].type
-		if held.def().is_steering() or held.def().is_base():
+		if held.def().is_one_per_cart():
 			# There is only one of these on a cart.
 			put_back()
 		edit_wanted.emit(["add", type, at, tilt, onto])

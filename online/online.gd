@@ -12,6 +12,8 @@ signal build_told(plan: Array[PlannedPart], shop: Dictionary, customer: int)
 signal edit_asked(edit: Array)
 ## A friend steps up to the stand, or away from it.
 signal counter_asked(friend: int, wants_in: bool)
+## A friend presses a number key at the control panel.
+signal fire_asked(number: int)
 ## You are back in your own game.
 signal went_home(reason: String)
 ## News about connecting, for the player.
@@ -35,6 +37,7 @@ func _init(duel: Duel) -> void:
 		build_told.emit(PlannedPart.from_rows(rows), shop, customer))
 	_line.counter_asked.connect(_on_counter_asked)
 	_line.edit_asked.connect(_on_edit_asked)
+	_line.fire_asked.connect(_on_fire_asked)
 	connection.friend_joined.connect(_on_friend_joined)
 	connection.friend_left.connect(_on_friend_left)
 	connection.joined.connect(func() -> void: said.emit("You're in! You ride along from the next run."))
@@ -89,6 +92,11 @@ func ask_counter(wants_in: bool) -> void:
 	_line.ask_counter(wants_in)
 
 
+## Asks the host to fire something from the control panel.
+func ask_fire(number: int) -> void:
+	_line.ask_fire(number)
+
+
 func leave() -> void:
 	var was_guest := is_guest()
 	var had_friend := not connection.friends().is_empty()
@@ -104,6 +112,11 @@ func leave() -> void:
 func _on_edit_asked(friend: int, edit: Array) -> void:
 	if friend in connection.friends():
 		edit_asked.emit(edit)
+
+
+func _on_fire_asked(friend: int, number: int) -> void:
+	if friend in connection.friends():
+		fire_asked.emit(number)
 
 
 func _on_counter_asked(friend: int, wants_in: bool) -> void:

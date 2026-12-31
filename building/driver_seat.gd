@@ -39,8 +39,9 @@ static func attach(plan: Array[PlannedPart], seat: int) -> void:
 	var old_seat := plan[driver].parent
 	for part in plan:
 		if part.parent == seat and part.def().role == PartDef.Role.RIDER:
-			_sit(plan, part, old_seat)
-	_sit(plan, plan[driver], seat)
+			sit(plan, part, old_seat)
+	sit(plan, plan[driver], seat)
+	ControlSeat.settle(plan)
 
 
 ## Turns the steering wheel into another kind, good as new. What is stuck to it stays.
@@ -62,7 +63,7 @@ static func settle(plan: Array[PlannedPart]) -> Array[String]:
 	if wheels.size() == 1 and wheels[0].parent == driver_seat:
 		return removed
 	for wheel: PlannedPart in wheels:
-		_let_go(plan, plan.find(wheel))
+		let_go(plan, plan.find(wheel))
 	for wheel: PlannedPart in wheels.slice(1):
 		removed.append(wheel.type)
 		PlanTree.take_out(plan, plan.find(wheel))
@@ -75,13 +76,13 @@ static func settle(plan: Array[PlannedPart]) -> Array[String]:
 	return removed
 
 
-static func _sit(plan: Array[PlannedPart], rider: PlannedPart, seat: int) -> void:
+static func sit(plan: Array[PlannedPart], rider: PlannedPart, seat: int) -> void:
 	rider.parent = seat
 	rider.put(PlanTree.on_seat(plan[seat], rider.def()))
 
 
 ## Whatever hung from this part now hangs from what holds the part.
-static func _let_go(plan: Array[PlannedPart], index: int) -> void:
+static func let_go(plan: Array[PlannedPart], index: int) -> void:
 	for part in plan:
 		if part.parent == index:
 			part.parent = plan[index].parent

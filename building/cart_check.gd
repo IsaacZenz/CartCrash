@@ -36,6 +36,7 @@ static func of(plan: Array[PlannedPart]) -> CartCheck:
 	check._check_wheels(plan)
 	check._check_joins(plan)
 	check._check_steering(plan)
+	check._check_triggers(plan)
 	return check
 
 
@@ -116,6 +117,11 @@ func _check_steering(plan: Array[PlannedPart]) -> void:
 	var wheel := DriverSeat.find_wheel(plan)
 	if wheel >= 0 and total > 0.0:
 		steering = plan[wheel].def().steering * turning / total
+
+
+func _check_triggers(plan: Array[PlannedPart]) -> void:
+	if Triggers.count(plan) and ControlSeat.find(plan) < 0:
+		warnings.append("Nothing can fire without a control panel. It's free at the shop, and goes on a seat")
 
 
 ## A wheel lying flat doesn't roll.

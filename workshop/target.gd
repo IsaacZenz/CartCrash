@@ -17,12 +17,15 @@ static func find(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping: b
 		target.problem = "Point at the cart"
 	elif held.def().is_steering():
 		target._pick_seat(plan, held)
+	elif held.def().is_control_panel:
+		target._pick_panel_seat(plan, held)
 	elif held.def().is_base():
 		target._pick_base(plan, held)
 	else:
 		target._pick_surface(plan, held, aim, snapping)
 	if held.is_new() and target.problem == "":
-		target.problem = WeightLimit.problem(plan, held.parts[0].type)
+		var type := held.parts[0].type
+		target.problem = WeightLimit.problem(plan, type) + Triggers.problem(plan, type)
 	return target
 
 
@@ -64,3 +67,15 @@ func _pick_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
 	var others := plan.filter(func(part: PlannedPart) -> bool:
 		return part.def().role != PartDef.Role.RIDER and not part.def().is_steering())
 	problem = FitRules.problem(others, held.placed(spot))
+
+
+## The control panel also has one place on each seat.
+func _pick_panel_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
+	onto = DriverSeat.seat_of(plan, onto)
+	problem = ControlSeat.problem(plan, onto)
+	if onto >= 0:
+		spot = ControlSeat.mount(plan, onto)
+	if problem == "":
+		var others := plan.filter(func(part: PlannedPart) -> bool:
+			return part.def().role != PartDef.Role.RIDER and not part.def().is_control_panel)
+		problem = FitRules.problem(others, held.placed(spot))

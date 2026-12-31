@@ -27,6 +27,7 @@ func _init(run: CrashRun, movers: Movers) -> void:
 		cart.part_broke.connect(func(at: Vector3, color: Color) -> void: _note("broke", [number, at, color]))
 		cart.chunk_lost.connect(_on_chunk_lost.bind(number))
 		cart.rider_lost.connect(_on_rider_lost.bind(number))
+		cart.fired.connect(func(which: int, _part: CartPart) -> void: _note("fired", [number, which]))
 		cart.arm_torn.connect(_on_arm_torn.bind(number))
 
 

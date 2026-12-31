@@ -17,6 +17,7 @@ var _hud := Hud.new()
 var _scavenge_hud := ScavengeHud.new()
 var _feet := LocalFeet.new(camera)
 var _panel := OnlinePanel.new()
+var _triggers := TriggerKeys.new(online)
 var _earnings: Earnings
 ## Only set when a test plays the game.
 var _test: Node
@@ -24,7 +25,7 @@ var _test: Node
 
 func _ready() -> void:
 	duel.rng.randomize()
-	var screens: Array[Node] = [_hud, _scavenge_hud, _panel]
+	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, _panel]
 	for node: Node in [Daylight.new(), Hill.new(), camera, _effects, _feet, online, _controls] + screens + [build]:
 		add_child(node)
 	_controls.go.connect(_on_go)
@@ -36,7 +37,8 @@ func _ready() -> void:
 	_controls.view_switched.connect(camera.switch_view)
 	camera.showing.connect(_hud.name_cart)
 	_connect_online()
-	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, UnlockTest, BaseTest, FootTest]:
+	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, UnlockTest, BaseTest, FootTest,
+		BoosterTest, TriggerTest]:
 		_test = kind.from_command_line(self) if not _test else _test
 	if _test:
 		add_child(_test)
@@ -112,6 +114,7 @@ func _show(next: CrashRun) -> void:
 	_feet.follow(run)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	_effects.follow(run)
+	_triggers.follow(run)
 	camera.follow(run, "passenger" if online.is_guest() else "driver")
 	camera.take_over()
 	_hud.follow(run, duel, online.is_guest())

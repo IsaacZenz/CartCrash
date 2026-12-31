@@ -5,8 +5,8 @@ extends RefCounted
 ##
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
 ## ["remove", id], ["sell", id], ["unlock", type] and ["undo"]. EditCheck has their exact form.
-## Moving, removing or selling a part takes along what hangs from it. A steering wheel only goes on
-## a seat, and DriverSeat decides where exactly. A base goes under the whole cart.
+## Moving, removing or selling a part takes along what hangs from it. A steering wheel or a
+## control panel only goes on a seat: see DriverSeat and ControlSeat. A base goes under it all.
 
 signal changed
 
@@ -76,6 +76,8 @@ func _add(type: String, place: Transform3D, onto: int) -> bool:
 		return _swap_base(type)
 	if def.is_steering():
 		return _swap_steering(type, onto)
+	if def.is_control_panel:
+		return _put_panel(onto)
 	if plan.size() >= MOST_PARTS or plan[onto].def().role == PartDef.Role.RIDER:
 		return false
 	if _shop:
@@ -93,7 +95,9 @@ func _add(type: String, place: Transform3D, onto: int) -> bool:
 func _is_allowed(type: String) -> bool:
 	if not PartLibrary.has(type) or PartLibrary.find(type).family == PartDef.Family.NONE:
 		return false
-	return (not _shop or _shop.can_take(type)) and WeightLimit.problem(plan, type) == ""
+	if _shop and not _shop.can_take(type):
+		return false
+	return WeightLimit.problem(plan, type) == "" and Triggers.problem(plan, type) == ""
 
 
 ## There is only one steering wheel on a cart, so the old one is traded in for the new one.
@@ -108,6 +112,17 @@ func _swap_steering(type: String, seat: int) -> bool:
 func _put_steering(type: String, seat: int) -> void:
 	plan[DriverSeat.find_wheel(plan)].id = _new_id()
 	DriverSeat.change(plan, type, seat)
+
+
+## A cart has one control panel at most, so another one only moves it. It is free.
+func _put_panel(seat: int) -> bool:
+	if ControlSeat.problem(plan, seat):
+		return false
+	if ControlSeat.find(plan) < 0:
+		plan.append(PlannedPart.from_rows([[ControlSeat.TYPE, Vector3.ZERO, seat]])[0])
+		plan[-1].id = _new_id()
+	ControlSeat.attach(plan, seat)
+	return true
 
 
 ## The same goes for the base.
@@ -134,6 +149,8 @@ func _move(index: int, place: Transform3D, onto: int) -> bool:
 			return false
 		DriverSeat.attach(plan, onto)
 		return true
+	if plan[index].def().is_control_panel:
+		return _put_panel(onto)
 	if onto in PlanTree.hanging_from(plan, index) or plan[onto].def().role == PartDef.Role.RIDER:
 		return false
 	PlanTree.move(plan, index, place, onto)

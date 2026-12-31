@@ -17,6 +17,8 @@ signal build_told(rows: Array, shop: Dictionary, customer: int)
 signal counter_asked(friend: int, wants_in: bool)
 ## A friend wants to change the cart. See Blueprint.
 signal edit_asked(friend: int, edit: Array)
+## A friend presses a number key at the control panel.
+signal fire_asked(friend: int, number: int)
 
 ## The friend's last lean, from -1 to 1. Only the host uses it.
 var friend_lean := 0.0
@@ -58,6 +60,15 @@ func ask_edit(edit: Array) -> void:
 
 func ask_counter(wants_in: bool) -> void:
 	_hear_counter.rpc_id(1, wants_in)
+
+
+func ask_fire(number: int) -> void:
+	_hear_fire.rpc_id(1, number)
+
+
+@rpc("any_peer", "reliable")
+func _hear_fire(number: int) -> void:
+	fire_asked.emit(multiplayer.get_remote_sender_id(), number)
 
 
 @rpc("any_peer", "reliable")

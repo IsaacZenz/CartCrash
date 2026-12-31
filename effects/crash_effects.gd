@@ -30,6 +30,7 @@ func follow(run: CrashRun) -> void:
 		cart.crashed.connect(_on_hit)
 		cart.part_broke.connect(_on_part_broke)
 		cart.rider_lost.connect(_on_rider_lost)
+		cart.fired.connect(_on_fired)
 		cart.limb_lost.connect(_on_limb_lost)
 
 
@@ -50,6 +51,12 @@ func _on_crash_started(at: Vector3) -> void:
 func _on_part_broke(at: Vector3, color: Color) -> void:
 	_run.add_child(Burst.new(at, color, 14, 5.0, 0.06))
 	_sounds.play("crack%d" % randi_range(1, 3), randf_range(-9.0, -3.0))
+
+
+func _on_fired(_number: int, part: CartPart) -> void:
+	if part.def.push > 0.0:
+		part.visual.add_child(Exhaust.new(part.def))
+		_sounds.play("whoosh", -4.0)
 
 
 func _on_cargo_burst(at: Vector3, color: Color) -> void:

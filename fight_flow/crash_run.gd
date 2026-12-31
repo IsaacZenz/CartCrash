@@ -69,6 +69,12 @@ func start_ride() -> void:
 	started.emit()
 
 
+## Someone at your cart's controls presses a number key. Returns false when that does nothing.
+## `who` is the kind of part they are: "driver" or "passenger".
+func fire(who: String, number: int) -> bool:
+	return phase in [Phase.RIDE, Phase.CRASH] and player.triggers.operator() == who and player.triggers.pull(number)
+
+
 ## Losing both Little Guys in one crash counts for nobody, and is run again.
 func is_won() -> bool:
 	return player.has_little_guy() and not rival.has_little_guy()

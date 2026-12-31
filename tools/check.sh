@@ -15,7 +15,7 @@ for cart in Box Soapbox Brick; do
 	godot --headless --fixed-fps 60 -- --rounds=4 --cart=$cart >"$logs/$cart" 2>&1 &
 done
 wait
-for test in rides foot; do
+for test in rides foot boosters triggers; do
 	godot --headless --fixed-fps 60 -- --$test >"$logs/$test" 2>&1 &
 done
 godot --headless --fixed-fps 60 -- --rounds=4 --cart=Lancer >"$logs/Lancer" 2>&1 &
@@ -28,8 +28,8 @@ for log in Box Soapbox Brick Lancer random1 random2; do
 	echo "$log: $runs of 4 runs finished"
 	[ "$runs" = 4 ] || status=1
 done
-for log in workshop shop unlock bases rides foot; do
-	grep -E "^(FAILED|WORKSHOP|SHOP|UNLOCK|BASES|RIDES|FOOT)" "$logs/$log" || echo "The $log test stopped halfway."
+for log in workshop shop unlock bases rides foot boosters triggers; do
+	grep -E "^(FAILED|WORKSHOP|SHOP|UNLOCK|BASES|RIDES|FOOT|BOOSTERS|TRIGGERS)" "$logs/$log" || echo "The $log test stopped halfway."
 	grep -q "all good" "$logs/$log" || status=1
 done
 if grep -hE "SCRIPT ERROR|Parse Error|handle_crash|is_finite" "$logs"/*; then status=1; fi
