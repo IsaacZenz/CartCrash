@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Place" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://places/place.gd" id="1"]
+[ext_resource type="Shader" path="res://places/shaders/ruins.gdshader" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Jungle Ruins"
+about = "Somebody built this road to keep you out."
+length = 165.0
+top = 44.0
+winding = 5.0
+bank = 0.085
+scenery = Array[String](["palms", "grass", "ruins"])
+scenery_look = {"grass": {"tint": Color(0.435, 0.604, 0.290, 1)}}
+sunlight = Color(1.000, 0.941, 0.769, 1)
+sun_energy = 1.2
+haze = Color(0.576, 0.690, 0.549, 1)
+haze_density = 0.006
+obstacles = {"log_swing": 2, "pillar": 3, "boulder": 2, "spike_trap": 2}
+patches = {"mud": 2}
+new_kinds = Array[String](["pirate"])
+boss = "The Cursed Galleon"
+boss_base = "banana_base"
+boss_weapon = "dragon_skull"
+ground = ExtResource("2")

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Place" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://places/place.gd" id="1"]
+[ext_resource type="Shader" path="res://places/shaders/city.gdshader" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Downtown"
+about = "Steep streets, and everyone is in a hurry."
+length = 122.0
+top = 36.0
+humps = 0.7
+bank = 0.03
+rolling = 0.0
+walls = 16.0
+scenery = Array[String](["houses", "street"])
+haze = Color(0.667, 0.706, 0.761, 1)
+haze_density = 0.0035
+sunlight = Color(1.000, 0.953, 0.886, 1)
+obstacles = {"trash_can": 4, "cone": 3, "stroller": 2, "hydrant": 1}
+new_kinds = Array[String](["businessman", "builder"])
+boss = "The Board of Directors"
+boss_base = "junker_base"
+boss_weapon = "chrome_bumper"
+ground = ExtResource("2")

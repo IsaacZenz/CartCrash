@@ -94,12 +94,13 @@ func _push_from_ground(
 	var forward := up.cross(axle).slide(ground.normal).normalized()
 	var side := forward.cross(ground.normal).normalized()
 	var rolling := velocity.dot(forward)
-	var drag := -rolling * share * 0.012
+	var patch := Patches.under(ground.position)
+	var drag: float = -rolling * share * (0.012 + patch.get("drag", 0.0))
 	if _cart.braking and _cart.has_driver():
 		drag -= signf(rolling) * minf(absf(rolling) * share / delta * 0.2, press * 0.7)
 	var push := -side * velocity.dot(side) * share / delta * 0.25 + forward * drag
 	var is_front := p.at.z < _cart.center_of_mass.z
-	var grip := GRIP * p.def.grip * (1.0 if is_front else REAR_GRIP)
+	var grip: float = GRIP * p.def.grip * (1.0 if is_front else REAR_GRIP) * patch.get("grip", 1.0)
 	# Applied near the balance point height, which keeps turns from tipping the cart.
 	_cart.apply_force(push.limit_length(press * grip), offset + _cart.global_basis.y * 0.4)
 	p.spin -= rolling / p.def.size.y * 2.0 * delta
