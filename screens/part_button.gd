@@ -79,6 +79,8 @@ func _describe() -> String:
 			words += " Everything on it lasts %s times as long." % String.num(def.toughness, 1)
 	if def.steering_words():
 		words += " " + def.steering_words() + "."
+	if def.seat_words():
+		words += " " + def.seat_words() + "."
 	if _is_next:
 		words += " Unlock it and you get one for free."
 	elif _is_locked:

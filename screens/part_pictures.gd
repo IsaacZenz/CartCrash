@@ -67,6 +67,14 @@ func _pose(type: String) -> void:
 	var def := PartLibrary.find(type)
 	_model = def.look.build(def.size, def.color, def.finish)
 	add_child(_model)
-	_camera.size = def.size.length() * 0.95
+	var around := _bounds(AABB(-def.size / 2.0, def.size))
+	_camera.size = around.size.length() * 0.95
 	var from := Vector3(1.0, 0.75, -1.3).normalized() * 5.0
-	_camera.look_at_from_position(from, Vector3.ZERO)
+	_camera.look_at_from_position(around.get_center() + from, around.get_center())
+
+
+## Models can stick out of the part's box, such as the back of a chair.
+func _bounds(around: AABB) -> AABB:
+	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		around = around.merge(mesh.global_transform * mesh.get_aabb())
+	return around

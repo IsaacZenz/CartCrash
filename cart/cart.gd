@@ -62,6 +62,8 @@ func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
 	for planned in plan:
 		var part := CartPart.new(planned, team, trim)
 		part.toughness = CartBase.def_of(plan).toughness
+		if part.is_rider() and plan[planned.parent].def().is_seat:
+			part.sit_on(plan[planned.parent].def())
 		add_child(part.shape)
 		add_child(part.visual)
 		parts.append(part)

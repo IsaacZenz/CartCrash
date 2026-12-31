@@ -10,8 +10,8 @@ const RIVAL_NAMES: Array[String] = ["Soapbox", "Brick", "Lancer"]
 ## Row of BASE that other files need.
 const BACK_DECK := 2
 
-## Shared by every cart: three deck pieces, four wheels, two seats, two riders and
-## a steering wheel.
+## Shared by every cart: three deck pieces, four wheels, two metal pails to sit
+## on, two riders and a steering wheel.
 ## Row 0 is the middle of the deck, which everything else hangs off.
 const BASE := [
 	["deck", Vector3(0, 0, 0), -1],
@@ -21,9 +21,9 @@ const BASE := [
 	["wheel", Vector3(0.95, -0.12, -1.2), 1],
 	["wheel", Vector3(-0.95, -0.12, 1.2), 2],
 	["wheel", Vector3(0.95, -0.12, 1.2), 2],
-	["chair", Vector3(0, 0.29, -0.15), 0],
+	["bucket", Vector3(0, 0.29, -0.15), 0],
 	["little_guy", Vector3(0, 0.86, -0.1), 7],
-	["stool", Vector3(0, 0.29, 1.1), 2],
+	["bucket", Vector3(0, 0.29, 1.1), 2],
 	["driver", Vector3(0, 0.98, 1.1), 9],
 	["pot_lid_wheel", Vector3(0, 0.535, 0.65), 9],
 ]

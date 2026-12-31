@@ -6,7 +6,8 @@ extends RefCounted
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
 ## ["remove", id], ["sell", id], ["unlock", type] and ["undo"]. EditCheck has their exact form.
 ## Moving, removing or selling a part takes along what hangs from it. A steering wheel or a
-## control panel only goes on a seat: see DriverSeat and ControlSeat. A base goes under it all.
+## control panel only goes on a seat: see DriverSeat and ControlSeat. Those, a base and a seat on
+## a seat take the place of what is there: see Swaps.
 
 signal changed
 
@@ -60,6 +61,7 @@ func apply(edit: Array) -> bool:
 		if _before.size() > MOST_UNDO:
 			_before.pop_front()
 	if done:
+		_number_new_parts()
 		changed.emit()
 	return done
 
@@ -69,15 +71,10 @@ static func is_in_reach(at: Vector3) -> bool:
 
 
 func _add(type: String, place: Transform3D, onto: int) -> bool:
-	if onto < 0 or not is_in_reach(place.origin) or not _is_allowed(type):
+	if onto < 0 or not is_in_reach(place.origin) or not _is_allowed(type, onto):
 		return false
-	var def := PartLibrary.find(type)
-	if def.is_base():
-		return _swap_base(type)
-	if def.is_steering():
-		return _swap_steering(type, onto)
-	if def.is_control_panel:
-		return _put_panel(onto)
+	if Swaps.is_swap(plan, type, onto):
+		return Swaps.make(plan, _shop, type, onto)
 	if plan.size() >= MOST_PARTS or plan[onto].def().role == PartDef.Role.RIDER:
 		return false
 	if _shop:
@@ -86,59 +83,17 @@ func _add(type: String, place: Transform3D, onto: int) -> bool:
 	part.type = type
 	part.put(place)
 	part.parent = onto
-	part.id = _new_id()
 	plan.append(part)
 	return true
 
 
 ## Whether you can get this part and the cart can hold it.
-func _is_allowed(type: String) -> bool:
+func _is_allowed(type: String, onto: int) -> bool:
 	if not PartLibrary.has(type) or PartLibrary.find(type).family == PartDef.Family.NONE:
 		return false
 	if _shop and not _shop.can_take(type):
 		return false
-	return WeightLimit.problem(plan, type) == "" and Triggers.problem(plan, type) == ""
-
-
-## There is only one steering wheel on a cart, so the old one is traded in for the new one.
-func _swap_steering(type: String, seat: int) -> bool:
-	if not DriverSeat.can_hold(plan, seat):
-		return false
-	_trade(plan[DriverSeat.find_wheel(plan)].type, type)
-	_put_steering(type, seat)
-	return true
-
-
-func _put_steering(type: String, seat: int) -> void:
-	plan[DriverSeat.find_wheel(plan)].id = _new_id()
-	DriverSeat.change(plan, type, seat)
-
-
-## A cart has one control panel at most, so another one only moves it. It is free.
-func _put_panel(seat: int) -> bool:
-	if ControlSeat.problem(plan, seat):
-		return false
-	if ControlSeat.find(plan) < 0:
-		plan.append(PlannedPart.from_rows([[ControlSeat.TYPE, Vector3.ZERO, seat]])[0])
-		plan[-1].id = _new_id()
-	ControlSeat.attach(plan, seat)
-	return true
-
-
-## The same goes for the base.
-func _swap_base(type: String) -> bool:
-	if CartBase.problem(plan, type):
-		return false
-	_trade(plan[0].type, type)
-	CartBase.change(plan, type)
-	return true
-
-
-## You have to be able to pay before the old one is sold.
-func _trade(old: String, new: String) -> void:
-	if _shop:
-		_shop.take(new)
-		_shop.sell(old)
+	return WeightLimit.problem(plan, type, onto) == "" and Triggers.problem(plan, type) == ""
 
 
 func _move(index: int, place: Transform3D, onto: int) -> bool:
@@ -150,7 +105,7 @@ func _move(index: int, place: Transform3D, onto: int) -> bool:
 		DriverSeat.attach(plan, onto)
 		return true
 	if plan[index].def().is_control_panel:
-		return _put_panel(onto)
+		return Swaps.put_panel(plan, onto)
 	if onto in PlanTree.hanging_from(plan, index) or plan[onto].def().role == PartDef.Role.RIDER:
 		return false
 	PlanTree.move(plan, index, place, onto)
@@ -164,7 +119,7 @@ func _take_off(index: int, is_sold: bool) -> bool:
 		return false
 	var going := Sale.types(plan, index)
 	if plan[index].def().is_steering():
-		_put_steering(DriverSeat.FREE, plan[index].parent)
+		Swaps.put_steering(plan, DriverSeat.FREE, plan[index].parent)
 	else:
 		PlanTree.take_out(plan, index)
 	if is_sold and _shop:
@@ -189,6 +144,12 @@ func _undo() -> bool:
 	if _shop:
 		_shop.unpack(before.shop)
 	return true
+
+
+func _number_new_parts() -> void:
+	for part in plan:
+		if part.id == 0:
+			part.id = _new_id()
 
 
 func _new_id() -> int:

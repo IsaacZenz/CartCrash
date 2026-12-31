@@ -6,13 +6,17 @@
 [resource]
 script = ExtResource("1")
 size = Vector3(0.5, 0.36, 0.5)
-mass = 4.0
+mass = 6.0
 strength = 560.0
 color = Color(0.580, 0.420, 0.259, 1)
 finish = "wood"
 look = ExtResource("2")
 basic_version = "bucket"
 family = 3
-about = "A place for one more"
+about = "Three legs would be cheaper"
 is_seat = true
+title = "wooden stool"
+keeps_in = 1.2
+cost = Dictionary[String, int]({"wood": 4})
+unlock_price = 15
 comes_after = "bucket"

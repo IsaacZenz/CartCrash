@@ -13,7 +13,7 @@ var door := FrontDoor.new(online)
 var _tests: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest,
 	UnlockTest, BaseTest, FootTest, MenuTest, SteeringTest,
-	BoosterTest, TriggerTest,
+	BoosterTest, TriggerTest, SeatTest,
 ]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()

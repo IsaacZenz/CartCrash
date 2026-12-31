@@ -88,6 +88,9 @@ func added_to(plan: Array[PlannedPart], onto: int, spot: Transform3D) -> Array[P
 	if def().is_base():
 		CartBase.change(after, parts[0].type)
 		return after
+	if id == 0 and SeatSwap.is_swap(after, parts[0].type, onto):
+		SeatSwap.change(after, onto, parts[0].type)
+		return after
 	var moved := placed(spot)
 	if id == 0:
 		moved[0].parent = onto
