@@ -6,6 +6,8 @@ extends CrashRun
 func _init(from: RunSetup) -> void:
 	super(from)
 	cargo.decides = false
+	coop.decides = false
+	purse.decides = false
 	for cart: Cart in [player, rival]:
 		Puppet.make(cart)
 
@@ -29,4 +31,7 @@ func _physics_process(delta: float) -> void:
 	clock += delta
 	# The host does the pushing. This only keeps the list on the screen right.
 	player.boosters.burn(delta)
+	player.scoops.swing(delta)
+	for cart: Cart in [player, rival]:
+		CartHubs.turn(cart)
 	crowd.time_left = maxf(crowd.time_left - delta, 0.0)

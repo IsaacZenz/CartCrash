@@ -11,42 +11,13 @@ const EDGE: Array[Vector2] = [
 static func build(size: Vector3, color: Color, finish: String) -> Node3D:
 	var root := Node3D.new()
 	var plate := MeshInstance3D.new()
-	plate.mesh = _cut_out(size)
+	var flat := PackedVector2Array()
+	for point in EDGE:
+		flat.append(point * Vector2(size.x, size.y))
+	plate.mesh = CutOut.make(flat, size.z)
 	plate.material_override = Finishes.make(finish, color)
 	root.add_child(plate)
 	for x in [-0.36, 0.0, 0.36]:
 		var at := Vector3(x * size.x, -0.42 * size.y, 0)
 		root.add_child(lay_down(Meshes.cylinder(0.018, size.z * 1.5, color.darkened(0.4), at, -1.0, finish)))
 	return root
-
-
-static func _cut_out(size: Vector3) -> ArrayMesh:
-	var flat := PackedVector2Array()
-	for point in EDGE:
-		flat.append(point * Vector2(size.x, size.y))
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	tool.set_smooth_group(-1)
-	var front := size.z / 2.0
-	var inside := Geometry2D.triangulate_polygon(flat)
-	for i in range(0, inside.size(), 3):
-		_add_triangle(tool, [flat[inside[i]], flat[inside[i + 1]], flat[inside[i + 2]]], front, true)
-		_add_triangle(tool, [flat[inside[i]], flat[inside[i + 1]], flat[inside[i + 2]]], -front, false)
-	for i in flat.size():
-		var a := flat[i]
-		var b := flat[(i + 1) % flat.size()]
-		for corner: Vector3 in [
-			Vector3(a.x, a.y, front), Vector3(a.x, a.y, -front), Vector3(b.x, b.y, -front),
-			Vector3(a.x, a.y, front), Vector3(b.x, b.y, -front), Vector3(b.x, b.y, front)]:
-			tool.add_vertex(corner)
-	tool.generate_normals()
-	return tool.commit()
-
-
-## Triangles are only visible from the side where their corners run clockwise.
-static func _add_triangle(tool: SurfaceTool, corners: Array, z: float, faces_front: bool) -> void:
-	var is_clockwise: bool = (corners[1] - corners[0]).cross(corners[2] - corners[0]) < 0.0
-	if is_clockwise != faces_front:
-		corners.reverse()
-	for corner: Vector2 in corners:
-		tool.add_vertex(Vector3(corner.x, corner.y, z))

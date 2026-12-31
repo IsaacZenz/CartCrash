@@ -4,22 +4,35 @@ class_name RivalCarts
 ## How firmly a rival's Little Guy holds on, against 1 for yours. The rival resets every
 ## run, so without this a duel drags on for about eight crashes.
 const LITTLE_GUY_HOLD := 0.5
-## Your cart can barely steer at first. Rivals can, or half the runs would miss.
+## Your cart can barely steer at first. Rivals can, or half the runs would miss. The first ones do
+## it without electronics.
 const STEERING := "race_wheel"
+const PLAIN_STEERING := "ship_wheel"
+## Makes up for the plain one.
+const DRIVER_SKILL := 1.8
 
 ## What everyone on a rival cart sits on, better after every few rivals you beat. No car seat,
 ## because then hardly anyone comes off and a duel never ends.
 const SEATS: Array[String] = ["bucket", "stool", "chair"]
 const RIVALS_PER_SEAT := 2
 
-## Junk a rival may have bolted on, so no two look quite the same.
+## How much of a rival's loose scrap is electrical: hardly any for the first one, and more with each
+## rival you beat, until it is the most.
+const LEAST_ELECTRICAL := 0.04
+const MOST_ELECTRICAL := 0.3
+const RIVALS_TO_MOST := 10
+## Rivals beaten before they have parts that take electrical scrap to make.
+const ELECTRIC_PARTS_FROM := 3
+
+## Junk a rival may have bolted on, so no two look quite the same. Each spot has a few parts to pick
+## from, about as heavy and strong as each other, then where its underside is and what it is on.
 const JUNK := [
-	["barrel", Vector3(-0.5, 0.48, 0.6), 0],
-	["crate", Vector3(0.5, 0.39, 0.6), 0],
-	["fridge", Vector3(0, 0.71, 1.75), 2],
-	["lid", Vector3(0, 0.95, -1.85), 1],
-	["barrel", Vector3(0.52, 0.48, -1.15), 1],
-	["crate", Vector3(-0.52, 0.39, -1.15), 1],
+	[["barrel", "television"], Vector3(-0.5, 0.11, 0.6), 0],
+	[["crate", "disco_ball"], Vector3(0.5, 0.11, 0.6), 0],
+	[["door", "fridge"], Vector3(0, 0.11, 1.75), 2],
+	[["lid", "stop_sign"], Vector3(0, 0.57, -1.85), 1],
+	[["barrel", "television"], Vector3(0.52, 0.11, -1.15), 1],
+	[["crate", "disco_ball"], Vector3(-0.52, 0.11, -1.15), 1],
 ]
 
 
@@ -32,7 +45,10 @@ static func make(rng: RandomNumberGenerator, crew: int, beaten := 0) -> Dictiona
 		# The Lancer's pole is already in the way at the front.
 		var blocked: bool = cart_name == "Lancer" and junk[1].z < -1.0
 		if not blocked and rng.randf() < 0.4:
-			rows.append(junk)
+			var types: Array = junk[0].filter(func(kind: String) -> bool: return _fits_time(kind, beaten))
+			var type: String = types[rng.randi() % types.size()]
+			var up := Vector3.UP * PartLibrary.find(type).size.y / 2.0
+			rows.append([type, junk[1] + up, junk[2]])
 	var plan := PlannedPart.from_rows(rows)
 	CrewSeats.fit(plan, crew)
 	var seat := SEATS[mini(beaten / RIVALS_PER_SEAT, SEATS.size() - 1)]
@@ -43,5 +59,13 @@ static func make(rng: RandomNumberGenerator, crew: int, beaten := 0) -> Dictiona
 		if part.type == "little_guy":
 			part.hold = LITTLE_GUY_HOLD
 		elif part.def().is_steering():
-			part.type = STEERING
+			part.type = STEERING if _fits_time(STEERING, beaten) else PLAIN_STEERING
 	return {name = cart_name, plan = plan}
+
+
+static func electrical_share(beaten: int) -> float:
+	return lerpf(LEAST_ELECTRICAL, MOST_ELECTRICAL, minf(float(beaten) / RIVALS_TO_MOST, 1.0))
+
+
+static func _fits_time(type: String, beaten: int) -> bool:
+	return beaten >= ELECTRIC_PARTS_FROM or not PartLibrary.find(type).cost.has("electrical")

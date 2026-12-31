@@ -54,6 +54,13 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export_group("Weapons")
 ## How many times harder it wears down what it hits.
 @export var sharpness := 1.0
+## How fast it wears down what it leans against, in kg*m/s per second. For saws and other things
+## that keep turning.
+@export var cuts := 0.0
+## Stuck on a wheel, it goes around with it.
+@export var turns_with_wheel := false
+## Only goes on the outside of a wheel.
+@export var only_on_wheels := false
 
 @export_group("Bases")
 ## Only for cart bases: how many kilograms you can stick on. People don't count.
@@ -88,8 +95,22 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export var burn := 0.0
 @export var exhaust := Color.WHITE
 
+@export_group("Scoops")
+## How hard it throws up a cart in front of it, in newtons.
+@export var lift := 0.0
+## How many seconds that takes.
+@export var lift_time := 0.0
+
 @export_group("Riders")
 @export var body_scale := 1.0
+
+@export_group("Junk")
+## Gone for good at the slightest knock, with nothing left to carry home.
+@export var is_fragile := false
+## Cash your team gets when this is still in one piece after a crash. Only the best one counts.
+@export var survival_bonus := 0
+## A chicken sits inside, and gets out in a crash.
+@export var has_chicken := false
 
 
 func is_steering() -> bool:

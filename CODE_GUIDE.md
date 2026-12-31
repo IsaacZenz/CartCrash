@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  running around and odd carts, and plays 6
+  saws, spikes and the scoop, running around, odd carts, junk and every single part, and plays 6
   runs between pairs of copies.
 
 ## Folders
@@ -25,9 +25,10 @@
 | `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
-| `saving` | Keeping your cart and materials between sessions | `cart_file.gd` |
+| `saving` | Saved games: one for playing alone, one for hosting. And who you were | `progress.gd` |
 | `rivals` | Making up a rival cart, and how rivals think on foot | `rival_carts.gd` |
-| `cargo` | Loose scrap that bursts out of the rival's cart | `cargo_load.gd` |
+| `chickens` | Chickens that got out of their cage | `coop.gd` |
+| `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
 | `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
@@ -56,7 +57,7 @@
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
 the cash it takes and `comes_after` to the part before it. That is all: the shop draws the branch
 by itself. Parts with the same `comes_after` split the branch into paths, and `screens/branch_tree.gd`
-draws the lines. Three paths side by side fit without scrolling. Taking one path doesn't close
+draws the lines. Three paths side by side and seven steps in a row fit without scrolling. Taking one path doesn't close
 the other. If that should change, `is_next()` in `shop/shop.gd` is the only place.
 
 The first part of a family has no `comes_after`, and costs $5 and 1 or 2 of a material. Only what
@@ -74,9 +75,25 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 **Add a booster.** Give a part `push` (newtons), `burn` (seconds), `exhaust` and `trigger = "Boost"`.
 It pushes towards its own front, and the flame comes out of its back.
 
+**Add something fragile.** Set `is_fragile`, and it shatters at the first knock harder than 0.6 times
+its `strength`, leaving nothing behind. `survival_bonus` is the cash your team gets if it comes
+through a crash whole. Only one part a run pays, see `survivor()` in `crash_run.gd`.
+
 **Add a gadget that a key fires.** Give the part a `trigger`, which is the word on the screen. It
 gets a number key and a row in the list by itself. `CartTriggers.pull()` starts whatever it does,
 the way it lights a booster.
+
+**Add a saw, or something else that keeps cutting.** Give a part `cuts`, which is how fast it wears down
+what it leans against. `cart/cart_saws.gd` does the rest, and leaves people alone. `sharpness` is still
+what counts in a hit. In the model, put what spins in a `Spinner`.
+
+**Add something for wheels.** `turns_with_wheel` makes a part go around with the wheel it is stuck to
+(`cart/cart_hubs.gd`). Only the picture turns: what it hits is judged as if it stood still. With
+`only_on_wheels` it goes nowhere else, and `building/wheel_mount.gd` picks its place.
+
+**Add a scoop.** Give a part `lift` (newtons), `lift_time` (seconds) and a `trigger`. It throws up
+whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node called `Arms`, which
+`effects/scoop_swing.gd` swings.
 
 **Make crashes gentler or wilder.**
 
@@ -88,6 +105,8 @@ the way it lights a booster.
 | `PERSON_LIFT`: how high people fly | `cart/cart_riders.gd` | 0.75 |
 | `MOST_SPEED`: where boosters stop helping, in m/s | `cart/cart_boosters.gd` | 40 |
 | `LEVER`: how much a booster up high tips the cart | `cart/cart_boosters.gd` | 0.3 |
+| `REACH`: how far in front of a scoop it grabs a cart, in metres | `cart/cart_scoops.gd` | 0.7 |
+| `KICK`: how much of a scoop's push its own cart feels | `cart/cart_scoops.gd` | 0.35 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
@@ -121,6 +140,11 @@ wheels spin around on most rides. `-- --steering` shows how far each tier strays
 `FrontDoor` shows the start menu (`StartMenu`), then the choice (`PersonPicker`). `Roster` has who
 plays whom and keeps two players from being the same person. `Casting` keeps it the same on
 every computer: the host decides, and friends ask. Both work for any number of players.
+
+Before the choice comes `SaveMenu`, for playing alone and for hosting. Each has a `SaveSlot`, which
+knows its files. `Progress` puts a slot into the `Duel` and saves it again while you play. A new
+game only replaces the old save when the workshop opens, so going back from choosing a person
+loses nothing. Pressing O to host from inside a game goes on with the save you are playing.
 
 Esc opens `PauseMenu`. `PauseSwitch` stops Godot's tree when you play alone, and nothing else may
 do that. A node that has to work during a pause needs `PROCESS_MODE_ALWAYS`. With a friend the
@@ -199,15 +223,25 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `SCAVENGE_TIME`: seconds to grab scrap | `fight_flow/crash_run.gd` | 60 |
 | `OUT_TIME`: seconds a knockout lasts | `scavenging/scavenger.gd` | 5 |
 | `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
+| `fury`: seconds a loose chicken chases rivals | `chickens/chicken.gd` | 12 |
+| `PANIC`: seconds a pecked rival runs around | `rivals/scavenger_brain.gd` | 2.5 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
 | `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
 | `START`: what you start with | `shop/shop.gd` | $30, 14 wood, 10 metal |
-| `ON_SALE`, `UNLOCKED_ODDS`: special buys, and how often one is unlocked | `shop/special_buys.gd` | 0.5, 4 |
-| `LIMB`: bones for a limb. About one limb comes off per run, and nothing else gives bones | `shop/scrap_value.gd` | 4 |
-| `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 60, 10, 150 |
+| `ON_SALE`, `UNLOCKED_ODDS`: special buys, and how often one is unlocked | `shop/special_buys.gd` | 0.5, 6 |
+| `LIMB`: bones for a limb. About two limbs come off per run, and nothing else gives bones | `shop/scrap_value.gd` | 3 |
+| `ARM_POP`, `LEG_POP`: the jolt that takes a limb off someone thrown. Lower comes off more easily | `players/ragdoll.gd` | 9.5, 10.5 |
+| `CRAWL`, `HOP`, `RUN`: speed with the limbs that are left | `players/limbs.gd` | 0.8 to 1.5, 3.2, 4.8 |
+| `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 50, 8, 120 |
 | `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
 | `PART`: the share of the price you get for selling | `shop/scrap_value.gd` | 0.5 |
-| `CASH`: what one wad is worth | `shop/scrap_value.gd` | 10 |
+| `CASH`: what one wad is worth | `shop/scrap_value.gd` | 8 |
+| `SHARE`: the part of your cash that falls out with your Little Guy. 0 turns it off | `cargo/purse.gd` | 0.25 |
+| `LEAST_ELECTRICAL`, `MOST_ELECTRICAL`, `RIVALS_TO_MOST`: the share of loose scrap that is electrical, and how many rivals you beat before it is the most | `rivals/rival_carts.gd` | 0.04, 0.3, 10 |
+| `ELECTRIC_PARTS_FROM`: rivals beaten before they have electrical parts | `rivals/rival_carts.gd` | 3 |
+
+`Coop` opens the cages in a crash and picks whom each chicken chases. A pecked rival drops
+everything and runs: `get_pecked()` in `scavenger_brain.gd`.
 
 ## How a hit works
 
@@ -240,6 +274,8 @@ same run (`RunSetup`), then repeats what the host tells it.
   the same name to `replay.gd`. If it moves by itself, give it to `Movers` on both sides, in
   the same order.
 - Both copies need the same version number, in `project.godot`. Raise it with every build.
+- Carts and shops are squeezed before they are sent (`squeeze.gd`). Big messages arrive late on a bad
+  connection, and a run that arrives late starts with a jump.
 - `connection.gd` is the only file that knows how the computers reach each other.
 
 ## Automatic test
@@ -253,6 +289,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--scavenge=60` | Seconds of grabbing scrap after each crash, 6 if left out. A brain plays your side |
 | `--build=8` | Sticks this many random parts on before each run |
 | `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
+| `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |
@@ -263,7 +300,10 @@ same run (`RunSetup`), then repeats what the host tells it.
 
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
 the hill, such as one with 24 wheels. `-- --menu` goes
-through the start menu and the choice of person. These replace the flags above.
+through the start menu and the choice of person. `-- --junk` crashes with a gnome and a caged chicken. `-- --purse` checks
+electrical scrap and the cash that falls out. `-- --parts` tries
+every part there is, so a new one is tested without changing anything: its model has to fit its
+box, and carts with it have to roll. These replace the flags above.
 
 `python3 tools/check_online.py` plays runs between pairs of game copies, through a pretend
 slow connection, and fails if they disagree on a result. `--runs 4` plays more, and `--good`

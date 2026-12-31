@@ -16,6 +16,7 @@ var _foot: FootReplay
 var _doers := {
 	"go": _go, "hit": _hit, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
 	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
+	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed, "purse": _purse,
 }
 
 
@@ -68,6 +69,19 @@ func _chunk(number: int, pieces: Array, center: Vector3) -> void:
 	_movers.add([chunk])
 
 
+func _shatter(number: int, index: int) -> void:
+	_carts[number].parts[index].detach()
+	_carts[number].shattered.emit(index)
+
+
+func _chicken(number: int, index: int) -> void:
+	_movers.add([_run.coop.open(_carts[number], index)])
+
+
+func _peck(at: Vector3) -> void:
+	_run.coop.pecked.emit(at)
+
+
 func _throw(number: int, index: int, from: Transform3D) -> void:
 	var cart := _carts[number]
 	cart.parts[index].detach()
@@ -89,6 +103,10 @@ func _fired(number: int, which: int) -> void:
 	_carts[number].triggers.pull(which)
 
 
+func _sawed(number: int, at: Vector3) -> void:
+	_carts[number].sawed.emit(at)
+
+
 func _find_driver(cart: Cart) -> CartPart:
 	return cart.parts[cart.parts.find_custom(func(p: CartPart) -> bool: return p.type == "driver")]
 
@@ -105,9 +123,19 @@ func _cargo(container: int, looks: Array) -> void:
 	_run.cargo.open_number(container, numbers, 0.0)
 
 
-func _on_cargo_opened(_container: int, pieces: Array[LooseScrap]) -> void:
+func _on_cargo_opened(_container: int, _looks: Array[int], pieces: Array[LooseScrap]) -> void:
 	pieces.map(Puppet.make)
 	_movers.add(pieces)
+
+
+func _purse(at: Vector3) -> void:
+	_run.purse.spilled.connect(_on_cash_spilled, CONNECT_ONE_SHOT)
+	_run.purse.spill(at)
+
+
+func _on_cash_spilled(_at: Vector3, _amount: int, wads: Array[LooseScrap]) -> void:
+	wads.map(Puppet.make)
+	_movers.add(wads)
 
 
 func _finish(crashed: bool, host_says: String) -> void:

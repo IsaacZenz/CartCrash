@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/saw_blade.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.24, 1.15, 1.4)
+mass = 22.0
+strength = 800.0
+color = Color(0.76, 0.77, 0.78, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 5
+title = "sawmill blade"
+about = "The sawmill is still looking for it"
+points_out = true
+sharpness = 2.6
+cuts = 1100.0
+cost = Dictionary[String, int]({"metal": 26, "electrical": 16})
+unlock_price = 150
+comes_after = "saw_blade"

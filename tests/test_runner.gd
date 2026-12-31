@@ -7,6 +7,8 @@ const WAIT_BEFORE := 0.5
 const WAIT_AFTER := 1.5
 ## Seconds into the ride that boosters fire.
 const BOOST_AT := 1.0
+## Seconds after the carts meet that a scoop fires, about how quick a person is in slow motion.
+const SCOOP_AFTER := 0.08
 
 var _game: Node
 var _run: CrashRun
@@ -18,6 +20,8 @@ var _base: String
 var _seat: String
 ## Only set to put this booster on the rear before each run, and fire it.
 var _boost: String
+## Only set to put this part on the front before each run. A scoop fires when the carts meet.
+var _front: String
 ## How many random parts to stick on before each run.
 var _build: int
 ## Seconds of grabbing scrap after each crash. Your side is played by a rival's brain.
@@ -44,6 +48,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	_base = options.get("base", "")
 	_seat = options.get("seat", "")
 	_boost = options.get("boost", "")
+	_front = options.get("front", "")
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
@@ -74,6 +79,10 @@ func _physics_process(_delta: float) -> void:
 			_report.note_speed()
 			if _boost and _run.clock > BOOST_AT:
 				_run.fire("driver", 1)
+		CrashRun.Phase.CRASH:
+			_report.note_tipping()
+			if _front and _run.clock > SCOOP_AFTER:
+				_run.fire("driver", 1)
 		CrashRun.Phase.RESULT:
 			if _run.clock > WAIT_AFTER:
 				_finish_round()
@@ -92,6 +101,8 @@ func _start() -> void:
 		_game.build.finished.emit(plan)
 	elif _boost and PlanTree.find_type(_game.duel.player_plan, _boost) < 0:
 		_game.build.finished.emit(BoosterTest.add_booster(_game.duel.player_plan, _boost))
+	elif _front and PlanTree.find_type(_game.duel.player_plan, _front) < 0:
+		_game.build.finished.emit(GadgetTest.add_front(_game.duel.player_plan, _front))
 	elif _build and not _is_built:
 		_is_built = true
 		var plan := RandomBuilder.add_parts(_game.duel.player_plan, _build, _game.duel.rng)

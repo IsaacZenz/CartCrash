@@ -10,14 +10,15 @@ free models and textures it uses.
 
 ## Starting
 
-The game opens on a menu: play alone, host a game, join a game, or quit. Then you choose who to
-be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and D. In an online
+The game opens on a menu: play alone, host a game, join a game, or quit. Playing alone and hosting
+each have their own saved game, with Continue and New Game. New Game asks before it erases
+anything. When you join a friend, the game is saved on their computer. Then you choose who to be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and D. In an online
 game everyone is someone else, so a person who is taken can't be picked. The game remembers
 who you were.
 
 Esc opens the pause menu. Alone, the game stops until you go on. With a friend it keeps going, but
 your keys and mouse do nothing until you close the menu. From there you can exit to the start
-menu. Your cart, materials and unlocked parts are kept. The rival isn't.
+menu. Your cart, materials and unlocked parts are kept, dents included. The rival isn't.
 
 ## Building
 
@@ -33,6 +34,7 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
   green tab has one you can pay for.
 - Unlocking gives you one for free. After that each costs materials. Steering and cart bases cost
   materials from the first one, because a cart has only one of each.
+- Bones buy some of the best parts, such as a throne, a turtle shell and a dragon skull that breathes fire.
 - A perfect part from a rival works even if you haven't unlocked that kind yet, but only that one.
 - Z also undoes unlocking, and gives the cash back.
 - The two special buys at the top are half price and change after every run. There is only one of each,
@@ -58,19 +60,30 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 
 A cart has exactly one steering wheel, and whoever drives sits behind it. To drive from another
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
-Handlebars, a junk car wheel and a race wheel each steer better. The wheels on the road count
+Handlebars, a junk car wheel and a race wheel each steer better, and there are odder ones. The wheels on the road count
 too: wooden ones and huge ones turn slowly, light ones turn quickly. The top of the screen shows
 what it adds up to. Steadiness is the other half: the free parts have slop, answer late and pull
 from side to side, so you have to steer against them. Better ones go where you point them.
 
 Everyone starts on a metal pail, which barely keeps them on the cart. A stool, a chair and a car
-seat each hold better, last longer and weigh more. The car seat's strap also holds upside down.
+seat each hold better, last longer and weigh more. The straps of a car seat or a race seat also
+hold upside down.
 To change a seat, point the new one at the old one or at whoever sits there. The old one is
 traded in for half its price. Rivals get a stool or a chair too, once you have beaten a few.
 
-Boosters go on the rear and push the cart the way they point: fireworks, a fire extinguisher, a
-jet engine and a rocket engine. Nothing fires without a control panel, which is free and goes on
-a seat. Alone, any seat but the Little Guy's will do. With a friend aboard, they sit at it.
+Boosters go on the rear and push the cart the way they point: from a shaken bottle of
+cola to a rocket engine. Some push hard and briefly, others softly and for long. The digger scoop
+goes on the front: fire it right as you crash, and it throws up the rival's cart. Each works once a
+ride. Nothing fires without a control panel, which is free and goes on a seat. Alone, any seat but
+the Little Guy's will do. With a friend aboard, they sit at it.
+
+Saws never stop spinning, and cut whatever they lean against. They point away from what you stick them
+to, so they work on the front and on the sides. Wheel spikes go on the outside of a wheel and turn with
+it, and so do ordinary spikes that you stick on a wheel.
+
+Most junk is only heavy, but two kinds do something. A garden gnome shatters at a touch, and pays your
+team $15 if it comes through a crash whole. Only one gnome a run pays. A caged chicken gets out in
+the crash and chases the rivals for a while. Whoever it pecks drops everything and runs.
 
 The ball with a line under it is your cart's balance point. It turns red when the cart will
 tip over. A red part carries more than its join can hold in a crash.
@@ -82,7 +95,7 @@ tip over. A red part carries more than its join can hold in a crash.
 | Space | Go, and go back to building after a result |
 | A / D or arrow keys | Steer |
 | S or down arrow | Brake |
-| 1 to 9 | Fire a booster, once each ride. The list on the right shows which key is which |
+| 1 to 9 | Fire a booster or a scoop, once each ride. The list on the right shows which key is which |
 | V | Switch between third and first person |
 | Mouse | Look around, in third person during the ride and the crash |
 | Mouse wheel | Zoom in and out, in third person |
@@ -112,11 +125,14 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 - Rivals collect scrap for their red bin. They swing if you get close, and hold a grudge.
 - A knockout lasts 5 seconds, and you drop everything. Hits land on friends too.
 - With one leg you hop, with none you crawl, and with no arms your teeth hold
-  one thing.
+  one thing. With no arms or legs at all you can still roll slowly on your side.
   Everything grows back for the next run.
 - Bones only come from loose arms and legs, so carry those home. They buy things nothing else can.
-- Now and then a green wad of cash lies between the scrap. Each is worth $10.
-- Beating a rival pays a prize: $60 for the first, $10 more for each one after that, up to $150.
+- Now and then a green wad of cash lies between the scrap. Each is worth $8.
+- When a crash knocks your Little Guy off, a quarter of your team's cash falls out. Grab it back before
+  the rivals do, because what stays behind is gone.
+- The first rivals leave hardly any electrical scrap. You find more of it as they get more advanced.
+- Beating a rival pays a prize: $50 for the first, $8 more for each one after that, up to $120.
   Cash belongs to the whole team.
 
 ## Playing with a friend

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/plunger.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.44, 0.85, 0.4)
+mass = 2.0
+strength = 480.0
+color = Color(0.612, 0.231, 0.173, 1)
+finish = "rubber"
+look = ExtResource("2")
+family = 9
+about = "Clean. Probably"
+steering = 0.35
+steadiness = 0.2
+basic_version = "pot_lid_wheel"
+cost = Dictionary[String, int]({"wood": 3})
+unlock_price = 15
+comes_after = "pot_lid_wheel"

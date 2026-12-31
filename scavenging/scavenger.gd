@@ -22,11 +22,6 @@ func _init(who: int, scavenge: Scavenge) -> void:
 	brawler = Brawler.new(self, scavenge)
 
 
-## True when they won't get up any more in this run.
-func is_out() -> bool:
-	return walker.is_down and not Limbs.can_get_up(walker.missing)
-
-
 func update(delta: float, crowd: Crowd) -> void:
 	if walker.is_down:
 		_lie_there(delta, crowd)
@@ -47,7 +42,7 @@ func go_down(velocity: Vector3, crowd: Crowd) -> Ragdoll:
 func _lie_there(delta: float, crowd: Crowd) -> void:
 	_down_for += delta
 	var body := crowd.fallen[number]
-	if _down_for < OUT_TIME or not Limbs.can_get_up(body.missing):
+	if _down_for < OUT_TIME:
 		walker.missing = body.missing.duplicate()
 		return
 	var at := body.torso.global_position

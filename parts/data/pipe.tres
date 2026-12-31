@@ -15,4 +15,4 @@ family = 1
 about = "Holds more than a plank"
 cost = Dictionary[String, int]({"metal": 5})
 unlock_price = 30
-comes_after = "beam"
+comes_after = "scrap_deck"

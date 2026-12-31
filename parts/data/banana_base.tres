@@ -19,5 +19,5 @@ about = "Nobody knows why it is this strong"
 holds = 600.0
 toughness = 2.3
 cost = Dictionary[String, int]({"metal": 30, "electrical": 20})
-unlock_price = 200
+unlock_price = 450
 comes_after = "junker_base"

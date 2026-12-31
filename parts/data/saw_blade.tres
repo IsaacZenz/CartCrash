@@ -5,15 +5,18 @@
 
 [resource]
 script = ExtResource("1")
-size = Vector3(0.05, 0.75, 0.75)
-mass = 6.0
-strength = 480.0
+size = Vector3(0.18, 0.75, 0.95)
+mass = 9.0
+strength = 520.0
 color = Color(0.706, 0.722, 0.729, 1)
 finish = "metal"
 look = ExtResource("2")
 family = 5
-about = "Sharp all the way around"
+title = "spinning saw"
+about = "Never stops. Cuts whatever it leans against"
+points_out = true
 sharpness = 2.2
+cuts = 600.0
 cost = Dictionary[String, int]({"metal": 14, "electrical": 8})
 unlock_price = 80
 comes_after = "spike"

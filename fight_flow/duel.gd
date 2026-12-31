@@ -5,9 +5,9 @@ extends RefCounted
 const MOST_CARGO := 7
 const LEAST_CARGO := 2
 ## Cash for beating the first rival, how much more each next one pays, and the most.
-const PRIZE := 60
-const PRIZE_STEP := 10
-const MOST_PRIZE := 150
+const PRIZE := 50
+const PRIZE_STEP := 8
+const MOST_PRIZE := 120
 
 var cart_name := "Box"
 var rival_name := ""
@@ -73,6 +73,8 @@ func _make_setup() -> RunSetup:
 	setup.cargo_size = _cargo_size()
 	setup.cargo_seed = rng.randi()
 	setup.prize = mini(PRIZE + PRIZE_STEP * rivals_beaten, MOST_PRIZE)
+	setup.at_stake = Purse.at_stake(shop.pile.get("cash", 0))
+	setup.electrical = RivalCarts.electrical_share(rivals_beaten)
 	return setup
 
 

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/gnome.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.26, 0.55, 0.26)
+mass = 4.0
+strength = 60.0
+color = Color(0.722, 0.196, 0.165, 1)
+finish = "ceramic"
+look = ExtResource("2")
+family = 8
+about = "Shatters at a touch. Pays $15 if it lives through a crash"
+is_fragile = true
+survival_bonus = 15
+cost = Dictionary[String, int]({"wood": 1, "metal": 1})
+unlock_price = 15
+comes_after = "door"

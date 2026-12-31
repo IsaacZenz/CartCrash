@@ -15,4 +15,4 @@ family = 8
 about = "Not connected"
 cost = Dictionary[String, int]({"bone": 4, "metal": 4})
 unlock_price = 25
-comes_after = "door"
+comes_after = "garden_gnome"

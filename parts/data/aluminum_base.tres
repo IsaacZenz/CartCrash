@@ -19,5 +19,5 @@ about = "Light, and it dents before it breaks"
 holds = 240.0
 toughness = 1.3
 cost = Dictionary[String, int]({"metal": 24})
-unlock_price = 50
+unlock_price = 100
 comes_after = "deck"

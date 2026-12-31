@@ -5,8 +5,8 @@ extends LimpBody
 signal limb_popped(at: Vector3, limb: String)
 
 ## Speed change (m/s) in one step that pops a limb off.
-const ARM_POP := 10.0
-const LEG_POP := 15.0
+const ARM_POP := 9.5
+const LEG_POP := 10.5
 const TUMBLE := 12.0
 const LIMB_SPIN := 14.0
 ## Each limb gets its own jolt (m/s), so people flail instead of flying off still seated.
@@ -22,7 +22,8 @@ var thrown_from: Transform3D
 var decides := true
 ## Limbs that are gone, by name. See Limbs.
 var missing: Array[String]
-var limbs_popped := 0
+## The ones that came off this body, and not before.
+var popped: Array[String] = []
 
 var _body_model: PersonModel
 var _birds := KnockoutBirds.new(self)
@@ -84,6 +85,10 @@ func stand_up() -> void:
 			vanish(pieces[piece])
 
 
+func is_mine() -> bool:
+	return _team == "blue"
+
+
 ## True once it has stopped flying.
 func has_landed() -> bool:
 	return _age > 1.0 and Motion.speed(torso) < 2.5
@@ -112,7 +117,7 @@ func pop_limb(limb: String) -> void:
 	var joint: Joint3D = _joints[limb]
 	_joints.erase(limb)
 	joint.queue_free()
-	limbs_popped += 1
+	popped.append(limb)
 	missing.append(limb)
 	var parts := [limb, Limbs.ENDS[limb]]
 	_body_model.take_off(parts)

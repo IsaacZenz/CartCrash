@@ -99,6 +99,10 @@ func earn(amount: Dictionary, perfect: String) -> void:
 		spares[perfect] = spares.get(perfect, 0) + 1
 
 
+func lose_cash(amount: int) -> void:
+	pile.cash = maxi(pile.get("cash", 0) - amount, 0)
+
+
 func pack() -> Dictionary:
 	var all := {pile = pile, unlocked = unlocked, spares = spares, specials = specials, sold = sold}
 	return all.duplicate(true)

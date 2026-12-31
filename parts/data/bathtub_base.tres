@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/bathtub.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(1.6, 0.22, 1.1)
+mass = 48.0
+strength = 1500.0
+color = Color(0.902, 0.890, 0.855, 1)
+finish = "ceramic"
+look = ExtResource("2")
+family = 10
+title = "bathtub"
+about = "Cast iron, with the taps still on"
+basic_version = "bathtub_base"
+stays_straight = true
+holds = 300.0
+toughness = 1.5
+cost = Dictionary[String, int]({"metal": 28})
+unlock_price = 180
+comes_after = "deck"

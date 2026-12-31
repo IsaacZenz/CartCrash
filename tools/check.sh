@@ -8,14 +8,14 @@ gdlint . || status=1
 godot --headless --import >/dev/null 2>&1
 logs=$(mktemp -d)
 # Each of these is a game that plays by itself. They run side by side to save time.
-for test in workshop shop unlock special bases; do
+for test in workshop shop unlock special bases saves; do
 	godot --headless --fixed-fps 60 -- --$test >"$logs/$test" 2>&1 &
 done
 for cart in Box Soapbox Brick; do
 	godot --headless --fixed-fps 60 -- --rounds=4 --cart=$cart >"$logs/$cart" 2>&1 &
 done
 wait
-for test in rides foot menu steering boosters triggers seats; do
+for test in rides foot menu steering boosters triggers seats junk parts gadgets mounts purse; do
 	godot --headless --fixed-fps 60 -- --$test >"$logs/$test" 2>&1 &
 done
 godot --headless --fixed-fps 60 -- --rounds=4 --cart=Lancer >"$logs/Lancer" 2>&1 &
@@ -28,7 +28,7 @@ for log in Box Soapbox Brick Lancer random1 random2; do
 	echo "$log: $runs of 4 runs finished"
 	[ "$runs" = 4 ] || status=1
 done
-for log in workshop shop unlock special bases rides foot menu steering boosters triggers seats; do
+for log in workshop shop unlock special bases saves rides foot menu steering boosters triggers seats junk parts gadgets mounts purse; do
 	grep -E "^(FAILED|[A-Z]+ (all good|[0-9]+ checks))" "$logs/$log" || echo "The $log test stopped halfway."
 	grep -q "all good" "$logs/$log" || status=1
 done

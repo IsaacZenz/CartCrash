@@ -87,8 +87,13 @@ func follow(run: CrashRun) -> void:
 			print("ERROR: the pause menu stopped the game, or closed by itself")
 		_game.pause.close())
 	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
+	run.rival.sawed.connect(func(at: Vector3) -> void: print("SAWED ", at.snapped(Vector3.ONE * 0.1)))
 	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	if not _join_address:
+		# Not every run ends with a saw in someone's cart, or with cash on the road.
+		run.started.connect(func() -> void:
+			run.rival.sawed.emit(run.rival.global_position)
+			run.purse.spill(run.player.global_position))
 		run.player_pilot = AimingPilot.new(run.rival, 0.0)
 		run.scavenge_time = SCAVENGE_TIME
 		run.scavenge.bots = ["driver"]
@@ -101,6 +106,7 @@ func _physics_process(delta: float) -> void:
 		_run_around()
 		if _run.phase == CrashRun.Phase.RIDE and _run.clock > FIRE_AT and Engine.get_physics_frames() % 30 == 0:
 			_game._triggers.press(1)
+			_game._triggers.press(2)
 	elif FRIEND_PLAYS in _game.duel.cast:
 		_play()
 	else:
@@ -115,7 +121,7 @@ func _build_something(delta: float) -> void:
 		_to_build = PARTS_EACH
 		return
 	if _build_clock == 0.0 and not _join_address:
-		_add_booster()
+		OnlineCart.add_gadgets(_game.build.workshop, _done)
 	_build_clock += delta
 	if _join_address and not _has_unlocked:
 		_unlock_something()
@@ -124,19 +130,6 @@ func _build_something(delta: float) -> void:
 		if edit:
 			_to_build -= 1
 			_game.build.workshop.edit_wanted.emit(edit)
-
-
-## For the friend to fire. Some carts are too heavy for one more part without a better base.
-func _add_booster() -> void:
-	var plan: Array[PlannedPart] = _game.build.workshop.plan
-	var friend := PlanTree.find_type(plan, "passenger")
-	if friend >= 0:
-		_game.build.workshop.edit_wanted.emit(["add", "banana_base", Vector3.ZERO, Vector3.ZERO, plan[0].id])
-		plan = _game.build.workshop.plan
-		var seat := plan[plan[friend].parent].id
-		_game.build.workshop.edit_wanted.emit(["add", "control_panel", Vector3.ZERO, Vector3.ZERO, seat])
-		var rear := BoosterTest.REAR + Vector3.UP * 0.3 * _done
-		_game.build.workshop.edit_wanted.emit(["add", "fireworks", rear, Vector3.ZERO, plan[0].id])
 
 
 ## Only believes it once the host says so.
@@ -189,6 +182,7 @@ func _on_finished(_crashed: bool) -> void:
 	if not _join_address and _game.duel.cast.size() < 2:
 		return
 	_done += 1
-	print("RESULT %d %s scrap %d cast %s" % [_done, _run.outcome(), _run.cargo.spilled, ",".join(_run.setup.cast)])
+	print("RESULT %d %s scrap %d dropped $%d owns %s cast %s" % [_done, _run.outcome(), _run.cargo.spilled,
+		_run.purse.lost, Materials.words(_game.duel.shop.pile), ",".join(_run.setup.cast)])
 	if _join_address:
 		print("SMOOTH worst step %.2f m, top speed %.0f m/s" % [_worst_jump, _top_speed])

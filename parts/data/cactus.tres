@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/cactus.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.36, 0.36, 0.9)
+mass = 8.0
+strength = 380.0
+color = Color(0.310, 0.541, 0.271, 1)
+finish = "plain"
+look = ExtResource("2")
+family = 5
+about = "Nobody wants to hug it"
+sharpness = 1.6
+points_out = true
+cost = Dictionary[String, int]({"wood": 6})
+unlock_price = 20
+comes_after = "sharp_stick"

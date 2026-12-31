@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/bone_throne.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.7, 0.4, 0.65)
+mass = 22.0
+strength = 1400.0
+color = Color(0.929, 0.902, 0.820, 1)
+finish = "plain"
+look = ExtResource("2")
+family = 3
+about = "Fit for a king, made of several"
+keeps_in = 2.0
+basic_version = "bucket"
+is_seat = true
+cost = Dictionary[String, int]({"bone": 12, "wood": 4})
+unlock_price = 140
+comes_after = "recliner"

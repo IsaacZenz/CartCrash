@@ -23,6 +23,7 @@ func follow(_run: CrashRun) -> void:
 
 
 func _ready() -> void:
+	SaveSlot.folder = "user://test_saves/menu/"
 	_check_roster()
 	# Lets the game finish starting.
 	await get_tree().process_frame
@@ -54,7 +55,7 @@ func _check_menu() -> void:
 	_expect(door.menu.visible and not _game.build.is_open(), "the game opens on the start menu")
 	await _press(KEY_SPACE, false)
 	_expect(_game.run.phase == CrashRun.Phase.READY, "keys don't reach the game behind the menu")
-	door.menu.play_pressed.emit()
+	door.menu.game_chosen.emit(SaveSlot.new(SaveSlot.SOLO), true)
 	_expect(door.picker.visible and not door.menu.visible, "then you choose who to be")
 	await _press(KEY_LEFT)
 	await _press(KEY_ENTER)
@@ -100,7 +101,7 @@ func _check_going_back() -> void:
 	_game.pause.menu.exit_pressed.emit()
 	_expect(_game.door.menu.visible and not _is_paused(), "you can exit to the start menu")
 	_expect(not _game.build.is_open(), "and the workshop is closed")
-	_game.door.menu.play_pressed.emit()
+	_game.door.menu.game_chosen.emit(SaveSlot.new(SaveSlot.SOLO), true)
 	await _press(KEY_D)
 	await _press(KEY_D)
 	await _press(KEY_ESCAPE)

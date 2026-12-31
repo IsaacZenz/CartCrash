@@ -61,10 +61,7 @@ func assemble(rows: Array) -> void:
 		loads.append([])
 		walker.position = row[2]
 		walker.rotation.y = row[3]
-		if Limbs.can_get_up(missing):
-			_leave_wreck(walker, part)
-		else:
-			walker.go_down()
+		_leave_wreck(walker, part)
 	for bin: ScrapBin in bins.values():
 		bin.show_sign()
 	assembled.emit(rows)

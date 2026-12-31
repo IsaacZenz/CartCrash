@@ -47,6 +47,7 @@ func build(center: Vector3) -> void:
 		shape.transform = local
 		add_child(shape)
 		var visual := p.make_look()
+		Spinner.stop_all(visual)
 		visual.transform = local
 		add_child(visual)
 	reset_physics_interpolation()

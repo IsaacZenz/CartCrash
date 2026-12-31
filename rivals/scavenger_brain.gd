@@ -14,12 +14,18 @@ const STUCK_TIME := 0.5
 const SIDESTEP_TIME := 0.8
 ## They stop looking for more this many seconds before the end.
 const HEAD_HOME := 9.0
+## Seconds someone runs around in panic after a chicken pecks them.
+const PANIC := 2.5
+## How far they swerve while they do, in radians, and how fast.
+const SWERVE := Vector2(0.9, 7.0)
 
 var _me: Scavenger
 var _scavenge: Scavenge
 var _wanted: Loot
 var _enemy: Scavenger
 var _angry_for := 0.0
+var _chicken: Node3D
+var _panic_for := 0.0
 var _rest := 0.0
 var _stuck_for := 0.0
 var _sidestep := 0.0
@@ -36,11 +42,26 @@ func get_angry(at: Scavenger) -> void:
 	_angry_for = GRUDGE
 
 
+## Drops everything and runs.
+func get_pecked(by: Node3D) -> void:
+	_chicken = by
+	_panic_for = PANIC
+	_wanted = null
+	_me.carrying.drop_all()
+
+
+func is_panicking() -> bool:
+	return _panic_for > 0.0
+
+
 func think(delta: float) -> void:
+	_panic_for -= delta
 	_angry_for -= delta
 	_rest -= delta
 	var foe := _find_foe()
-	if foe:
+	if is_panicking():
+		_run_away()
+	elif foe:
 		_attack(foe)
 	elif _is_done():
 		_go(_scavenge.crowd.bins[_me.walker.team].global_position, delta)
@@ -65,6 +86,13 @@ func _attack(foe: Scavenger) -> void:
 	if to.length() < 1.3 and _rest <= 0.0 and not _me.brawler.is_swinging():
 		_rest = REST
 		_me.walker.input.uses += 1
+
+
+func _run_away() -> void:
+	var swerve := SWERVE.x * sin(_panic_for * SWERVE.y)
+	var way := -_gap(_chicken.global_position).normalized().rotated(Vector3.UP, swerve)
+	_face(way)
+	_me.walker.input.move = way
 
 
 func _is_done() -> bool:

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/wheel_spikes.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.44, 0.44, 0.34)
+mass = 4.0
+strength = 560.0
+color = Color(0.62, 0.64, 0.66, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 5
+title = "wheel spikes"
+about = "Go on the outside of a wheel, and turn with it"
+points_out = true
+sharpness = 1.8
+cuts = 500.0
+turns_with_wheel = true
+only_on_wheels = true
+cost = Dictionary[String, int]({"metal": 8})
+unlock_price = 65
+comes_after = "spike_row"

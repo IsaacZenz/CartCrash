@@ -31,6 +31,10 @@ var player: Cart
 var rival: Cart
 ## Scrap the rival is carrying.
 var cargo: CargoLoad
+## Cash your Little Guy may drop.
+var purse: Purse
+## Chickens that got out of their cage.
+var coop: Coop
 ## Everyone who runs around after the crash.
 var crowd: Crowd
 ## Null on a friend's computer.
@@ -54,9 +58,15 @@ func _init(from: RunSetup) -> void:
 	Crew.cast = setup.cast
 	player = Cart.new(setup.player_plan, "blue", PLAYER_TRIM)
 	rival = Cart.new(setup.rival_plan, "red", RIVAL_TRIM)
+	rival.driver_skill = RivalCarts.DRIVER_SKILL
 	_place(player, setup.player_plan, 0.0, START_Z, 0.0)
 	_place(rival, setup.rival_plan, setup.rival_x, -START_Z, PI)
 	cargo = CargoLoad.new(rival, setup.cargo_size, setup.cargo_seed)
+	cargo.electrical = setup.electrical
+	purse = Purse.new(self)
+	add_child(purse)
+	coop = Coop.new(self)
+	add_child(coop)
 	crowd = Crowd.new(self)
 	add_child(crowd)
 	_prepare_scavenge()
@@ -79,6 +89,16 @@ func fire(who: String, number: int) -> bool:
 ## Losing both Little Guys in one crash counts for nobody, and is run again.
 func is_won() -> bool:
 	return player.has_little_guy() and not rival.has_little_guy()
+
+
+## The part of yours that pays for coming through the crash whole, or null. Only the one that pays
+## best counts, or a cart full of gnomes would beat winning.
+func survivor() -> CartPart:
+	var best: CartPart = null
+	for part in player.parts:
+		if part.attached and part.def.survival_bonus > (best.def.survival_bonus if best else 0):
+			best = part
+	return best
 
 
 ## Who is still aboard and how many parts are left, in a few words.

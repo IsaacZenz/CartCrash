@@ -3,6 +3,8 @@ extends Node
 ## The way into a game: the start menu first, and then choosing who to be. Someone who joins
 ## a friend from inside the game chooses here too.
 
+## You chose which saved game to play, or a new one. This comes before `entered`.
+signal game_chosen(slot: SaveSlot, is_new: bool)
 ## You have picked someone and want to play.
 signal entered
 ## A menu covers the game, or stopped covering it.
@@ -25,8 +27,7 @@ func _init(online: Online) -> void:
 	picker = PersonPicker.new(online.casting)
 	for screen: Node in [menu, picker, panel]:
 		add_child(screen)
-	menu.play_pressed.connect(_choose)
-	menu.host_pressed.connect(_on_host)
+	menu.game_chosen.connect(_on_game_chosen)
 	menu.join_pressed.connect(online.join)
 	menu.quit_pressed.connect(func() -> void: get_tree().quit())
 	picker.picked.connect(pick)
@@ -74,9 +75,11 @@ func _choose() -> void:
 	switched.emit(true)
 
 
-func _on_host() -> void:
+func _on_game_chosen(slot: SaveSlot, is_new: bool) -> void:
+	game_chosen.emit(slot, is_new)
 	_choose()
-	_online.host()
+	if slot.kind == SaveSlot.HOSTED:
+		_online.host()
 
 
 ## Going back also ends the game with your friends.

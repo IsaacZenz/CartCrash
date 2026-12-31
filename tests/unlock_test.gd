@@ -31,8 +31,8 @@ func _ready() -> void:
 
 func _check_branches() -> void:
 	var wheels := Branches.places(PartDef.Family.WHEELS)
-	_expect(wheels.wood_wheel == Vector2(0, 0.5), "a branch that splits starts in the middle: %s" % wheels)
-	_expect(wheels.little_wheel == Vector2(2, 0) and wheels.wheel == Vector2(2, 1), "each path has a row")
+	_expect(wheels.wood_wheel == Vector2(0, 1.25), "a branch that splits starts in the middle: %s" % wheels)
+	_expect(wheels.little_wheel == Vector2(2, 0) and wheels.cable_spool == Vector2(1, 2), "each path has a row")
 	for family: PartDef.Family in ShopPanel.FAMILIES:
 		var starter := PartLibrary.find(Branches.after("", family)[0])
 		var is_open := starter.unlock_price == 0
@@ -41,7 +41,8 @@ func _check_branches() -> void:
 		_expect(starter.cost.is_empty() == (family in NEEDED), "and free only if a cart needs them")
 		_expect(starter.unlock_price <= 5 and Materials.total(starter.cost) <= 2, "and cheap otherwise")
 		var spots := Branches.places(family).values()
-		_expect_quietly(spots.all(func(spot: Vector2) -> bool: return spot.y <= 2.0), "a tab fits without scrolling")
+		_expect_quietly(spots.all(func(spot: Vector2) -> bool: return spot.y <= 2.0 and spot.x <= 6.0),
+			"a tab fits without scrolling")
 		_expect(spots.all(func(spot: Vector2) -> bool: return spots.count(spot) == 1), "and nothing overlaps")
 	for type in PartLibrary.for_building():
 		var def := PartLibrary.find(type)
@@ -100,10 +101,10 @@ func _check_old_save() -> void:
 func _check_cash_on_the_ground() -> void:
 	var cash := 0
 	for number in 2000:
-		var piece := LooseScrap.new(hash(number))
-		cash += int(piece.worth.has("cash"))
-		_expect_quietly(not piece.worth.has("bone"), "bones only come from limbs")
-		piece.free()
+		var look := ScrapLooks.pick(hash(number), RivalCarts.MOST_ELECTRICAL)
+		cash += int(look.material == "cash")
+		_expect_quietly(look.material != "bone", "bones only come from limbs")
+		look.model.free()
 	_expect(cash > 80 and cash < 200, "about 7 in 100 pieces are cash: %d of 2000" % cash)
 
 
