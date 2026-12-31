@@ -5,8 +5,9 @@ class_name WalkPose
 ## A positive angle lifts something that points forward. BodyPlan describes people sitting,
 ## so a thigh has to turn a quarter down before it hangs straight.
 
-## What the arms are busy with: nothing, a pile in front, or something big over the head.
-enum Hold { NOTHING, PILE, OVERHEAD }
+## What the arms are busy with: nothing, one or two small things, or something big over the
+## head.
+enum Hold { NOTHING, ONE_HAND, BOTH_HANDS, OVERHEAD }
 
 const QUARTER := PI / 2.0
 const STRIDE := 0.75
@@ -40,6 +41,7 @@ func places(plan: Dictionary) -> Dictionary:
 
 func _walk(legs: int) -> void:
 	var stride := STRIDE * effort * sin(step)
+	var grip := Limbs.grips(missing)[0]
 	for side: String in ["l", "r"]:
 		var way := stride if side == "l" else -stride
 		if legs == 1:
@@ -49,7 +51,7 @@ func _walk(legs: int) -> void:
 		_turns["foot_" + side] = way * 0.4 - maxf(-way, 0.0) * 0.9 - 0.08
 		if hold == Hold.OVERHEAD:
 			_set_arm(side, 2.7, 1.45)
-		elif hold == Hold.PILE:
+		elif hold == Hold.BOTH_HANDS or (hold == Hold.ONE_HAND and "hand_" + side == grip):
 			_set_arm(side, 0.25, 0.05)
 		else:
 			_set_arm(side, -way * 0.8, -QUARTER + 0.35 - way * 0.5)

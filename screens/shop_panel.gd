@@ -8,9 +8,10 @@ signal shown(is_shown: bool)
 
 const FAMILIES := {
 	PartDef.Family.BUILDING: "Building pieces", PartDef.Family.WHEELS: "Wheels",
+	PartDef.Family.STEERING: "Steering wheels (one for each cart, on the driver's seat)",
 	PartDef.Family.SEATS: "Seats", PartDef.Family.BUMPERS: "Bumpers",
 	PartDef.Family.WEAPONS: "Weapons", PartDef.Family.ARMOR: "Armor",
-	PartDef.Family.BALANCE: "Weight and steering", PartDef.Family.JUNK: "Junk",
+	PartDef.Family.BALANCE: "Weight", PartDef.Family.JUNK: "Junk",
 }
 const HELP := "Click a part to take it. You pay when you stick it on. E or Esc: leave the stand"
 

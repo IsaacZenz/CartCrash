@@ -57,5 +57,6 @@ func _make_button(type: String) -> Button:
 	button.expand_icon = true
 	button.pressed.connect(func() -> void: picked.emit(type))
 	button.mouse_entered.connect(func() -> void:
-		pointed_at.emit("%s, %s kg. %s." % [def.name_shown().capitalize(), String.num(def.mass, 1), def.about]))
+		var words := "%s, %s kg. %s." % [def.name_shown().capitalize(), String.num(def.mass, 1), def.about]
+		pointed_at.emit(" ".join([words, def.steering_words()])))
 	return button

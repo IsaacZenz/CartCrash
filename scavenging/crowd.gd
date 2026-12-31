@@ -12,6 +12,8 @@ signal got_up(who: int, at: Vector3, yaw: float)
 signal grabbed(at: Vector3)
 ## See WalkPose.Hold.
 signal held(who: int, how: WalkPose.Hold)
+## Each thing is what Loot.label() says about it, in the order of Limbs.grips().
+signal carried(who: int, things: Array)
 ## `amount` went into a team's bin. `perfect` is a part to use again, or "".
 signal banked(team: String, bodies: Array, amount: Dictionary, perfect: String)
 signal hinted(who: int, words: String)
@@ -21,6 +23,8 @@ var walkers: Array[Walker] = []
 var fallen: Array[Ragdoll] = []
 ## What each walker can do right now, in words.
 var hints: Array[String] = []
+## What each walker carries. See `carried`.
+var loads: Array[Array] = []
 var bins := {}
 ## Seconds until everyone goes back up the hill.
 var time_left := 0.0
@@ -54,6 +58,7 @@ func assemble(rows: Array) -> void:
 		walkers.append(walker)
 		fallen.append(_thrown.get(part))
 		hints.append("")
+		loads.append([])
 		walker.position = row[2]
 		walker.rotation.y = row[3]
 		if Limbs.can_get_up(missing):
@@ -108,6 +113,12 @@ func hold(who: int, how: WalkPose.Hold) -> void:
 	if pose.hold != how:
 		pose.hold = how
 		held.emit(who, how)
+
+
+func carry(who: int, things: Array) -> void:
+	if loads[who] != things:
+		loads[who] = things
+		carried.emit(who, things)
 
 
 ## Knocks someone off their feet. Returns their floppy body.

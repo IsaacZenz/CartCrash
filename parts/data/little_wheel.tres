@@ -16,4 +16,5 @@ family = 2
 about = "Fits under a long arm"
 basic_version = "wood_wheel"
 grip = 0.8
+turning = 1.15
 cost = Dictionary[String, int]({"metal": 4})

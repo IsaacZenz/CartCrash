@@ -33,6 +33,12 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | Enter | Done building |
 | Esc | Free the mouse. Press it again to quit |
 
+A cart has exactly one steering wheel, and whoever drives sits behind it. To drive from another
+seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
+Handlebars, a junk car wheel and a race wheel each steer better. The wheels on the road count
+too: wooden ones and huge ones turn slowly, light ones turn quickly. The top of the screen shows
+what it adds up to.
+
 The ball with a line under it is your cart's balance point. It turns red when the cart will
 tip over. A red part carries more than its join can hold in a crash.
 
@@ -65,11 +71,14 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 | V | Switch between third and first person |
 | Enter | Head back early (host only) |
 
-- You can carry three small things, or one big piece, which slows you down.
+- Each hand holds one small thing. A big piece takes both hands and slows you down.
+- The top right of the screen shows what is in each hand and what it is made of.
+- Left click uses your right hand, as long as you still have it.
 - Something that glows came off without a scratch. Bring it home to use it again for free.
 - Rivals collect scrap for their red bin. They swing if you get close, and hold a grudge.
 - A knockout lasts 5 seconds, and you drop everything. Hits land on friends too.
-- With one leg you hop, with none you crawl, and with no arms you use your teeth.
+- With one leg you hop, with none you crawl, and with no arms your teeth hold
+  one thing.
   Everything grows back for the next run.
 - Loose arms and legs are worth bones, which buy things nothing else can.
 
@@ -89,7 +98,7 @@ To try it on one computer, open the game twice and join `127.0.0.1`.
 ## How a duel goes
 
 - Hits wear parts down, and worn-out parts fall off. Broken parts are gone for good.
-- Wheels, seats and the floor come back as free basic parts, as long as what held them is
+- Wheels, seats, the steering wheel and the floor come back as free basic parts, as long as what held them is
   still there. A seat that has lost its place moves to a free spot.
 - Something that hangs lower than the wheels digs into the dirt and slows you down.
 - The rival carries cargo that isn't part of its cart. A harder hit knocks more of it loose,

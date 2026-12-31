@@ -5,6 +5,7 @@ extends RefCounted
 ##
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
 ## ["remove", id] and ["undo"]. Moving or removing a part takes along what hangs from it.
+## A steering wheel only goes on a seat, and DriverSeat decides where exactly.
 
 signal changed
 
@@ -33,6 +34,9 @@ var _before: Array[Dictionary] = []
 func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
 	_shop = shop
 	plan = PlannedPart.copy(from)
+	for type in DriverSeat.settle(plan):
+		if _shop:
+			_shop.scrap(type)
 	for part in plan:
 		part.id = _new_id()
 
@@ -67,11 +71,13 @@ static func is_in_reach(at: Vector3) -> bool:
 
 
 func _add(type: String, place: Transform3D, onto: int) -> bool:
-	if onto < 0 or plan.size() >= MOST_PARTS or not is_in_reach(place.origin):
+	if onto < 0 or not is_in_reach(place.origin) or not PartLibrary.has(type):
 		return false
-	if not PartLibrary.has(type) or PartLibrary.find(type).family == PartDef.Family.NONE:
+	if PartLibrary.find(type).family == PartDef.Family.NONE or (_shop and not _shop.can_take(type)):
 		return false
-	if plan[onto].def().role == PartDef.Role.RIDER or (_shop and not _shop.can_take(type)):
+	if PartLibrary.find(type).is_steering():
+		return _swap_steering(type, onto)
+	if plan.size() >= MOST_PARTS or plan[onto].def().role == PartDef.Role.RIDER:
 		return false
 	if _shop:
 		_shop.take(type)
@@ -84,23 +90,40 @@ func _add(type: String, place: Transform3D, onto: int) -> bool:
 	return true
 
 
-func _move(index: int, place: Transform3D, onto: int) -> bool:
-	if index < DECK_PIECES or onto < 0 or not is_in_reach(place.origin):
+## There is only one steering wheel on a cart, so a new one replaces the old one.
+func _swap_steering(type: String, seat: int) -> bool:
+	if not DriverSeat.can_hold(plan, seat):
 		return false
-	var along := PlanTree.hanging_from(plan, index)
-	if onto in along or plan[onto].def().role == PartDef.Role.RIDER:
-		return false
-	var shift := place * plan[index].place().affine_inverse()
-	for i in along:
-		plan[i].put(shift * plan[i].place())
-	plan[index].parent = onto
+	var wheel := plan[DriverSeat.find_wheel(plan)]
+	if _shop:
+		_shop.take(type)
+		_shop.scrap(wheel.type)
+	wheel.id = _new_id()
+	DriverSeat.change(plan, type, seat)
 	return true
 
 
-## Nobody can be thrown out along with their seat.
+func _move(index: int, place: Transform3D, onto: int) -> bool:
+	if index < DECK_PIECES or onto < 0 or not is_in_reach(place.origin):
+		return false
+	if plan[index].def().is_steering():
+		if not DriverSeat.can_hold(plan, onto):
+			return false
+		DriverSeat.attach(plan, onto)
+		return true
+	if onto in PlanTree.hanging_from(plan, index) or plan[onto].def().role == PartDef.Role.RIDER:
+		return false
+	PlanTree.move(plan, index, place, onto)
+	return true
+
+
+## Nobody can be thrown out along with their seat. Without a steering wheel you couldn't
+## drive, so the free one takes the place of a better one.
 func _remove(index: int) -> bool:
 	if index < DECK_PIECES or carries_rider(plan, index):
 		return false
+	if plan[index].def().is_steering():
+		return plan[index].type != DriverSeat.FREE and _swap_steering(DriverSeat.FREE, plan[index].parent)
 	if _shop:
 		for i in PlanTree.hanging_from(plan, index):
 			_shop.scrap(plan[i].type)

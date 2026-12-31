@@ -25,8 +25,4 @@ static func give(plan: Array[PlannedPart], seat: int) -> void:
 
 static func _put(plan: Array[PlannedPart], seat: int, spot: Array) -> void:
 	var height := DECK_TOP + plan[seat].def().size.y / 2.0
-	var place := Transform3D(Basis.IDENTITY, spot[0] + Vector3.UP * height)
-	var shift := place * plan[seat].place().affine_inverse()
-	for i in PlanTree.hanging_from(plan, seat):
-		plan[i].put(shift * plan[i].place())
-	plan[seat].parent = spot[1]
+	PlanTree.move(plan, seat, Transform3D(Basis.IDENTITY, spot[0] + Vector3.UP * height), spot[1])

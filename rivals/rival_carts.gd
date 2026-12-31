@@ -5,7 +5,7 @@ class_name RivalCarts
 ## run, so without this a duel drags on for about eight crashes.
 const LITTLE_GUY_HOLD := 0.55
 ## Your cart can barely steer at first. Rivals can, or half the runs would miss.
-const SEAT := "steering_stool"
+const STEERING := "race_wheel"
 
 ## Junk a rival may have bolted on, so no two look quite the same.
 const JUNK := [
@@ -32,6 +32,6 @@ static func make(rng: RandomNumberGenerator, crew: int) -> Dictionary:
 	for part in plan:
 		if part.type == "little_guy":
 			part.hold = LITTLE_GUY_HOLD
-		elif part.type == "stool":
-			part.type = SEAT
+		elif part.def().is_steering():
+			part.type = STEERING
 	return {name = cart_name, plan = plan}

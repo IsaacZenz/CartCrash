@@ -20,7 +20,10 @@ const FULL_STEER := 0.6
 const USUAL_WHEELS := 4
 
 var _cart: Cart
+## Where the driver has the steering wheel, from -1 to 1.
 var _angle := 0.0
+## How far the cart pulls to a side by itself.
+var _drift := 0.0
 var _wander_clock := randf() * 100.0
 ## How many wheels were on the ground in the last step.
 var _touching := USUAL_WHEELS
@@ -58,24 +61,29 @@ func _steer(delta: float) -> void:
 	_wander_clock += delta
 	var wander := sin(_wander_clock * 1.7) * 0.6 + sin(_wander_clock * 3.9 + 1.0) * 0.4
 	var wanted := _cart.steer * _steering() if _cart.has_driver() else 0.0
-	wanted += wander * WANDER * clampf(_cart.linear_velocity.length() / 18.0, 0.0, 1.0)
+	var pull := wander * WANDER * clampf(_cart.linear_velocity.length() / 18.0, 0.0, 1.0)
 	_angle = lerpf(_angle, wanted, 1.0 - exp(-delta * RESPONSE))
+	_drift = lerpf(_drift, pull, 1.0 - exp(-delta * RESPONSE))
 
 
-## Better steering is an upgrade, so the best part still on the cart decides.
+## Once the steering wheel breaks off, there is nothing left to steer with.
 func _steering() -> float:
-	var best := 0.0
 	for p in _cart.parts:
-		if p.attached:
-			best = maxf(best, p.def.steering)
-	return best
+		if p.attached and p.def.is_steering():
+			return p.def.steering
+	return 0.0
+
+
+## How much a wheel this far from the front steers, from 0 to 1. Those in the back don't.
+static func share_of_steering(balance_z: float, z: float) -> float:
+	return clampf((balance_z - z) / FULL_STEER, 0.0, 1.0)
 
 
 func _roll_wheel(p: CartPart, share: float, delta: float) -> void:
 	# Steer less at speed, so a twitch at full pace doesn't spin the cart.
 	var most := MAX_STEER / (1.0 + _cart.linear_velocity.length() * 0.07)
-	var ahead := clampf((_cart.center_of_mass.z - p.at.z) / FULL_STEER, 0.0, 1.0)
-	var mount := Basis(Vector3.UP, -_angle * most * ahead) * Basis.from_euler(p.tilt)
+	var ahead := share_of_steering(_cart.center_of_mass.z, p.at.z)
+	var mount := Basis(Vector3.UP, -(_angle * p.def.turning + _drift) * most * ahead) * Basis.from_euler(p.tilt)
 	var axle := _cart.global_basis * mount.x
 	# The lowest point of the rim is straight down, as far as the wheel can face that way.
 	var up := _ground_up.slide(axle)

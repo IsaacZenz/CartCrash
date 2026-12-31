@@ -78,7 +78,7 @@ func take_hit(power: float, push: Vector3, by: Scavenger, takes_arm := false) ->
 
 
 func _start() -> void:
-	var held := _me.carrying.top()
+	var held := _me.carrying.ready_one()
 	if held and held.kind == Loot.Kind.LIMB:
 		_scavenge.thrown.throw(_me)
 		return

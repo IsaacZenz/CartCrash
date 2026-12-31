@@ -5,8 +5,6 @@ extends RefCounted
 
 ## Rivals walk at this share of your speed.
 const PACE := 0.62
-## They carry less than you, because they aren't very organized.
-const MOST_CARRIED := 2
 const TOO_CLOSE := 1.7
 const GRUDGE := 5.0
 const REST := 1.3
@@ -70,10 +68,9 @@ func _attack(foe: Scavenger) -> void:
 
 
 func _is_done() -> bool:
-	var carried := _me.carrying.loot.size()
-	if carried == 0:
+	if _me.carrying.loot.is_empty():
 		return false
-	return _me.carrying.is_full() or carried >= MOST_CARRIED or _scavenge.crowd.time_left < HEAD_HOME
+	return _me.carrying.is_full() or _scavenge.crowd.time_left < HEAD_HOME
 
 
 func _collect(delta: float) -> void:

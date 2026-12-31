@@ -12,9 +12,11 @@ static func describe(person: Scavenger) -> String:
 	var wanted := person.carrying.target()
 	if wanted:
 		lines.append("Right click: " + _picking_up(wanted, missing))
+	elif person.carrying.loot.size() > 1:
+		lines.append("Take them to your bin     Right click: put one down")
 	elif person.carrying.loot:
 		lines.append("Take it to your bin     Right click: put it down")
-	lines.append("Left click: " + _using(person.carrying.top(), missing))
+	lines.append("Left click: " + _using(person.carrying.ready_one(), missing))
 	return "\n".join(lines)
 
 

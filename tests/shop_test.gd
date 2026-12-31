@@ -17,6 +17,8 @@ func follow(_run: CrashRun) -> void:
 func _ready() -> void:
 	_check_prices()
 	_check_building()
+	_check_steering()
+	_check_old_cart()
 	_check_saving()
 	_check_counter()
 	_check_every_part()
@@ -57,6 +59,59 @@ func _check_building() -> void:
 	_expect(shop.pile.wood == 7, "throwing it away gives half back")
 	shop.pile.wood = 1
 	_expect(not blueprint.apply(plank), "no credit")
+
+
+func _check_steering() -> void:
+	var shop := Shop.new()
+	shop.pile = {"metal": 30, "electrical": 20}
+	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
+	var plan := blueprint.plan
+	var guy := plan[PlanTree.find_type(plan, "little_guy")]
+	var driver := plan[PlanTree.find_type(plan, "driver")]
+	var stool := plan[driver.parent]
+	var chair := plan[guy.parent]
+	var weak := CartCheck.of(plan).steering
+	var buy := func(type: String, onto: int) -> bool:
+		return blueprint.apply(["add", type, Vector3.ZERO, Vector3.ZERO, onto])
+	_expect(buy.call("steering_wheel", stool.id), "a steering wheel goes on a seat")
+	_expect(_count_wheels(plan) == 1 and shop.pile.metal == 20, "it replaces the old one: %s" % shop.pile)
+	_expect(CartCheck.of(plan).steering > weak * 2.0, "and steers better")
+	_expect(not buy.call("race_wheel", plan[0].id), "it doesn't go on the floor")
+	var wheel := plan[DriverSeat.find_wheel(plan)]
+	_expect(blueprint.apply(["move", wheel.id, Vector3.ZERO, Vector3.ZERO, chair.id]), "it can go to another seat")
+	_expect(plan[driver.parent] == chair, "the driver goes along")
+	_expect(plan[guy.parent] == stool, "and the Little Guy swaps seats")
+	var gaps := [driver.at.distance_to(chair.at), guy.at.distance_to(stool.at)]
+	_expect(gaps.max() < 1.0, "both sit on their new seats")
+	_expect(blueprint.apply(["remove", wheel.id]), "you can throw it away")
+	_expect(_count_wheels(plan) == 1 and wheel.type == DriverSeat.FREE, "and the free one comes back")
+	_expect(not blueprint.apply(["remove", plan[DriverSeat.find_wheel(plan)].id]), "which can't be thrown away")
+
+
+## Before there was one steering wheel on the driver's seat, carts had none, or several anywhere.
+func _check_old_cart() -> void:
+	var rows := StarterCarts.rows("Box").filter(func(row: Array) -> bool: return row[0] != DriverSeat.FREE)
+	var shop := Shop.new()
+	_expect(_is_settled(Blueprint.new(PlannedPart.from_rows(rows), shop).plan), "an old cart gets a steering wheel")
+	var at := rows.size()
+	rows.append(["handlebars", Vector3(0, 0.5, 0), 0])
+	rows.append(["race_wheel", Vector3(1, 0.5, 0), 0])
+	rows.append(["plank", Vector3(0, 1, 0), at])
+	shop.pile = {}
+	var plan := Blueprint.new(PlannedPart.from_rows(rows), shop).plan
+	_expect(_is_settled(plan), "several become one")
+	_expect(plan[DriverSeat.find_wheel(plan)].type == "race_wheel", "and it keeps the best")
+	_expect(shop.pile == {"metal": 4, "electrical": 1}, "and gives back the scrap of the others")
+	_expect(PlanTree.find_type(plan, "plank") >= 0 and PlanTree.is_sound(plan), "what was stuck to them stays")
+
+
+func _is_settled(plan: Array[PlannedPart]) -> bool:
+	var driver := plan[PlanTree.find_type(plan, "driver")]
+	return _count_wheels(plan) == 1 and plan[DriverSeat.find_wheel(plan)].parent == driver.parent
+
+
+func _count_wheels(plan: Array[PlannedPart]) -> int:
+	return plan.filter(func(part: PlannedPart) -> bool: return part.def().is_steering()).size()
 
 
 func _check_saving() -> void:

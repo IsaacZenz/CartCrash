@@ -26,6 +26,11 @@ func _init(what: Kind, made_of: Array[RigidBody3D], amount: Dictionary, called: 
 	title = called
 
 
+## What to show about it on the screen: its name, its materials and whether it is big.
+func label() -> Array:
+	return [title, worth.keys(), kind == Kind.BIG]
+
+
 func is_free() -> bool:
 	return holder == null and not is_gone
 

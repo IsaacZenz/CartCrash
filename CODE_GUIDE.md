@@ -48,7 +48,8 @@
 4. Set `family` and `about`. That puts it in the parts list, picture included.
 5. Set `cost`, such as `{"wood": 4}`. Without one the part is free. Its scrap is worth half.
 6. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
-   harder it wears what it hits, `steering` for steering parts.
+   harder it wears what it hits, `steering` for steering wheels,
+   and `turning` for how well a wheel follows them.
 
 **Make crashes gentler or wilder.**
 
@@ -62,9 +63,10 @@
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
 | `MOST_CARGO`: containers on a fresh rival | `fight_flow/duel.gd` | 7 |
 
-**Change how much the driver can steer.** `steering` in a part's data file, from 0 to 1. The
-best one on the cart counts. `stool.tres` and `bucket.tres` are the weak start, and
-`steering_stool.tres` is full control. To add an upgrade, make a part with a value in between.
+**Change how much the driver can steer.** It is `steering` of the steering wheel times
+`turning` of the wheels in front. Both are in the part's data file. `pot_lid_wheel.tres` is the
+free start at 0.25, and `race_wheel.tres` is full control. To add a tier, copy one of those, and
+build its model with `parts/looks/steering_column.gd`.
 
 **Change how much every cart wanders by itself.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
 
@@ -82,6 +84,10 @@ refuses a part the team can't pay for.
 `Placement` works out where a held part goes, `FitRules` says why it can't, and `CartCheck`
 gives the warnings. Those three are plain sums and know nothing about the screen.
 
+`DriverSeat` keeps the rule that a cart has one steering wheel, on the driver's seat. Adding one
+replaces the old one, and putting it on another seat swaps the people. It also fixes carts saved
+before this rule. `Target` finds the seat you point at.
+
 A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
 holds up its share and rolls the way it faces.
 
@@ -91,6 +97,9 @@ holds up its share and rolls the way it faces.
 foot, with what they carry (`Carrying`), how they fight (`Brawler`) and, for rivals, a
 `ScavengerBrain`. Whoever decides for someone only fills in a `FootInput`, so a keyboard, a
 friend and a brain all work the same way.
+
+`Limbs.grips()` lists what someone can hold things with: two hands, one, or the teeth. Each holds
+one thing. `Crowd.loads` has what everyone carries, for the boxes at the top right (`HandsBox`).
 
 `Crowd` is the part that every computer has: the walkers, the bins and what happened to them. The
 host calls its functions, and a friend's computer calls the same ones through `FootReplay`.

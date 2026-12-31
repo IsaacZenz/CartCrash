@@ -8,6 +8,7 @@ const LATE := Color("ff8a5c")
 
 var _clock := Words.make(54)
 var _pile := PileRow.new()
+var _hands := HandsBox.new()
 var _news := Words.make(30)
 var _hint := Words.make(24)
 var _keys := Words.make(17)
@@ -26,6 +27,9 @@ func _ready() -> void:
 	Words.put(root, _keys, 1.0, -44, -18)
 	_pile.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 90)
 	root.add_child(_pile)
+	_hands.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	_hands.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	root.add_child(_hands)
 	visible = false
 
 
@@ -58,6 +62,13 @@ func _process(delta: float) -> void:
 	_pile.show_pile(_shop.pile)
 	var me := _run.crowd.find("blue", _seat)
 	_hint.text = _run.crowd.hints[_run.crowd.walkers.find(me)] if me else ""
+	_hands.visible = me != null and not me.is_down
+	if _hands.visible:
+		_show_hands(me)
+
+
+func _show_hands(me: Walker) -> void:
+	_hands.show_load(me.missing, _run.crowd.loads[_run.crowd.walkers.find(me)])
 
 
 func _on_decided(crashed: bool) -> void:

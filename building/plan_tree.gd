@@ -1,6 +1,9 @@
 class_name PlanTree
 ## Answers what hangs from what in a plan, and takes parts out without mixing that up.
 
+## From the top of a seat to the middle of a full-grown person on it, in metres.
+const SITTING := 0.535
+
 
 ## The part and everything that hangs from it, the part itself first.
 static func hanging_from(plan: Array[PlannedPart], index: int) -> Array[int]:
@@ -9,6 +12,14 @@ static func hanging_from(plan: Array[PlannedPart], index: int) -> Array[int]:
 		if plan[i].parent == index:
 			found.append_array(hanging_from(plan, i))
 	return found
+
+
+## Sticks a part to another one, and takes along everything that hangs from it.
+static func move(plan: Array[PlannedPart], index: int, place: Transform3D, onto: int) -> void:
+	var shift := place * plan[index].place().affine_inverse()
+	for i in hanging_from(plan, index):
+		plan[i].put(shift * plan[i].place())
+	plan[index].parent = onto
 
 
 ## Removes a part and everything that hangs from it.
@@ -40,8 +51,9 @@ static func find_empty_seat(plan: Array[PlannedPart]) -> int:
 
 
 ## Where someone sits on this seat.
-static func on_seat(seat: PlannedPart) -> Transform3D:
-	return seat.place() * Transform3D(Basis.IDENTITY, Vector3(0, seat.def().size.y / 2.0 + 0.51, 0))
+static func on_seat(seat: PlannedPart, rider: PartDef) -> Transform3D:
+	var up := seat.def().size.y / 2.0 + SITTING * rider.body_scale
+	return seat.place() * Transform3D(Basis.IDENTITY, Vector3(0, up, 0))
 
 
 ## False if a plan from a file or another computer can't be built.
