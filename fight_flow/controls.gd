@@ -10,7 +10,12 @@ signal build
 signal rival_rule_switched
 signal view_switched
 signal online_pressed
-signal menu_pressed
+signal pause_pressed
+
+
+func _init() -> void:
+	# F11 also works while the game is paused. The pause menu keeps the other keys.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -35,7 +40,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_F11:
 			_switch_full_screen()
 		KEY_ESCAPE:
-			menu_pressed.emit()
+			pause_pressed.emit()
 
 
 func _switch_full_screen() -> void:

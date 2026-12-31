@@ -8,6 +8,7 @@ var camera := CameraRig.new()
 var online := Online.new(duel)
 var build := BuildTime.new(online, duel.shop)
 var door := FrontDoor.new(online)
+var pause := PauseSwitch.new(online)
 
 ## One of these takes over when its flag is on the command line.
 var _tests: Array[Script] = [
@@ -29,14 +30,16 @@ var _test: Node
 
 func _ready() -> void:
 	duel.rng.randomize()
-	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, door]
+	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, door, pause]
 	for node: Node in [Daylight.new(), Hill.new(), camera, _effects, _feet, online, _controls] + screens + [build]:
 		add_child(node)
 	build.finished.connect(_on_built)
 	build.opened.connect(func() -> void:
 		run.player.visible = false
 		_hud.visible = false)
-	_controls.menu_pressed.connect(_on_menu)
+	_controls.pause_pressed.connect(pause.open)
+	pause.exit_pressed.connect(_on_exit)
+	pause.switched.connect(_on_pause_switched)
 	_controls.view_switched.connect(camera.switch_view)
 	camera.showing.connect(_hud.name_cart)
 	_connect_online()
@@ -165,10 +168,16 @@ func _on_cast_changed() -> void:
 
 func _on_door_switched(is_open: bool) -> void:
 	if is_open:
+		pause.close()
 		build.close()
 	camera.look.pause(is_open)
 	build.hold_back(is_open)
 	_hud.visible = not is_open and not build.is_open()
+
+
+func _on_pause_switched(is_open: bool) -> void:
+	camera.look.pause(is_open)
+	build.hold_back(is_open)
 
 
 func _on_entered() -> void:
@@ -178,7 +187,7 @@ func _on_entered() -> void:
 		_hud.wait_for_host()
 
 
-func _on_menu() -> void:
+func _on_exit() -> void:
 	var was_guest := online.is_guest()
 	online.leave()
 	# A guest is sent home by leaving.

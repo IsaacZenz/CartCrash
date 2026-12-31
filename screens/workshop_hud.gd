@@ -16,7 +16,7 @@ var _warnings := Words.make(20)
 var _held := Words.make(26)
 var _problem := Words.make(20)
 var _keys := Words.make(18)
-var _walk := Words.make(16, "WASD: walk     Shift: faster     Space: jump     C: crouch     Esc: free the mouse")
+var _walk := Words.make(16, "WASD: walk     Shift: faster     Space: jump     C: crouch     Esc: pause")
 var _dot := Words.make(26, "+")
 var _done := ""
 

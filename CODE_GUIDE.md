@@ -113,6 +113,11 @@ wheels spin around on most rides. `-- --steering` shows how far each tier strays
 plays whom and keeps two players from being the same person. `Casting` keeps it the same on
 every computer: the host decides, and friends ask. Both work for any number of players.
 
+Esc opens `PauseMenu`. `PauseSwitch` stops Godot's tree when you play alone, and nothing else may
+do that. A node that has to work during a pause needs `PROCESS_MODE_ALWAYS`. With a friend the
+tree keeps going, so anything that reads held keys must listen to `KeyboardPilot.is_resting`,
+`MouseLook.is_on()` or `Builder.has_control`.
+
 Each run has a `cast` in its `RunSetup`: one person for each seat in `Crew.SEATS`, host first. For
 more than two players, add their seats there and raise `MOST_FRIENDS` in `connection.gd`. The
 seats on the cart (`CrewSeats`) and what friends send (`GameLine`) still know one friend only.

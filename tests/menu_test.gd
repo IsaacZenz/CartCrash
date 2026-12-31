@@ -14,6 +14,8 @@ static func from_command_line(game: Node) -> MenuTest:
 
 func _init(game: Node) -> void:
 	_game = game
+	# It has to go on while the game is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
 func follow(_run: CrashRun) -> void:
@@ -25,6 +27,7 @@ func _ready() -> void:
 	# Lets the game finish starting.
 	await get_tree().process_frame
 	await _check_menu()
+	await _check_pause()
 	await _check_going_back()
 	print("MENU " + ("%d checks failed" % _failed if _failed else "all good"))
 	get_tree().quit(mini(_failed, 1))
@@ -60,10 +63,43 @@ func _check_menu() -> void:
 	_expect(_game.build.workshop._builder.has_control, "the mouse looks around again")
 
 
-func _check_going_back() -> void:
-	_game.build.finish()
+func _check_pause() -> void:
+	var builder: Builder = _game.build.workshop._builder
 	await _press(KEY_ESCAPE)
-	_expect(_game.door.menu.visible, "Esc goes back to the menu")
+	_expect(_is_paused() and _game.pause.menu.visible, "Esc in the workshop pauses")
+	_expect(not builder.has_control, "and frees the mouse")
+	await _press(KEY_ESCAPE)
+	_expect(not _is_paused() and builder.has_control, "Esc again goes on building")
+	_game.build.finish()
+	_game.start_ride()
+	await _wait(20)
+	await _press(KEY_ESCAPE)
+	var clock: float = _game.run.clock
+	var place: Vector3 = _game.run.player.global_position
+	await _press(KEY_R)
+	await _wait(20)
+	_expect(_game.run.clock == clock and _game.run.player.global_position == place, "a ride stands still")
+	await _press(KEY_ENTER)
+	await _wait(20)
+	_expect(not _game.pause.menu.visible and _game.run.clock > clock, "Enter goes on with it")
+	_expect(_game.run.player.global_position != place, "and the cart rolls again")
+	_game.open_build()
+
+
+func _is_paused() -> bool:
+	return get_tree().paused
+
+
+func _wait(frames: int) -> void:
+	for i in frames:
+		await get_tree().physics_frame
+
+
+func _check_going_back() -> void:
+	await _press(KEY_ESCAPE)
+	_game.pause.menu.exit_pressed.emit()
+	_expect(_game.door.menu.visible and not _is_paused(), "you can exit to the start menu")
+	_expect(not _game.build.is_open(), "and the workshop is closed")
 	_game.door.menu.play_pressed.emit()
 	await _press(KEY_D)
 	await _press(KEY_D)
