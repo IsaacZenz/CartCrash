@@ -23,7 +23,7 @@
 | `cargo` | Loose scrap that bursts out of the rival's cart | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, arms coming off | `body_plan.gd` |
 | `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
-| `camera` | One file per view, and `camera_rig.gd` picks between them | `camera_rig.gd` |
+| `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
 | `screens` | Words and boxes on the screen | `hud.gd` |
