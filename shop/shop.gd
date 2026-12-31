@@ -6,12 +6,12 @@ extends RefCounted
 ## You pay when a part goes on the cart, not when you take it from the stand. So carrying it
 ## around, changing your mind or losing the connection never costs anything.
 
-const START := {"wood": 14, "metal": 10}
-## The share of the price you pay for a clearance special.
-const CLEARANCE := 0.5
-## How many odd things and how many ordinary things are on clearance.
-const ODD_SPECIALS := 2
-const PLAIN_SPECIALS := 1
+## The cash is enough for a first step or two, so there is something to choose right away.
+const START := {"cash": 30, "wood": 14, "metal": 10}
+## The share of the price you pay for a special buy.
+const ON_SALE := 0.5
+## How many special buys there are.
+const SPECIALS := 2
 
 var pile := START.duplicate()
 ## Parts you paid cash for, as {name: true}. From then on they are for sale for materials.
@@ -19,28 +19,17 @@ var unlocked := {}
 ## Perfect parts you carried home, and the free one that comes with unlocking, as
 ## {name: how many}. Each can be used once, even when that kind of part is still locked.
 var spares := {}
-## Names of the parts on clearance until the next run.
+## Names of the special buys until the next run.
 var specials: Array[String] = []
 
 
-## Puts new things on clearance.
+## Picks new special buys: things you unlocked, for fewer materials, and next steps, for less cash.
 func restock(rng: RandomNumberGenerator) -> void:
 	specials.clear()
-	var odd: Array[String] = []
-	var plain: Array[String] = []
-	for type in PartLibrary.for_building():
-		var def := PartLibrary.find(type)
-		if def.family == PartDef.Family.JUNK:
-			odd.append(type)
-		elif not def.cost.is_empty() and is_unlocked(type):
-			plain.append(type)
-	_pick(odd, ODD_SPECIALS, rng)
-	_pick(plain, PLAIN_SPECIALS, rng)
-
-
-## Junk only turns up on clearance. Everything else is always there.
-func is_in_stock(type: String) -> bool:
-	return PartLibrary.find(type).family != PartDef.Family.JUNK or type in specials or spares.get(type, 0) > 0
+	var choice := PartLibrary.for_building().filter(func(type: String) -> bool:
+		return _can_be_special(type))
+	for i in mini(SPECIALS, choice.size()):
+		specials.append(choice.pop_at(rng.randi() % choice.size()))
 
 
 func is_unlocked(type: String) -> bool:
@@ -57,7 +46,7 @@ func can_unlock(type: String) -> bool:
 
 
 func unlock_price(type: String) -> Dictionary:
-	return {"cash": PartLibrary.find(type).unlock_price}
+	return Materials.share({"cash": PartLibrary.find(type).unlock_price}, _sale_share(type))
 
 
 ## The first one comes for free.
@@ -74,7 +63,7 @@ func price(type: String) -> Dictionary:
 func can_take(type: String) -> bool:
 	if spares.get(type, 0) > 0:
 		return true
-	return is_in_stock(type) and is_unlocked(type) and Materials.can_pay(pile, price(type))
+	return is_unlocked(type) and Materials.can_pay(pile, price(type))
 
 
 func take(type: String) -> void:
@@ -84,7 +73,7 @@ func take(type: String) -> void:
 
 
 ## What the shopkeeper gives for a part. Free parts are worth nothing to him, or they would
-## never run out. He doesn't give more than a clearance special costs now.
+## never run out. He doesn't give more than a special buy costs now.
 func sale_value(type: String) -> Dictionary:
 	return Materials.share(_full_price(type), ScrapValue.PART)
 
@@ -117,11 +106,11 @@ func unpack(from: Variant) -> void:
 	unlocked = _known(from.unlocked)
 	spares = _known(from.spares)
 	specials.assign(from.specials.filter(func(type: Variant) -> bool:
-		return type is String and PartLibrary.has(type) and is_unlocked(type)))
+		return type is String and PartLibrary.has(type) and _can_be_special(type)).slice(0, SPECIALS))
 
 
 func _full_price(type: String) -> Dictionary:
-	return Materials.share(PartLibrary.find(type).cost, CLEARANCE if type in specials else 1.0)
+	return Materials.share(PartLibrary.find(type).cost, _sale_share(type))
 
 
 ## Leaves out parts that this version of the game doesn't have.
@@ -133,6 +122,9 @@ func _known(parts: Dictionary) -> Dictionary:
 	return known
 
 
-func _pick(from: Array[String], count: int, rng: RandomNumberGenerator) -> void:
-	for i in mini(count, from.size()):
-		specials.append(from.pop_at(rng.randi() % from.size()))
+func _sale_share(type: String) -> float:
+	return ON_SALE if type in specials else 1.0
+
+
+func _can_be_special(type: String) -> bool:
+	return not PartLibrary.find(type).cost.is_empty() and (is_unlocked(type) or is_next(type))

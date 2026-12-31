@@ -5,9 +5,9 @@ extends RefCounted
 const MOST_CARGO := 7
 const LEAST_CARGO := 2
 ## Cash for beating the first rival, how much more each next one pays, and the most.
-const PRIZE := 40
+const PRIZE := 60
 const PRIZE_STEP := 10
-const MOST_PRIZE := 100
+const MOST_PRIZE := 150
 
 var cart_name := "Box"
 var rival_name := ""

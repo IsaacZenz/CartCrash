@@ -15,4 +15,3 @@ family = 6
 about = "A trash can lid"
 title = "trash can lid"
 points_out = true
-cost = Dictionary[String, int]({"metal": 5})

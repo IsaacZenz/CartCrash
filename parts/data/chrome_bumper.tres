@@ -15,3 +15,5 @@ family = 4
 about = "From a car that no longer needs it"
 points_out = true
 cost = Dictionary[String, int]({"metal": 16})
+unlock_price = 80
+comes_after = "log_ram"

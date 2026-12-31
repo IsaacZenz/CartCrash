@@ -14,10 +14,7 @@ var _shop: Shop
 
 
 ## `lines` comes from Branches.lines().
-func _init(title: String, lines: Array[Array], pictures: PartPictures) -> void:
-	var words := Words.make(20, title)
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	add_child(words)
+func _init(lines: Array[Array], pictures: PartPictures) -> void:
 	for line in lines:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", GAP)
@@ -35,6 +32,11 @@ func show_steps(shop: Shop) -> void:
 	_shop = shop
 	for button in _buttons:
 		button.show_step(shop)
+
+
+## True when you can pay for a step here.
+func has_offer() -> bool:
+	return _buttons.any(func(button: PartButton) -> bool: return _shop.can_unlock(button.type))
 
 
 func _make_button(type: String, pictures: PartPictures) -> PartButton:

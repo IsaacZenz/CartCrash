@@ -16,3 +16,5 @@ about = "Wears down whatever it hits"
 points_out = true
 sharpness = 2.0
 cost = Dictionary[String, int]({"metal": 5})
+unlock_price = 25
+comes_after = "sharp_stick"

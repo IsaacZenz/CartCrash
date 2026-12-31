@@ -9,5 +9,3 @@ static func fill(shop: Shop) -> void:
 		shop.pile[kind] = PLENTY
 	for type in PartLibrary.for_building():
 		shop.unlocked[type] = true
-		if PartLibrary.find(type).family == PartDef.Family.JUNK:
-			shop.spares[type] = PLENTY

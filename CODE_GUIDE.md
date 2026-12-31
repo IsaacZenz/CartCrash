@@ -21,7 +21,7 @@
 | `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
 | `building` | The rules of building: changing a plan, where parts go, what fits, balance, patching up | `blueprint.gd` |
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
-| `shop` | Cash, materials, prices, unlocking, clearance and whose turn it is | `shop.gd` |
+| `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
 | `saving` | Keeping your cart and materials between sessions | `cart_file.gd` |
@@ -47,16 +47,20 @@
 3. Pick a model from `parts/looks`, or copy `block.gd` there and change `build()`.
 4. Set `family` and `about`. That puts it in the parts list, picture included.
 5. Set `cost`, such as `{"wood": 4}`. Without one the part is free. Its scrap is worth half.
-6. Optional: `unlock_price` and `comes_after`, to make it a step in a branch. See below.
+6. Set `unlock_price` and `comes_after`, which put it in a branch. See below.
 7. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
    harder it wears what it hits, `steering` for steering wheels,
    and `turning` for how well a wheel follows them.
 
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
 the cash it takes and `comes_after` to the part before it. That is all: the shop draws the branch
-by itself. A family becomes a branch when one of its parts has an `unlock_price`, and every
-locked part in it needs a `comes_after` from the same family. Two parts can come after the same
-one, and then the cheaper one gets a row of its own.
+by itself. Every part but the free ones has to be unlocked, and needs a `comes_after` from the
+same family. Two parts can come after the same one, and then the cheaper one gets a row of its
+own. Every family starts with a free part, so nobody gets stuck without money. A new family also
+needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
+
+**Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
+`sale_box.gd`, and one part is `part_button.gd`.
 
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
@@ -156,8 +160,8 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
 | `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
-| `START`, `CLEARANCE`: first materials and the discount | `shop/shop.gd` | |
-| `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 40, 10, 100 |
+| `START`, `ON_SALE`, `SPECIALS`: what you start with, and the special buys | `shop/shop.gd` | |
+| `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 60, 10, 150 |
 | `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
 | `PART`: the share of the price you get for selling | `shop/scrap_value.gd` | 0.5 |
 | `CASH`: what one wad is worth | `shop/scrap_value.gd` | 10 |
