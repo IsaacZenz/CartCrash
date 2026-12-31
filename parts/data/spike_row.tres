@@ -14,6 +14,7 @@ look = ExtResource("2")
 family = 5
 about = "A whole row of bad news"
 points_out = true
+turns_with_wheel = true
 sharpness = 1.7
 cost = Dictionary[String, int]({"metal": 16})
 unlock_price = 50

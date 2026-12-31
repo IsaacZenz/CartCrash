@@ -86,6 +86,13 @@ func wear(load: float) -> bool:
 	return health <= 0.0
 
 
+## Wears the part down by something that keeps cutting. True once it gives out.
+func cut(amount: float) -> bool:
+	health -= amount / strength / toughness
+	_show_wear()
+	return health <= 0.0
+
+
 ## Sets the damage straight, when another computer worked it out.
 func match_wear(new_health: float, new_tilt: Vector3) -> void:
 	health = new_health

@@ -43,5 +43,4 @@ func _process(_delta: float) -> void:
 	var parts := _run.player.triggers.all()
 	var rows := _rows.get_children().filter(func(row: Node) -> bool: return not row.is_queued_for_deletion())
 	for i in parts.size():
-		var left := _run.player.boosters.left(parts[i]) / maxf(parts[i].def.burn, 0.01)
-		rows[i].show_state(_run.player.triggers.state(parts[i]), left)
+		rows[i].show_state(_run.player.triggers.state(parts[i]), _run.player.triggers.share_left(parts[i]))

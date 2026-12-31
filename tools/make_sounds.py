@@ -78,3 +78,8 @@ save("bank", clang + lowpass(rng.normal(size=len(t)), 3000) * np.exp(-t * 35) * 
 t = times(1.6)
 save("whoosh", (lowpass(rng.normal(size=len(t)), 700) * 2 + lowpass(rng.normal(size=len(t)), 4000) * 0.6)
      * np.minimum(t * 25, 1) * np.exp(-t * 2.2) * (1 + 0.3 * np.sin(t * 6.283 * 23)), 0.8)
+
+# A saw biting: a rough buzz with teeth in it.
+t = times(0.22)
+buzz = sum(np.sin(6.283 * hz * t + 2 * np.sin(6.283 * 70 * t)) / n for n, hz in enumerate([940, 1870, 2830, 4100], 1))
+save("saw", (buzz + lowpass(rng.normal(size=len(t)), 6000) * 0.8) * np.minimum(t * 80, 1) * np.exp(-t * 11), 0.6)

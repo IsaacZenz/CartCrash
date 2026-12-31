@@ -93,6 +93,8 @@ func _is_allowed(type: String, onto: int) -> bool:
 		return false
 	if _shop and not _shop.can_take(type):
 		return false
+	if WheelMount.problem(plan, PartLibrary.find(type), onto):
+		return false
 	return WeightLimit.problem(plan, type, onto) == "" and Triggers.problem(plan, type) == ""
 
 
@@ -106,6 +108,8 @@ func _move(index: int, place: Transform3D, onto: int) -> bool:
 		return true
 	if plan[index].def().is_control_panel:
 		return Swaps.put_panel(plan, onto)
+	if WheelMount.problem(plan, plan[index].def(), onto):
+		return false
 	if onto in PlanTree.hanging_from(plan, index) or plan[onto].def().role == PartDef.Role.RIDER:
 		return false
 	PlanTree.move(plan, index, place, onto)

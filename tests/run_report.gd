@@ -7,16 +7,25 @@ var knockouts := 0
 var _run: CrashRun
 var _duel: Duel
 var _top_speed := 0.0
+## How far the rival tipped at worst: 1 is upright, -1 upside down.
+var _tipped := 1.0
+## Showers of sparks from the rival's cart.
+var _sawed := 0
 
 
 func _init(run: CrashRun, duel: Duel) -> void:
 	_run = run
 	_duel = duel
 	run.crowd.knocked.connect(func(_who: int, _ragdoll: Ragdoll) -> void: knockouts += 1)
+	run.rival.sawed.connect(func(_at: Vector3) -> void: _sawed += 1)
 
 
 func note_speed() -> void:
 	_top_speed = maxf(_top_speed, _run.player.linear_velocity.length())
+
+
+func note_tipping() -> void:
+	_tipped = minf(_tipped, _run.rival.global_basis.y.y)
 
 
 func line(crashed: bool) -> String:
@@ -33,6 +42,7 @@ func line(crashed: bool) -> String:
 		"home=(%s) knockouts=%d" % [Materials.words(_run.crowd.earned), knockouts],
 		"driver=%s/%s" % [mine.has_driver(), theirs.has_driver()],
 		"at=%s,%s" % [_place(mine), _place(theirs)],
+		"tipped=%.2f sawed=%d" % [_tipped, _sawed],
 		"speed=%.1f/%.1f" % [mine.linear_velocity.length(), theirs.linear_velocity.length()],
 	])
 

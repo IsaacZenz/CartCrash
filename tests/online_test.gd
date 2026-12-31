@@ -16,6 +16,8 @@ const TO_UNLOCK := "tractor_tire"
 const FRIEND_PLAYS := "dolores"
 ## Seconds into the ride that the friend fires the first booster.
 const FIRE_AT := 1.5
+const SCOOP_AT := Vector3(0, 0.02, -2.05)
+const SAW_AT := Vector3(0, 0.6, -2.7)
 
 var _game: Node
 var _runs: int
@@ -87,8 +89,11 @@ func follow(run: CrashRun) -> void:
 			print("ERROR: the pause menu stopped the game, or closed by itself")
 		_game.pause.close())
 	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
+	run.rival.sawed.connect(func(at: Vector3) -> void: print("SAWED ", at.snapped(Vector3.ONE * 0.1)))
 	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	if not _join_address:
+		# Not every run ends with a saw in someone's cart.
+		run.started.connect(func() -> void: run.rival.sawed.emit(run.rival.global_position))
 		run.player_pilot = AimingPilot.new(run.rival, 0.0)
 		run.scavenge_time = SCAVENGE_TIME
 		run.scavenge.bots = ["driver"]
@@ -101,6 +106,7 @@ func _physics_process(delta: float) -> void:
 		_run_around()
 		if _run.phase == CrashRun.Phase.RIDE and _run.clock > FIRE_AT and Engine.get_physics_frames() % 30 == 0:
 			_game._triggers.press(1)
+			_game._triggers.press(2)
 	elif FRIEND_PLAYS in _game.duel.cast:
 		_play()
 	else:
@@ -115,7 +121,7 @@ func _build_something(delta: float) -> void:
 		_to_build = PARTS_EACH
 		return
 	if _build_clock == 0.0 and not _join_address:
-		_add_booster()
+		_add_gadgets()
 	_build_clock += delta
 	if _join_address and not _has_unlocked:
 		_unlock_something()
@@ -126,8 +132,9 @@ func _build_something(delta: float) -> void:
 			_game.build.workshop.edit_wanted.emit(edit)
 
 
-## For the friend to fire. Some carts are too heavy for one more part without a better base.
-func _add_booster() -> void:
+## Two things for the friend to fire, and a saw. Some carts are too heavy for them without a better
+## base.
+func _add_gadgets() -> void:
 	var plan: Array[PlannedPart] = _game.build.workshop.plan
 	var friend := PlanTree.find_type(plan, "passenger")
 	if friend >= 0:
@@ -137,6 +144,10 @@ func _add_booster() -> void:
 		_game.build.workshop.edit_wanted.emit(["add", "control_panel", Vector3.ZERO, Vector3.ZERO, seat])
 		var rear := BoosterTest.REAR + Vector3.UP * 0.3 * _done
 		_game.build.workshop.edit_wanted.emit(["add", "fireworks", rear, Vector3.ZERO, plan[0].id])
+		if PlanTree.find_type(plan, "digger_scoop") < 0:
+			_game.build.workshop.edit_wanted.emit(["add", "digger_scoop", SCOOP_AT, Vector3.ZERO, plan[1].id])
+		if PlanTree.find_type(plan, "saw_blade") < 0:
+			_game.build.workshop.edit_wanted.emit(["add", "saw_blade", SAW_AT, Vector3.ZERO, plan[1].id])
 
 
 ## Only believes it once the host says so.
