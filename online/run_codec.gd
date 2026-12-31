@@ -6,7 +6,7 @@ static func pack(setup: RunSetup, duel: Duel) -> Dictionary:
 	return {
 		player = PlannedPart.to_rows(setup.player_plan),
 		rival = PlannedPart.to_rows(setup.rival_plan), rival_x = setup.rival_x,
-		cargo_size = setup.cargo_size, cargo_seed = setup.cargo_seed,
+		cargo_size = setup.cargo_size, cargo_seed = setup.cargo_seed, prize = setup.prize,
 		run_number = duel.run_number, rivals_beaten = duel.rivals_beaten, note = duel.note,
 		cart_name = duel.cart_name, rival_name = duel.rival_name, shop = duel.shop.pack(),
 	}
@@ -26,4 +26,5 @@ static func unpack(run: Dictionary, duel: Duel) -> RunSetup:
 	setup.rival_x = run.rival_x
 	setup.cargo_size = run.cargo_size
 	setup.cargo_seed = run.cargo_seed
+	setup.prize = run.prize
 	return setup

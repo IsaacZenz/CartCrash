@@ -17,6 +17,7 @@ var _hud := Hud.new()
 var _scavenge_hud := ScavengeHud.new()
 var _feet := LocalFeet.new(camera)
 var _panel := OnlinePanel.new()
+var _earnings: Earnings
 ## Only set when a test plays the game.
 var _test: Node
 
@@ -35,7 +36,7 @@ func _ready() -> void:
 	_controls.view_switched.connect(camera.switch_view)
 	camera.showing.connect(_hud.name_cart)
 	_connect_online()
-	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, FootTest]:
+	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, UnlockTest, FootTest]:
 		_test = kind.from_command_line(self) if not _test else _test
 	if _test:
 		add_child(_test)
@@ -107,7 +108,7 @@ func _show(next: CrashRun) -> void:
 	add_child(run)
 	run.started.connect(camera.snap)
 	run.feet.driver = _feet.input
-	run.crowd.banked.connect(_on_banked)
+	_earnings = Earnings.new(run, duel.shop, not _test and not online.is_guest())
 	_feet.follow(run)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	_effects.follow(run)
@@ -147,13 +148,6 @@ func _on_start_over() -> void:
 func _on_enough() -> void:
 	if not online.is_guest() and run.phase == CrashRun.Phase.SCAVENGE:
 		run.scavenge.finish()
-
-
-func _on_banked(team: String, _bodies: Array, amount: Dictionary, perfect: String) -> void:
-	if team == "blue":
-		duel.shop.earn(amount, perfect)
-		if not _test and not online.is_guest():
-			ShopFile.save(duel.shop)
 
 
 func _save(plan: Array[PlannedPart]) -> void:

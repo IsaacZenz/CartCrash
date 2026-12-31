@@ -28,6 +28,12 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 ## What it costs at the stand, such as {"wood": 4}. Nothing means it is free.
 @export var cost: Dictionary[String, int] = {}
 
+@export_group("Unlocking")
+## Cash it takes to unlock this at the stand. 0 means it was never locked.
+@export var unlock_price := 0
+## The part you have to unlock first. This is what makes the branches in the shop.
+@export var comes_after := ""
+
 @export_group("Building")
 @export var family := Family.NONE
 ## Shown in the workshop. Left empty, the file name is used.

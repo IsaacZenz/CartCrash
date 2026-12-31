@@ -75,7 +75,8 @@ func _clear() -> void:
 
 
 func _show_ready() -> void:
-	_top.text = "Run %d against this rival     Rivals beaten: %d" % [_duel.run_number, _duel.rivals_beaten]
+	_top.text = "Run %d against this rival     Rivals beaten: %d     Prize: $%d" % [
+		_duel.run_number, _duel.rivals_beaten, _run.setup.prize]
 	_big.text = ""
 	_rule.text = ""
 	_detail.text = _duel.note

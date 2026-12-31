@@ -55,6 +55,7 @@ func _ready() -> void:
 	_hands.edit_wanted.connect(func(edit: Array) -> void: edit_wanted.emit(edit))
 	_hands.changed.connect(func() -> void: _is_stale = true)
 	_panel.part_picked.connect(_on_part_picked)
+	_panel.unlock_wanted.connect(func(type: String) -> void: edit_wanted.emit(["unlock", type]))
 	_panel.shown.connect(func(is_shown: bool) -> void: _hud.visible = not is_shown)
 	_panel.closed.connect(_leave_stand)
 	_builder.control_changed.connect(_hud.show_control)
@@ -87,6 +88,8 @@ func shows(other: Array[PlannedPart]) -> bool:
 
 ## The host says whose turn it is at the stand. `me` is this computer's number.
 func serve(customer: int, me: int) -> void:
+	# What the team owns may have changed.
+	_is_stale = true
 	_is_busy = customer not in [Counter.NOBODY, me]
 	if customer == me and _wants_in and not _panel.is_open():
 		_builder.release_control()

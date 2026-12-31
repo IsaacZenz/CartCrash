@@ -14,7 +14,11 @@ You start at the hilltop with a plain wooden box on wheels. Stick anything anywh
 angle. Parts come from the scrap shop, the stand with the striped roof. You pay when you stick
 a part on, so changing your mind is free. Your cart and materials are saved as you build.
 
-- Basics such as wooden wheels are always free. Something you bought before costs a quarter less.
+- Basics such as wooden wheels are always free.
+- Wheels and steering wheels are branches. Cash unlocks the next step, and you have to unlock the
+  one before it first. Unlocking gives you one for free. After that each costs materials.
+- A perfect part from a rival works even if you haven't unlocked that kind yet, but only that one.
+- Z also undoes unlocking, and gives the cash back.
 - Clearance is half price and changes after every run. Junk is only sold there.
 - Throwing a part away gives back half its price. Undo gives back all of it.
 - The shopkeeper serves one person at a time.
@@ -81,6 +85,9 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
   one thing.
   Everything grows back for the next run.
 - Loose arms and legs are worth bones, which buy things nothing else can.
+- Now and then a green wad of cash lies between the scrap. Each is worth $10.
+- Beating a rival pays a prize: $40 for the first, $10 more for each one after that, up to $100.
+  Cash belongs to the whole team.
 
 ## Playing with a friend
 

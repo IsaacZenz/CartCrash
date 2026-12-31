@@ -6,14 +6,27 @@ const STEEL := Color("a9adb0")
 const BONE := Color("e6dec8")
 const COPPER := Color("b8693a")
 const BLACK := Color("2a2a2c")
+const MONEY := Color("6fae72")
+
+## How often a piece is cash. A fresh rival drops about 35 pieces in a hard crash.
+const CASH_CHANCE := 0.07
 
 
 ## The same number always gives the same piece.
 static func pick(number: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = number
+	if rng.randf() < CASH_CHANCE:
+		return _cash()
 	var makers: Array[Callable] = [_plank, _plank, _pipe, _gear, _battery, _coil, _bone]
 	return makers[rng.randi() % makers.size()].call(rng)
+
+
+static func _cash() -> Dictionary:
+	var size := Vector3(0.3, 0.08, 0.15)
+	var wad := Meshes.box(size, MONEY, Vector3.ZERO, "plain", 0.006)
+	wad.add_child(Meshes.box(Vector3(0.07, 0.086, 0.156), BONE, Vector3.ZERO, "plain", 0.004))
+	return {model = wad, size = size, title = "wad of cash", material = "cash"}
 
 
 static func _plank(rng: RandomNumberGenerator) -> Dictionary:

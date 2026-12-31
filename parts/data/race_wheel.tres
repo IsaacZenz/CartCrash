@@ -17,3 +17,5 @@ title = "race wheel"
 about = "Goes exactly where you point it"
 steering = 1.0
 cost = Dictionary[String, int]({"metal": 14, "electrical": 14})
+unlock_price = 150
+comes_after = "steering_wheel"

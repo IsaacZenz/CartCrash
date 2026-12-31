@@ -1,0 +1,150 @@
+class_name UnlockTest
+extends PretendPlayer
+## Checks cash and the branches: what can be unlocked when, and doing it at the stand with a
+## pretend mouse.
+## godot --headless --fixed-fps 60 -- --unlock
+
+
+static func from_command_line(game: Node) -> UnlockTest:
+	return UnlockTest.new(game) if "--unlock" in OS.get_cmdline_user_args() else null
+
+
+func _ready() -> void:
+	await _wait(5)
+	_check_branches()
+	_check_steps()
+	_check_rival_part()
+	_check_old_save()
+	_check_cash_on_the_ground()
+	_check_prize()
+	await _check_stand()
+	_finish("UNLOCK")
+
+
+func _check_branches() -> void:
+	var wheels := Branches.lines(PartDef.Family.WHEELS)
+	_expect(wheels[0] == ["wood_wheel", "bicycle_wheel", "wheel", "tractor_tire"], "the wheels: %s" % [wheels])
+	var steering := Branches.lines(PartDef.Family.STEERING)
+	_expect(steering == [["pot_lid_wheel", "handlebars", "steering_wheel", "race_wheel"]], "the steering: %s" % [steering])
+	_expect(not Branches.has(PartDef.Family.SEATS), "seats have no branch yet")
+	for type in PartLibrary.for_building():
+		var def := PartLibrary.find(type)
+		if Branches.has(def.family):
+			var shown := Branches.lines(def.family).filter(func(line: Array) -> bool: return type in line).size()
+			_expect(shown == 1, type + " is in its branch once")
+		if def.unlock_price > 0:
+			_expect(PartLibrary.find(def.comes_after).family == def.family, type + " comes after something")
+
+
+func _check_steps() -> void:
+	var shop := Shop.new()
+	shop.pile = {"cash": 95, "metal": 20}
+	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
+	_expect(not shop.can_take("bicycle_wheel"), "materials alone don't buy a locked part")
+	_expect(not blueprint.apply(["unlock", "wheel"]), "you can't skip a step")
+	_expect(blueprint.apply(["unlock", "bicycle_wheel"]) and shop.pile.cash == 65, "unlocking costs cash")
+	_expect(not blueprint.apply(["unlock", "bicycle_wheel"]), "but only once")
+	_expect(_add(blueprint, "bicycle_wheel") and shop.pile.metal == 20, "the first one is free")
+	_expect(_add(blueprint, "bicycle_wheel") and shop.pile.metal == 14, "the next one costs materials")
+	_expect(blueprint.apply(["unlock", "wheel"]) and shop.pile.cash == 5, "then comes the next step")
+	_expect(not blueprint.apply(["unlock", "little_wheel"]), "no credit")
+	blueprint.apply(["undo"])
+	_expect(shop.pile.cash == 65 and not shop.is_unlocked("wheel"), "undo gives the cash back")
+	_expect(shop.is_unlocked("bicycle_wheel"), "and leaves the step before alone")
+	for i in 20:
+		shop.restock(RandomNumberGenerator.new())
+		_expect_quietly(shop.specials.all(shop.is_unlocked), "clearance has nothing that is locked")
+
+
+func _check_rival_part() -> void:
+	var shop := Shop.new()
+	shop.pile = {"metal": 100, "electrical": 100}
+	shop.earn({}, "race_wheel")
+	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
+	var seat := blueprint.plan[DriverSeat.find_wheel(blueprint.plan)].parent
+	var add := ["add", "race_wheel", Vector3.ZERO, Vector3.ZERO, blueprint.plan[seat].id]
+	_expect(blueprint.apply(add), "a rival's part works while it is locked")
+	_expect(not shop.can_take("race_wheel") and not shop.is_unlocked("race_wheel"), "but only that one")
+
+
+func _check_old_save() -> void:
+	var shop := Shop.new()
+	shop.unpack({"pile": {"wood": 3}, "owned": {"wheel": true}, "spares": {}, "specials": ["wheel", "fridge"]})
+	_expect(shop.pile == {"wood": 3} and shop.specials == ["fridge"], "materials from an older version are kept")
+	_expect(not shop.can_unlock("bicycle_wheel"), "and there is no cash yet")
+
+
+func _check_cash_on_the_ground() -> void:
+	var cash := 0
+	for number in 2000:
+		var piece := LooseScrap.new(hash(number))
+		cash += int(piece.worth.has("cash"))
+		piece.free()
+	_expect(cash > 80 and cash < 200, "about 7 in 100 pieces are cash: %d of 2000" % cash)
+
+
+func _check_prize() -> void:
+	var before: int = _game.duel.shop.pile.get("cash", 0)
+	_game.run.decided.emit(true)
+	_expect(_game.duel.shop.pile.get("cash", 0) == before, "no prize while their Little Guy sits")
+	var rival: Cart = _game.run.rival
+	for part in rival.parts.filter(func(p: CartPart) -> bool: return p.is_little_guy()):
+		part.detach()
+	_game.run.decided.emit(true)
+	_expect(_game.duel.shop.pile.cash == before + Duel.PRIZE, "beating the first rival pays $%d" % Duel.PRIZE)
+
+
+func _check_stand() -> void:
+	var shop: Shop = _game.duel.shop
+	shop.pile = {"cash": 75, "wood": 14, "metal": 10}
+	_game.open_build()
+	# With a screen, the parts get their pictures now. The hill would only slow that down.
+	get_viewport().disable_3d = true
+	await _wait(110 if _shots else 10)
+	get_viewport().disable_3d = false
+	RenderingServer.render_loop_enabled = false
+	var workshop: Workshop = _game.build.workshop
+	workshop._builder.position = Workshop.STAND * 0.75
+	await _wait(3)
+	await _key(KEY_E)
+	_expect(workshop._panel.is_open(), "the shop is open")
+	await _shoot("branches_before")
+	await _press("wheel")
+	_expect(not shop.is_unlocked("wheel"), "a locked step does nothing")
+	await _press("bicycle_wheel")
+	_expect(shop.is_unlocked("bicycle_wheel") and shop.pile.cash == 45, "a click unlocks the next step")
+	_expect(workshop._panel.is_open(), "and the shop stays open")
+	await _shoot("branches_after")
+	await _press("handlebars")
+	_expect(shop.pile.cash == 5, "the other branch shares the cash")
+	await _press("bicycle_wheel")
+	_expect(not workshop._panel.is_open() and not workshop._hands.held.is_empty(), "then a click takes it")
+
+
+## Clicks a part in one of the branches.
+func _press(type: String) -> void:
+	for branch: BranchShelf in _game.build.workshop._panel._branches:
+		for button in branch._buttons:
+			if button.type == type:
+				_game.build.workshop._panel._scroll.ensure_control_visible(button)
+				await _wait(2)
+				var at := button.get_global_rect().get_center()
+				for is_down: bool in [true, false]:
+					var event := InputEventMouseButton.new()
+					event.position = at
+					event.global_position = at
+					event.button_index = MOUSE_BUTTON_LEFT
+					event.pressed = is_down
+					get_viewport().push_input(event, true)
+				await _wait(4)
+				return
+
+
+func _add(blueprint: Blueprint, type: String) -> bool:
+	return blueprint.apply(["add", type, Vector3(0, 1, 0), Vector3.ZERO, blueprint.plan[0].id])
+
+
+## Only says something when it is wrong.
+func _expect_quietly(is_true: bool, what: String) -> void:
+	if not is_true:
+		_expect(false, what)

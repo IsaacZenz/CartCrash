@@ -1,6 +1,6 @@
 class_name MaterialIcon
 extends Control
-## A little drawing of one material: a plank, a gear, a lightning bolt or a bone.
+## A little drawing of one material: a bill, a plank, a gear, a lightning bolt or a bone.
 
 const SIZE := 44.0
 const EDGE := Color("26303d")
@@ -18,6 +18,8 @@ func _draw() -> void:
 	draw_set_transform(size / 2.0, 0.0, Vector2.ONE * SIZE / 2.0)
 	var color: Color = Materials.COLORS[_kind]
 	match _kind:
+		"cash":
+			_draw_bill(color)
 		"wood":
 			_draw_plank(color)
 		"metal":
@@ -26,6 +28,12 @@ func _draw() -> void:
 			_draw_bolt(color)
 		"bone":
 			_draw_bone(color)
+
+
+func _draw_bill(color: Color) -> void:
+	draw_rect(Rect2(-0.95, -0.5, 1.9, 1.0), color)
+	draw_rect(Rect2(-0.8, -0.36, 1.6, 0.72), color.darkened(0.45), false, 0.07)
+	draw_circle(Vector2.ZERO, 0.25, color.darkened(0.45))
 
 
 func _draw_plank(color: Color) -> void:

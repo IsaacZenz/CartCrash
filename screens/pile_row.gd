@@ -1,6 +1,6 @@
 class_name PileRow
 extends HBoxContainer
-## Your team's materials in a row, each in its own color.
+## Your team's cash and materials in a row, each in its own color.
 
 var _labels := {}
 
@@ -18,4 +18,5 @@ func _init() -> void:
 
 func show_pile(pile: Dictionary) -> void:
 	for kind: String in _labels:
-		_labels[kind].text = "%s %d" % [Materials.WORDS[kind].capitalize(), pile.get(kind, 0)]
+		var amount := "$%d" if kind == "cash" else "%d"
+		_labels[kind].text = Materials.WORDS[kind].capitalize() + " " + amount % pile.get(kind, 0)

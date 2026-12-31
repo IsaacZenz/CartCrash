@@ -4,7 +4,7 @@ extends RefCounted
 ## people can build at once. Only the host has one of these.
 ##
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
-## ["remove", id] and ["undo"]. Moving or removing a part takes along what hangs from it.
+## ["remove", id], ["unlock", type] and ["undo"]. Moving or removing a part takes along what hangs from it.
 ## A steering wheel only goes on a seat, and DriverSeat decides where exactly.
 
 signal changed
@@ -20,6 +20,7 @@ const SHAPES := {
 	"add": [TYPE_STRING, TYPE_STRING, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_INT],
 	"move": [TYPE_STRING, TYPE_INT, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_INT],
 	"remove": [TYPE_STRING, TYPE_INT],
+	"unlock": [TYPE_STRING, TYPE_STRING],
 	"undo": [TYPE_STRING],
 }
 
@@ -55,6 +56,8 @@ func apply(edit: Array) -> bool:
 			done = _move(PlanTree.find_id(plan, edit[1]), _place(edit), PlanTree.find_id(plan, edit[4]))
 		"remove":
 			done = _remove(PlanTree.find_id(plan, edit[1]))
+		"unlock":
+			done = _unlock(edit[1])
 		"undo":
 			done = _undo()
 	if done and edit[0] != "undo":
@@ -128,6 +131,14 @@ func _remove(index: int) -> bool:
 		for i in PlanTree.hanging_from(plan, index):
 			_shop.scrap(plan[i].type)
 	PlanTree.take_out(plan, index)
+	return true
+
+
+## Not a change to the cart, but it goes through here so that undo and friends work the same.
+func _unlock(type: String) -> bool:
+	if not _shop or not PartLibrary.has(type) or not _shop.can_unlock(type):
+		return false
+	_shop.unlock(type)
 	return true
 
 

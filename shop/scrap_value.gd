@@ -5,9 +5,15 @@ class_name ScrapValue
 const PART := 0.5
 ## One small piece of loose scrap.
 const PIECE := 2
+## One wad of cash.
+const CASH := 10
 const LIMB := {"bone": 4}
 const FREE_WOOD := {"wood": 1}
 const FREE_METAL := {"metal": 1}
+
+
+static func of_piece(material: String) -> Dictionary:
+	return {material: CASH if material == "cash" else PIECE}
 
 
 static func of_part(def: PartDef) -> Dictionary:

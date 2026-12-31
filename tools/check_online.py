@@ -53,9 +53,11 @@ for cart, line, host, friend, network in pairs:
     # Quitting while a sound plays leaves a harmless note about resources.
     problems = [line for line in problems if "in use at exit" not in line]
     # Before each run both sides stick three parts on the cart.
-    asked = host_log.count("FRIEND ASKED")
+    asked = host_log.count("FRIEND ASKED add")
     if asked < RUNS * 2:
         problems.append(f"The friend only built {asked} times")
+    if "UNLOCKED" not in friend_log:
+        problems.append("The friend couldn't unlock a part")
     good = host_results == friend_results and len(host_results) == RUNS and not problems
     failed = failed or not good
     steps = re.findall(r"^SMOOTH worst step (.*)", friend_log, re.M)

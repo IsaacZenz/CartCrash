@@ -1,6 +1,6 @@
 class_name LooseScrap
 extends RigidBody3D
-## One small piece of scrap from a burst container: wood, metal, electrical or bone.
+## One small piece of scrap from a burst container: wood, metal, electrical, bone or cash.
 
 const GRACE := 0.25
 const SPREAD := 3.2
@@ -19,7 +19,7 @@ func _init(number: int) -> void:
 	look_number = number
 	var look := ScrapLooks.pick(number)
 	title = look.title
-	worth = {look.material: ScrapValue.PIECE}
+	worth = ScrapValue.of_piece(look.material)
 	add_child(look.model)
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()

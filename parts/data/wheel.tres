@@ -17,3 +17,5 @@ family = 2
 about = "Rolls straight and grips well"
 title = "rubber tire"
 cost = Dictionary[String, int]({"metal": 8})
+unlock_price = 60
+comes_after = "bicycle_wheel"

@@ -56,12 +56,15 @@ func _check_carrying() -> void:
 	await _key(KEY_V)
 	await _shoot("first_person")
 	await _key(KEY_V)
+	var worth := {}
+	for thing in _me().carrying.loot:
+		Materials.add(worth, thing.worth)
 	var before: Dictionary = _game.duel.shop.pile.duplicate()
 	await _stand_at(Hill.on_ground(BIN.blue.x + 1.8, BIN.blue.y))
 	await _wait(6)
 	_expect(_me().carrying.loot.is_empty(), "the bin takes them")
 	var gained: int = Materials.total(_game.duel.shop.pile) - Materials.total(before)
-	_expect(gained == 2 * ScrapValue.PIECE, "and your team gets the materials: %d" % gained)
+	_expect(gained == Materials.total(worth), "and your team gets the materials: %d" % gained)
 	await _shoot("bin")
 
 

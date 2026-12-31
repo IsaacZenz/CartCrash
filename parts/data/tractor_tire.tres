@@ -18,3 +18,5 @@ basic_version = "wood_wheel"
 grip = 1.35
 turning = 0.6
 cost = Dictionary[String, int]({"metal": 18})
+unlock_price = 100
+comes_after = "wheel"
