@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/rod.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.14, 0.14, 2.6)
+mass = 9.0
+strength = 560.0
+color = Color(0.603922, 0.639216, 0.670588, 1)
+look = ExtResource("2")

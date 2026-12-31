@@ -1,0 +1,61 @@
+class_name Duel
+extends RefCounted
+## Remembers the fight between runs: both carts' plans, which rival, and how many runs.
+
+var cart_name := "Soapbox"
+var rival_name := ""
+## The rival is good as new each run. That is a "for now" decision, so K switches it
+## while playing: on means the rival comes back as battered as you left it.
+var rival_keeps_damage := false
+var run_number := 1
+var rivals_beaten := 0
+var player_plan: Array[PlannedPart] = []
+var rival_plan: Array[PlannedPart] = []
+## What was added to your cart since the last run.
+var note := ""
+## Gives both sides the same cart and start. Only the automatic test uses this.
+var is_mirrored := false
+var rng := RandomNumberGenerator.new()
+
+var _new_rival_plan: Array[PlannedPart] = []
+
+
+## A clean cart and a new rival.
+func start_over() -> void:
+	player_plan = StarterCarts.plan(cart_name)
+	rivals_beaten = 0
+	note = ""
+	_meet_rival()
+
+
+## Gets both carts ready for another run. Broken parts stay broken, so carts get
+## stranger every time.
+func next_run(last: CrashRun) -> void:
+	var patch := PatchUp.of(last.player, true, rng)
+	player_plan = patch.plan
+	note = "Patched with: " + ", ".join(patch.added)
+	if last.is_won():
+		rivals_beaten += 1
+		_meet_rival()
+		return
+	run_number += 1
+	rival_plan = PatchUp.of(last.rival, false, rng).plan if rival_keeps_damage else _new_rival_plan
+
+
+func make_run() -> CrashRun:
+	var rival_x := 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
+	var run := CrashRun.new(player_plan, rival_plan, rival_x)
+	run.player_pilot = KeyboardPilot.new()
+	run.rival_pilot = AimingPilot.new(run.player, rng.randf_range(-0.9, 0.9))
+	return run
+
+
+func _meet_rival() -> void:
+	var rival := RivalCarts.make(rng)
+	rival_name = rival.name
+	_new_rival_plan = rival.plan
+	if is_mirrored:
+		rival_name = cart_name
+		_new_rival_plan = StarterCarts.plan(cart_name)
+	rival_plan = _new_rival_plan
+	run_number = 1

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/wheel.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+role = 1
+size = Vector3(0.16, 0.66, 0.66)
+mass = 6.0
+strength = 420.0
+color = Color(0.72549, 0.521569, 0.282353, 1)
+look = ExtResource("2")
+basic_version = "wood_wheel"
+grip = 0.75
+wobble = 0.13

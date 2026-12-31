@@ -1,0 +1,109 @@
+class_name CartPart
+## One part on a cart: where it is, how worn it is, and what it looks like.
+
+## How fast parts wear when pushed past what they can hold. Higher breaks more per crash.
+const WEAR := 1.4
+## One hit can't take more than this off a part, so no part shatters on first contact.
+const MOST_WEAR := 0.8
+## Parts start to wear at this share of their strength.
+const WEAR_FROM := 0.6
+const MOST_KNOCK := 0.16
+const DIRT := Color("4a3c30")
+
+var type: String
+var def: PartDef
+var parent: int
+var at: Vector3
+var tilt: Vector3
+var color: Color
+var hold: float
+var strength: float
+## 1 is new, 0 falls off.
+var health: float
+var attached := true
+var shape := CollisionShape3D.new()
+var visual: Node3D
+## How far a wheel has turned.
+var spin := 0.0
+
+
+func _init(planned: PlannedPart, shirt: Color, trim: Color) -> void:
+	type = planned.type
+	def = PartLibrary.find(type)
+	parent = planned.parent
+	at = planned.at
+	tilt = planned.tilt
+	health = planned.health
+	hold = planned.hold
+	strength = def.strength * hold
+	color = trim if def.uses_trim_color else shirt if is_rider() else def.color
+	_make_shape()
+	_make_visual()
+
+
+func is_wheel() -> bool:
+	return def.role == PartDef.Role.WHEEL
+
+
+func is_rider() -> bool:
+	return def.role == PartDef.Role.RIDER
+
+
+func is_little_guy() -> bool:
+	return type == "little_guy"
+
+
+## Wears the part down by how far the push goes past what it can hold. True once it gives out.
+func wear(load: float) -> bool:
+	var over := load / strength - WEAR_FROM
+	if over <= 0.0:
+		return false
+	# People have nothing to crumple, so a big enough jolt throws them straight off.
+	health -= over * WEAR if is_rider() else minf(over * WEAR, MOST_WEAR)
+	if def.role == PartDef.Role.STRUCTURE and not def.stays_straight:
+		_knock_crooked(minf(over, 1.0) * MOST_KNOCK)
+	_show_wear()
+	return health <= 0.0
+
+
+## Takes the part off the cart. Whatever it turns into is made elsewhere.
+func detach() -> void:
+	attached = false
+	shape.disabled = true
+	visual.visible = false
+
+
+func make_look() -> Node3D:
+	return def.look.build(def.size, color)
+
+
+func _make_shape() -> void:
+	var box := BoxShape3D.new()
+	# A wheel's solid shape is smaller than it looks, because its spring does the rolling.
+	box.size = def.size * (0.6 if is_wheel() else 1.0)
+	shape.shape = box
+	shape.position = at
+	shape.rotation = tilt
+
+
+func _make_visual() -> void:
+	visual = PersonLook.seated(def.body_scale, color, is_little_guy()) if is_rider() else make_look()
+	visual.position = at
+	visual.rotation = tilt
+	_show_wear()
+
+
+func _knock_crooked(most: float) -> void:
+	tilt += Vector3(randf_range(-most, most), randf_range(-most, most), randf_range(-most, most))
+	visual.rotation = tilt
+
+
+## Battered parts get darker and dirtier.
+func _show_wear() -> void:
+	if is_rider() or health > 0.98:
+		return
+	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
+		var paint: StandardMaterial3D = mesh.mesh.material
+		if not paint.has_meta("clean"):
+			paint.set_meta("clean", paint.albedo_color)
+		paint.albedo_color = paint.get_meta("clean").lerp(DIRT, (1.0 - maxf(health, 0.0)) * 0.6)

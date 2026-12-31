@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/plain.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(1.6, 0.22, 1.1)
+mass = 34.0
+strength = 1500.0
+color = Color(0.658824, 0.443137, 0.247059, 1)
+look = ExtResource("2")
+basic_version = "scrap_deck"
+stays_straight = true
+uses_trim_color = true
