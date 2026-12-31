@@ -26,6 +26,7 @@ var _balance := BalanceMarker.new()
 var _hud := WorkshopHud.new()
 var _stand := ShopStand.new()
 var _panel: ShopPanel
+var _seller := Seller.new(self, _hands, _stand, _builder)
 ## Someone else is being served.
 var _is_busy := false
 ## Set from asking to be served until you leave, because the host's answer takes a moment.
@@ -46,7 +47,7 @@ func _init(is_host: bool, from: Shop) -> void:
 	_builder.position = START
 	_stand.position = Hill.on_ground(PLACE.x + STAND.x, PLACE.y + STAND.z) - position
 	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
-	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel]:
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller]:
 		add_child(node)
 
 
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_hud.start(_is_host)
 	_hands.edit_wanted.connect(func(edit: Array) -> void: edit_wanted.emit(edit))
 	_hands.changed.connect(func() -> void: _is_stale = true)
+	_seller.sale_wanted.connect(func(id: int) -> void: edit_wanted.emit(["sell", id]))
 	_panel.part_picked.connect(_on_part_picked)
 	_panel.unlock_wanted.connect(func(type: String) -> void: edit_wanted.emit(["unlock", type]))
 	_panel.shown.connect(func(is_shown: bool) -> void: _hud.visible = not is_shown)
@@ -135,6 +137,8 @@ func _visit_stand() -> void:
 		_hud.tell("The scrap shop is over there, under the striped roof")
 	elif _is_busy:
 		_hud.tell("Someone else is being served. Wait your turn")
+	elif _seller.is_asking():
+		_hud.tell(_seller.accept())
 	else:
 		_wants_in = true
 		counter_wanted.emit(true)

@@ -14,6 +14,9 @@ const MARGIN := 0.12
 const TIPPY := 0.95
 
 var weight := 0.0
+## What is on the base, and the most it can hold.
+var carried := 0.0
+var limit := 0.0
 var balance := Vector3.ZERO
 ## Height of the lowest point of the cart, below the middle of the deck.
 var lowest := 0.0
@@ -51,6 +54,10 @@ func _weigh(plan: Array[PlannedPart]) -> void:
 		balance += part.at * part.def().mass
 		lowest = minf(lowest, part.at.y - hang(part))
 	balance /= weight
+	carried = WeightLimit.load_of(plan)
+	limit = WeightLimit.limit_of(plan)
+	if carried > limit + WeightLimit.ROUNDING:
+		warnings.append("More than its base can hold. You can ride, but not add anything")
 
 
 func _check_wheels(plan: Array[PlannedPart]) -> void:
@@ -90,10 +97,10 @@ func _check_balance(area: Rect2, height: float) -> void:
 ## The same sum that CartDamage does for parts that weren't hit.
 func _check_joins(plan: Array[PlannedPart]) -> void:
 	for i in range(Blueprint.DECK_PIECES, plan.size()):
-		var carried := 0.0
+		var hanging := 0.0
 		for j in PlanTree.hanging_from(plan, i):
-			carried += plan[j].def().mass
-		if carried * USUAL_STOP > plan[i].def().strength * plan[i].hold * OVERLOADED:
+			hanging += plan[j].def().mass
+		if hanging * USUAL_STOP > plan[i].def().strength * plan[i].hold * OVERLOADED:
 			overloaded.append(i)
 	if overloaded:
 		warnings.append("A red part carries more than its join can hold")

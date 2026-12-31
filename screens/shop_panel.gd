@@ -10,6 +10,7 @@ signal shown(is_shown: bool)
 const FAMILIES := {
 	PartDef.Family.WHEELS: "Wheels",
 	PartDef.Family.STEERING: "Steering wheels (one for each cart, on the driver's seat)",
+	PartDef.Family.BASES: "Cart bases (one for each cart, and the old one is traded in)",
 	PartDef.Family.BUILDING: "Building pieces",
 	PartDef.Family.SEATS: "Seats", PartDef.Family.BUMPERS: "Bumpers",
 	PartDef.Family.WEAPONS: "Weapons", PartDef.Family.ARMOR: "Armor",

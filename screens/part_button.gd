@@ -62,6 +62,10 @@ func _show_lock(shop: Shop) -> void:
 func _describe() -> String:
 	var def := PartLibrary.find(type)
 	var words := "%s, %s kg. %s." % [def.name_shown().capitalize(), String.num(def.mass, 1), def.about]
+	if def.is_base():
+		words = "%s. %s. Holds %d kg." % [def.name_shown().capitalize(), def.about, roundi(def.holds)]
+		if def.toughness > 1.0:
+			words += " Everything on it lasts %s times as long." % String.num(def.toughness, 1)
 	if def.steering_words():
 		words += " " + def.steering_words() + "."
 	if _is_locked:

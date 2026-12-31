@@ -34,6 +34,11 @@ static func take_out(plan: Array[PlannedPart], index: int) -> void:
 				part.parent -= 1
 
 
+static func carries_rider(plan: Array[PlannedPart], index: int) -> bool:
+	return hanging_from(plan, index).any(func(i: int) -> bool:
+		return plan[i].def().role == PartDef.Role.RIDER)
+
+
 static func find_type(plan: Array[PlannedPart], type: String) -> int:
 	return plan.find_custom(func(part: PlannedPart) -> bool: return part.type == type)
 

@@ -56,7 +56,7 @@ func _check_building() -> void:
 	_expect(shop.pile.wood == 9, "undo gives everything back")
 	blueprint.apply(plank)
 	blueprint.apply(["remove", blueprint.plan[-1].id])
-	_expect(shop.pile.wood == 7, "throwing it away gives half back")
+	_expect(shop.pile.wood == 5, "throwing it away gives nothing")
 	shop.pile.wood = 1
 	_expect(not blueprint.apply(plank), "no credit")
 
@@ -84,9 +84,9 @@ func _check_steering() -> void:
 	_expect(plan[guy.parent] == stool, "and the Little Guy swaps seats")
 	var gaps := [driver.at.distance_to(chair.at), guy.at.distance_to(stool.at)]
 	_expect(gaps.max() < 1.0, "both sit on their new seats")
-	_expect(blueprint.apply(["remove", wheel.id]), "you can throw it away")
+	_expect(blueprint.apply(["sell", wheel.id]) and shop.pile.metal == 25, "you can sell it: %s" % shop.pile)
 	_expect(_count_wheels(plan) == 1 and wheel.type == DriverSeat.FREE, "and the free one comes back")
-	_expect(not blueprint.apply(["remove", plan[DriverSeat.find_wheel(plan)].id]), "which can't be thrown away")
+	_expect(not blueprint.apply(["sell", plan[DriverSeat.find_wheel(plan)].id]), "which can't be sold")
 
 
 ## Before there was one steering wheel on the driver's seat, carts had none, or several anywhere.
@@ -138,7 +138,7 @@ func _check_every_part() -> void:
 	for type in PartLibrary.for_building():
 		var def := PartLibrary.find(type)
 		_expect(Materials.is_amount(Dictionary(def.cost)), type + " has a sensible price")
-		var back := Materials.total(ScrapValue.of_part(def))
+		var back := maxi(Materials.total(ScrapValue.of_part(def)), Materials.total(Shop.new().sale_value(type)))
 		if not def.cost.is_empty() and back >= Materials.total(def.cost):
 			_expect(false, type + " gives back less than it costs")
 

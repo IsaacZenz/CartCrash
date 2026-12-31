@@ -55,6 +55,7 @@ func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
 	physics_material_override.bounce = 0.1
 	for planned in plan:
 		var part := CartPart.new(planned, team, trim)
+		part.toughness = CartBase.def_of(plan).toughness
 		add_child(part.shape)
 		add_child(part.visual)
 		parts.append(part)

@@ -2,6 +2,12 @@ extends Node3D
 ## Starts the game and connects its pieces. It should stay short: anything with rules of
 ## its own belongs in another file.
 
+## One of these takes over when its flag is on the command line.
+const TESTS: Array[Script] = [
+	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest,
+	UnlockTest, BaseTest, FootTest, MenuTest,
+]
+
 var duel := Duel.new()
 var run: CrashRun
 var camera := CameraRig.new()
@@ -33,7 +39,7 @@ func _ready() -> void:
 	_controls.view_switched.connect(camera.switch_view)
 	camera.showing.connect(_hud.name_cart)
 	_connect_online()
-	for kind: Script in [TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, UnlockTest, FootTest, MenuTest]:
+	for kind: Script in TESTS:
 		_test = kind.from_command_line(self) if not _test else _test
 	if _test:
 		add_child(_test)
