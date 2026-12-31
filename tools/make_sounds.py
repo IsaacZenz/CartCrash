@@ -98,3 +98,8 @@ save("shatter", shatter, 0.7)
 t = times(0.22)
 buzz = sum(np.sin(6.283 * hz * t + 2 * np.sin(6.283 * 70 * t)) / n for n, hz in enumerate([940, 1870, 2830, 4100], 1))
 save("saw", (buzz + lowpass(rng.normal(size=len(t)), 6000) * 0.8) * np.minimum(t * 80, 1) * np.exp(-t * 11), 0.6)
+
+# A cartoon laser: a buzzy tone that slides down.
+t = times(0.4)
+slide = 6.283 * np.cumsum(260 + 1500 * np.exp(-t * 9)) / RATE
+save("zap", (np.sin(slide) + 0.35 * np.sign(np.sin(slide))) * np.exp(-t * 8), 0.6)

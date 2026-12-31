@@ -18,6 +18,8 @@ var type: String
 var missing: Array[String] = []
 var input := FootInput.new()
 var body: WalkerBody
+## A name from fighting/weapons, or "" for bare hands. Set it with arm().
+var weapon := ""
 ## Knocked out. Their floppy body takes over until they get up.
 var is_down := false
 ## Set by what they carry: 1 is not slowed at all.
@@ -50,6 +52,11 @@ func _init(team_name: String, seat: String, lost: Array[String]) -> void:
 func listen_to(from: FootInput) -> void:
 	input = from
 	_jumps_seen = from.jumps
+
+
+func arm(with: String) -> void:
+	weapon = with
+	body.model.hold(with)
 
 
 func is_mine() -> bool:

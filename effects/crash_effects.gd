@@ -27,6 +27,10 @@ func follow(run: CrashRun) -> void:
 	run.crowd.bonked.connect(_on_bonked)
 	run.crowd.grabbed.connect(func(_at: Vector3) -> void: _sounds.play("grab", -10.0))
 	run.crowd.banked.connect(_on_banked)
+	run.crowd.shots.shot.connect(func(_who: int, kind: String, _at: Vector3, _velocity: Vector3) -> void:
+		_sounds.play(ShotKind.find(kind).sound, -6.0))
+	run.crowd.shots.ended.connect(func(_number: int, at: Vector3) -> void:
+		_run.add_child(Burst.new(at, SPARK, 8, 3.0, 0.04)))
 	run.cargo.burst.connect(_on_cargo_burst)
 	run.purse.spilled.connect(_on_cash_spilled)
 	run.coop.let_out.connect(func(_cart: Cart, _index: int, bird: Chicken) -> void: _ruffle(bird.position))

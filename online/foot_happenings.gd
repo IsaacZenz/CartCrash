@@ -25,6 +25,9 @@ func _init(run: CrashRun, movers: Movers, note: Callable) -> void:
 	crowd.carried.connect(func(who: int, things: Array) -> void: _note.call("carry", [who, things]))
 	crowd.hinted.connect(func(who: int, words: String) -> void: _note.call("hint", [who, words]))
 	crowd.banked.connect(_on_banked)
+	crowd.shots.shot.connect(func(who: int, kind: String, at: Vector3, velocity: Vector3) -> void:
+		_note.call("shoot", [who, kind, at, velocity]))
+	crowd.shots.ended.connect(func(number: int, at: Vector3) -> void: _note.call("end_shot", [number, at]))
 	run.scavenge.loot.perfect_found.connect(func(chunk: Debris) -> void:
 		_note.call("perfect", [_movers.number_of(chunk)]))
 

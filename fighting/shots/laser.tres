@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ShotKind" format=3]
+
+[ext_resource type="Script" path="res://fighting/shot_kind.gd" id="1"]
+[ext_resource type="Script" path="res://fighting/looks/laser.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "laser"
+speed = 7.5
+hugs_ground = 0.42
+girth = 0.35
+power = 0.75
+push = 4.5
+life = 3.2
+sound = "zap"
+look = ExtResource("2")

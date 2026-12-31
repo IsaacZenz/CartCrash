@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://fighting/weapon.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "fist"
+reach = 1.35
+power = 0.6
+push = 4.0

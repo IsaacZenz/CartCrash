@@ -26,6 +26,8 @@ var hints: Array[String] = []
 ## What each walker carries. See `carried`.
 var loads: Array[Array] = []
 var bins := {}
+## What flies through the air.
+var shots := ShotField.new()
 ## Seconds until everyone goes back up the hill.
 var time_left := 0.0
 ## What your team collected in this run.
@@ -38,6 +40,7 @@ var _thrown := {}
 
 func _init(run: CrashRun) -> void:
 	_run = run
+	add_child(shots)
 	for team in ["blue", "red"]:
 		bins[team] = ScrapBin.new(team)
 		add_child(bins[team])
@@ -128,6 +131,7 @@ func knock(who: int, velocity: Vector3) -> Ragdoll:
 	for piece: String in places:
 		places[piece] = walker.global_transform * places[piece]
 	ragdoll.take_pose(places)
+	ragdoll.arm(walker.weapon)
 	walker.go_down()
 	fallen[who] = ragdoll
 	knocked.emit(who, ragdoll)

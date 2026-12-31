@@ -14,6 +14,7 @@ var crowd: Crowd
 var loot: LootList
 var people: Array[Scavenger] = []
 var thrown := ThrownLimbs.new(self)
+var shots: Shots
 ## Seats on your cart that play by themselves. Only tests use this.
 var bots: Array[String] = []
 
@@ -24,6 +25,7 @@ var _is_skipping := false
 func _init(on: Crowd, list: LootList) -> void:
 	crowd = on
 	loot = list
+	shots = Shots.new(self)
 	loot.perfect_found.connect(func(chunk: Debris) -> void: chunk.make_perfect())
 
 
@@ -73,6 +75,7 @@ func _physics_process(delta: float) -> void:
 		if person.walker.is_mine():
 			crowd.hint(person.number, GrabWords.describe(person))
 	thrown.update(delta)
+	shots.update(delta)
 	_check_naps(delta)
 	if crowd.time_left <= 0.0:
 		crowd.time_left = 0.0

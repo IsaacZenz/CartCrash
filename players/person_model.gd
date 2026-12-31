@@ -11,6 +11,8 @@ var _plan: Dictionary
 var _scale: float
 var _bones: Skeleton3D
 var _hidden: Array[String] = []
+var _weapon := ""
+var _held: HeldWeapon
 
 
 ## `person` is a file name in players/people, without the ending.
@@ -25,7 +27,23 @@ func _init(person: String, body_scale: float) -> void:
 
 
 func add_to_head(thing: Node3D) -> void:
-	_attach("head", thing)
+	add_to("head", thing)
+
+
+## Puts a weapon in their hand, by its name in fighting/weapons, or takes it away with "".
+func hold(weapon: String) -> void:
+	if weapon == _weapon:
+		return
+	if _held:
+		_held.remove()
+	_weapon = weapon
+	_held = HeldWeapon.new(self, Weapon.find(weapon)) if weapon else null
+
+
+## See HeldWeapon.show_on().
+func show_weapon(piece: String) -> void:
+	if _held:
+		_held.show_on(piece)
 
 
 ## Shows a clean bone where a limb was. Returns it, so it can be removed again.
@@ -35,10 +53,11 @@ func add_stump(limb: String) -> Node3D:
 	var bone := BoneEnd.make(BoneEnd.SIZE)
 	bone.position = (_plan[limb].pin - _joint(from)) / _scale
 	bone.basis = Basis(Quaternion(Vector3.UP, side if limb.begins_with("arm") else Vector3(0, -1, -0.3).normalized()))
-	return _attach(from, bone)
+	return add_to(from, bone)
 
 
-func _attach(piece: String, thing: Node3D) -> Node3D:
+## Hangs something from a piece. Returns what holds it.
+func add_to(piece: String, thing: Node3D) -> Node3D:
 	var holder := BoneAttachment3D.new()
 	holder.bone_name = piece
 	holder.add_child(thing)

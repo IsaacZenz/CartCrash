@@ -5,6 +5,7 @@ extends RefCounted
 var doers := {
 	"assemble": _assemble, "knock": _knock, "rise": _rise, "swing": _swing, "bonk": _bonk, "grab": _grab,
 	"hold": _hold, "carry": _carry, "hint": _hint, "bank": _bank, "perfect": _perfect, "clock": _clock, "popped": _popped,
+	"shoot": _shoot, "end_shot": _end_shot,
 }
 
 var _run: ReplayRun
@@ -74,6 +75,14 @@ func _perfect(number: int) -> void:
 
 func _clock(left: float) -> void:
 	_run.crowd.time_left = left
+
+
+func _shoot(who: int, kind: String, at: Vector3, velocity: Vector3) -> void:
+	_run.crowd.shots.shoot(who, kind, at, velocity)
+
+
+func _end_shot(number: int, at: Vector3) -> void:
+	_run.crowd.shots.end(number, at)
 
 
 func _popped(first: int, limb: String) -> void:

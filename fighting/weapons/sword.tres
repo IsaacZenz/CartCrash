@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://fighting/weapon.gd" id="1"]
+[ext_resource type="Script" path="res://fighting/looks/sword.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "pirate sword"
+reach = 1.9
+power = 0.75
+push = 4.5
+limb_chance = 0.25
+cuts_legs = true
+is_overhead = true
+look = ExtResource("2")
