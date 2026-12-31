@@ -65,13 +65,13 @@ func _check_changing() -> void:
 	var before := plan.size()
 	_expect(not _add(blueprint, "aluminum_base"), "a better base is locked at first")
 	blueprint.apply(["unlock", "aluminum_base"])
-	_expect(_add(blueprint, "aluminum_base") and shop.pile.metal == 40, "the first one is free")
+	_expect(_add(blueprint, "aluminum_base") and shop.pile.metal == 16, "then even the first one costs materials")
 	_expect(plan.size() == before and plan[1].type == "aluminum_base", "every piece is changed, and the rest stays")
 	_expect(plan[1].health == 1.0 and PlanTree.is_sound(plan), "and it is good as new")
 	_expect(not _add(blueprint, "aluminum_base"), "the same base again is refused")
-	_expect(_add(blueprint, "deck") and shop.pile.metal == 52, "the old base is traded in for half: %s" % shop.pile)
+	_expect(_add(blueprint, "deck") and shop.pile.metal == 28, "the old base is traded in for half: %s" % shop.pile)
 	blueprint.apply(["undo"])
-	_expect(plan[0].type == "aluminum_base" and shop.pile.metal == 40, "undo works for bases")
+	_expect(plan[0].type == "aluminum_base" and shop.pile.metal == 16, "undo works for bases")
 	_expect(not blueprint.apply(["sell", plan[0].id]), "the base itself can't be sold")
 
 

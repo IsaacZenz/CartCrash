@@ -9,7 +9,7 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  24 runs by itself, tests the workshop, the shop, unlocking, cart bases and selling, running around and odd carts, and plays 6
+  24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases and selling, running around and odd carts, and plays 6
   runs between pairs of copies.
 
 ## Folders
@@ -58,8 +58,9 @@ by itself. Parts with the same `comes_after` split the branch into paths, and `s
 draws the lines. Three paths side by side fit without scrolling. Taking one path doesn't close
 the other. If that should change, `is_next()` in `shop/shop.gd` is the only place.
 
-The first part of a family has no `unlock_price`. It is free if a cart can't roll without it
-(wheels, steering, bases, seats), and otherwise costs 1 or 2 of a material. A new family also
+The first part of a family has no `comes_after`, and costs $5 and 1 or 2 of a material. Only what
+a cart can't roll without (wheels, steering, bases, seats) starts unlocked and free, and the first
+building boards start unlocked but not free. The unlock test checks this. A new family also
 needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
@@ -69,6 +70,13 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
 `players/crew.gd`. The screen and the online game pick it up from there.
 
+**Add a booster.** Give a part `push` (newtons), `burn` (seconds), `exhaust` and `trigger = "Boost"`.
+It pushes towards its own front, and the flame comes out of its back.
+
+**Add a gadget that a key fires.** Give the part a `trigger`, which is the word on the screen. It
+gets a number key and a row in the list by itself. `CartTriggers.pull()` starts whatever it does,
+the way it lights a booster.
+
 **Make crashes gentler or wilder.**
 
 | Constant | File | Now |
@@ -77,6 +85,8 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 | `RIDER_WEAR`: how easily people get thrown | `cart/cart_part.gd` | 1.4 |
 | `FLING`: how far broken parts fly | `cart/cart_breakage.gd` | 0.6 |
 | `PERSON_LIFT`: how high people fly | `cart/cart_riders.gd` | 0.75 |
+| `MOST_SPEED`: where boosters stop helping, in m/s | `cart/cart_boosters.gd` | 40 |
+| `LEVER`: how much a booster up high tips the cart | `cart/cart_boosters.gd` | 0.3 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.55 |
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
 | `MOST_CARGO`: containers on a fresh rival | `fight_flow/duel.gd` | 7 |
@@ -134,12 +144,19 @@ Selling is the edit `["sell", id]`. `Sale` works out what goes along and what it
 `Seller` in the workshop notices that you hold a part up to the shopkeeper, and `SalePrompt` asks.
 Throwing a part away gives nothing. A replaced base or steering wheel is sold by itself.
 
+`ControlSeat` does the same for the control panel, which is optional. Without one nothing fires.
+A friend always sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
+at the panel, or else the driver. `TriggerKeys` reads the keys, and `TriggerList` shows them.
+
 Unlocking goes through `Blueprint` too, as `["unlock", type]`, though it doesn't change the cart.
 That way undo gives the cash back, and a friend can unlock things, without any extra code.
 
 Cash is one more kind of material, `cash`, so carrying, saving, prices and sending it to a friend
 work like they do for wood. The free part that comes with unlocking is a spare in `Shop.spares`,
-the same as a perfect part from a rival. That is why a rival's part works before it is unlocked.
+the same as a perfect part from a rival. Steering and bases don't come with one. That is why a rival's part works before it is unlocked.
+
+`SpecialBuys` picks the two parts on sale. The next one you take of that kind has the special price,
+locked or not, and then `Shop.sold` marks it as gone. Undo brings it back.
 
 A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
 holds up its share and rolls the way it faces.
@@ -167,7 +184,9 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
 | `PIECE`, `PART`: what scrap is worth | `shop/scrap_value.gd` | 2, 0.5 |
-| `START`, `ON_SALE`, `SPECIALS`: what you start with, and the special buys | `shop/shop.gd` | |
+| `START`: what you start with | `shop/shop.gd` | $30, 14 wood, 10 metal |
+| `ON_SALE`, `UNLOCKED_ODDS`: special buys, and how often one is unlocked | `shop/special_buys.gd` | 0.5, 4 |
+| `LIMB`: bones for a limb. About one limb comes off per run, and nothing else gives bones | `shop/scrap_value.gd` | 4 |
 | `PRIZE`, `PRIZE_STEP`, `MOST_PRIZE`: cash for beating a rival | `fight_flow/duel.gd` | 60, 10, 150 |
 | `CASH_CHANCE`: how often loose scrap is cash | `cargo/scrap_looks.gd` | 0.07 |
 | `PART`: the share of the price you get for selling | `shop/scrap_value.gd` | 0.5 |
@@ -196,6 +215,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | Who plays which person | On every change, always arrives | `casting.gd`, `roster.gd` |
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
+| What a friend fires | Always arrives | `game_line.gd` |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
 - The friend sees everything about a tenth of a second late, which hides lost packets.
@@ -215,6 +235,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--cart=Brick` | Box, Soapbox, Brick or Lancer |
 | `--scavenge=60` | Seconds of grabbing scrap after each crash, 6 if left out. A brain plays your side |
 | `--build=8` | Sticks this many random parts on before each run |
+| `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |

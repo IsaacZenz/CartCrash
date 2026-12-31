@@ -17,12 +17,15 @@ static func fit(plan: Array[PlannedPart], crew: int) -> void:
 		PlanTree.take_out(plan, friend)
 		seat -= int(seat > friend)
 		if plan[seat].type == EXTRA_SEAT:
+			ControlSeat.save_from(plan, seat)
 			PlanTree.take_out(plan, seat)
 		_slide_driver(plan, -SIDE, 0.0)
 
 
 static func _seat_friend(plan: Array[PlannedPart]) -> void:
-	var seat := PlanTree.find_empty_seat(plan)
+	var seat := ControlSeat.find_empty(plan)
+	if seat < 0:
+		seat = PlanTree.find_empty_seat(plan)
 	if seat < 0:
 		_slide_driver(plan, 0.0, -SIDE)
 		seat = plan.size()
@@ -31,6 +34,7 @@ static func _seat_friend(plan: Array[PlannedPart]) -> void:
 		FreeSpot.give(plan, seat)
 	else:
 		plan.append(_friend_on(plan, seat))
+	ControlSeat.settle(plan)
 
 
 static func _friend_on(plan: Array[PlannedPart], seat: int) -> PlannedPart:

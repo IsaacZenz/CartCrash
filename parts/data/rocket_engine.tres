@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/rocket_engine.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.7, 0.7, 1.5)
+mass = 50.0
+strength = 1100.0
+color = Color(0.9, 0.9, 0.88, 1)
+finish = "paint"
+look = ExtResource("2")
+family = 11
+title = "rocket engine"
+about = "Not meant for the road. Fires once a ride"
+trigger = "Boost"
+push = 6500.0
+burn = 2.0
+exhaust = Color(1, 0.5, 0.15, 1)
+cost = Dictionary[String, int]({"metal": 40, "electrical": 30})
+unlock_price = 250
+comes_after = "jet_engine"

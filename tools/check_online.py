@@ -56,6 +56,9 @@ for cart, line, host, friend, network in pairs:
     asked = host_log.count("FRIEND ASKED add")
     if asked < RUNS * 2:
         problems.append(f"The friend only built {asked} times")
+    fired = [re.findall(r"^FIRED.*", log, re.M) for log in (host_log, friend_log)]
+    if fired[0] != fired[1] or not fired[0]:
+        problems.append(f"The boosters differ: host {fired[0]}, friend {fired[1]}")
     if "UNLOCKED" not in friend_log:
         problems.append("The friend couldn't unlock a part")
     if not all("cast hank,dolores" in result for result in friend_results):

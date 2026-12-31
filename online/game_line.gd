@@ -17,6 +17,8 @@ signal build_told(rows: Array, shop: Dictionary, customer: int)
 signal counter_asked(friend: int, wants_in: bool)
 ## A friend wants to change the cart. See Blueprint.
 signal edit_asked(friend: int, edit: Array)
+## A friend presses a number key at the control panel.
+signal fire_asked(friend: int, number: int)
 ## Who plays which person now. See Roster.
 signal roster_told(picks: Dictionary)
 signal person_asked(friend: int, person: String)
@@ -61,6 +63,15 @@ func ask_edit(edit: Array) -> void:
 
 func ask_counter(wants_in: bool) -> void:
 	_hear_counter.rpc_id(1, wants_in)
+
+
+func ask_fire(number: int) -> void:
+	_hear_fire.rpc_id(1, number)
+
+
+@rpc("any_peer", "reliable")
+func _hear_fire(number: int) -> void:
+	fire_asked.emit(multiplayer.get_remote_sender_id(), number)
 
 
 func tell_roster(to: Array[int], picks: Dictionary) -> void:

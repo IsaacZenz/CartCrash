@@ -5,8 +5,11 @@ extends PretendPlayer
 ## godot --headless --fixed-fps 60 -- --unlock
 
 
-## A cart can't roll without these.
-const NEEDED := [PartDef.Family.WHEELS, PartDef.Family.STEERING, PartDef.Family.BASES, PartDef.Family.SEATS]
+## A cart can't roll without these, and boosters start with the free panel that fires them.
+const NEEDED := [
+	PartDef.Family.WHEELS, PartDef.Family.STEERING, PartDef.Family.BASES, PartDef.Family.SEATS,
+	PartDef.Family.BOOSTERS,
+]
 
 
 static func from_command_line(game: Node) -> UnlockTest:
@@ -87,8 +90,8 @@ func _check_rival_part() -> void:
 
 func _check_old_save() -> void:
 	var shop := Shop.new()
-	shop.unpack({"pile": {"wood": 3}, "owned": {"wheel": true}, "spares": {}, "specials": ["wheel", "fridge"]})
-	_expect(shop.pile == {"wood": 3} and shop.specials.is_empty(), "materials from an older version are kept")
+	shop.unpack({"pile": {"wood": 3}, "owned": {"wheel": true}, "spares": {}, "specials": ["wheel", "deck"]})
+	_expect(shop.pile == {"wood": 3} and shop.specials == ["wheel"], "materials from an older version are kept")
 	_expect(not shop.can_unlock("bicycle_wheel"), "and there is no cash yet")
 	shop.unpack({"pile": {}, "unlocked": {"log_ram": true}, "spares": {}, "specials": ["deck"]})
 	_expect(shop.is_unlocked("plank_bumper"), "what came before something unlocked is unlocked too")

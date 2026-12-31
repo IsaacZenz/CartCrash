@@ -24,15 +24,18 @@ angle. Parts come from the scrap shop, the stand with the striped roof. You pay 
 a part on, so changing your mind is free. Your cart and materials are saved as you build.
 
 - Every kind of part has its own tab. What a cart needs to roll starts with something free, such
-  as the wooden wheel. Everything else costs materials, but the first wood is very cheap.
+  as the wooden wheel. The first building boards are unlocked and cost 1 or 2 wood. The first
+  part of every other kind takes $5 to unlock.
 - Cash unlocks the next step of a branch. Many branches split, so you can choose which way to go
   first by the grey pictures further on. Only a step you can unlock now shows its price, and a
   green tab has one you can pay for.
-- Unlocking gives you one for free. After that each costs materials.
+- Unlocking gives you one for free. After that each costs materials. Steering and cart bases cost
+  materials from the first one, because a cart has only one of each.
 - A perfect part from a rival works even if you haven't unlocked that kind yet, but only that one.
 - Z also undoes unlocking, and gives the cash back.
-- The two special buys at the top are half price and change after every run. That is half the
-  materials for something you unlocked, or half the cash for a next step.
+- The two special buys at the top are half price and change after every run. There is only one of each,
+  and it can be a part you haven't unlocked yet. You don't need cash for it, but it doesn't unlock
+  that kind either. Cart bases are never on sale.
 - To sell a part for half its price, pick it up from the cart, carry it to the shopkeeper and
   press E. Throwing it away with X gives nothing. Undo gives back everything.
 - The shopkeeper serves one person at a time.
@@ -58,6 +61,10 @@ too: wooden ones and huge ones turn slowly, light ones turn quickly. The top of 
 what it adds up to. Steadiness is the other half: the free parts have slop, answer late and pull
 from side to side, so you have to steer against them. Better ones go where you point them.
 
+Boosters go on the rear and push the cart the way they point: fireworks, a fire extinguisher, a
+jet engine and a rocket engine. Nothing fires without a control panel, which is free and goes on
+a seat. Alone, any seat but the Little Guy's will do. With a friend aboard, they sit at it.
+
 The ball with a line under it is your cart's balance point. It turns red when the cart will
 tip over. A red part carries more than its join can hold in a crash.
 
@@ -68,6 +75,7 @@ tip over. A red part carries more than its join can hold in a crash.
 | Space | Go, and go back to building after a result |
 | A / D or arrow keys | Steer |
 | S or down arrow | Brake |
+| 1 to 9 | Fire a booster, once each ride. The list on the right shows which key is which |
 | V | Switch between third and first person |
 | Mouse | Look around, in third person during the ride and the crash |
 | Mouse wheel | Zoom in and out, in third person |
@@ -99,7 +107,7 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 - With one leg you hop, with none you crawl, and with no arms your teeth hold
   one thing.
   Everything grows back for the next run.
-- Loose arms and legs are worth bones, which buy things nothing else can.
+- Bones only come from loose arms and legs, so carry those home. They buy things nothing else can.
 - Now and then a green wad of cash lies between the scrap. Each is worth $10.
 - Beating a rival pays a prize: $60 for the first, $10 more for each one after that, up to $150.
   Cash belongs to the whole team.
@@ -108,8 +116,8 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 
 One person picks "Host a game" in the menu. The other picks "Join a game" and types the address
 the host sees. During a game, O does the same. Both can build at the same time, and the host says when it's done.
-The host drives. The friend sits beside them and leans with A and D
-to keep the cart from tipping.
+The host drives. The friend sits beside them, leans with A and D to keep the cart from tipping,
+and fires the boosters if there is a control panel.
 
 For now both computers have to be on the same home network, and need the same version of
 the game. Windows may ask the host to let the game through the firewall. Say yes for private

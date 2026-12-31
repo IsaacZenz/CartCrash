@@ -13,6 +13,6 @@ finish = "plain"
 look = ExtResource("2")
 family = 6
 about = "Kept someone safe before"
-cost = Dictionary[String, int]({"bone": 14})
+cost = Dictionary[String, int]({"bone": 8})
 unlock_price = 45
 comes_after = "mattress"

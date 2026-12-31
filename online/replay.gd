@@ -15,7 +15,7 @@ var _thrown := {}
 var _foot: FootReplay
 var _doers := {
 	"go": _go, "hit": _hit, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
-	"arm": _arm, "cargo": _cargo, "finish": _finish,
+	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
 }
 
 
@@ -83,6 +83,10 @@ func _arm(number: int, side: String) -> void:
 	var cart := _carts[number]
 	cart.arm_torn.connect(_on_arm_torn, CONNECT_ONE_SHOT)
 	cart.riders.tear_arm(_find_driver(cart), side, Vector3.ZERO)
+
+
+func _fired(number: int, which: int) -> void:
+	_carts[number].triggers.pull(which)
 
 
 func _find_driver(cart: Cart) -> CartPart:

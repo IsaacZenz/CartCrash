@@ -4,7 +4,7 @@ extends Resource
 
 enum Role { STRUCTURE, WHEEL, RIDER }
 ## Where it is listed in the workshop. NONE keeps it out.
-enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING, BASES }
+enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING, BASES, BOOSTERS }
 
 @export var role := Role.STRUCTURE
 ## Metres.
@@ -68,6 +68,19 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 ## control. The front wheels' `turning` counts too.
 @export_range(0.0, 1.0) var steering := 0.0
 
+@export_group("Triggers")
+## Goes on a seat, and whoever sits there fires everything that has a trigger.
+@export var is_control_panel := false
+## What firing this does, in a word, such as "Boost". Empty when there is nothing to fire.
+@export var trigger := ""
+
+@export_group("Boosters")
+## How hard it pushes, in newtons. It pushes towards its own front.
+@export var push := 0.0
+## How many seconds it pushes.
+@export var burn := 0.0
+@export var exhaust := Color.WHITE
+
 @export_group("Riders")
 @export var body_scale := 1.0
 
@@ -81,9 +94,9 @@ func is_base() -> bool:
 	return holds > 0.0
 
 
-## A cart always has exactly one of these, so a new one takes the place of the old.
+## A cart has at most one of these, and it has its own place.
 func is_one_per_cart() -> bool:
-	return is_steering() or is_base()
+	return is_steering() or is_base() or is_control_panel
 
 
 func name_shown() -> String:

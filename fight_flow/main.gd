@@ -13,12 +13,14 @@ var door := FrontDoor.new(online)
 var _tests: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest,
 	UnlockTest, SpecialTest, BaseTest, FootTest, MenuTest, SteeringTest,
+	BoosterTest, TriggerTest,
 ]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
 var _hud := Hud.new()
 var _scavenge_hud := ScavengeHud.new()
 var _feet := LocalFeet.new(camera)
+var _triggers := TriggerKeys.new(online)
 var _keys := HostKeys.new(self, _controls)
 var _earnings: Earnings
 ## Only set when a test plays the game.
@@ -27,7 +29,7 @@ var _test: Node
 
 func _ready() -> void:
 	duel.rng.randomize()
-	var screens: Array[Node] = [_hud, _scavenge_hud, door]
+	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, door]
 	for node: Node in [Daylight.new(), Hill.new(), camera, _effects, _feet, online, _controls] + screens + [build]:
 		add_child(node)
 	build.finished.connect(_on_built)
@@ -123,6 +125,7 @@ func _show(next: CrashRun) -> void:
 	_feet.follow(run)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	_effects.follow(run)
+	_triggers.follow(run)
 	camera.follow(run, "passenger" if online.is_guest() else "driver")
 	camera.take_over()
 	_hud.follow(run, duel, online.is_guest())

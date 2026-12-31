@@ -118,7 +118,7 @@ func unpack(from: Variant) -> void:
 	unlocked = _known(from.unlocked)
 	for type: String in unlocked.keys():
 		# The first step of a branch wasn't always locked.
-		for step in Branches.before(type):
+		for step in Branches.before(type).filter(func(step: String) -> bool: return not is_unlocked(step)):
 			unlocked[step] = true
 	spares = _known(from.spares)
 	sold = _known(from.sold)

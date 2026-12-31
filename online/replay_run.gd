@@ -27,4 +27,6 @@ func start_ride() -> void:
 
 func _physics_process(delta: float) -> void:
 	clock += delta
+	# The host does the pushing. This only keeps the list on the screen right.
+	player.boosters.burn(delta)
 	crowd.time_left = maxf(crowd.time_left - delta, 0.0)
