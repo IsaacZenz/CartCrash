@@ -8,10 +8,6 @@ const SPRING_TRAVEL := 0.28
 const GRIP := 1.5
 ## The back slides out more easily than the front, which keeps the steering loose.
 const REAR_GRIP := 0.62
-## How far the cart wanders by itself at speed, as a share of full steering.
-const WANDER := 0.3
-## How quickly the wheels answer the driver. Lower is looser.
-const RESPONSE := 3.2
 ## A wheel whose axle points up or down more than this (1 is straight) lies flat.
 const FLAT := 0.75
 ## Wheels this far in front of the balance point steer fully. Nearer ones steer less.
@@ -20,11 +16,7 @@ const FULL_STEER := 0.6
 const USUAL_WHEELS := 4
 
 var _cart: Cart
-## Where the driver has the steering wheel, from -1 to 1.
-var _angle := 0.0
-## How far the cart pulls to a side by itself.
-var _drift := 0.0
-var _wander_clock := randf() * 100.0
+var _steering: CartSteering
 ## How many wheels were on the ground in the last step.
 var _touching := USUAL_WHEELS
 ## Straight away from the ground under the cart.
@@ -33,10 +25,11 @@ var _ground_up := Vector3.UP
 
 func _init(cart: Cart) -> void:
 	_cart = cart
+	_steering = CartSteering.new(cart)
 
 
 func roll(delta: float) -> void:
-	_steer(delta)
+	_steering.update(delta)
 	_ground_up = _feel_slope()
 	var share := _cart.mass / maxi(_touching, USUAL_WHEELS)
 	_touching = 0
@@ -56,24 +49,6 @@ func _feel(from: Vector3, to: Vector3) -> Dictionary:
 	return _cart.get_world_3d().direct_space_state.intersect_ray(query)
 
 
-## The steering is slow to answer and never quite straight, more so at speed.
-func _steer(delta: float) -> void:
-	_wander_clock += delta
-	var wander := sin(_wander_clock * 1.7) * 0.6 + sin(_wander_clock * 3.9 + 1.0) * 0.4
-	var wanted := _cart.steer * _steering() if _cart.has_driver() else 0.0
-	var pull := wander * WANDER * clampf(_cart.linear_velocity.length() / 18.0, 0.0, 1.0)
-	_angle = lerpf(_angle, wanted, 1.0 - exp(-delta * RESPONSE))
-	_drift = lerpf(_drift, pull, 1.0 - exp(-delta * RESPONSE))
-
-
-## Once the steering wheel breaks off, there is nothing left to steer with.
-func _steering() -> float:
-	for p in _cart.parts:
-		if p.attached and p.def.is_steering():
-			return p.def.steering
-	return 0.0
-
-
 ## How much a wheel this far from the front steers, from 0 to 1. Those in the back don't.
 static func share_of_steering(balance_z: float, z: float) -> float:
 	return clampf((balance_z - z) / FULL_STEER, 0.0, 1.0)
@@ -83,7 +58,8 @@ func _roll_wheel(p: CartPart, share: float, delta: float) -> void:
 	# Steer less at speed, so a twitch at full pace doesn't spin the cart.
 	var most := MAX_STEER / (1.0 + _cart.linear_velocity.length() * 0.07)
 	var ahead := share_of_steering(_cart.center_of_mass.z, p.at.z)
-	var mount := Basis(Vector3.UP, -(_angle * p.def.turning + _drift) * most * ahead) * Basis.from_euler(p.tilt)
+	var turned := (_steering.angle * p.def.turning + _steering.drift) * most * ahead
+	var mount := Basis(Vector3.UP, -turned) * Basis.from_euler(p.tilt)
 	var axle := _cart.global_basis * mount.x
 	# The lowest point of the rim is straight down, as far as the wheel can face that way.
 	var up := _ground_up.slide(axle)

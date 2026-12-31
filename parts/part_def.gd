@@ -62,6 +62,8 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export var turning := 1.0
 
 @export_group("Steering")
+## For steering wheels and road wheels: 0 is sloppy, late and pulls aside. 1 is precise.
+@export_range(0.0, 1.0) var steadiness := 0.8
 ## Only for steering wheels: how much say the driver has over where the cart goes. 1 is full
 ## control. The front wheels' `turning` counts too.
 @export_range(0.0, 1.0) var steering := 0.0
@@ -87,4 +89,5 @@ func name_shown() -> String:
 func steering_words() -> String:
 	if role != Role.WHEEL and not is_steering():
 		return ""
-	return "Steering: %d%%" % roundi((turning if role == Role.WHEEL else steering) * 100.0)
+	var control := turning if role == Role.WHEEL else steering
+	return "Steering: %d%%. Steadiness: %d%%" % [roundi(control * 100.0), roundi(steadiness * 100.0)]

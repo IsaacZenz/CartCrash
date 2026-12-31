@@ -54,7 +54,8 @@ A cart has exactly one steering wheel, and whoever drives sits behind it. To dri
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
 Handlebars, a junk car wheel and a race wheel each steer better. The wheels on the road count
 too: wooden ones and huge ones turn slowly, light ones turn quickly. The top of the screen shows
-what it adds up to.
+what it adds up to. Steadiness is the other half: the free parts have slop, answer late and pull
+from side to side, so you have to steer against them. Better ones go where you point them.
 
 The ball with a line under it is your cart's balance point. It turns red when the cart will
 tip over. A red part carries more than its join can hold in a crash.

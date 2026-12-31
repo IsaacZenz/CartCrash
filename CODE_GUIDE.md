@@ -89,7 +89,11 @@ because an upgraded base is never lost.
 free start at 0.25, and `race_wheel.tres` is full control. To add a tier, copy one of those, and
 build its model with `parts/looks/steering_column.gd`.
 
-**Change how much every cart wanders by itself.** `WANDER` and `RESPONSE` in `cart/cart_wheels.gd`.
+**Change how unruly a bad cart is.** `steadiness` in the data files of steering wheels and road
+wheels goes from 0 to 1, and `Handling` adds them up. `cart/cart_steering.gd` turns that into slop
+(`SLOP`), a late answer (`RESPONSE`) and a pull to the side (`PULL`). Each has a value for the
+loosest cart and one for the steadiest. Raise `PULL` in small steps: a little more makes the free
+wheels spin around on most rides. `-- --steering` shows how far each tier strays from the middle.
 
 ## How choosing a person works
 

@@ -72,12 +72,13 @@ func _check_steering() -> void:
 	var driver := plan[PlanTree.find_type(plan, "driver")]
 	var stool := plan[driver.parent]
 	var chair := plan[guy.parent]
-	var weak := CartCheck.of(plan).steering
+	var weak := CartCheck.of(plan).handling
 	var buy := func(type: String, onto: int) -> bool:
 		return blueprint.apply(["add", type, Vector3.ZERO, Vector3.ZERO, onto])
 	_expect(buy.call("steering_wheel", stool.id), "a steering wheel goes on a seat")
 	_expect(_count_wheels(plan) == 1 and shop.pile.metal == 20, "it replaces the old one: %s" % shop.pile)
-	_expect(CartCheck.of(plan).steering > weak * 2.0, "and steers better")
+	_expect(CartCheck.of(plan).handling.control > weak.control * 2.0, "and steers better")
+	_expect(CartCheck.of(plan).handling.steadiness > weak.steadiness + 0.2, "and more steadily")
 	_expect(not buy.call("race_wheel", plan[0].id), "it doesn't go on the floor")
 	var wheel := plan[DriverSeat.find_wheel(plan)]
 	_expect(blueprint.apply(["move", wheel.id, Vector3.ZERO, Vector3.ZERO, chair.id]), "it can go to another seat")

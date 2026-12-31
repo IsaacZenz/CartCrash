@@ -21,8 +21,7 @@ var balance := Vector3.ZERO
 ## Height of the lowest point of the cart, below the middle of the deck.
 var lowest := 0.0
 var wheels_down := 0
-## How much say the driver has, from the steering wheel and the wheels in front. 1 is a lot.
-var steering := 0.0
+var handling: Handling
 ## It will fall over by itself.
 var is_unbalanced := false
 var warnings: Array[String] = []
@@ -107,15 +106,10 @@ func _check_joins(plan: Array[PlannedPart]) -> void:
 
 
 func _check_steering(plan: Array[PlannedPart]) -> void:
-	var total := 0.0
-	var turning := 0.0
-	for wheel: PlannedPart in plan.filter(_can_roll):
-		var share := CartWheels.share_of_steering(balance.z, wheel.at.z)
-		total += share
-		turning += share * wheel.def().turning
-	var wheel := DriverSeat.find_wheel(plan)
-	if wheel >= 0 and total > 0.0:
-		steering = plan[wheel].def().steering * turning / total
+	var wheels := plan.filter(_can_roll).map(func(wheel: PlannedPart) -> Array:
+		return [wheel.def(), CartWheels.share_of_steering(balance.z, wheel.at.z)])
+	var steering := DriverSeat.find_wheel(plan)
+	handling = Handling.of(plan[steering].def() if steering >= 0 else null, wheels)
 
 
 ## A wheel lying flat doesn't roll.
