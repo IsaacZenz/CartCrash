@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes and the scoop, running around, odd carts, junk and every single part, and plays 6
+  saws, spikes, the scoop, swivel platforms, what hurts your own side, running around, odd carts, junk and every single part, and plays 6
   runs between pairs of copies.
 
 ## Folders
@@ -83,8 +83,11 @@ through a crash whole. Only one part a run pays, see `survivor()` in `crash_run.
 gets a number key and a row in the list by itself. `CartTriggers.pull()` starts whatever it does,
 the way it lights a booster.
 
+**Whatever does damage does it to everyone.** That is a rule of the game: new weapons hurt parts and
+people, and your own side as well as the rivals. `-- --harm` checks it.
+
 **Add a saw, or something else that keeps cutting.** Give a part `cuts`, which is how fast it wears down
-what it leans against. `cart/cart_saws.gd` does the rest, and leaves people alone. `sharpness` is still
+what it leans against. `cart/cart_saws.gd` does the rest, to parts and to people. `sharpness` is still
 what counts in a hit. In the model, put what spins in a `Spinner`.
 
 **Add something for wheels.** `turns_with_wheel` makes a part go around with the wheel it is stuck to
@@ -94,6 +97,10 @@ what counts in a hit. In the model, put what spins in a `Spinner`.
 **Add a scoop.** Give a part `lift` (newtons), `lift_time` (seconds) and a `trigger`. It throws up
 whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node called `Arms`, which
 `effects/scoop_swing.gd` swings.
+
+**Add a swivel platform.** Copy `parts/data/iron_swivel.tres`. `swivel_holds` is how many kilograms
+may stand on it, without people and the control panel. A stronger one (`strength`) also hits harder,
+because a knock is never harder than the weakest join behind it can hold.
 
 **Make crashes gentler or wilder.**
 
@@ -107,6 +114,8 @@ whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node 
 | `LEVER`: how much a booster up high tips the cart | `cart/cart_boosters.gd` | 0.3 |
 | `REACH`: how far in front of a scoop it grabs a cart, in metres | `cart/cart_scoops.gd` | 0.7 |
 | `KICK`: how much of a scoop's push its own cart feels | `cart/cart_scoops.gd` | 0.35 |
+| `SPEED`: how fast a swivel platform turns, in radians per second | `cart/cart_swivel.gd` | 3.2 |
+| `WEIGHT`: how hard a swing hits, in kilograms behind it | `cart/cart_knocks.gd` | 130 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
@@ -253,6 +262,24 @@ off once it is worn out.
 Keep `continuous_cd` off for carts. With it on, physics reports one contact per step, and
 one cart takes about twice the damage of the other.
 
+## How swivel platforms work
+
+`building/swivel_platform.gd` has the rules: one seat, a weight limit, and no platform on a platform.
+`Blueprint` compares the plan before and after each edit with them, and takes the edit back when
+one is broken. Whoever sits there needs no special seat: `CrewSeats` and `welcome()` put the friend
+on the platform's seat.
+
+During a ride, `CartSwivel` turns the platform with the friend's A and D (`cart.lean`). Each `CartPart` on it
+knows where it started (`rest_at`, `rest_tilt`) and where it is now (`at`, `tilt`), so balance, boosters
+and breaking off need no extra code. The next run starts from where it started. `CartKnocks` works
+out a hit, because physics doesn't know how fast something swings. A friend's computer is only told
+where the platform itself is, and `follow()` places the rest.
+
+`CartSweep` stops a swing that meets the cart it is on, and that counts as a hit too. While building,
+`SwivelReach` says what is in the way.
+
+Only a friend can turn one. Playing alone, it stands still.
+
 ## How online play works
 
 The host's computer runs all the physics. A friend's computer decides nothing: it builds the
@@ -294,14 +321,16 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |
 | `--seat=chair` | Puts your people on another seat, again after each run |
+| `--turret=iron_swivel` | Rides with a friend on this platform, who swings a pole once the carts meet. `--still` stops the swinging, to compare |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |
 
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
 the hill, such as one with 24 wheels. `-- --menu` goes
-through the start menu and the choice of person. `-- --junk` crashes with a gnome and a caged chicken. `-- --purse` checks
-electrical scrap and the cash that falls out. `-- --parts` tries
+through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
+cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
+caged chicken. `-- --purse` checks electrical scrap and the cash that falls out. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 

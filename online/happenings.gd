@@ -27,6 +27,7 @@ func _init(run: CrashRun, movers: Movers) -> void:
 		var number := _carts.find(cart)
 		_known_health.append(cart.parts.map(func(p: CartPart) -> float: return p.health))
 		cart.crashed.connect(func(at: Vector3, strength: float) -> void: _note("hit", [number, at, strength]))
+		cart.bumped.connect(func(at: Vector3, strength: float) -> void: _note("bump", [number, at, strength]))
 		cart.part_broke.connect(func(at: Vector3, color: Color) -> void: _note("broke", [number, at, color]))
 		cart.shattered.connect(func(index: int) -> void: _note("shatter", [number, index]))
 		cart.chunk_lost.connect(_on_chunk_lost.bind(number))
@@ -57,7 +58,7 @@ func _note_wear() -> void:
 			var p := _carts[number].parts[i]
 			if p.attached and p.health != known[i]:
 				known[i] = p.health
-				worn.append([i, p.health, p.tilt])
+				worn.append([i, p.health, p.rest_tilt])
 		if worn:
 			_note("worn", [number, worn])
 

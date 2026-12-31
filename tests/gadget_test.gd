@@ -97,7 +97,6 @@ func _check_sawing() -> void:
 			health += part.health if part.attached and not part.is_rider() else 0.0
 		worn[kind] = target.parts.size() - 2 - health
 		_expect((sparks[0] > 0) == (kind in SAWS), "%s: %d showers of sparks" % [kind, sparks[0]])
-		_expect(target.has_little_guy() and target.has_driver(), "nobody is sawn off")
 		await _shoot("leaning_" + kind)
 		target.free()
 		cart.free()

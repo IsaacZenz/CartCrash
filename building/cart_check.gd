@@ -36,6 +36,7 @@ static func of(plan: Array[PlannedPart]) -> CartCheck:
 	check._check_joins(plan)
 	check._check_steering(plan)
 	check._check_triggers(plan)
+	check.warnings.append_array(SwivelPlatform.warnings(plan))
 	return check
 
 

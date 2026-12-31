@@ -13,7 +13,7 @@ var pause := PauseSwitch.new(online)
 
 ## One of these takes over when its flag is on the command line.
 var _tests: Array[Script] = [
-	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest,
+	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, HarmTest,
 	UnlockTest, SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest,
 	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest,
 ]

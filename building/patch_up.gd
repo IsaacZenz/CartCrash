@@ -51,8 +51,9 @@ func _has_rider(seat: int) -> bool:
 func _next_version(old: CartPart) -> PlannedPart:
 	var part := PlannedPart.new()
 	part.type = old.type
-	part.at = old.at
-	part.tilt = old.tilt
+	# A swivel platform starts every run facing the way it was built.
+	part.at = old.rest_at
+	part.tilt = old.rest_tilt
 	part.hold = old.hold
 	if old.is_rider():
 		# A loosened rider stays as loose as they were, and a thrown one climbs back on.

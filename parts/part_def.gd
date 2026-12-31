@@ -69,6 +69,11 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 ## would give way less, and pass a harder hit on to everything else.
 @export var toughness := 1.0
 
+@export_group("Swivels")
+## Only for swivel platforms: how many kilograms may stand on it. People and the control panel
+## don't count. What is stuck to it turns with it.
+@export var swivel_holds := 0.0
+
 @export_group("Wheels")
 @export var grip := 1.0
 @export var wobble := 0.0
@@ -120,6 +125,11 @@ func is_steering() -> bool:
 ## The cart's floor, which everything else hangs from.
 func is_base() -> bool:
 	return holds > 0.0
+
+
+## Turns with everything on it when a friend sits there.
+func is_swivel() -> bool:
+	return swivel_holds > 0.0
 
 
 ## A cart has at most one of these, and it has its own place.

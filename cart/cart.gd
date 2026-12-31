@@ -7,7 +7,8 @@ extends RigidBody3D
 ## CartDamage (what a hit does), CartBreakage (parts coming off), CartRiders
 ## (people coming off), CartTriggers (what the control panel fires), CartBoosters (pushing),
 ## CartScoops (throwing up the other cart), CartSaws (being cut), CartHubs (what turns with a
-## wheel), CartLean (the passenger's weight), CartDig (scraping the ground) and CartBalance (weight).
+## wheel), CartSwivel (the turning platform), CartKnocks (being hit by one), CartLean (the
+## passenger's weight), CartDig (scraping the ground) and CartBalance (weight).
 
 signal crashed(at: Vector3, strength: float)
 signal part_broke(at: Vector3, color: Color)
@@ -21,6 +22,8 @@ signal chunk_lost(chunk: Debris)
 signal shattered(index: int)
 ## Someone pressed this trigger's key. It counts from 1.
 signal fired(number: int, part: CartPart)
+## Its own swivel platform swung into it.
+signal bumped(at: Vector3, strength: float)
 ## Something sharp on the other cart keeps cutting into this one here.
 signal sawed(at: Vector3)
 
@@ -33,7 +36,7 @@ var steer := 0.0
 var braking := false
 ## How much more this driver gets out of a steering wheel than you do. Never beyond full control.
 var driver_skill := 1.0
-## Which way the passenger leans. -1 is left, 1 is right.
+## Which way the passenger leans, or swings the platform they sit on. -1 is left, 1 is right.
 var lean := 0.0
 ## Arms the driver has lost while still seated, by name. See Limbs.
 var arms_off: Array[String] = []
@@ -48,12 +51,14 @@ var riders := CartRiders.new(self)
 var breakage := CartBreakage.new(self)
 var boosters := CartBoosters.new(self)
 var scoops := CartScoops.new(self)
-## Set once the parts are there.
+var damage := CartDamage.new(self)
+## Both are set once the parts are there.
 var triggers: CartTriggers
+var swivel: CartSwivel
 var _wheels := CartWheels.new(self)
 var _lean := CartLean.new(self)
-var _damage := CartDamage.new(self)
 var _saws := CartSaws.new(self)
+var _knocks := CartKnocks.new(self)
 
 
 func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
@@ -76,12 +81,13 @@ func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
 		add_child(part.visual)
 		parts.append(part)
 	triggers = CartTriggers.new(self)
+	swivel = CartSwivel.new(self)
 	CartBalance.update(self)
 
 
 func launch(speed: float) -> void:
 	linear_velocity = -global_basis.z * speed
-	_damage.expect(linear_velocity)
+	damage.expect(linear_velocity)
 
 
 ## Brakes until it stands still, and then holds it there.
@@ -111,6 +117,8 @@ func condition() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_parked:
+		swivel.turn(delta)
 	_wheels.roll(delta)
 	CartHubs.turn(self)
 	_lean.shift(delta)
@@ -126,8 +134,9 @@ func _physics_process(delta: float) -> void:
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not is_parked:
-		_damage.check(state)
+		damage.check(state)
 		_saws.feel(state)
+		_knocks.feel(state)
 	CartDig.scrape(self, state)
 
 

@@ -57,6 +57,9 @@ func apply(edit: Array) -> bool:
 		"undo":
 			done = _undo()
 	if done and edit[0] != "undo":
+		if SwivelPlatform.problem(before.plan, plan):
+			_go_back(before)
+			return false
 		_before.append(before)
 		if _before.size() > MOST_UNDO:
 			_before.pop_front()
@@ -84,6 +87,7 @@ func _add(type: String, place: Transform3D, onto: int) -> bool:
 	part.put(place)
 	part.parent = onto
 	plan.append(part)
+	SwivelPlatform.welcome(plan, plan.size() - 1)
 	return true
 
 
@@ -112,6 +116,7 @@ func _move(index: int, place: Transform3D, onto: int) -> bool:
 	if is_loop or plan[onto].def().role == PartDef.Role.RIDER or WheelMount.problem(plan, plan[index].def(), onto):
 		return false
 	PlanTree.move(plan, index, place, onto)
+	SwivelPlatform.welcome(plan, index)
 	return true
 
 
@@ -142,11 +147,14 @@ func _unlock(type: String) -> bool:
 func _undo() -> bool:
 	if _before.is_empty():
 		return false
-	var before: Dictionary = _before.pop_back()
+	_go_back(_before.pop_back())
+	return true
+
+
+func _go_back(before: Dictionary) -> void:
 	plan.assign(before.plan)
 	if _shop:
 		_shop.unpack(before.shop)
-	return true
 
 
 func _number_new_parts() -> void:

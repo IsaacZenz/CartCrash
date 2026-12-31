@@ -33,5 +33,6 @@ func _physics_process(delta: float) -> void:
 	player.boosters.burn(delta)
 	player.scoops.swing(delta)
 	for cart: Cart in [player, rival]:
+		cart.swivel.follow()
 		CartHubs.turn(cart)
 	crowd.time_left = maxf(crowd.time_left - delta, 0.0)

@@ -107,6 +107,8 @@ func _describe() -> String:
 		words = "%s. %s. Holds %d kg." % [def.name_shown().capitalize(), def.about, roundi(def.holds)]
 		if def.toughness > 1.0:
 			words += " Everything on it lasts %s times as long." % String.num(def.toughness, 1)
+	if def.is_swivel():
+		words += " Holds %d kg, people not counted." % roundi(def.swivel_holds)
 	if def.steering_words():
 		words += " " + def.steering_words() + "."
 	if def.seat_words():

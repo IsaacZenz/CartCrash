@@ -89,7 +89,8 @@ func _show_ready() -> void:
 	_detail.text = _duel.note
 	if _is_guest:
 		_bottom.text = (
-			"Your friend drives. A and D: lean     V: first or third person     O: play with a friend     Esc: pause\n"
+			"Your friend drives. A and D: %s     V: first or third person     O: play with a friend     Esc: pause\n"
+			% ("swing your platform" if _run.player.swivel.is_manned() else "lean")
 			+ "Mouse: look around     Wheel: zoom")
 		return
 	_bottom.text = (

@@ -14,7 +14,7 @@ var _waiting: Array = []
 var _thrown := {}
 var _foot: FootReplay
 var _doers := {
-	"go": _go, "hit": _hit, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
+	"go": _go, "hit": _hit, "bump": _bump, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
 	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
 	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed, "purse": _purse,
 }
@@ -46,6 +46,10 @@ func _go() -> void:
 
 func _hit(number: int, at: Vector3, strength: float) -> void:
 	_carts[number].crashed.emit(at, strength)
+
+
+func _bump(number: int, at: Vector3, strength: float) -> void:
+	_carts[number].bumped.emit(at, strength)
 
 
 func _broke(number: int, at: Vector3, color: Color) -> void:

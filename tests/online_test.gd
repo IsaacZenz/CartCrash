@@ -88,11 +88,13 @@ func follow(run: CrashRun) -> void:
 		_game.pause.close())
 	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
 	run.rival.sawed.connect(func(at: Vector3) -> void: print("SAWED ", at.snapped(Vector3.ONE * 0.1)))
+	run.finished.connect(func(_crashed: bool) -> void: _print_platform(run.player))
 	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	if not _join_address:
 		# Not every run ends with a saw in someone's cart, or with cash on the road.
 		run.started.connect(func() -> void:
 			run.rival.sawed.emit(run.rival.global_position)
+			run.passenger_pilot = SwingPilot.new(run)
 			run.purse.spill(run.player.global_position))
 		run.player_pilot = AimingPilot.new(run.rival, 0.0)
 		run.scavenge_time = SCAVENGE_TIME
@@ -166,6 +168,13 @@ func _run_around() -> void:
 	if Engine.get_physics_frames() % 90 == 0:
 		feet.uses += 1
 		feet.grabs += 1
+
+
+## Both computers should have turned it the same way.
+func _print_platform(cart: Cart) -> void:
+	for part in cart.parts:
+		if part.def.is_swivel():
+			print("PLATFORM %s %.2f" % ["on" if part.attached else "off", part.tilt.y])
 
 
 func _watch_ride() -> void:

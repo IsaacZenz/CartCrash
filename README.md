@@ -77,9 +77,16 @@ goes on the front: fire it right as you crash, and it throws up the rival's cart
 ride. Nothing fires without a control panel, which is free and goes on a seat. Alone, any seat but
 the Little Guy's will do. With a friend aboard, they sit at it.
 
-Saws never stop spinning, and cut whatever they lean against. They point away from what you stick them
+Saws never stop spinning, and cut whatever they lean against, people included, yours or theirs. They point away from what you stick them
 to, so they work on the front and on the sides. Wheel spikes go on the outside of a wheel and turn with
 it, and so do ordinary spikes that you stick on a wheel.
+
+A swivel platform turns with everything on it. Put one seat on it and stick on whatever you like, such as
+a pole for jousting or boards for a shield. During the ride, the second player sits there and swings it
+with A and D. Each platform holds only so much weight, people not counted: 30 kg for the wooden one,
+60 for iron, 120 for steel. Tougher ones also hit harder. Mind your own cart:
+what you swing hits your boards, your driver and your Little Guy just as hard. The top of the screen
+says what is in the way. Alone, a platform stands still.
 
 Most junk is only heavy, but two kinds do something. A garden gnome shatters at a touch, and pays your
 team $15 if it comes through a crash whole. Only one gnome a run pays. A caged chicken gets out in
@@ -139,8 +146,8 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 
 One person picks "Host a game" in the menu. The other picks "Join a game" and types the address
 the host sees. During a game, O does the same. Both can build at the same time, and the host says when it's done.
-The host drives. The friend sits beside them, leans with A and D to keep the cart from tipping,
-and fires the boosters if there is a control panel.
+The host drives. The friend sits beside them, leans with A and D to keep the cart from tipping (or swings
+their swivel platform), and fires the boosters if there is a control panel.
 
 For now both computers have to be on the same home network, and need the same version of
 the game. Windows may ask the host to let the game through the firewall. Say yes for private
