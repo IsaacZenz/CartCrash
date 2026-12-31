@@ -9,6 +9,8 @@ signal edit_wanted(edit: Array)
 signal done_pressed
 ## You step up to the stand, or away from it.
 signal counter_wanted(wants_in: bool)
+## The fortune teller had something for the team.
+signal prize_won(amount: Dictionary)
 
 const PLACE := Vector2(0, 106)
 ## How high the deck stands, so you can reach under it.
@@ -27,6 +29,7 @@ var _hud := WorkshopHud.new()
 var _stand := ShopStand.new()
 var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
+var _corner := FortuneCorner.new(_builder)
 ## Someone else is being served.
 var _is_busy := false
 ## Set from asking to be served until you leave, because the host's answer takes a moment.
@@ -47,7 +50,7 @@ func _init(is_host: bool, from: Shop) -> void:
 	_builder.position = START
 	_stand.position = Hill.on_ground(PLACE.x + STAND.x, PLACE.y + STAND.z) - position
 	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
-	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller]:
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _corner]:
 		add_child(node)
 
 
@@ -58,7 +61,9 @@ func _ready() -> void:
 	_seller.sale_wanted.connect(func(id: int) -> void: edit_wanted.emit(["sell", id]))
 	_panel.part_picked.connect(_on_part_picked)
 	_panel.unlock_wanted.connect(func(type: String) -> void: edit_wanted.emit(["unlock", type]))
-	_panel.shown.connect(func(is_shown: bool) -> void: _hud.visible = not is_shown)
+	_corner.prize_won.connect(func(amount: Dictionary) -> void: prize_won.emit(amount))
+	for box: Node in [_panel, _corner]:
+		box.shown.connect(func(is_shown: bool) -> void: _hud.visible = not is_shown)
 	_panel.closed.connect(_leave_stand)
 	_builder.control_changed.connect(_hud.show_control)
 	_builder.take_control()
@@ -107,7 +112,7 @@ func let_go() -> void:
 
 ## Uses the mouse again after let_go().
 func take_back() -> void:
-	if not _panel.is_open():
+	if not _panel.is_open() and not _corner.is_open():
 		_builder.take_control()
 
 
@@ -134,6 +139,8 @@ func _leave_stand() -> void:
 
 
 func _visit_stand() -> void:
+	if _corner.use():
+		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
 	elif _is_busy:
@@ -154,7 +161,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# The shop needs the pointer, also when you scroll past the end of its list.
-	if event is not InputEventMouse or _panel.is_open():
+	if event is not InputEventMouse or _panel.is_open() or _corner.is_open():
 		return
 	if _builder.has_control:
 		if not _builder.look(event) and not _is_for_keeper(event):

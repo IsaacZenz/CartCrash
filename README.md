@@ -47,7 +47,7 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | Key | Does |
 | --- | --- |
 | WASD, mouse | Walk and look. Shift is faster, Space jumps, C crouches |
-| E or Tab | Shop, when you are at the stand. A right click on it works too |
+| E or Tab | Shop, when you are at the stand. A right click on it works too. E also works at the fortune teller and the mirror |
 | Right click | Pick up a part with everything on it, or put it back |
 | Left click | Stick on the part you hold |
 | Mouse wheel | Turn it. With Shift it tips forward, and with Ctrl sideways |
@@ -94,6 +94,20 @@ the crash and chases the rivals for a while. Whoever it pecks drops everything a
 
 The ball with a line under it is your cart's balance point. It turns red when the cart will
 tip over. A red part carries more than its join can hold in a crash.
+
+## The fortune teller
+
+Knock out a rival's Little Guy and keep yours, and every player gets a token. The booth on the
+hilltop belongs to Professor Probably, who knows all. Probably. Press E there to pay with a token.
+You get advice you can't use, and a prize:
+
+- something to wear: one of 66 hats, glasses, ties, capes and worse. They are only for looks and
+  protect you from nothing. After three prizes without a new one, the next is always new.
+- or cash or materials for the team. An item you already have turns into cash too.
+
+Press E at the mirror next to it to get dressed: one thing each for your head, face, neck and back.
+Everyone in the game sees what you wear. Your items and tokens belong to you, not to a saved game.
+They stay on your computer when you start a new game or play at a friend's.
 
 ## Riding
 

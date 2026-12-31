@@ -98,3 +98,19 @@ save("shatter", shatter, 0.7)
 t = times(0.22)
 buzz = sum(np.sin(6.283 * hz * t + 2 * np.sin(6.283 * 70 * t)) / n for n, hz in enumerate([940, 1870, 2830, 4100], 1))
 save("saw", (buzz + lowpass(rng.normal(size=len(t)), 6000) * 0.8) * np.minimum(t * 80, 1) * np.exp(-t * 11), 0.6)
+
+# The fortune teller: a robot mumbling to itself over a wobbly hum.
+t = times(2.5)
+mumble = np.zeros(len(t))
+for i, start in enumerate(np.arange(0.1, 2.3, 0.155)):
+    late = np.clip(t - start, 0, None)
+    hz = [180, 240, 205, 300, 160, 270, 220][i % 7]
+    mumble += (t > start) * (late < 0.12) * np.sin(np.pi * np.clip(late / 0.12, 0, 1)) * np.sign(np.sin(late * 6.283 * hz)) * 0.5
+hum = np.sin(6.283 * np.cumsum(330 + 60 * np.sin(t * 7) + t * 110) / RATE) * 0.45
+save("fortune", lowpass(mumble, 1500) + hum * np.minimum(t * 4, 1) * np.minimum((2.5 - t) * 6, 1), 0.45)
+
+# A toaster: the spring, and then its bell.
+t = times(1.2)
+late = np.clip(t - 0.09, 0, None)
+save("toast", lowpass(rng.normal(size=len(t)), 2500) * np.exp(-t * 55) * 1.6
+     + (t > 0.09) * sum(np.sin(6.283 * hz * late) * np.exp(-late * fade) for hz, fade in [(1568, 5), (3140, 8), (4710, 14)]) * 0.5, 0.6)

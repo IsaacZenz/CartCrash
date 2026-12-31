@@ -15,7 +15,7 @@ var pause := PauseSwitch.new(online)
 var _tests: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, HarmTest,
 	UnlockTest, SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest,
-	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest,
+	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, VanityTest, OutfitTest,
 ]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
@@ -48,7 +48,7 @@ func _ready() -> void:
 	for kind: Script in _tests:
 		_test = kind.from_command_line(self) if not _test else _test
 	if _test:
-		SaveSlot.folder = "user://test_saves/"
+		SaveSlot.use_test_files()
 		door.saves = false
 		add_child(_test)
 		start_over()

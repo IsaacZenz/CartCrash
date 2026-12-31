@@ -73,6 +73,13 @@ static func is_in_reach(at: Vector3) -> bool:
 	return at.abs() == at.abs().min(REACH)
 
 
+## Something the team got while building. Undo doesn't take it away again.
+func earn(amount: Dictionary) -> void:
+	_shop.earn(amount, "")
+	for before in _before:
+		Materials.add(before.shop.pile, amount)
+
+
 func _add(type: String, place: Transform3D, onto: int) -> bool:
 	if onto < 0 or not is_in_reach(place.origin) or not _is_allowed(type, onto):
 		return false

@@ -9,7 +9,7 @@ const HOSTED := "hosted"
 const OLD_CART := "user://cart.save"
 const OLD_SHOP := "user://shop.save"
 
-## Tests change this, so they never touch your real saves.
+## Tests change this. See use_test_files().
 static var folder := "user://saves/"
 
 var kind: String
@@ -17,6 +17,12 @@ var kind: String
 
 func _init(which: String) -> void:
 	kind = which
+
+
+## From here on nothing touches your real saves.
+static func use_test_files() -> void:
+	folder = "user://test_saves/"
+	WardrobeFile.use_test_file()
 
 
 ## Starts both games off with the save from before there were two. Only does something the

@@ -28,6 +28,7 @@ func _init(online: Online, shop: Shop) -> void:
 	online.build_told.connect(_on_build_told)
 	online.edit_asked.connect(_on_edit_asked)
 	online.counter_asked.connect(_on_counter_asked)
+	online.outfits.prize_told.connect(_on_prize_won)
 
 
 func is_open() -> bool:
@@ -82,6 +83,7 @@ func hold_back(is_held: bool) -> void:
 func _open_workshop(is_host: bool) -> void:
 	workshop = Workshop.new(is_host, _shop)
 	add_child(workshop)
+	workshop.prize_won.connect(_on_prize_won if is_host else _online.outfits.tell_prize)
 	if _is_held_back:
 		workshop.let_go()
 	opened.emit()
@@ -109,6 +111,15 @@ func _on_build_told(plan: Array[PlannedPart], shop: Dictionary, customer: int) -
 func _on_edit_asked(edit: Array) -> void:
 	if _blueprint:
 		_blueprint.apply(edit)
+
+
+## The fortune teller had cash or materials for the team. It may come just after building ended.
+func _on_prize_won(amount: Dictionary) -> void:
+	if _blueprint:
+		_blueprint.earn(amount)
+		_on_changed()
+	else:
+		_shop.earn(amount, "")
 
 
 func _on_counter_asked(who: int, wants_in: bool) -> void:

@@ -32,6 +32,8 @@ func _on_decided(crashed: bool, run: CrashRun) -> void:
 		_earn({"cash": run.survivor().def.survival_bonus}, "")
 	if run.is_won():
 		_earn({"cash": run.setup.prize}, "")
+		# On a friend's computer too: everyone gets a token of their own.
+		Wardrobe.mine.earn_token()
 
 
 func _earn(amount: Dictionary, perfect: String) -> void:

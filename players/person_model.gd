@@ -25,7 +25,7 @@ func _init(person: String, body_scale: float) -> void:
 
 
 func add_to_head(thing: Node3D) -> void:
-	_attach("head", thing)
+	attach("head", thing)
 
 
 ## Shows a clean bone where a limb was. Returns it, so it can be removed again.
@@ -35,10 +35,11 @@ func add_stump(limb: String) -> Node3D:
 	var bone := BoneEnd.make(BoneEnd.SIZE)
 	bone.position = (_plan[limb].pin - _joint(from)) / _scale
 	bone.basis = Basis(Quaternion(Vector3.UP, side if limb.begins_with("arm") else Vector3(0, -1, -0.3).normalized()))
-	return _attach(from, bone)
+	return attach(from, bone)
 
 
-func _attach(piece: String, thing: Node3D) -> Node3D:
+## Hangs something on a piece of the body. Returns what to remove to take it off again.
+func attach(piece: String, thing: Node3D) -> Node3D:
 	var holder := BoneAttachment3D.new()
 	holder.bone_name = piece
 	holder.add_child(thing)
