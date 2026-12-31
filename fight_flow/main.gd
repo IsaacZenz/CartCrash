@@ -3,6 +3,7 @@ extends Node3D
 ## its own belongs in another file.
 
 var duel := Duel.new()
+var progress := Progress.new(duel)
 var run: CrashRun
 var camera := CameraRig.new()
 var online := Online.new(duel)
@@ -14,7 +15,7 @@ var pause := PauseSwitch.new(online)
 var _tests: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest,
 	UnlockTest, SpecialTest, BaseTest, FootTest, MenuTest, SteeringTest,
-	BoosterTest, TriggerTest, SeatTest,
+	BoosterTest, TriggerTest, SeatTest, SaveTest,
 ]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
@@ -33,6 +34,7 @@ func _ready() -> void:
 	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, door, pause]
 	for node: Node in [Daylight.new(), Hill.new(), camera, _effects, _feet, online, _controls] + screens + [build]:
 		add_child(node)
+	build.changed.connect(progress.save)
 	build.finished.connect(_on_built)
 	build.opened.connect(func() -> void:
 		run.player.visible = false
@@ -46,14 +48,14 @@ func _ready() -> void:
 	for kind: Script in _tests:
 		_test = kind.from_command_line(self) if not _test else _test
 	if _test:
+		SaveSlot.folder = "user://test_saves/"
+		door.saves = false
 		add_child(_test)
-	else:
-		build.changed.connect(_save)
-		online.casting.pick(PersonFile.load_last())
-	door.saves = not _test
-	if _test:
 		start_over()
 	else:
+		SaveSlot.adopt_old()
+		progress.begin(SaveSlot.new(SaveSlot.SOLO), false)
+		online.casting.pick(PersonFile.load_last())
 		go_home()
 
 
@@ -63,15 +65,11 @@ func start_over() -> void:
 	_begin_run()
 
 
-## Back to the start menu, with the cart and materials you saved.
+## Back to the start menu, with your last saved game behind it.
 func go_home(news := "") -> void:
 	build.close()
 	duel.cast = online.casting.roster.cast()
-	ShopFile.load_into(duel.shop)
-	duel.start_over()
-	# Tests play with plain carts.
-	if not _test:
-		duel.player_plan = CartFile.load_or(duel.player_plan)
+	progress.reload()
 	_begin_run()
 	door.open(news)
 
@@ -104,6 +102,7 @@ func _connect_online() -> void:
 			build.let_go())
 	online.casting.changed.connect(_on_cast_changed)
 	door.switched.connect(_on_door_switched)
+	door.game_chosen.connect(_on_game_chosen)
 	door.entered.connect(_on_entered)
 	online.run_ready.connect(_on_friends_run)
 	online.went_home.connect(go_home)
@@ -124,7 +123,7 @@ func _show(next: CrashRun) -> void:
 	add_child(run)
 	run.started.connect(camera.snap)
 	run.feet.driver = _feet.input
-	_earnings = Earnings.new(run, duel.shop, not _test and not online.is_guest())
+	_earnings = Earnings.new(run, duel.shop, null if online.is_guest() else progress)
 	_feet.follow(run)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	_effects.follow(run)
@@ -139,11 +138,6 @@ func _show(next: CrashRun) -> void:
 func _on_built(plan: Array[PlannedPart]) -> void:
 	duel.player_plan = plan
 	_begin_run()
-
-
-func _save(plan: Array[PlannedPart]) -> void:
-	CartFile.save(plan)
-	ShopFile.save(duel.shop)
 
 
 ## Someone joined, left, or plays someone else. Whoever joins during a ride gets on at the
@@ -180,6 +174,11 @@ func _on_pause_switched(is_open: bool) -> void:
 	build.hold_back(is_open)
 
 
+func _on_game_chosen(slot: SaveSlot, is_new: bool) -> void:
+	progress.begin(slot, is_new)
+	_begin_run()
+
+
 func _on_entered() -> void:
 	if not online.is_guest():
 		open_build()
@@ -192,6 +191,7 @@ func _on_exit() -> void:
 	online.leave()
 	# A guest is sent home by leaving.
 	if not was_guest:
+		progress.save_after(run)
 		go_home()
 
 

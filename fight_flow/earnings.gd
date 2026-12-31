@@ -4,13 +4,13 @@ extends RefCounted
 ## A friend's computer does the same with its copy of the shop.
 
 var _shop: Shop
-## Off in tests and on a friend's computer, so they don't touch what you saved.
-var _saves: bool
+## Null on a friend's computer, because the host keeps the saved game.
+var _progress: Progress
 
 
-func _init(run: CrashRun, shop: Shop, saves: bool) -> void:
+func _init(run: CrashRun, shop: Shop, progress: Progress) -> void:
 	_shop = shop
-	_saves = saves
+	_progress = progress
 	run.crowd.banked.connect(_on_banked)
 	run.decided.connect(_on_decided.bind(run))
 
@@ -27,5 +27,5 @@ func _on_decided(_crashed: bool, run: CrashRun) -> void:
 
 func _earn(amount: Dictionary, perfect: String) -> void:
 	_shop.earn(amount, perfect)
-	if _saves:
-		ShopFile.save(_shop)
+	if _progress:
+		_progress.save_shop()

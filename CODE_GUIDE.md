@@ -25,7 +25,7 @@
 | `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
-| `saving` | Keeping your cart and materials between sessions | `cart_file.gd` |
+| `saving` | Saved games: one for playing alone, one for hosting. And who you were | `progress.gd` |
 | `rivals` | Making up a rival cart, and how rivals think on foot | `rival_carts.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
@@ -121,6 +121,11 @@ wheels spin around on most rides. `-- --steering` shows how far each tier strays
 `FrontDoor` shows the start menu (`StartMenu`), then the choice (`PersonPicker`). `Roster` has who
 plays whom and keeps two players from being the same person. `Casting` keeps it the same on
 every computer: the host decides, and friends ask. Both work for any number of players.
+
+Before the choice comes `SaveMenu`, for playing alone and for hosting. Each has a `SaveSlot`, which
+knows its files. `Progress` puts a slot into the `Duel` and saves it again while you play. A new
+game only replaces the old save when the workshop opens, so going back from choosing a person
+loses nothing. Pressing O to host from inside a game goes on with the save you are playing.
 
 Esc opens `PauseMenu`. `PauseSwitch` stops Godot's tree when you play alone, and nothing else may
 do that. A node that has to work during a pause needs `PROCESS_MODE_ALWAYS`. With a friend the
