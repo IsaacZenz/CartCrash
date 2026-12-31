@@ -42,6 +42,18 @@ func _wheel(steps: int) -> void:
 		await _click(MOUSE_BUTTON_WHEEL_UP)
 
 
+## Clicks a button on the screen.
+func _click_on(button: Button) -> void:
+	for is_down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = button.get_global_rect().get_center()
+		event.global_position = event.position
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = is_down
+		get_viewport().push_input(event, true)
+	await _wait(4)
+
+
 func _press_and_release(event: InputEvent, what: String, value: int) -> void:
 	event.set(what, value)
 	for is_down: bool in [true, false]:

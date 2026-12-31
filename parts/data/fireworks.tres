@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/fireworks.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.26, 0.26, 0.6)
+mass = 4.0
+strength = 420.0
+color = Color(0.78, 0.2, 0.17, 1)
+finish = "paint"
+look = ExtResource("2")
+family = 11
+title = "fireworks"
+about = "One short shove. Fires once a ride"
+trigger = "Boost"
+push = 1300.0
+burn = 0.9
+exhaust = Color(1, 0.72, 0.25, 1)
+cost = Dictionary[String, int]({"wood": 3, "electrical": 2})
+unlock_price = 30
+comes_after = "control_panel"

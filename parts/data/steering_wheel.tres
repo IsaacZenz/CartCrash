@@ -16,6 +16,7 @@ family = 9
 title = "junk car wheel"
 about = "Real steering, or nearly"
 steering = 0.7
+steadiness = 0.7
 cost = Dictionary[String, int]({"metal": 10, "electrical": 6})
 unlock_price = 80
 comes_after = "handlebars"

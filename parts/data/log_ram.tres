@@ -15,3 +15,5 @@ family = 4
 about = "A tree trunk, for knocking"
 points_out = true
 cost = Dictionary[String, int]({"wood": 14})
+unlock_price = 35
+comes_after = "plank_bumper"

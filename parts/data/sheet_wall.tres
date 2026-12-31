@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/sheet.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(1.5, 0.75, 0.08)
+mass = 20.0
+strength = 900.0
+color = Color(0.70, 0.73, 0.75, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 1
+title = "sheet metal panel"
+about = "Smooth, straight and new"
+cost = Dictionary[String, int]({"metal": 14})
+unlock_price = 75
+comes_after = "torn_metal"

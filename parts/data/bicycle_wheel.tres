@@ -12,6 +12,7 @@ strength = 300.0
 color = Color(0.133, 0.129, 0.122, 1)
 finish = "rubber"
 look = ExtResource("2")
+steadiness = 0.7
 family = 2
 about = "Light, tall and easily bent"
 basic_version = "wood_wheel"

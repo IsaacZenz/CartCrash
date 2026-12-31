@@ -5,7 +5,7 @@ class_name CartRiders
 const ARM_FORCE := 125.0
 ## How high people fly. Higher is sillier.
 const PERSON_LIFT := 0.75
-## Seconds upside down before everyone falls out.
+## Seconds upside down before everyone without a belt falls out.
 const FLIP_TIME := 0.35
 
 var _cart: Cart
@@ -38,7 +38,8 @@ func spill_if_flipped(delta: float) -> void:
 	_flipped_for = _flipped_for + delta if _cart.global_basis.y.y < 0.1 else 0.0
 	if _flipped_for > FLIP_TIME:
 		for i in _cart.parts.size():
-			if _cart.parts[i].attached and _cart.parts[i].is_rider():
+			var p := _cart.parts[i]
+			if p.attached and p.is_rider() and not (p.seat and p.seat.has_belt):
 				_cart.breakage.break_off(i, _cart.linear_velocity, 0.0)
 
 

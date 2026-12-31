@@ -12,6 +12,7 @@ strength = 380.0
 color = Color(0.165, 0.157, 0.149, 1)
 finish = "rubber"
 look = ExtResource("2")
+steadiness = 0.5
 family = 2
 about = "Fits under a long arm"
 basic_version = "wood_wheel"

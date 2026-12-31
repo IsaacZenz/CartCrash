@@ -57,6 +57,13 @@ func tell_news(words: String) -> void:
 			_news.text = "")
 
 
+## You joined, but the host is in the middle of a run.
+func wait_for_host() -> void:
+	_clear()
+	_big.text = "You're in!"
+	_detail.text = "You ride along from the next run."
+
+
 func show_rival_rule(keeps_damage: bool) -> void:
 	_rule.text = "K: rival keeps its damage (%s)" % ("on" if keeps_damage else "off")
 
@@ -82,12 +89,12 @@ func _show_ready() -> void:
 	_detail.text = _duel.note
 	if _is_guest:
 		_bottom.text = (
-			"Your friend drives. A and D: lean     V: first or third person     O: leave\n"
+			"Your friend drives. A and D: lean     V: first or third person     O: play with a friend     Esc: pause\n"
 			+ "Mouse: look around     Wheel: zoom")
 		return
 	_bottom.text = (
 		"Space: go     B: back to building     A and D: steer     S: brake     V: first or third person\n"
-		+ "Mouse: look around     Wheel: zoom     O: play with a friend     R: start over")
+		+ "Mouse: look around     Wheel: zoom     O: play with a friend     R: start over     Esc: pause")
 	show_rival_rule(_duel.rival_keeps_damage)
 
 

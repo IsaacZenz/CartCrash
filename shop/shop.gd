@@ -6,12 +6,8 @@ extends RefCounted
 ## You pay when a part goes on the cart, not when you take it from the stand. So carrying it
 ## around, changing your mind or losing the connection never costs anything.
 
-const START := {"wood": 14, "metal": 10}
-## The share of the price you pay for a clearance special.
-const CLEARANCE := 0.5
-## How many odd things and how many ordinary things are on clearance.
-const ODD_SPECIALS := 2
-const PLAIN_SPECIALS := 1
+## The cash is enough for a first step or two, so there is something to choose right away.
+const START := {"cash": 30, "wood": 14, "metal": 10}
 
 var pile := START.duplicate()
 ## Parts you paid cash for, as {name: true}. From then on they are for sale for materials.
@@ -19,28 +15,15 @@ var unlocked := {}
 ## Perfect parts you carried home, and the free one that comes with unlocking, as
 ## {name: how many}. Each can be used once, even when that kind of part is still locked.
 var spares := {}
-## Names of the parts on clearance until the next run.
+## Names of the special buys until the next run.
 var specials: Array[String] = []
+## The ones that are gone, as {name: true}. There is only one of each.
+var sold := {}
 
 
-## Puts new things on clearance.
 func restock(rng: RandomNumberGenerator) -> void:
-	specials.clear()
-	var odd: Array[String] = []
-	var plain: Array[String] = []
-	for type in PartLibrary.for_building():
-		var def := PartLibrary.find(type)
-		if def.family == PartDef.Family.JUNK:
-			odd.append(type)
-		elif not def.cost.is_empty() and is_unlocked(type):
-			plain.append(type)
-	_pick(odd, ODD_SPECIALS, rng)
-	_pick(plain, PLAIN_SPECIALS, rng)
-
-
-## Junk only turns up on clearance. Everything else is always there.
-func is_in_stock(type: String) -> bool:
-	return PartLibrary.find(type).family != PartDef.Family.JUNK or type in specials or spares.get(type, 0) > 0
+	specials = SpecialBuys.pick(self, rng)
+	sold.clear()
 
 
 func is_unlocked(type: String) -> bool:
@@ -49,7 +32,8 @@ func is_unlocked(type: String) -> bool:
 
 ## True for the next step of a branch: everything before it is unlocked.
 func is_next(type: String) -> bool:
-	return not is_unlocked(type) and is_unlocked(PartLibrary.find(type).comes_after)
+	var before := PartLibrary.find(type).comes_after
+	return not is_unlocked(type) and (before == "" or is_unlocked(before))
 
 
 func can_unlock(type: String) -> bool:
@@ -60,36 +44,52 @@ func unlock_price(type: String) -> Dictionary:
 	return {"cash": PartLibrary.find(type).unlock_price}
 
 
-## The first one comes for free.
+## The first one comes for free, except for what a cart has only one of. Nobody would ever pay.
 func unlock(type: String) -> void:
 	Materials.pay(pile, unlock_price(type))
 	unlocked[type] = true
-	spares[type] = spares.get(type, 0) + 1
+	if not PartLibrary.find(type).is_one_per_cart():
+		spares[type] = spares.get(type, 0) + 1
 
 
+## What the next one costs. A free one goes first, then the special buy.
 func price(type: String) -> Dictionary:
-	return {} if spares.get(type, 0) > 0 else _full_price(type)
+	if spares.get(type, 0) > 0:
+		return {}
+	return special_price(type) if is_special(type) else _full_price(type)
+
+
+func special_price(type: String) -> Dictionary:
+	return Materials.share(_full_price(type), SpecialBuys.ON_SALE)
+
+
+## True when the next one you take is a special buy. That works for locked parts too.
+func is_special(type: String) -> bool:
+	return type in specials and not sold.has(type) and spares.get(type, 0) == 0
 
 
 func can_take(type: String) -> bool:
-	if spares.get(type, 0) > 0:
-		return true
-	return is_in_stock(type) and is_unlocked(type) and Materials.can_pay(pile, price(type))
+	var is_for_sale: bool = is_unlocked(type) or is_special(type) or spares.get(type, 0) > 0
+	return is_for_sale and Materials.can_pay(pile, price(type))
 
 
 func take(type: String) -> void:
 	Materials.pay(pile, price(type))
 	if spares.get(type, 0) > 0:
 		spares[type] -= 1
+	elif is_special(type):
+		sold[type] = true
 
 
-## Throwing a part away gives back its scrap. Free parts give nothing, or they would never
-## run out.
-func scrap(type: String) -> void:
-	var def := PartLibrary.find(type)
-	if not def.cost.is_empty():
-		var is_special := type in specials
-		Materials.add(pile, Materials.share(_full_price(type), ScrapValue.PART) if is_special else ScrapValue.of_part(def))
+## What the shopkeeper gives for a part. Free parts are worth nothing to him, or they would
+## never run out, and neither are those that cost next to nothing.
+func sale_value(type: String) -> Dictionary:
+	var half := Materials.share(_full_price(type), ScrapValue.PART)
+	return half if Materials.total(half) < Materials.total(_full_price(type)) else {}
+
+
+func sell(type: String) -> void:
+	Materials.add(pile, sale_value(type))
 
 
 ## Something reached your bin, or you won.
@@ -100,7 +100,7 @@ func earn(amount: Dictionary, perfect: String) -> void:
 
 
 func pack() -> Dictionary:
-	var all := {pile = pile, unlocked = unlocked, spares = spares, specials = specials}
+	var all := {pile = pile, unlocked = unlocked, spares = spares, specials = specials, sold = sold}
 	return all.duplicate(true)
 
 
@@ -108,19 +108,26 @@ func pack() -> Dictionary:
 func unpack(from: Variant) -> void:
 	if from is not Dictionary or not Materials.is_amount(from.get("pile")):
 		return
-	# Saves from before 0.8.0 have nothing about unlocking.
-	from = {unlocked = {}}.merged(from, true)
-	if from.unlocked is not Dictionary or from.get("spares") is not Dictionary or from.get("specials") is not Array:
+	# Saves from before 0.8.0 have nothing about unlocking, and before 0.15.0 nothing was sold out.
+	from = {unlocked = {}, sold = {}}.merged(from, true)
+	if from.get("specials") is not Array:
+		return
+	if not [from.unlocked, from.get("spares"), from.sold].all(func(value: Variant) -> bool: return value is Dictionary):
 		return
 	pile = from.pile.duplicate()
 	unlocked = _known(from.unlocked)
+	for type: String in unlocked.keys():
+		# The first step of a branch wasn't always locked.
+		for step in Branches.before(type).filter(func(step: String) -> bool: return not is_unlocked(step)):
+			unlocked[step] = true
 	spares = _known(from.spares)
+	sold = _known(from.sold)
 	specials.assign(from.specials.filter(func(type: Variant) -> bool:
-		return type is String and PartLibrary.has(type) and is_unlocked(type)))
+		return type is String and PartLibrary.has(type) and SpecialBuys.can_be(type)).slice(0, SpecialBuys.COUNT))
 
 
 func _full_price(type: String) -> Dictionary:
-	return Materials.share(PartLibrary.find(type).cost, CLEARANCE if type in specials else 1.0)
+	return Dictionary(PartLibrary.find(type).cost)
 
 
 ## Leaves out parts that this version of the game doesn't have.
@@ -130,8 +137,3 @@ func _known(parts: Dictionary) -> Dictionary:
 		if type is String and PartLibrary.has(type):
 			known[type] = parts[type]
 	return known
-
-
-func _pick(from: Array[String], count: int, rng: RandomNumberGenerator) -> void:
-	for i in mini(count, from.size()):
-		specials.append(from.pop_at(rng.randi() % from.size()))

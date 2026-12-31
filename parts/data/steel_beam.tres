@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/block.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.14, 0.14, 1.4)
+mass = 20.0
+strength = 1300.0
+color = Color(0.50, 0.53, 0.56, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 1
+title = "steel beam"
+about = "It would hold up a house"
+cost = Dictionary[String, int]({"metal": 14})
+unlock_price = 80
+comes_after = "pole"

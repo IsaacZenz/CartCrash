@@ -4,8 +4,10 @@ extends RefCounted
 ## people can build at once. Only the host has one of these.
 ##
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
-## ["remove", id], ["unlock", type] and ["undo"]. Moving or removing a part takes along what hangs from it.
-## A steering wheel only goes on a seat, and DriverSeat decides where exactly.
+## ["remove", id], ["sell", id], ["unlock", type] and ["undo"]. EditCheck has their exact form.
+## Moving, removing or selling a part takes along what hangs from it. A steering wheel or a
+## control panel only goes on a seat: see DriverSeat and ControlSeat. Those, a base and a seat on
+## a seat take the place of what is there: see Swaps.
 
 signal changed
 
@@ -15,14 +17,6 @@ const MOST_PARTS := 70
 ## How far from the middle of the deck a part may be.
 const REACH := Vector3(3.5, 4.0, 5.0)
 const MOST_UNDO := 40
-
-const SHAPES := {
-	"add": [TYPE_STRING, TYPE_STRING, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_INT],
-	"move": [TYPE_STRING, TYPE_INT, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_INT],
-	"remove": [TYPE_STRING, TYPE_INT],
-	"unlock": [TYPE_STRING, TYPE_STRING],
-	"undo": [TYPE_STRING],
-}
 
 var plan: Array[PlannedPart]
 ## Every part has to be paid here. Null makes everything free.
@@ -37,7 +31,7 @@ func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
 	plan = PlannedPart.copy(from)
 	for type in DriverSeat.settle(plan):
 		if _shop:
-			_shop.scrap(type)
+			_shop.sell(type)
 	for part in plan:
 		part.id = _new_id()
 
@@ -45,7 +39,7 @@ func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
 ## Returns false when the edit can't be done, for example because someone else just
 ## removed the part it is about.
 func apply(edit: Array) -> bool:
-	if not _makes_sense(edit):
+	if not EditCheck.makes_sense(edit):
 		return false
 	var before := {plan = PlannedPart.copy(plan), shop = _shop.pack() if _shop else {}}
 	var done := false
@@ -55,7 +49,9 @@ func apply(edit: Array) -> bool:
 		"move":
 			done = _move(PlanTree.find_id(plan, edit[1]), _place(edit), PlanTree.find_id(plan, edit[4]))
 		"remove":
-			done = _remove(PlanTree.find_id(plan, edit[1]))
+			done = _take_off(PlanTree.find_id(plan, edit[1]), false)
+		"sell":
+			done = _take_off(PlanTree.find_id(plan, edit[1]), true)
 		"unlock":
 			done = _unlock(edit[1])
 		"undo":
@@ -65,6 +61,7 @@ func apply(edit: Array) -> bool:
 		if _before.size() > MOST_UNDO:
 			_before.pop_front()
 	if done:
+		_number_new_parts()
 		changed.emit()
 	return done
 
@@ -74,12 +71,10 @@ static func is_in_reach(at: Vector3) -> bool:
 
 
 func _add(type: String, place: Transform3D, onto: int) -> bool:
-	if onto < 0 or not is_in_reach(place.origin) or not PartLibrary.has(type):
+	if onto < 0 or not is_in_reach(place.origin) or not _is_allowed(type, onto):
 		return false
-	if PartLibrary.find(type).family == PartDef.Family.NONE or (_shop and not _shop.can_take(type)):
-		return false
-	if PartLibrary.find(type).is_steering():
-		return _swap_steering(type, onto)
+	if Swaps.is_swap(plan, type, onto):
+		return Swaps.make(plan, _shop, type, onto)
 	if plan.size() >= MOST_PARTS or plan[onto].def().role == PartDef.Role.RIDER:
 		return false
 	if _shop:
@@ -88,22 +83,17 @@ func _add(type: String, place: Transform3D, onto: int) -> bool:
 	part.type = type
 	part.put(place)
 	part.parent = onto
-	part.id = _new_id()
 	plan.append(part)
 	return true
 
 
-## There is only one steering wheel on a cart, so a new one replaces the old one.
-func _swap_steering(type: String, seat: int) -> bool:
-	if not DriverSeat.can_hold(plan, seat):
+## Whether you can get this part and the cart can hold it.
+func _is_allowed(type: String, onto: int) -> bool:
+	if not PartLibrary.has(type) or PartLibrary.find(type).family == PartDef.Family.NONE:
 		return false
-	var wheel := plan[DriverSeat.find_wheel(plan)]
-	if _shop:
-		_shop.take(type)
-		_shop.scrap(wheel.type)
-	wheel.id = _new_id()
-	DriverSeat.change(plan, type, seat)
-	return true
+	if _shop and not _shop.can_take(type):
+		return false
+	return WeightLimit.problem(plan, type, onto) == "" and Triggers.problem(plan, type) == ""
 
 
 func _move(index: int, place: Transform3D, onto: int) -> bool:
@@ -114,23 +104,27 @@ func _move(index: int, place: Transform3D, onto: int) -> bool:
 			return false
 		DriverSeat.attach(plan, onto)
 		return true
+	if plan[index].def().is_control_panel:
+		return Swaps.put_panel(plan, onto)
 	if onto in PlanTree.hanging_from(plan, index) or plan[onto].def().role == PartDef.Role.RIDER:
 		return false
 	PlanTree.move(plan, index, place, onto)
 	return true
 
 
-## Nobody can be thrown out along with their seat. Without a steering wheel you couldn't
-## drive, so the free one takes the place of a better one.
-func _remove(index: int) -> bool:
-	if index < DECK_PIECES or carries_rider(plan, index):
+## Throwing a part away gives nothing, and selling it gives some materials back. Without a
+## steering wheel you couldn't drive, so the free one takes the place of a better one.
+func _take_off(index: int, is_sold: bool) -> bool:
+	if Sale.problem(plan, index):
 		return false
+	var going := Sale.types(plan, index)
 	if plan[index].def().is_steering():
-		return plan[index].type != DriverSeat.FREE and _swap_steering(DriverSeat.FREE, plan[index].parent)
-	if _shop:
-		for i in PlanTree.hanging_from(plan, index):
-			_shop.scrap(plan[i].type)
-	PlanTree.take_out(plan, index)
+		Swaps.put_steering(plan, DriverSeat.FREE, plan[index].parent)
+	else:
+		PlanTree.take_out(plan, index)
+	if is_sold and _shop:
+		for type in going:
+			_shop.sell(type)
 	return true
 
 
@@ -152,9 +146,10 @@ func _undo() -> bool:
 	return true
 
 
-static func carries_rider(some_plan: Array[PlannedPart], index: int) -> bool:
-	return PlanTree.hanging_from(some_plan, index).any(func(i: int) -> bool:
-		return some_plan[i].def().role == PartDef.Role.RIDER)
+func _number_new_parts() -> void:
+	for part in plan:
+		if part.id == 0:
+			part.id = _new_id()
 
 
 func _new_id() -> int:
@@ -164,18 +159,3 @@ func _new_id() -> int:
 
 func _place(edit: Array) -> Transform3D:
 	return Transform3D(Basis.from_euler(edit[3]), edit[2])
-
-
-## Edits also come from friends' computers, so nothing about them is taken for granted.
-func _makes_sense(edit: Array) -> bool:
-	if edit.is_empty() or edit[0] is not String or not SHAPES.has(edit[0]):
-		return false
-	var shape: Array = SHAPES[edit[0]]
-	if edit.size() != shape.size():
-		return false
-	for i in edit.size():
-		if typeof(edit[i]) != shape[i]:
-			return false
-		if edit[i] is Vector3 and not edit[i].is_finite():
-			return false
-	return true

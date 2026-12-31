@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/extinguisher.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.26, 0.26, 0.75)
+mass = 9.0
+strength = 520.0
+color = Color(0.76, 0.1, 0.08, 1)
+finish = "paint"
+look = ExtResource("2")
+family = 11
+title = "fire extinguisher"
+about = "A long, foamy push. Fires once a ride"
+trigger = "Boost"
+push = 1000.0
+burn = 2.4
+exhaust = Color(0.95, 0.97, 1, 1)
+cost = Dictionary[String, int]({"metal": 10, "electrical": 4})
+unlock_price = 70
+comes_after = "fireworks"

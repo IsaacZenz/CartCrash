@@ -17,8 +17,17 @@ static func find(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping: b
 		target.problem = "Point at the cart"
 	elif held.def().is_steering():
 		target._pick_seat(plan, held)
+	elif held.def().is_control_panel:
+		target._pick_panel_seat(plan, held)
+	elif held.def().is_base():
+		target._pick_base(plan, held)
+	elif held.is_new() and SeatSwap.is_swap(plan, held.parts[0].type, aim.part):
+		target._pick_old_seat(plan, held)
 	else:
 		target._pick_surface(plan, held, aim, snapping)
+	if held.is_new() and target.problem == "":
+		var type := held.parts[0].type
+		target.problem = WeightLimit.problem(plan, type, target.onto) + Triggers.problem(plan, type)
 	return target
 
 
@@ -40,6 +49,21 @@ func _pick_surface(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping:
 		problem = FitRules.problem(plan, held.placed(spot))
 
 
+## A base goes under the whole cart, wherever you point.
+func _pick_base(plan: Array[PlannedPart], held: HeldPart) -> void:
+	onto = 0
+	# A little bigger, so the old one doesn't shine through it.
+	spot = Transform3D(Basis.from_scale(Vector3.ONE * 1.02), Vector3.ZERO)
+	problem = CartBase.problem(plan, held.parts[0].type)
+
+
+## A new seat takes the place of an old one, and whoever sits there stays.
+func _pick_old_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
+	onto = DriverSeat.seat_of(plan, onto)
+	spot = SeatSwap.place(plan[onto], held.def())
+	problem = SeatSwap.problem(plan, onto, held.parts[0].type)
+
+
 ## A steering wheel has one place on each seat. People make room for it, and it takes the
 ## place of the old one.
 func _pick_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
@@ -52,3 +76,15 @@ func _pick_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
 	var others := plan.filter(func(part: PlannedPart) -> bool:
 		return part.def().role != PartDef.Role.RIDER and not part.def().is_steering())
 	problem = FitRules.problem(others, held.placed(spot))
+
+
+## The control panel also has one place on each seat.
+func _pick_panel_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
+	onto = DriverSeat.seat_of(plan, onto)
+	problem = ControlSeat.problem(plan, onto)
+	if onto >= 0:
+		spot = ControlSeat.mount(plan, onto)
+	if problem == "":
+		var others := plan.filter(func(part: PlannedPart) -> bool:
+			return part.def().role != PartDef.Role.RIDER and not part.def().is_control_panel)
+		problem = FitRules.problem(others, held.placed(spot))

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/jet_engine.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.6, 0.6, 1.0)
+mass = 28.0
+strength = 800.0
+color = Color(0.7, 0.72, 0.74, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 11
+title = "jet engine"
+about = "From a small plane that landed badly. Fires once a ride"
+trigger = "Boost"
+push = 2600.0
+burn = 2.4
+exhaust = Color(0.45, 0.7, 1, 1)
+cost = Dictionary[String, int]({"metal": 24, "electrical": 14})
+unlock_price = 140
+comes_after = "extinguisher"

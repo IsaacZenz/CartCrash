@@ -35,7 +35,7 @@ func fill(types: Array, pictures: PartPictures) -> void:
 
 func show_prices(shop: Shop) -> void:
 	for button: PartButton in _buttons.values():
-		button.show_price(shop)
+		button.show_yours(shop)
 
 
 func _make_button(type: String) -> PartButton:

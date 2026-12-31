@@ -8,19 +8,38 @@ Made with Godot 4.7.2. To change it, open `project.godot` in that version and pr
 [CODE_GUIDE.md](CODE_GUIDE.md) says where everything is. [CREDITS.md](CREDITS.md) lists the
 free models and textures it uses.
 
+## Starting
+
+The game opens on a menu: play alone, host a game, join a game, or quit. Then you choose who to
+be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and D. In an online
+game everyone is someone else, so a person who is taken can't be picked. The game remembers
+who you were.
+
+Esc opens the pause menu. Alone, the game stops until you go on. With a friend it keeps going, but
+your keys and mouse do nothing until you close the menu. From there you can exit to the start
+menu. Your cart, materials and unlocked parts are kept. The rival isn't.
+
 ## Building
 
 You start at the hilltop with a plain wooden box on wheels. Stick anything anywhere, at any
 angle. Parts come from the scrap shop, the stand with the striped roof. You pay when you stick
 a part on, so changing your mind is free. Your cart and materials are saved as you build.
 
-- Basics such as wooden wheels are always free.
-- Wheels and steering wheels are branches. Cash unlocks the next step, and you have to unlock the
-  one before it first. Unlocking gives you one for free. After that each costs materials.
+- Every kind of part has its own tab. What a cart needs to roll starts with something free, such
+  as the wooden wheel. The first building boards are unlocked and cost 1 or 2 wood. The first
+  part of every other kind takes $5 to unlock.
+- Cash unlocks the next step of a branch. Many branches split, so you can choose which way to go
+  first by the grey pictures further on. Only a step you can unlock now shows its price, and a
+  green tab has one you can pay for.
+- Unlocking gives you one for free. After that each costs materials. Steering and cart bases cost
+  materials from the first one, because a cart has only one of each.
 - A perfect part from a rival works even if you haven't unlocked that kind yet, but only that one.
 - Z also undoes unlocking, and gives the cash back.
-- Clearance is half price and changes after every run. Junk is only sold there.
-- Throwing a part away gives back half its price. Undo gives back all of it.
+- The two special buys at the top are half price and change after every run. There is only one of each,
+  and it can be a part you haven't unlocked yet. You don't need cash for it, but it doesn't unlock
+  that kind either. Cart bases are never on sale.
+- To sell a part for half its price, pick it up from the cart, carry it to the shopkeeper and
+  press E. Throwing it away with X gives nothing. Undo gives back everything.
 - The shopkeeper serves one person at a time.
 
 | Key | Does |
@@ -35,13 +54,23 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | X | Throw the part away |
 | Z | Undo |
 | Enter | Done building |
-| Esc | Free the mouse. Press it again to quit |
+| Esc | Pause menu |
 
 A cart has exactly one steering wheel, and whoever drives sits behind it. To drive from another
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
 Handlebars, a junk car wheel and a race wheel each steer better. The wheels on the road count
 too: wooden ones and huge ones turn slowly, light ones turn quickly. The top of the screen shows
-what it adds up to.
+what it adds up to. Steadiness is the other half: the free parts have slop, answer late and pull
+from side to side, so you have to steer against them. Better ones go where you point them.
+
+Everyone starts on a metal pail, which barely keeps them on the cart. A stool, a chair and a car
+seat each hold better, last longer and weigh more. The car seat's strap also holds upside down.
+To change a seat, point the new one at the old one or at whoever sits there. The old one is
+traded in for half its price. Rivals get a stool or a chair too, once you have beaten a few.
+
+Boosters go on the rear and push the cart the way they point: fireworks, a fire extinguisher, a
+jet engine and a rocket engine. Nothing fires without a control panel, which is free and goes on
+a seat. Alone, any seat but the Little Guy's will do. With a friend aboard, they sit at it.
 
 The ball with a line under it is your cart's balance point. It turns red when the cart will
 tip over. A red part carries more than its join can hold in a crash.
@@ -53,6 +82,7 @@ tip over. A red part carries more than its join can hold in a crash.
 | Space | Go, and go back to building after a result |
 | A / D or arrow keys | Steer |
 | S or down arrow | Brake |
+| 1 to 9 | Fire a booster, once each ride. The list on the right shows which key is which |
 | V | Switch between third and first person |
 | Mouse | Look around, in third person during the ride and the crash |
 | Mouse wheel | Zoom in and out, in third person |
@@ -60,7 +90,7 @@ tip over. A red part carries more than its join can hold in a crash.
 | O | Play with a friend |
 | R | Give up and start over with a clean cart and a new rival |
 | K | Switch whether the rival keeps its damage between runs (starts off) |
-| F11 / Esc | Full screen / quit |
+| F11 / Esc | Full screen / pause menu |
 
 ## Grabbing scrap
 
@@ -84,17 +114,17 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 - With one leg you hop, with none you crawl, and with no arms your teeth hold
   one thing.
   Everything grows back for the next run.
-- Loose arms and legs are worth bones, which buy things nothing else can.
+- Bones only come from loose arms and legs, so carry those home. They buy things nothing else can.
 - Now and then a green wad of cash lies between the scrap. Each is worth $10.
-- Beating a rival pays a prize: $40 for the first, $10 more for each one after that, up to $100.
+- Beating a rival pays a prize: $60 for the first, $10 more for each one after that, up to $150.
   Cash belongs to the whole team.
 
 ## Playing with a friend
 
-One person presses O and picks "Host a game". The other presses O, types the address the host
-sees, and picks "Join". Both can build at the same time, and the host says when it's done.
-The host drives. The friend sits beside them and leans with A and D
-to keep the cart from tipping.
+One person picks "Host a game" in the menu. The other picks "Join a game" and types the address
+the host sees. During a game, O does the same. Both can build at the same time, and the host says when it's done.
+The host drives. The friend sits beside them, leans with A and D to keep the cart from tipping,
+and fires the boosters if there is a control panel.
 
 For now both computers have to be on the same home network, and need the same version of
 the game. Windows may ask the host to let the game through the firewall. Say yes for private

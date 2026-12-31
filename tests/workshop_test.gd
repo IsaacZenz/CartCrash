@@ -1,5 +1,5 @@
 class_name WorkshopTest
-extends PretendPlayer
+extends PretendBuilder
 ## Builds with a pretend mouse and keyboard, and checks what came of it.
 ## godot --headless --fixed-fps 60 -- --workshop
 
@@ -59,8 +59,8 @@ func _check_keys() -> void:
 	await _key(KEY_SPACE)
 	await _key(KEY_R)
 	_expect(_game.run.phase == CrashRun.Phase.READY and _game.build.is_open(), "ride keys do nothing here")
-	await _key(KEY_ESCAPE)
-	_expect(not _shop()._builder.has_control, "Esc frees the mouse")
+	_shop().let_go()
+	_expect(not _shop()._builder.has_control, "a box on the screen gets the mouse")
 	await _wheel(1)
 	_expect(not _shop()._builder.has_control, "scrolling doesn't take it back")
 	await _click(MOUSE_BUTTON_LEFT)
@@ -146,6 +146,8 @@ func _check_moving() -> void:
 
 func _check_warnings() -> void:
 	_expect(not CartCheck.of(_plan()).is_unbalanced, "the starting cart is balanced")
+	_shop().edit_wanted.emit(["add", "banana_base", Vector3.ZERO, Vector3.ZERO, _plan()[0].id])
+	await _wait(4)
 	_shop()._on_part_picked("pole")
 	await _look(Vector3(0.5, 0, -4.4), Vector3(0.0, 0.0, -1.65))
 	await _click(MOUSE_BUTTON_LEFT)
@@ -171,26 +173,3 @@ func _check_done() -> void:
 	_expect(not _game.build.is_open() and _game.run.player.parts.size() == size, "Enter puts the cart on the hill")
 	await _wait(60)
 	await _shoot("ready")
-
-
-func _shop() -> Workshop:
-	return _game.build.workshop
-
-
-func _hands() -> Hands:
-	return _shop()._hands
-
-
-func _plan() -> Array[PlannedPart]:
-	return _shop().plan
-
-
-## Stands somewhere and looks at a spot on the cart, measured from the middle of the deck.
-func _look(from: Vector3, at: Vector3) -> void:
-	_shop()._builder.position = from
-	_shop()._builder.velocity = Vector3.ZERO
-	_shop()._builder.reset_physics_interpolation()
-	await _wait(2)
-	var camera := _shop()._builder.camera
-	camera.look_at(_shop().cart.to_global(at))
-	await _wait(3)

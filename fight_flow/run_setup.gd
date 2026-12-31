@@ -2,6 +2,8 @@ class_name RunSetup
 extends RefCounted
 ## Everything needed to build a run. Two computers with the same setup build the same run.
 
+## Who plays each seat on your cart. See Crew.cast.
+var cast: Array[String] = []
 var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## How far to the side the rival starts, in metres.

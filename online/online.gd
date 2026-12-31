@@ -2,8 +2,8 @@ class_name Online
 extends Node
 ## Playing with a friend. This is the only file here that the rest of the game talks to.
 
-## Someone sat down in your cart, or got out of it.
-signal crew_changed(size: int)
+## You are in a friend's game now. The first run may take a while to come.
+signal joined
 ## You joined a friend, and this is what to show now.
 signal run_ready(run: ReplayRun)
 ## You are in a friend's game, and this is the cart being built.
@@ -12,15 +12,20 @@ signal build_told(plan: Array[PlannedPart], shop: Dictionary, customer: int)
 signal edit_asked(edit: Array)
 ## A friend steps up to the stand, or away from it.
 signal counter_asked(friend: int, wants_in: bool)
-## You are back in your own game.
+## A friend presses a number key at the control panel.
+signal fire_asked(number: int)
+## You were in a friend's game, and that is over.
 signal went_home(reason: String)
 ## News about connecting, for the player.
 signal said(words: String)
 
 var connection := Connection.new()
 var show: FriendShow
+## Who plays which person.
+var casting: Casting
 var _line := GameLine.new()
 var _feed: HostFeed
+var _is_in := false
 
 
 func _init(duel: Duel) -> void:
@@ -35,9 +40,11 @@ func _init(duel: Duel) -> void:
 		build_told.emit(PlannedPart.from_rows(rows), shop, customer))
 	_line.counter_asked.connect(_on_counter_asked)
 	_line.edit_asked.connect(_on_edit_asked)
-	connection.friend_joined.connect(_on_friend_joined)
+	_line.fire_asked.connect(_on_fire_asked)
 	connection.friend_left.connect(_on_friend_left)
-	connection.joined.connect(func() -> void: said.emit("You're in! You ride along from the next run."))
+	# After the line above, because a change starts a new run for whoever is left.
+	casting = Casting.new(connection, _line)
+	connection.joined.connect(_on_joined)
 	connection.lost.connect(_on_lost)
 	show.run_ready.connect(func(run: ReplayRun) -> void: run_ready.emit(run))
 
@@ -89,16 +96,20 @@ func ask_counter(wants_in: bool) -> void:
 	_line.ask_counter(wants_in)
 
 
+## Asks the host to fire something from the control panel.
+func ask_fire(number: int) -> void:
+	_line.ask_fire(number)
+
+
 func leave() -> void:
 	var was_guest := is_guest()
-	var had_friend := not connection.friends().is_empty()
 	connection.close()
 	show.stop()
 	_feed.stop()
+	_is_in = false
+	casting.be_alone()
 	if was_guest:
 		went_home.emit("You left.")
-	elif had_friend:
-		crew_changed.emit(1)
 
 
 func _on_edit_asked(friend: int, edit: Array) -> void:
@@ -106,22 +117,33 @@ func _on_edit_asked(friend: int, edit: Array) -> void:
 		edit_asked.emit(edit)
 
 
+func _on_fire_asked(friend: int, number: int) -> void:
+	if friend in connection.friends():
+		fire_asked.emit(number)
+
+
 func _on_counter_asked(friend: int, wants_in: bool) -> void:
 	if friend in connection.friends():
 		counter_asked.emit(friend, wants_in)
 
 
-func _on_friend_joined(_id: int) -> void:
-	crew_changed.emit(2)
+func _on_joined() -> void:
+	_is_in = true
+	joined.emit()
 
 
-func _on_friend_left() -> void:
+func _on_friend_left(_id: int) -> void:
 	# Or they would keep walking the way they last went.
 	_line.friend_feet.move = Vector3.ZERO
 	_feed.stop()
-	crew_changed.emit(1)
 
 
 func _on_lost(reason: String) -> void:
+	var was_in := _is_in
 	show.stop()
-	went_home.emit(reason)
+	_is_in = false
+	casting.be_alone()
+	if was_in:
+		went_home.emit(reason)
+	else:
+		said.emit(reason)

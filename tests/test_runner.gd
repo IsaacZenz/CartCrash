@@ -5,11 +5,19 @@ extends Node
 
 const WAIT_BEFORE := 0.5
 const WAIT_AFTER := 1.5
+## Seconds into the ride that boosters fire.
+const BOOST_AT := 1.0
 
 var _game: Node
 var _run: CrashRun
 var _rounds: int
 var _aim: float
+## Only set to play with another base than the wooden box.
+var _base: String
+## The same for what your people sit on.
+var _seat: String
+## Only set to put this booster on the rear before each run, and fire it.
+var _boost: String
 ## How many random parts to stick on before each run.
 var _build: int
 ## Seconds of grabbing scrap after each crash. Your side is played by a rival's brain.
@@ -33,6 +41,9 @@ func _init(game: Node, options: Dictionary) -> void:
 	_game = game
 	_rounds = int(options.rounds)
 	_aim = float(options.get("aim", "0"))
+	_base = options.get("base", "")
+	_seat = options.get("seat", "")
+	_boost = options.get("boost", "")
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
@@ -61,6 +72,8 @@ func _physics_process(_delta: float) -> void:
 				_start()
 		CrashRun.Phase.RIDE:
 			_report.note_speed()
+			if _boost and _run.clock > BOOST_AT:
+				_run.fire("driver", 1)
 		CrashRun.Phase.RESULT:
 			if _run.clock > WAIT_AFTER:
 				_finish_round()
@@ -68,13 +81,28 @@ func _physics_process(_delta: float) -> void:
 
 ## Each run is set up again after something was built, like after the workshop.
 func _start() -> void:
-	if _build and not _is_built:
+	if _base and _game.duel.player_plan[0].type != _base:
+		CartBase.change(_game.duel.player_plan, _base)
+		_game.build.finished.emit(_game.duel.player_plan)
+	elif _seat and _game.duel.player_plan.any(_is_other_seat):
+		var plan: Array[PlannedPart] = _game.duel.player_plan
+		for i in plan.size():
+			if _is_other_seat(plan[i]):
+				SeatSwap.change(plan, i, _seat)
+		_game.build.finished.emit(plan)
+	elif _boost and PlanTree.find_type(_game.duel.player_plan, _boost) < 0:
+		_game.build.finished.emit(BoosterTest.add_booster(_game.duel.player_plan, _boost))
+	elif _build and not _is_built:
 		_is_built = true
 		var plan := RandomBuilder.add_parts(_game.duel.player_plan, _build, _game.duel.rng)
 		_game.build.finished.emit(plan)
 	else:
 		_is_built = false
 		_game.start_ride()
+
+
+func _is_other_seat(part: PlannedPart) -> bool:
+	return part.def().is_seat and part.type != _seat
 
 
 func _finish_round() -> void:

@@ -16,3 +16,4 @@ family = 9
 title = "pot lid"
 about = "Free, and more of a suggestion than a steering wheel"
 steering = 0.25
+steadiness = 0.0

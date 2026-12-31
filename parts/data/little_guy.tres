@@ -7,6 +7,6 @@ script = ExtResource("1")
 role = 2
 size = Vector3(0.38, 0.8, 0.36)
 mass = 18.0
-strength = 215.0
+strength = 172.0
 color = Color(1, 0.823529, 0.247059, 1)
 body_scale = 0.74

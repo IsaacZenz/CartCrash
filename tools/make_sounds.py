@@ -74,3 +74,7 @@ save("grab", np.sin(6.283 * np.cumsum(420 + 2600 * t) / RATE) * np.exp(-t * 28),
 t = times(0.8)
 clang = sum(np.sin(6.283 * hz * t) * np.exp(-t * fade) for hz, fade in [(180, 6), (437, 9), (713, 12), (1129, 18)])
 save("bank", clang + lowpass(rng.normal(size=len(t)), 3000) * np.exp(-t * 35) * 2, 0.7)
+
+t = times(1.6)
+save("whoosh", (lowpass(rng.normal(size=len(t)), 700) * 2 + lowpass(rng.normal(size=len(t)), 4000) * 0.6)
+     * np.minimum(t * 25, 1) * np.exp(-t * 2.2) * (1 + 0.3 * np.sin(t * 6.283 * 23)), 0.8)

@@ -3,6 +3,10 @@ extends Pilot
 ## Steers with A and D or the arrow keys, and brakes with S or down.
 
 
+## Set while a menu needs the keys.
+static var is_resting := false
+
+
 func drive(cart: Cart) -> void:
 	cart.steer = sideways()
 	cart.braking = _held(KEY_S, KEY_DOWN)
@@ -14,4 +18,4 @@ static func sideways() -> float:
 
 
 static func _held(key: Key, other: Key) -> bool:
-	return Input.is_physical_key_pressed(key) or Input.is_physical_key_pressed(other)
+	return not is_resting and (Input.is_physical_key_pressed(key) or Input.is_physical_key_pressed(other))

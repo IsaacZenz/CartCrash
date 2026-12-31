@@ -1,6 +1,6 @@
 class_name ShopTest
 extends Node
-## Checks the sums behind the stand: prices, clearance, spares, undo and saving.
+## Checks the sums behind the stand: prices, special buys, spares, undo and saving.
 ## godot --headless --fixed-fps 60 -- --shop
 
 var _failed := 0
@@ -28,35 +28,37 @@ func _ready() -> void:
 
 func _check_prices() -> void:
 	var shop := Shop.new()
+	RichShop.fill(shop)
 	shop.pile = {"wood": 0, "metal": 20}
 	_expect(shop.price("spike") == {"metal": 5}, "a new part has its full price")
-	_expect(shop.can_take("spike") and not shop.can_take("plank"), "you need the right material")
+	_expect(shop.can_take("spike") and not shop.can_take("beam"), "you need the right material")
 	_expect(shop.can_take("wood_wheel"), "a wooden wheel is free")
 	shop.take("spike")
 	_expect(shop.pile.metal == 15 and shop.price("spike") == {"metal": 5}, "the next one costs the same")
-	_expect(not shop.is_in_stock("fridge"), "junk isn't always for sale")
 	shop.specials = ["fridge"]
-	_expect(shop.price("fridge") == {"metal": 6, "electrical": 2}, "clearance is half price")
+	_expect(shop.price("fridge") == {"metal": 6, "electrical": 2}, "a special buy is half price")
+	_expect(shop.sale_value("fridge") == {"metal": 6, "electrical": 2}, "and selling it again earns nothing")
 	shop.earn({}, "saw_blade")
 	_expect(shop.can_take("saw_blade") and shop.price("saw_blade").is_empty(), "a perfect part is free")
 	shop.take("saw_blade")
 	_expect(not shop.can_take("saw_blade"), "but only once")
 	shop.restock(RandomNumberGenerator.new())
-	_expect(shop.specials.size() == Shop.ODD_SPECIALS + Shop.PLAIN_SPECIALS, "clearance is restocked")
+	_expect(shop.specials.size() == SpecialBuys.COUNT, "special buys are restocked")
 
 
 func _check_building() -> void:
 	var shop := Shop.new()
+	RichShop.fill(shop)
 	shop.pile = {"wood": 9}
 	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
 	var deck := blueprint.plan[0].id
-	var plank := ["add", "plank", Vector3(0, 1, 0), Vector3.ZERO, deck]
-	_expect(blueprint.apply(plank) and shop.pile.wood == 5, "sticking a part on pays for it")
+	var plank := ["add", "beam", Vector3(0, 1, 0), Vector3.ZERO, deck]
+	_expect(blueprint.apply(plank) and shop.pile.wood == 3, "sticking a part on pays for it")
 	blueprint.apply(["undo"])
 	_expect(shop.pile.wood == 9, "undo gives everything back")
 	blueprint.apply(plank)
 	blueprint.apply(["remove", blueprint.plan[-1].id])
-	_expect(shop.pile.wood == 7, "throwing it away gives half back")
+	_expect(shop.pile.wood == 3, "throwing it away gives nothing")
 	shop.pile.wood = 1
 	_expect(not blueprint.apply(plank), "no credit")
 
@@ -71,12 +73,13 @@ func _check_steering() -> void:
 	var driver := plan[PlanTree.find_type(plan, "driver")]
 	var stool := plan[driver.parent]
 	var chair := plan[guy.parent]
-	var weak := CartCheck.of(plan).steering
+	var weak := CartCheck.of(plan).handling
 	var buy := func(type: String, onto: int) -> bool:
 		return blueprint.apply(["add", type, Vector3.ZERO, Vector3.ZERO, onto])
 	_expect(buy.call("steering_wheel", stool.id), "a steering wheel goes on a seat")
 	_expect(_count_wheels(plan) == 1 and shop.pile.metal == 20, "it replaces the old one: %s" % shop.pile)
-	_expect(CartCheck.of(plan).steering > weak * 2.0, "and steers better")
+	_expect(CartCheck.of(plan).handling.control > weak.control * 2.0, "and steers better")
+	_expect(CartCheck.of(plan).handling.steadiness > weak.steadiness + 0.2, "and more steadily")
 	_expect(not buy.call("race_wheel", plan[0].id), "it doesn't go on the floor")
 	var wheel := plan[DriverSeat.find_wheel(plan)]
 	_expect(blueprint.apply(["move", wheel.id, Vector3.ZERO, Vector3.ZERO, chair.id]), "it can go to another seat")
@@ -84,9 +87,9 @@ func _check_steering() -> void:
 	_expect(plan[guy.parent] == stool, "and the Little Guy swaps seats")
 	var gaps := [driver.at.distance_to(chair.at), guy.at.distance_to(stool.at)]
 	_expect(gaps.max() < 1.0, "both sit on their new seats")
-	_expect(blueprint.apply(["remove", wheel.id]), "you can throw it away")
+	_expect(blueprint.apply(["sell", wheel.id]) and shop.pile.metal == 25, "you can sell it: %s" % shop.pile)
 	_expect(_count_wheels(plan) == 1 and wheel.type == DriverSeat.FREE, "and the free one comes back")
-	_expect(not blueprint.apply(["remove", plan[DriverSeat.find_wheel(plan)].id]), "which can't be thrown away")
+	_expect(not blueprint.apply(["sell", plan[DriverSeat.find_wheel(plan)].id]), "which can't be sold")
 
 
 ## Before there was one steering wheel on the driver's seat, carts had none, or several anywhere.
@@ -138,9 +141,11 @@ func _check_every_part() -> void:
 	for type in PartLibrary.for_building():
 		var def := PartLibrary.find(type)
 		_expect(Materials.is_amount(Dictionary(def.cost)), type + " has a sensible price")
-		var back := Materials.total(ScrapValue.of_part(def))
-		if not def.cost.is_empty() and back >= Materials.total(def.cost):
-			_expect(false, type + " gives back less than it costs")
+		var cost := Materials.total(def.cost)
+		if cost and Materials.total(Shop.new().sale_value(type)) >= cost:
+			_expect(false, type + " sells for less than it costs")
+		if cost and Materials.total(ScrapValue.of_part(def)) > cost:
+			_expect(false, type + " isn't worth more as scrap")
 
 
 func _expect(is_true: bool, what: String) -> void:

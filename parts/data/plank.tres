@@ -13,4 +13,5 @@ finish = "wood"
 look = ExtResource("2")
 family = 1
 about = "Good for reaching out"
-cost = Dictionary[String, int]({"wood": 4})
+cost = Dictionary[String, int]({"wood": 1})
+title = "wooden plank"

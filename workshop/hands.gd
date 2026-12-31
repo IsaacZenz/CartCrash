@@ -8,8 +8,6 @@ signal edit_wanted(edit: Array)
 signal changed
 
 const REACH := 5.5
-## Where a held part floats while you don't point at the cart, seen from your eyes.
-const IN_FRONT := Vector3(0.35, -0.35, -1.7)
 
 var snapping := true
 ## Why the held part can't go here, or "" if it can.
@@ -61,6 +59,11 @@ func on_new_cart() -> void:
 		# That was the last one you could pay for.
 		put_back()
 	_hide_held()
+
+
+## True while you hold something from the cart and don't point at a place for it.
+func is_carrying_off() -> bool:
+	return held.id > 0 and _target.onto < 0
 
 
 ## The plan as it would be if you put the held part down now.
@@ -136,9 +139,7 @@ func _forget_aim() -> void:
 func _move_ghost() -> void:
 	_target = Target.find(_workshop.plan, held, _aim, snapping)
 	if _target.onto < 0:
-		var eyes := _builder.camera.global_transform
-		var basis := Basis(Vector3.UP, eyes.basis.get_euler().y) * Basis.from_euler(held.turn)
-		_ghost.global_transform = Transform3D(basis, eyes * IN_FRONT)
+		_ghost.global_transform = held.floating(_builder.camera.global_transform)
 		_ghost.tint(GhostPart.Tint.NONE)
 		return
 	_ghost.global_transform = _workshop.cart.global_transform * _target.spot
@@ -168,8 +169,8 @@ func _stick_on() -> void:
 	else:
 		# Your hands stay full while you can pay for another, so a row goes quickly.
 		var type := held.parts[0].type
-		if held.def().is_steering():
-			# There is only one of these on a cart.
+		if held.def().is_one_per_cart() or _workshop.shop.is_special(type):
+			# There is only one of these on a cart, or at this price.
 			put_back()
 		edit_wanted.emit(["add", type, at, tilt, onto])
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/car_seat.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.6, 0.35, 0.6)
+mass = 20.0
+strength = 1500.0
+color = Color(0.235, 0.247, 0.275, 1)
+finish = "fabric"
+look = ExtResource("2")
+basic_version = "bucket"
+family = 3
+about = "Out of a wreck, strap included"
+is_seat = true
+keeps_in = 1.8
+has_belt = true
+cost = Dictionary[String, int]({"metal": 14, "wood": 4})
+unlock_price = 80
+comes_after = "chair"

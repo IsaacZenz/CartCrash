@@ -4,7 +4,7 @@ extends Node
 ## Nothing here knows about carts. What is said over the line is in GameLine.
 
 signal friend_joined(id: int)
-signal friend_left
+signal friend_left(id: int)
 ## You are in someone else's game now.
 signal joined
 ## Joining failed, or the game you were in has ended.
@@ -104,7 +104,7 @@ func _on_reached_host() -> void:
 func _on_peer_gone(id: int) -> void:
 	if id in _friends:
 		_friends.erase(id)
-		friend_left.emit()
+		friend_left.emit(id)
 
 
 ## The friend asks to come in.

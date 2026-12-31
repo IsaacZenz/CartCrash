@@ -4,7 +4,7 @@ extends Resource
 
 enum Role { STRUCTURE, WHEEL, RIDER }
 ## Where it is listed in the workshop. NONE keeps it out.
-enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING }
+enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING, BASES, BOOSTERS }
 
 @export var role := Role.STRUCTURE
 ## Metres.
@@ -44,9 +44,23 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export var points_out := false
 @export var is_seat := false
 
+@export_group("Seats")
+## Only for seats: how many times harder a jolt it takes to throw out whoever sits on it. 1 is a
+## metal pail.
+@export var keeps_in := 1.0
+## Strapped in, so nobody drops out when the cart rolls over.
+@export var has_belt := false
+
 @export_group("Weapons")
 ## How many times harder it wears down what it hits.
 @export var sharpness := 1.0
+
+@export_group("Bases")
+## Only for cart bases: how many kilograms you can stick on. People don't count.
+@export var holds := 0.0
+## How many times as long the base and what is on it lasts. A stronger base wouldn't do that: it
+## would give way less, and pass a harder hit on to everything else.
+@export var toughness := 1.0
 
 @export_group("Wheels")
 @export var grip := 1.0
@@ -55,9 +69,24 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export var turning := 1.0
 
 @export_group("Steering")
+## For steering wheels and road wheels: 0 is sloppy, late and pulls aside. 1 is precise.
+@export_range(0.0, 1.0) var steadiness := 0.8
 ## Only for steering wheels: how much say the driver has over where the cart goes. 1 is full
 ## control. The front wheels' `turning` counts too.
 @export_range(0.0, 1.0) var steering := 0.0
+
+@export_group("Triggers")
+## Goes on a seat, and whoever sits there fires everything that has a trigger.
+@export var is_control_panel := false
+## What firing this does, in a word, such as "Boost". Empty when there is nothing to fire.
+@export var trigger := ""
+
+@export_group("Boosters")
+## How hard it pushes, in newtons. It pushes towards its own front.
+@export var push := 0.0
+## How many seconds it pushes.
+@export var burn := 0.0
+@export var exhaust := Color.WHITE
 
 @export_group("Riders")
 @export var body_scale := 1.0
@@ -67,12 +96,33 @@ func is_steering() -> bool:
 	return steering > 0.0
 
 
+## The cart's floor, which everything else hangs from.
+func is_base() -> bool:
+	return holds > 0.0
+
+
+## A cart has at most one of these, and it has its own place.
+func is_one_per_cart() -> bool:
+	return is_steering() or is_base() or is_control_panel
+
+
 func name_shown() -> String:
 	return title if title else resource_path.get_file().get_basename().replace("_", " ")
+
+
+## How well it keeps someone on the cart, or "" when it isn't a seat.
+func seat_words() -> String:
+	if not is_seat:
+		return ""
+	var words := "Barely keeps anyone in"
+	if keeps_in > 1.0:
+		words = "Keeps people in %s times as well as a metal pail" % String.num(keeps_in, 2)
+	return words + (", even upside down" if has_belt else "")
 
 
 ## How good it is for steering, or "" when it has nothing to do with that.
 func steering_words() -> String:
 	if role != Role.WHEEL and not is_steering():
 		return ""
-	return "Steering: %d%%" % roundi((turning if role == Role.WHEEL else steering) * 100.0)
+	var control := turning if role == Role.WHEEL else steering
+	return "Steering: %d%%. Steadiness: %d%%" % [roundi(control * 100.0), roundi(steadiness * 100.0)]

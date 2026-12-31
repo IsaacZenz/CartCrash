@@ -14,12 +14,14 @@ const MARGIN := 0.12
 const TIPPY := 0.95
 
 var weight := 0.0
+## What is on the base, and the most it can hold.
+var carried := 0.0
+var limit := 0.0
 var balance := Vector3.ZERO
 ## Height of the lowest point of the cart, below the middle of the deck.
 var lowest := 0.0
 var wheels_down := 0
-## How much say the driver has, from the steering wheel and the wheels in front. 1 is a lot.
-var steering := 0.0
+var handling: Handling
 ## It will fall over by itself.
 var is_unbalanced := false
 var warnings: Array[String] = []
@@ -33,6 +35,7 @@ static func of(plan: Array[PlannedPart]) -> CartCheck:
 	check._check_wheels(plan)
 	check._check_joins(plan)
 	check._check_steering(plan)
+	check._check_triggers(plan)
 	return check
 
 
@@ -51,6 +54,10 @@ func _weigh(plan: Array[PlannedPart]) -> void:
 		balance += part.at * part.def().mass
 		lowest = minf(lowest, part.at.y - hang(part))
 	balance /= weight
+	carried = WeightLimit.load_of(plan)
+	limit = WeightLimit.limit_of(plan)
+	if carried > limit + WeightLimit.ROUNDING:
+		warnings.append("More than its base can hold. You can ride, but not add anything")
 
 
 func _check_wheels(plan: Array[PlannedPart]) -> void:
@@ -90,25 +97,25 @@ func _check_balance(area: Rect2, height: float) -> void:
 ## The same sum that CartDamage does for parts that weren't hit.
 func _check_joins(plan: Array[PlannedPart]) -> void:
 	for i in range(Blueprint.DECK_PIECES, plan.size()):
-		var carried := 0.0
+		var hanging := 0.0
 		for j in PlanTree.hanging_from(plan, i):
-			carried += plan[j].def().mass
-		if carried * USUAL_STOP > plan[i].def().strength * plan[i].hold * OVERLOADED:
+			hanging += plan[j].def().mass
+		if hanging * USUAL_STOP > plan[i].def().strength * plan[i].hold * OVERLOADED:
 			overloaded.append(i)
 	if overloaded:
 		warnings.append("A red part carries more than its join can hold")
 
 
 func _check_steering(plan: Array[PlannedPart]) -> void:
-	var total := 0.0
-	var turning := 0.0
-	for wheel: PlannedPart in plan.filter(_can_roll):
-		var share := CartWheels.share_of_steering(balance.z, wheel.at.z)
-		total += share
-		turning += share * wheel.def().turning
-	var wheel := DriverSeat.find_wheel(plan)
-	if wheel >= 0 and total > 0.0:
-		steering = plan[wheel].def().steering * turning / total
+	var wheels := plan.filter(_can_roll).map(func(wheel: PlannedPart) -> Array:
+		return [wheel.def(), CartWheels.share_of_steering(balance.z, wheel.at.z)])
+	var steering := DriverSeat.find_wheel(plan)
+	handling = Handling.of(plan[steering].def() if steering >= 0 else null, wheels)
+
+
+func _check_triggers(plan: Array[PlannedPart]) -> void:
+	if Triggers.count(plan) and ControlSeat.find(plan) < 0:
+		warnings.append("Nothing can fire without a control panel. It's free at the shop, and goes on a seat")
 
 
 ## A wheel lying flat doesn't roll.

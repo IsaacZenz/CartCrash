@@ -15,4 +15,5 @@ family = 6
 about = "A trash can lid"
 title = "trash can lid"
 points_out = true
-cost = Dictionary[String, int]({"metal": 5})
+cost = Dictionary[String, int]({"metal": 1})
+unlock_price = 5

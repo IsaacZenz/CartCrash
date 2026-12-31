@@ -21,12 +21,13 @@ static func work_out(
 
 
 ## How a part sits before the player turns it. Attachments point away from the surface, and
-## wheels and seats stay upright. Building pieces line up with what they are stuck to.
+## wheels, seats and boosters stay upright, facing the front. Building pieces line up with what
+## they are stuck to.
 static func resting(def: PartDef, normal: Vector3, onto: PlannedPart, snapping: bool) -> Basis:
 	if def.points_out:
 		var up := Vector3.FORWARD if absf(normal.y) > 0.9 else Vector3.UP
 		return Basis.looking_at(normal, up)
-	var stays_upright := def.role == PartDef.Role.WHEEL or def.is_seat
+	var stays_upright := def.role == PartDef.Role.WHEEL or def.is_seat or def.push > 0.0
 	return Basis.from_euler(onto.tilt) if snapping and not stays_upright else Basis.IDENTITY
 
 
