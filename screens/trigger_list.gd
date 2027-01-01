@@ -32,7 +32,8 @@ func follow(run: CrashRun) -> void:
 
 
 func _process(_delta: float) -> void:
-	var is_on := _run.phase in [CrashRun.Phase.READY, CrashRun.Phase.RIDE, CrashRun.Phase.CRASH]
+	# In the crash itself nothing may be in the way of the view. The keys still work.
+	var is_on := _run.phase in [CrashRun.Phase.READY, CrashRun.Phase.RIDE]
 	# The cart is hidden while you build.
 	visible = is_on and _run.player.visible and _run.player.triggers.operator() == _run.my_seat
 	if not visible:

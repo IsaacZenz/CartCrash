@@ -67,6 +67,7 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	_pile.start_at(_shop.pile)
 	refresh()
 	_about.text = HELP
 	_box.visible = true

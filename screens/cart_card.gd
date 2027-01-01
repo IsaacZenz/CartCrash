@@ -42,6 +42,10 @@ func toggle() -> void:
 	_refresh()
 
 
+func is_open() -> bool:
+	return _is_open
+
+
 func _refresh() -> void:
 	for thing: Control in [_title, _whole, _body]:
 		thing.visible = _is_open
@@ -52,6 +56,8 @@ func _refresh() -> void:
 
 
 func describe(check: CartCheck) -> void:
+	if check.warnings and not _has_trouble:
+		Pop.jump(_icon, 1.6)
 	_has_trouble = not check.warnings.is_empty()
 	_refresh()
 	var on_base := ceili(check.carried - WeightLimit.ROUNDING)

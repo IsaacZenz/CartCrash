@@ -79,6 +79,16 @@ func show_place(hints: Array[String]) -> void:
 	_refresh()
 
 
+## With big letters there isn't always room in the middle beside an open cart sign. Then the slip
+## moves over.
+func _process(_delta: float) -> void:
+	var needed := _card.position.x + _card.size.x + Spots.MARGIN / 2.0
+	var left := (_slip.get_parent_control().size.x - _slip.size.x) / 2.0
+	var shift := maxf(needed - left, 0.0) if _card.is_open() else 0.0
+	_slip.offset_left = shift
+	_slip.offset_right = shift
+
+
 ## Opens or closes what you see about your cart.
 func toggle_cart() -> void:
 	_card.toggle()

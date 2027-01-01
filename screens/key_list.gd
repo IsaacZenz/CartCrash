@@ -5,6 +5,7 @@ extends Control
 const COLUMN := 9
 ## Seconds that the reminder shows after you start the game. By then you know.
 const REMIND_TIME := 40.0
+const REMINDER := "Tab: all keys"
 
 static var _reminded := 0.0
 
@@ -19,7 +20,7 @@ var _columns := HBoxContainer.new()
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_small.say("Tab: all keys")
+	_small.say(REMINDER)
 	_small.modulate.a = 0.85
 	Spots.put(self, _small, Control.PRESET_BOTTOM_RIGHT)
 	var rows := VBoxContainer.new()
@@ -49,6 +50,7 @@ func is_open() -> bool:
 
 func _process(delta: float) -> void:
 	_big.visible = Input.is_physical_key_pressed(KEY_TAB)
-	_small.visible = reminds and not _big.visible and _reminded < REMIND_TIME
+	_small.say(REMINDER)
+	_small.visible = _small.visible and reminds and not _big.visible and _reminded < REMIND_TIME
 	if _small.is_visible_in_tree():
 		_reminded += delta
