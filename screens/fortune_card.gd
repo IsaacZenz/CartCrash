@@ -6,7 +6,7 @@ const PAPER := Color("f6edd3")
 const INK := Color("3b2a1d")
 const SHOW_TIME := 7.0
 
-var _hint := Words.make(24)
+var _hint := KeyHints.new()
 var _paper := PanelContainer.new()
 var _fortune := Label.new()
 var _prize := Words.make(26)
@@ -16,7 +16,7 @@ var _left := 0.0
 func _ready() -> void:
 	var root := Words.layer()
 	add_child(root)
-	Words.put(root, _hint, 0.5, 96, 130)
+	Spots.put(root, _hint, Control.PRESET_CENTER, Vector2(0, 113))
 	Words.put(root, _prize, 0.0, 268, 306)
 	var middle := CenterContainer.new()
 	middle.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -40,7 +40,7 @@ func _ready() -> void:
 
 ## What E does here, or "".
 func hint(words: String) -> void:
-	_hint.text = words
+	_hint.say(words)
 
 
 func think() -> void:

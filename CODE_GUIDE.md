@@ -90,6 +90,11 @@ swings or is a trap. Its model is a script in `obstacles/looks`. Then name it in
 `obstacles`, with how many there are on each side of the valley. Ice, sand, mud and oil are `KINDS`
 in `places/patches.gd`, and go in a place's `patches`.
 
+**Put words on the screen.** Everything is a `SignBoard`, wood or paper, with letters from
+`screens/sign_look.gd`. `Spots.put()` gives it a corner. `KeyHints.say("E: shop     X: throw away")`
+draws the keys by itself. Show only what someone can do right now, and add every key to the `KEYS` of
+that screen, which Tab lists. `-- --hud-pictures --shots=/tmp/pictures` takes a picture of each screen.
+
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
 `players/crew.gd`. The screen and the online game pick it up from there.

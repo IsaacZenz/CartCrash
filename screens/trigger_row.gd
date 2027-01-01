@@ -2,14 +2,14 @@ class_name TriggerRow
 extends PanelContainer
 ## One thing you can fire: its key, what it does, and whether it still can.
 
-const BACK := Color(0.13, 0.15, 0.18, 0.75)
+const BACK := SignLook.WOOD
 const LIT := Color(0.72, 0.36, 0.08, 0.9)
 const SPENT := Color(1, 1, 1, 0.4)
 const KEY_CAP := Color("f2ead6")
 const INK := Color("26303d")
 
 var _back := StyleBoxFlat.new()
-var _note := Words.make(15)
+var _note := SignLook.text(15, SignLook.PAPER)
 var _name: String
 
 
@@ -18,6 +18,8 @@ func _init(number: int, def: PartDef) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back.set_corner_radius_all(8)
 	_back.set_content_margin_all(8)
+	_back.border_color = SignLook.DARK
+	_back.set_border_width_all(3)
 	add_theme_stylebox_override("panel", _back)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -26,7 +28,7 @@ func _init(number: int, def: PartDef) -> void:
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override("separation", -4)
 	row.add_child(words)
-	var title := Words.make(22, def.trigger)
+	var title := SignLook.title(22, SignLook.PAPER, def.trigger)
 	for label: Label in [title, _note]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		words.add_child(label)

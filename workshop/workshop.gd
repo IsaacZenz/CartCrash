@@ -17,6 +17,8 @@ const BEHIND := 12.0
 ## How high the deck stands, so you can reach under it.
 const DECK_HEIGHT := 1.0
 const START := Vector3(2.4, 0, 3.6)
+## Within this many metres of your cart you see how it is doing.
+const CLOSE := 4.6
 const STAND := Vector3(5.0, 0, 3.2)
 
 var cart: Cart
@@ -63,7 +65,6 @@ static func place_z() -> float:
 
 
 func _ready() -> void:
-	_hud.start(_is_host)
 	_hands.edit_wanted.connect(func(edit: Array) -> void: edit_wanted.emit(edit))
 	_hands.changed.connect(func() -> void: _is_stale = true)
 	_seller.sale_wanted.connect(func(id: int) -> void: edit_wanted.emit(["sell", id]))
@@ -120,6 +121,7 @@ func take_back() -> void:
 
 ## What the plan would be with the held part in it, for judging balance.
 func _process(_delta: float) -> void:
+	_hud.show_place(_gear_corner.hint(_stand), Vector2(_builder.position.x, _builder.position.z).length() < CLOSE)
 	if not cart or not _is_stale:
 		return
 	_is_stale = false
@@ -186,7 +188,7 @@ func _use_key(event: InputEvent) -> bool:
 	if _builder.has_control and _hands.use(event):
 		return true
 	match event.physical_keycode:
-		KEY_TAB, KEY_E:
+		KEY_E:
 			_visit_stand()
 		KEY_ENTER, KEY_KP_ENTER:
 			if _is_host:
