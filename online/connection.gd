@@ -17,6 +17,8 @@ const PATIENCE := 8.0
 
 ## Where a hosted game listens. Only tests change it.
 var port := USUAL_PORT
+## The game is a test game, see TestGame. The host sets it, and friends hear it when they come in.
+var is_test := false
 
 var _friends: Array[int] = []
 var _is_in := false
@@ -127,13 +129,14 @@ func _knock(version: String) -> void:
 		_turn_away.rpc_id(id, "That game is full.")
 	else:
 		_friends.append(id)
-		_let_in.rpc_id(id)
+		_let_in.rpc_id(id, is_test)
 		friend_joined.emit(id)
 
 
 @rpc("authority", "reliable")
-func _let_in() -> void:
+func _let_in(to_test: bool) -> void:
 	set_process(false)
+	is_test = to_test
 	_is_in = true
 	joined.emit()
 

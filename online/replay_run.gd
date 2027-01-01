@@ -8,6 +8,7 @@ func _init(from: RunSetup) -> void:
 	cargo.decides = false
 	coop.decides = false
 	purse.decides = false
+	guns.decides = false
 	course.decides = false
 	course.things.map(Puppet.make)
 	for cart: Cart in [player, rival]:

@@ -172,6 +172,7 @@ func _on_lever_asked(friend: int, is_go: bool) -> void:
 
 func _on_joined() -> void:
 	_is_in = true
+	TestGame.visit(connection.is_test)
 	joined.emit()
 
 

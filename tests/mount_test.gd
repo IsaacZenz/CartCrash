@@ -46,7 +46,8 @@ func _check_workshop() -> void:
 	get_viewport().disable_3d = false
 	RenderingServer.render_loop_enabled = false
 	var panel := _shop()._panel
-	for family: PartDef.Family in [PartDef.Family.WEAPONS, PartDef.Family.BOOSTERS, PartDef.Family.BASES]:
+	for family: PartDef.Family in [PartDef.Family.WEAPONS, PartDef.Family.BOOSTERS, PartDef.Family.BASES,
+			PartDef.Family.SWIVELS]:
 		panel.open()
 		panel._tabs.open(panel._branches[ShopPanel.FAMILIES.keys().find(family)])
 		await _wait(4)

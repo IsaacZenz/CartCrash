@@ -111,6 +111,7 @@ func _physics_process(delta: float) -> void:
 		if _run.phase == CrashRun.Phase.RIDE and _run.clock > FIRE_AT and Engine.get_physics_frames() % 30 == 0:
 			_game._triggers.press(1)
 			_game._triggers.press(2)
+			_game._triggers.press(_run.player.triggers.loaded_gun(_run.my_seat))
 		if _run.phase == CrashRun.Phase.RIDE and _done + 1 == _quits_in and _run.clock > FIRE_AT * 2.0:
 			get_tree().quit()
 	elif _is_full() or _friends > 1:
@@ -135,7 +136,7 @@ func _build_something(delta: float) -> void:
 	if Engine.get_physics_frames() % 30 == 0:
 		OnlineGear.shop(_game)
 	if _build_clock == 0.0 and not _join_address:
-		OnlineCart.add_gadgets(_game.build.workshop, _done)
+		OnlineCart.add_gadgets(_game.build.workshop, _done, _game.duel.cart_name)
 	_build_clock += delta
 	_lever.look(_game.build.workshop, _done, _plays if _join_address else "", not _join_address, _build_clock > BUILD_TIME)
 	if _join_address and not _has_unlocked:

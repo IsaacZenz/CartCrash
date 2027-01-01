@@ -45,9 +45,9 @@ func _knock_thrown(state: PhysicsDirectBodyState3D, contact: int) -> void:
 func _take(other: Cart, theirs: int, ours: int, at: Vector3, speed: Vector3) -> void:
 	var load := _hurt(other, theirs, _cart, ours, speed.length())
 	other.swivel.bounce(other.parts[theirs])
-	var shove := speed.normalized() * load * SHOVE
-	_shove.call_deferred(_cart, shove, at)
-	_shove.call_deferred(other, -shove, at)
+	var push := speed.normalized() * load * SHOVE
+	shove.call_deferred(_cart, push, at)
+	shove.call_deferred(other, -push, at)
 	_cart.crashed.emit(at, speed.length())
 
 
@@ -66,8 +66,8 @@ static func _hurt(from: Cart, swung: int, to: Cart, struck: int, speed: float) -
 	return load
 
 
-## After the step, or CartDamage would take it for one more hit.
-static func _shove(cart: Cart, push: Vector3, at: Vector3) -> void:
+## Not during the step, or CartDamage would take it for one more hit.
+static func shove(cart: Cart, push: Vector3, at: Vector3) -> void:
 	if not cart.freeze:
 		cart.apply_impulse(push, at - cart.global_position)
 		cart.damage.expect(cart.linear_velocity + push / cart.mass)

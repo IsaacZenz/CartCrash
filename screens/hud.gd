@@ -127,7 +127,8 @@ func _show_ready() -> void:
 	_say(level.place.title, small.trim_prefix(level.place.title).strip_edges(), detail)
 	if _is_guest:
 		var is_gunner := _run.player.swivel.is_manned_by(_run.my_seat)
-		_hints.say("Your friend drives     A and D: " + ("swing your platform" if is_gunner else "lean"))
+		var guns := "     Space: fire" if _run.player.triggers.loaded_gun(_run.my_seat) else ""
+		_hints.say("Your friend drives     A and D: " + ("swing your platform" if is_gunner else "lean") + guns)
 		_keys.fill(KEYS)
 		return
 	_hints.say("Space: go     B: back to building")

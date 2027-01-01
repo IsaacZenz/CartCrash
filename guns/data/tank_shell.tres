@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShellKind" format=3]
+
+[ext_resource type="Script" path="res://guns/shell_kind.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+look = "shell"
+speed = 75.0
+radius = 0.1
+power = 3500.0
+heft = 50.0
+recoil = 4500.0
+blast = 1.9
+sound = "cannon"
