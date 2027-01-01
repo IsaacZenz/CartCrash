@@ -15,6 +15,9 @@ signal poses_told(packet: PackedByteArray)
 ## PlannedPart, Shop and Counter.
 signal build_told(rows: Array, shop: Dictionary, customer: int)
 signal counter_asked(friend: int, wants_in: bool)
+## The start lever. See LeverCorner.
+signal lever_asked(friend: int, is_go: bool)
+signal lever_told(is_go: bool, person: String)
 ## A friend wants to change the cart. See Blueprint.
 signal edit_asked(friend: int, edit: Array)
 ## A friend presses a number key at the control panel.
@@ -82,6 +85,15 @@ func ask_counter(wants_in: bool) -> void:
 	_hear_counter.rpc_id(1, wants_in)
 
 
+func ask_lever(is_go: bool) -> void:
+	_hear_lever_asked.rpc_id(1, is_go)
+
+
+func tell_lever(to: Array[int], is_go: bool, person: String) -> void:
+	for id in to:
+		_hear_lever.rpc_id(id, is_go, person)
+
+
 func ask_fire(number: int) -> void:
 	_hear_fire.rpc_id(1, number)
 
@@ -113,6 +125,16 @@ func _hear_person(person: String) -> void:
 @rpc("any_peer", "reliable")
 func _hear_counter(wants_in: bool) -> void:
 	counter_asked.emit(multiplayer.get_remote_sender_id(), wants_in)
+
+
+@rpc("any_peer", "reliable")
+func _hear_lever_asked(is_go: bool) -> void:
+	lever_asked.emit(multiplayer.get_remote_sender_id(), is_go)
+
+
+@rpc("authority", "reliable")
+func _hear_lever(is_go: bool, person: String) -> void:
+	lever_told.emit(is_go, person)
 
 
 @rpc("authority", "reliable")

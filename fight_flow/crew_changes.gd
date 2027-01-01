@@ -31,4 +31,7 @@ func update() -> void:
 		_game.online.catch_up(_game.run, _game.duel)
 		_game.build.change_crew(cast)
 	elif _game.run.phase == CrashRun.Phase.READY:
+		var is_leaving := SetOff.is_on(_game.run)
 		_game.begin_run()
+		if is_leaving:
+			_game.run.add_child(SetOff.new(_game.run))
