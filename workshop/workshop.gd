@@ -49,6 +49,7 @@ func _init(from: Shop, my_person: Callable) -> void:
 	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	lever = LeverCorner.new(_builder)
+	_seller.add_child(ClearOut.new(self, _panel, my_person, _hud.tell))
 	position = Hill.on_ground(0, place_z())
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
 	_balance.position.y = DECK_HEIGHT
@@ -66,7 +67,6 @@ static func place_z() -> float:
 func _ready() -> void:
 	_hands.edit_wanted.connect(func(edit: Array) -> void: edit_wanted.emit(edit))
 	_hands.changed.connect(func() -> void: _is_stale = true)
-	_seller.sale_wanted.connect(func(id: int) -> void: edit_wanted.emit(["sell", id]))
 	_panel.part_picked.connect(_on_part_picked)
 	_panel.unlock_wanted.connect(func(type: String) -> void: edit_wanted.emit(["unlock", type]))
 	_corner.prize_won.connect(func(amount: Dictionary) -> void: prize_won.emit(amount))

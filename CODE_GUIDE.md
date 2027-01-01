@@ -318,6 +318,11 @@ Selling is the edit `["sell", id]`. `Sale` works out what goes along and what it
 `Seller` in the workshop notices that you hold a part up to the shopkeeper, and `SalePrompt` asks.
 Throwing a part away gives nothing. A replaced base or steering wheel is sold by itself.
 
+Selling the whole cart is the edit `["sell_all", person]`, from a button in the scrap shop. `BlankCart`
+decides what stays: the base, and free seats with the same people. `ClearOut` asks first, in a
+`SureBox`, which can ask about anything else too. Everyone hears who did it, because `Deals` counts
+it in the shop, and friends get the shop after every change.
+
 `ControlSeat` does the same for the control panel, which is optional. Without one nothing fires.
 With friends aboard, one of them sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
 at the panel, or else the driver. `TriggerKeys` reads the keys, and `TriggerList` shows them.

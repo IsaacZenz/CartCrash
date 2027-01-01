@@ -3,8 +3,6 @@ extends Node
 ## Selling: you bring a part of the cart to the shopkeeper, he makes an offer, and you say yes
 ## or walk off.
 
-signal sale_wanted(id: int)
-
 var _workshop: Workshop
 var _hands: Hands
 var _stand: ShopStand
@@ -41,7 +39,7 @@ func accept() -> String:
 	var worth := Sale.worth(_workshop.shop, Sale.types(_workshop.plan, index))
 	var id := _hands.held.id
 	_hands.put_back()
-	sale_wanted.emit(id)
+	_workshop.edit_wanted.emit(["sell", id])
 	return "Sold for " + Materials.words(worth)
 
 

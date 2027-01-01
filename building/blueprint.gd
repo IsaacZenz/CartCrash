@@ -4,8 +4,8 @@ extends RefCounted
 ## people can build at once. Only the host has one of these.
 ##
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
-## ["remove", id], ["sell", id], ["unlock", type], ["buy_gear", gear, person], ["sell_gear", person],
-## ["take", type] and ["undo"]. EditCheck has their exact form.
+## ["remove", id], ["sell", id], ["sell_all", person], ["unlock", type], ["buy_gear", gear, person],
+## ["sell_gear", person], ["take", type] and ["undo"]. EditCheck has their exact form.
 ## Taking a part changes nothing yet, because you pay when it goes on. Only the shopkeeper reacts.
 ## Moving, removing or selling a part takes along what hangs from it. A steering wheel or a
 ## control panel only goes on a seat: see DriverSeat and ControlSeat. Those, a base and a seat on
@@ -53,13 +53,13 @@ func apply(edit: Array) -> bool:
 	var done := false
 	match edit[0]:
 		"add":
-			done = _add(edit[1], _place(edit), PlanTree.find_id(plan, edit[4]))
+			done = _add(edit[1], EditCheck.place(edit), PlanTree.find_id(plan, edit[4]))
 		"move":
-			done = _move(PlanTree.find_id(plan, edit[1]), _place(edit), PlanTree.find_id(plan, edit[4]))
-		"remove":
-			done = _take_off(PlanTree.find_id(plan, edit[1]), false)
-		"sell":
-			done = _take_off(PlanTree.find_id(plan, edit[1]), true)
+			done = _move(PlanTree.find_id(plan, edit[1]), EditCheck.place(edit), PlanTree.find_id(plan, edit[4]))
+		"remove", "sell":
+			done = _take_off(PlanTree.find_id(plan, edit[1]), edit[0] == "sell")
+		"sell_all":
+			done = BlankCart.sell(plan, _shop)
 		"unlock":
 			done = _unlock(edit[1])
 		"buy_gear":
@@ -194,7 +194,3 @@ func _number_new_parts() -> void:
 func _new_id() -> int:
 	_next_id += 1
 	return _next_id - 1
-
-
-func _place(edit: Array) -> Transform3D:
-	return Transform3D(Basis.from_euler(edit[3]), edit[2])

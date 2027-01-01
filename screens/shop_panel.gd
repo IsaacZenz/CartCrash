@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal part_picked(type: String)
 signal unlock_wanted(type: String)
+## To sell the whole cart.
+signal clear_wanted
 signal closed
 signal shown(is_shown: bool)
 
@@ -24,6 +26,7 @@ var _pictures := PartPictures.new()
 var _spares := ShopShelf.new("Yours already, free to use")
 var _nothing := Words.make(20, "Nothing yet. What you unlock and what rivals lose without a scratch ends up here")
 var _sale := SaleBox.new()
+var _clear := Words.button("Sell my whole cart", func() -> void: clear_wanted.emit(), 17)
 ## One for each family.
 var _branches: Array[BranchTree] = []
 var _tabs := ShopTabs.new()
@@ -57,7 +60,11 @@ func _ready() -> void:
 	rows.add_child(_tabs)
 	_fill_scroll()
 	rows.add_child(_scroll)
-	rows.add_child(_about)
+	var bottom := HBoxContainer.new()
+	_about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom.add_child(_about)
+	bottom.add_child(_clear)
+	rows.add_child(bottom)
 	# Last, because it starts on the pictures that were asked for so far.
 	add_child(_pictures)
 
@@ -71,6 +78,11 @@ func open() -> void:
 	refresh()
 	_about.text = HELP
 	_box.visible = true
+
+
+## Shows a line where the help is.
+func say(words: String) -> void:
+	_about.text = words
 
 
 ## Someone may buy something while you are looking.
