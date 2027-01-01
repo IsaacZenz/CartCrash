@@ -3,8 +3,10 @@ class_name WardrobeFile
 
 const REAL := "user://wardrobe.save"
 const TEST := "user://test_wardrobe.save"
+const SPARE := ".spare"
 
 static var _path := REAL
+static var _is_spare := false
 
 
 static func save(wardrobe: Wardrobe) -> void:
@@ -22,6 +24,16 @@ static func read() -> Wardrobe:
 	if FileAccess.file_exists(_path):
 		wardrobe.unpack(FileAccess.open(_path, FileAccess.READ).get_var())
 	return wardrobe
+
+
+## Swaps your wardrobe for another one, which a test game can do anything with, or back again.
+static func use_spare(is_spare: bool) -> void:
+	if is_spare == _is_spare:
+		return
+	_is_spare = is_spare
+	_path = _path + SPARE if is_spare else _path.trim_suffix(SPARE)
+	Wardrobe.mine.unpack(read().pack())
+	Wardrobe.mine.changed.emit()
 
 
 ## From here on nothing touches your real wardrobe. Starts with an empty one.

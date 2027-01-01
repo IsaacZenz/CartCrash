@@ -32,6 +32,7 @@ func _ready() -> void:
 	_check_continue()
 	_check_asking()
 	await _check_dents()
+	_check_test_game()
 	_check_old_save()
 	_clean()
 	print("SAVES " + ("%d checks failed" % _failed if _failed else "all good"))
@@ -104,6 +105,31 @@ func _check_dents() -> void:
 	_game._on_exit()
 	var health: float = _game.duel.player_plan[0].health
 	_expect(is_equal_approx(health, 0.5 + PatchUp.REPAIR), "leaving repairs no more than the usual bit")
+
+
+func _check_test_game() -> void:
+	Wardrobe.mine.unpack({tokens = 2, owned = ["bowler"]})
+	WardrobeFile.save(Wardrobe.mine)
+	var real := SaveSlot.new(SaveSlot.SOLO).describe()
+	_open(SaveSlot.TEST)
+	_saves()._new.pressed.emit()
+	_enter()
+	var shop: Shop = _game.duel.shop
+	_expect(shop.pile.values().min() == TestGame.PLENTY, "a test game has plenty of everything")
+	_expect(PartLibrary.for_building().all(shop.is_unlocked), "and every part")
+	_game.build.workshop.edit_wanted.emit(["buy_gear", "vacuum", "june"])
+	_expect(shop.gear.has("june") and _cash() == TestGame.PLENTY, "buying something costs nothing")
+	_expect(not _game.door.panel._host.visible, "friends stay out of it")
+	Wardrobe.mine.play(RandomNumberGenerator.new())
+	_expect(Wardrobe.mine.tokens >= TestGame.PLENTY - 1, "there are plenty of tokens too")
+	_game._on_exit()
+	_expect(Wardrobe.mine.tokens == 2 and Wardrobe.mine.owned.keys() == ["bowler"], "your real wardrobe is back")
+	_expect(_cash() != TestGame.PLENTY and _game.door.panel._host.visible, "and so is your real game")
+	_expect(SaveSlot.new(SaveSlot.SOLO).describe() == real, "which didn't change")
+	_open(SaveSlot.TEST)
+	_saves()._continue.pressed.emit()
+	_expect(_game.duel.shop.gear.has("june"), "a test game can go on later")
+	_game.door.picker.back_pressed.emit()
 
 
 func _check_old_save() -> void:

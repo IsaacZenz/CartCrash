@@ -103,10 +103,11 @@ func _open_workshop(is_host: bool) -> void:
 
 
 func _on_changed() -> void:
+	# First, because a test game fills up what was just paid.
+	changed.emit(_blueprint.plan)
 	workshop.show_plan(_blueprint.plan)
 	workshop.serve(_counter.customer, Counter.HOST)
 	_online.share_build(_blueprint.plan, _shop, _counter.customer)
-	changed.emit(_blueprint.plan)
 
 
 ## On a friend's computer: the host opened the workshop, or something changed in it.

@@ -41,8 +41,9 @@ func _init() -> void:
 	var host := Words.button("Host a game", _open_saves.bind(SaveSlot.HOSTED), 28)
 	var join := Words.button("Join a game", _show_address, 28)
 	var leave := Words.button("Quit", func() -> void: quit_pressed.emit(), 28)
+	var test := Words.button("Test game", _open_saves.bind(SaveSlot.TEST))
 	_first.add_theme_constant_override("separation", 14)
-	for row: Control in [_play, host, join, _address, leave]:
+	for row: Control in [_play, host, join, _address, test, leave]:
 		_first.add_child(row)
 	_saves.closed.connect(_show_first)
 	_saves.chosen.connect(func(slot: SaveSlot, is_new: bool) -> void: game_chosen.emit(slot, is_new))
