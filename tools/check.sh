@@ -15,9 +15,15 @@ for cart in Box Soapbox Brick; do
 	godot --headless --fixed-fps 60 -- --rounds=4 --cart=$cart >"$logs/$cart" 2>&1 &
 done
 wait
-for test in rides foot menu steering boosters triggers seats junk parts gadgets mounts purse swivel harm weapons gear rivals crew vanity bumps levels; do
+for test in rides foot menu steering boosters triggers seats junk parts gadgets mounts; do
 	godot --headless --fixed-fps 60 -- --$test >"$logs/$test" 2>&1 &
 done
+# In batches, because each one takes half a gigabyte.
+wait
+for test in purse swivel harm weapons gear rivals crew vanity bumps levels ladder; do
+	godot --headless --fixed-fps 60 -- --$test >"$logs/$test" 2>&1 &
+done
+wait
 godot --headless --fixed-fps 60 -- --rounds=4 --cart=Lancer >"$logs/Lancer" 2>&1 &
 godot --headless -- --outfits-host=24650 >"$logs/outfits_host" 2>&1 &
 godot --headless -- --outfits-join=127.0.0.1:24650 >"$logs/outfits_friend" 2>&1 &
@@ -29,12 +35,16 @@ for number in 1 2; do
 	godot --headless --fixed-fps 60 -- --rounds=4 --base=banana_base --build=12 --seed=$number >"$logs/random$number" 2>&1 &
 done
 wait
+# These two talk to each other in real time, so they get the computer to themselves.
+godot --headless -- --ladder-host=24660 >"$logs/ladder_host" 2>&1 &
+godot --headless -- --ladder-join=127.0.0.1:24660 >"$logs/ladder_friend" 2>&1 &
+wait
 for log in Box Soapbox Brick Lancer random1 random2 level7 level12 level17 level22 level27 level32; do
 	runs=$(grep -c "^ROUND" "$logs/$log")
 	echo "$log: $runs of 4 runs finished"
 	[ "$runs" = 4 ] || status=1
 done
-for log in workshop shop unlock special bases saves rides foot menu steering boosters triggers seats junk parts gadgets mounts purse swivel harm weapons gear rivals crew vanity bumps levels outfits_host outfits_friend; do
+for log in workshop shop unlock special bases saves rides foot menu steering boosters triggers seats junk parts gadgets mounts purse swivel harm weapons gear rivals crew vanity bumps levels ladder outfits_host outfits_friend ladder_host ladder_friend; do
 	grep -E "^(FAILED|[A-Z]+ (all good|[0-9]+ checks))" "$logs/$log" || echo "The $log test stopped halfway."
 	grep -q "all good" "$logs/$log" || status=1
 done

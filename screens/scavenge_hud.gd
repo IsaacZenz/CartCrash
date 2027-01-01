@@ -2,41 +2,42 @@ class_name ScavengeHud
 extends CanvasLayer
 ## Words on screen while everyone grabs scrap: the clock, what you have, and what you can do.
 
-const KEYS := "WASD: move     Space: jump     Mouse: look     V: first or third person     %s"
+const KEYS: Array[String] = [
+	"W A S D: move", "Space: jump", "Mouse: look", "V: first or third person", "Esc: pause",
+	"Right click: pick up or put down", "Left click: swing"]
 const HURRY := 10.0
-const LATE := Color("ff8a5c")
 
-var _clock := Words.make(54)
+var _clock := SignLook.title(46)
 var _pile := PileRow.new()
 var _hands := HandsBox.new()
-var _news := Words.make(30)
-var _hint := Words.make(24)
-var _keys := Words.make(17)
+var _news := NewsSlip.new()
+var _hint := KeyHints.new()
+var _keys := KeyList.new()
 var _run: CrashRun
 var _shop: Shop
-var _news_for := 0.0
 
 
 func _ready() -> void:
 	var root := Words.layer()
 	add_child(root)
-	Words.put(root, _clock, 0.0, 14, 84)
-	Words.put(root, _news, 0.0, 128, 210)
-	Words.put(root, _hint, 1.0, -190, -54)
-	_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	Words.put(root, _keys, 1.0, -44, -18)
-	_pile.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 90)
-	root.add_child(_pile)
-	_hands.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
-	_hands.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	root.add_child(_hands)
+	Spots.put(root, _pile, Control.PRESET_TOP_LEFT)
+	var clock_sign := SignBoard.new(true, 2, 0.02)
+	clock_sign.custom_minimum_size.x = 112
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clock_sign.add_child(_clock)
+	Spots.put(root, clock_sign, Control.PRESET_CENTER_TOP)
+	Spots.put(root, _news, Control.PRESET_CENTER_TOP, Vector2(0, 74))
+	# Your hands are in the corner, because in the middle they would hide your feet and the scrap there.
+	Spots.put(root, _hands, Control.PRESET_BOTTOM_LEFT)
+	Spots.put(root, _hint, Control.PRESET_CENTER_BOTTOM)
+	root.add_child(_keys)
 	visible = false
 
 
 func follow(run: CrashRun, shop: Shop, is_guest: bool) -> void:
 	_run = run
 	_shop = shop
-	_keys.text = KEYS % ("" if is_guest else "Enter: head back early")
+	_keys.fill(KEYS if is_guest else KEYS + (["Enter: head back early"] as Array[String]))
 	run.decided.connect(_on_decided)
 	run.crowd.banked.connect(_on_banked)
 	run.crowd.knocked.connect(_on_knocked)
@@ -44,23 +45,19 @@ func follow(run: CrashRun, shop: Shop, is_guest: bool) -> void:
 
 ## Shows a line for a few seconds.
 func tell(words: String, seconds := 3.0) -> void:
-	_news.text = words
-	_news_for = seconds
+	_news.tell(words.strip_edges(), seconds)
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	visible = _run.phase == CrashRun.Phase.SCAVENGE
 	if not visible:
 		return
-	_news_for -= delta
-	if _news_for < 0.0:
-		_news.text = ""
 	var left := _run.crowd.time_left
 	_clock.text = str(ceili(left))
-	_clock.modulate = LATE if left < HURRY else Color.WHITE
+	_clock.add_theme_color_override("font_color", SignLook.MIDDLING if left < HURRY else SignLook.PAPER)
 	_pile.show_pile(_shop.pile)
 	var me := _run.crowd.find("blue", _run.my_seat)
-	_hint.text = _run.crowd.hints[_run.crowd.walkers.find(me)] if me else ""
+	_hint.say(_run.crowd.hints[_run.crowd.walkers.find(me)].replace("\n", KeyHints.GAP) if me else "")
 	_hands.visible = me != null and not me.is_down
 	if _hands.visible:
 		_show_hands(me)

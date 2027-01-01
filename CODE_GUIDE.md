@@ -96,6 +96,13 @@ swings or is a trap. Its model is a script in `obstacles/looks`. Then name it in
 `obstacles`, with how many there are on each side of the valley. Ice, sand, mud and oil are `KINDS`
 in `places/patches.gd`, and go in a place's `patches`.
 
+**Put words on the screen.** Everything is a `SignBoard`, wood or paper, with letters from
+`screens/sign_look.gd`. Menus use `ShopLook.theme()`. `Spots.put()` gives it a corner. `KeyHints.say("E: shop     X: throw away")`
+draws the keys by itself. Show only what someone can do right now, and add every key to the `KEYS` of
+that screen, which Tab lists. `-- --hud-pictures --shots=/tmp/pictures` takes a picture of each
+screen, and `--menu-pictures=front` or `=shops` of the menus. What E does at a spot on the hilltop is
+the `hint()` of that spot, and `workshop.gd` gathers them.
+
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
 `players/crew.gd`. The screen and the online game pick it up from there. Put their measures in
@@ -318,6 +325,12 @@ locked or not, and then `Shop.sold` marks it as gone. Undo brings it back.
 A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
 holds up its share and rolls the way it faces.
 
+The rolling ladder is three files. `LadderShape` has its measures and its model, `RollingLadder` stands
+where it is told, and `LadderPusher` is you taking hold of it and walking. While you hold it, you and
+the ladder move as one, so what stops the ladder stops you. Anything solid on the `WALKERS` layer
+stops it. Online, `LadderLine` passes its place around, and the host says who holds it. E on the ladder
+comes before the other uses of E, or setting it down near the lever would pull that. To make it higher, change `TOP`.
+
 `LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
 everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
 After that, `SetOff` starts the ride by itself. `StartLever` is what the lever looks like, and
@@ -436,6 +449,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | Who plays which person | On every change, always arrives | `casting.gd`, `roster.gd` |
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
+| Who holds the ladder, and where it goes | Always arrives, up to 20 times a second while it moves | `ladder_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
@@ -477,7 +491,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
-caged chicken. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
+caged chicken. `-- --ladder` rolls the ladder around and builds from on top of it. `-- --ladder-host=24660` and
+`-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
 does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries

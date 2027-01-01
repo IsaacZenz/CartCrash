@@ -37,6 +37,13 @@ func use() -> bool:
 	return true
 
 
+## What E does where you stand, at this stand or the scrap shop's, or "".
+func hint(scrap_stand: ShopStand) -> String:
+	if scrap_stand.is_close(_builder.global_position):
+		return "E: scrap shop"
+	return "E: gear shop" if stand.is_close(_builder.global_position) else ""
+
+
 ## True when someone bought or sold something since the cart was drawn.
 func is_new() -> bool:
 	return _worn != _workshop.shop.gear

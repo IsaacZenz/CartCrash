@@ -16,11 +16,14 @@ const BEHIND := 12.0
 ## How high the deck stands, so you can reach under it.
 const DECK_HEIGHT := 1.0
 const START := Vector3(2.4, 0, 3.6)
+## Within this many metres of your cart you see how it is doing.
+const CLOSE := 4.6
 const STAND := Vector3(5.0, 0, 3.2)
 
 var cart: Cart
 var plan: Array[PlannedPart] = []
 var shop: Shop
+var ladder: LadderPusher
 var lever: LeverCorner
 
 var _builder := Builder.new()
@@ -44,6 +47,7 @@ var _is_stale := false
 func _init(from: Shop, my_person: Callable) -> void:
 	shop = from
 	_panel = ShopPanel.new(shop)
+	ladder = LadderPusher.new(_builder, _hands)
 	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	lever = LeverCorner.new(_builder)
@@ -53,7 +57,7 @@ func _init(from: Shop, my_person: Callable) -> void:
 	_builder.position = START
 	_stand.position = Hill.on_ground(STAND.x, place_z() + STAND.z) - position
 	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
-	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, lever]:
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, lever, ladder]:
 		add_child(node)
 
 
@@ -118,6 +122,8 @@ func take_back() -> void:
 
 ## What the plan would be with the held part in it, for judging balance.
 func _process(_delta: float) -> void:
+	var hints: Array[String] = [lever.hint(), ladder.hint(), _corner.hint(), _gear_corner.hint(_stand)]
+	_hud.show_place(hints, Vector2(_builder.position.x, _builder.position.z).length() < CLOSE)
 	if not cart or not _is_stale:
 		return
 	_is_stale = false
@@ -140,7 +146,7 @@ func _leave_stand() -> void:
 
 
 func _visit_stand() -> void:
-	if lever.use() or _corner.use() or _gear_corner.use():
+	if ladder.use() or lever.use() or _corner.use() or _gear_corner.use():
 		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
@@ -165,7 +171,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is not InputEventMouse or _is_menu_open():
 		return
 	if _builder.has_control:
-		if _seller.is_called_by(event):
+		if ladder.is_called_by(event) or _seller.is_called_by(event):
 			_visit_stand()
 		elif not _builder.look(event):
 			_hands.use(event)
@@ -185,7 +191,7 @@ func _use_key(event: InputEvent) -> bool:
 	if _builder.has_control and _hands.use(event):
 		return true
 	match event.physical_keycode:
-		KEY_TAB, KEY_E:
+		KEY_E:
 			_visit_stand()
 		KEY_ENTER, KEY_KP_ENTER:
 			_hud.tell("Pull the big lever in front of the cart to start")

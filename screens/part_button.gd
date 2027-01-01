@@ -1,7 +1,7 @@
 class_name PartButton
 extends Button
 ## One part at the stand: its picture, its name, and what it takes to get it. Until you unlock
-## it, it is only a grey picture. The next step of a branch also shows its price.
+## it, it is only a grey picture on dark wood, and then a paper card. The next step of a branch also shows its price.
 
 signal pointed_at(words: String)
 
@@ -45,6 +45,7 @@ func show_step(shop: Shop) -> void:
 	if not _is_locked:
 		show_yours(shop)
 		return
+	theme_type_variation = ""
 	icon = _grey_picture
 	add_theme_font_size_override("font_size", PRICE_TAG)
 	add_theme_color_override("font_color", ShopLook.FOR_CASH)
@@ -82,6 +83,7 @@ func show_sale(shop: Shop) -> void:
 
 func _show_in_color(words: String) -> void:
 	_is_locked = false
+	theme_type_variation = "Card"
 	icon = _picture
 	text = words
 	add_theme_font_size_override("font_size", SMALL_PRINT)

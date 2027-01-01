@@ -1,14 +1,14 @@
 class_name FortuneCorner
 extends Node3D
-## The fortune teller at the front right of the hilltop, and the mirror with your dresser next to the
-## gear shop at the back left. It knows what E does there.
+## The fortune teller at the back of the hilltop, and the mirror with your dresser between it and the
+## gear shop. It knows what E does there.
 
 ## Cash or materials for the team came out of the booth.
 signal prize_won(amount: Dictionary)
 ## A box covers the screen now, or doesn't any more.
 signal shown(is_shown: bool)
 
-const BOOTH := Vector3(5.6, 0, -5.2)
+const BOOTH := Vector3(2.7, 0, 7.8)
 const MIRROR := Vector3(-2.3, 0, 7.9)
 const DRESSER := Vector3(-0.95, 0, 8.1)
 ## How close to the mirror you have to be.
@@ -142,10 +142,10 @@ func _process(delta: float) -> void:
 	_body.stand(_builder.get_global_transform_interpolated().origin, yaw, delta)
 	_mirror.reflect(camera.global_position, _panel.is_open(), delta)
 	_booth.watch(camera.global_position)
-	_card.hint(_hint())
 
 
-func _hint() -> String:
+## What E does here, or what you should know, or "".
+func hint() -> String:
 	var tokens := Wardrobe.mine.tokens
 	if _panel.is_open() or _booth.is_busy() or not _builder.has_control:
 		return ""
