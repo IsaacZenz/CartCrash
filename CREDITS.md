@@ -4,7 +4,7 @@ Everything here is free to share and change. The code was written for this proje
 
 | What | From | License |
 | --- | --- | --- |
-| People: bodies, faces, hair, clothes, shoes (`players/people`) | [MakeHuman](http://www.makehumancommunity.org) by Data Collection AB, Joel Palmius and Jonas Hauquier, dinner jackets by community artist Margaret Toigo, through the [ara3d-data](https://www.npmjs.com/package/ara3d-data) package | CC0 (public domain) |
+| People: bodies, faces, hair, clothes, shoes (`players/people`) | [MakeHuman](http://www.makehumancommunity.org) by Data Collection AB, Joel Palmius and Jonas Hauquier, some clothes and hair by community artists Margaret Toigo, aethelraed and wdg, through the [ara3d-data](https://www.npmjs.com/package/ara3d-data) package | CC0 (public domain) |
 | Dirt, bark, rock and sky pictures | [Poly Haven](https://polyhaven.com), through [aframe-enviropacks](https://www.npmjs.com/package/aframe-enviropacks) | CC0 (public domain) |
 | Wood, metal and fabric pictures | [ambientCG](https://ambientcg.com), through [aframe-enviropacks](https://www.npmjs.com/package/aframe-enviropacks) | CC0 (public domain) |
 | Pine and oak leaves, grass picture | [ez-tree](https://www.npmjs.com/package/@dgreenheck/ez-tree) by Daniel Greenheck | MIT, below |

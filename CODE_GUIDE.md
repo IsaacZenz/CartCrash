@@ -93,7 +93,8 @@ in `places/patches.gd`, and go in a place's `patches`.
 
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
-`players/crew.gd`. The screen and the online game pick it up from there.
+`players/crew.gd`. The screen and the online game pick it up from there. Put their measures in
+`hats/fit.gd` too, or hats float.
 
 **Add a booster.** Give a part `push` (newtons), `burn` (seconds), `exhaust` and `trigger = "Boost"`.
 It pushes towards its own front, and the flame comes out of its back.

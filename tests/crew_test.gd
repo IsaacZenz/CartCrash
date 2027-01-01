@@ -113,7 +113,7 @@ func _check_undo() -> void:
 
 ## A whole run with four, and everyone gets up in a place of their own.
 func _check_run() -> void:
-	_game.duel.cast.assign(Crew.PLAYABLE.keys())
+	_game.duel.cast.assign(Crew.PLAYABLE.keys().slice(-4))
 	_game.start_over()
 	var run: CrashRun = _game.run
 	run.player_pilot = AimingPilot.new(run.rival, 0.0)
