@@ -46,6 +46,7 @@ func _be_host() -> void:
 	_pusher()._let_go()
 	await _until(func() -> bool: return _is_at(FRIEND_PUTS), "the host sees where the friend rolls it")
 	_expect(_pusher()._is_taken, "and that the friend holds it")
+	await _until(_is_someone_rolling, "with both hands on it")
 	await _until(func() -> bool: return _game.online.connection.friends().is_empty(), "the friend leaves")
 	await _wait(5)
 	_expect(not _pusher()._is_taken, "which lets go of it")
@@ -88,3 +89,9 @@ func _pusher() -> LadderPusher:
 
 func _is_at(place: Vector3) -> bool:
 	return _game.build.is_open() and _pusher().ladder.place.distance_to(place) < 0.02
+
+
+## Whether a friend's figure reaches for the ladder.
+func _is_someone_rolling() -> bool:
+	var others: Array = _game.build.workshop.fellows._others.values()
+	return others.any(func(fellow: FellowBuilder) -> bool: return fellow._body.pose.hold == WalkPose.Hold.BOTH_HANDS)

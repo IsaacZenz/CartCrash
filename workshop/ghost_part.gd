@@ -9,7 +9,7 @@ const COLORS := {
 }
 const ARROW := Color("ffcf3a")
 
-var _tint := Tint.NONE
+var shown_tint := Tint.NONE
 
 
 func _init() -> void:
@@ -23,7 +23,7 @@ func clear() -> void:
 
 func show_parts(parts: Array[PlannedPart]) -> void:
 	clear()
-	_tint = Tint.NONE
+	shown_tint = Tint.NONE
 	for part in parts:
 		var model := CartPart.new(part, "blue", CrashRun.PLAYER_TRIM)
 		model.shape.free()
@@ -33,8 +33,8 @@ func show_parts(parts: Array[PlannedPart]) -> void:
 
 
 func tint(kind: Tint) -> void:
-	if kind != _tint:
-		_tint = kind
+	if kind != shown_tint:
+		shown_tint = kind
 		for child: Node3D in get_children():
 			if child is not Arrow:
 				PartPaint.cover(child, COLORS[kind])

@@ -36,6 +36,12 @@ func _init(title := "SCRAP SHOP", which := "scrap", cloth := CLOTH) -> void:
 	add_child(sign_words)
 
 
+## Puts it here, turned to where the cart stands.
+func face_cart(from: Vector3) -> void:
+	position = from
+	rotation.y = atan2(-from.x, -from.z) + PI
+
+
 func is_close(to: Vector3) -> bool:
 	return global_position.distance_to(to) < REACH
 

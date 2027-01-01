@@ -89,7 +89,7 @@ func look(event: InputEvent) -> bool:
 
 
 func _process(delta: float) -> void:
-	var wanted := EYES_LOW if _held(KEY_C) else EYES
+	var wanted := EYES_LOW if is_low() else EYES
 	_eyes = lerpf(_eyes, wanted, 1.0 - exp(-delta * 12.0))
 	camera.global_position = get_global_transform_interpolated().origin + Vector3.UP * _eyes
 
@@ -111,6 +111,10 @@ func _physics_process(delta: float) -> void:
 
 func _speed() -> float:
 	return SPEED * burden if burden < 1.0 or not _held(KEY_SHIFT) else QUICK
+
+
+func is_low() -> bool:
+	return _held(KEY_C)
 
 
 func _held(key: Key, other := KEY_NONE) -> bool:

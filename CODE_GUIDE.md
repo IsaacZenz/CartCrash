@@ -345,6 +345,12 @@ the ladder move as one, so what stops the ladder stops you. Anything solid on th
 stops it. Online, `LadderLine` passes its place around, and the host says who holds it. E on the ladder
 comes before the other uses of E, or setting it down near the lever would pull that. To make it higher, change `TOP`.
 
+`FellowBuilders` shows your friends in the workshop, each as a `FellowBuilder`: their person, their name and
+what they hold. Each computer says 20 times a second where its own player is (`BuilderPose`), and
+`BuildersLine` passes it on. A part that someone took off the cart is hidden on everyone else's cart, and
+nobody else can take it, until they put it back or leave. The plan itself doesn't change while you hold
+something. You walk through each other, so nobody can block the way.
+
 `LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
 everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
 After that, `SetOff` starts the ride by itself. `StartLever` is what the lever looks like, and
@@ -464,6 +470,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
 | Who holds the ladder, and where it goes | Always arrives, up to 20 times a second while it moves | `ladder_line.gd` |
+| Where everyone is in the workshop | 20 times a second, may get lost | `builders_line.gd`, `builder_pose.gd` |
+| What everyone holds in the workshop | On every change, always arrives | `builders_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
@@ -506,7 +514,9 @@ the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
 caged chicken. `-- --ladder` rolls the ladder around and builds from on top of it. `-- --ladder-host=24660` and
-`-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
+`-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike.
+`-- --builders-host=24670`, `-- --builders-join=127.0.0.1:24670` and the same again with `--late`, started
+together, check that three players see each other build. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
 does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
