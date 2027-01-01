@@ -143,6 +143,14 @@ Press E at the mirror next to the gear shop to get dressed: one thing each for y
 Everyone in the game sees what you wear. Your items and tokens belong to you, not to a saved game.
 They stay on your computer when you start a new game or play at a friend's.
 
+## Winning the game
+
+Beat the boss of the Mothership, the last place, and you beat the game. Everyone who played goes back to
+Green Valley for the award ceremony: a podium, confetti, fireworks, and the rivals you beat cheering for
+you. You all get a gold medal, clout goggles and the champion's crown, and you wear them right away. There is no
+other way to get those three. After that you keep your cart and everything you unlocked, and the places start
+over with tougher rivals.
+
 ## The gear shop
 
 Everyone has one gear slot, and the gear shop sells what goes in it, for the team's cash. You can't

@@ -31,9 +31,9 @@ func _init(beaten: int) -> void:
 	length = place.length * _stretch()
 
 
-## The boss of the last place, the first time around.
+## The boss of the last place. Beat this one and you beat the game, whichever time around it is.
 func is_final() -> bool:
-	return is_boss and lap == 0 and is_last_place()
+	return is_boss and is_last_place()
 
 
 func is_last_place() -> bool:

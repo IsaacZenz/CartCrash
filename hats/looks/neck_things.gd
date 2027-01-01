@@ -131,3 +131,29 @@ static func toilet_seat() -> Node3D:
 ## The front of someone's clothes at this height, straight below the chin.
 static func _front(y: float) -> Vector3:
 	return Vector3(0, y, -0.072 - minf(-y, 0.25) * 0.24)
+
+
+## The real one, for beating the game: as big as a plate, on a wide ribbon.
+static func gold_medal() -> Node3D:
+	var at := _front(-0.26) + Vector3(0, 0, -0.022)
+	var number := Label3D.new()
+	number.text = "1"
+	number.font = SignLook.title_font()
+	number.font_size = 128
+	number.pixel_size = 0.0007
+	number.modulate = Color("7a5408")
+	number.outline_size = 0
+	number.position = at + Vector3(0, 0, -0.013)
+	number.rotation.y = PI
+	var things: Array = [number,
+		lay_down(Meshes.cylinder(0.073, 0.014, GOLD, at, -1.0, "gold")),
+		lay_down(Meshes.ring(0.08, 0.014, GOLD.lightened(0.25), at + Vector3(0, 0, -0.005), "gold")),
+		Meshes.ring(0.083, 0.014, RED, Vector3(0, -0.005, 0.005), "fabric")]
+	for side: float in [-1.0, 1.0]:
+		var shoulder := Vector3(side * 0.075, -0.05, _front(-0.05).z - 0.008)
+		for stripe in 3:
+			var aside := Vector3(side * (stripe - 1) * 0.02, 0, 0)
+			var color: Color = [RED, WHITE, Color("2d66b1")][stripe]
+			things.append(bar(Vector3(side * 0.07, -0.005, 0) + aside, shoulder + aside, 0.0105, color, "fabric"))
+			things.append(bar(shoulder + aside, at + Vector3(side * 0.012, 0.072, 0) + aside * 0.6, 0.0105, color, "fabric"))
+	return group(things)

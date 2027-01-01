@@ -28,7 +28,7 @@ static func draw(wardrobe: Wardrobe, rng: RandomNumberGenerator) -> Prize:
 	if wardrobe.misses >= MOST_MISSES and unseen:
 		prize.item = _pick(unseen, rng)
 	elif rng.randf() < ITEM_ODDS:
-		prize.item = _pick(Vanity.all(), rng)
+		prize.item = _pick(Vanity.prizes(), rng)
 		if wardrobe.owned.has(prize.item):
 			prize.is_double = true
 			prize.amount = {"cash": DOUBLE[Vanity.rarity(prize.item)]}

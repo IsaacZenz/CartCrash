@@ -12,6 +12,8 @@ var rivals: Array[String] = []
 var trick := ""
 ## Rivals beaten before this one. It decides which hill this is, see Level.
 var beaten := 0
+## Your team just beat the game, so first there is a party on this hill. See Ceremony.
+var is_party := false
 var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## How far to the side the rival starts, in metres.
