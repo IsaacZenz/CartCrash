@@ -38,7 +38,7 @@ func _check_parts_list() -> void:
 		_expect(_shop()._panel.is_open() and not _shop()._builder.has_control, "scrolling at %s keeps the pointer" % at)
 	await _key(KEY_ESCAPE)
 	_expect(_shop()._builder.has_control, "Esc leaves the stand")
-	await _look(Vector3(-4, 0, -3), Vector3.ZERO)
+	await _look(Vector3(0, 0, -5), Vector3.ZERO)
 	await _key(KEY_E)
 	_expect(not _shop()._panel.is_open(), "the shop is only at the stand")
 

@@ -22,6 +22,7 @@ const STAND := Vector3(5.0, 0, 3.2)
 var cart: Cart
 var plan: Array[PlannedPart] = []
 var shop: Shop
+var ladder: LadderPusher
 
 var _builder := Builder.new()
 var _hands := Hands.new(self, _builder)
@@ -47,6 +48,7 @@ func _init(is_host: bool, from: Shop, my_person: Callable) -> void:
 	_is_host = is_host
 	shop = from
 	_panel = ShopPanel.new(shop)
+	ladder = LadderPusher.new(_builder, _hands)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	position = Hill.on_ground(0, place_z())
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
@@ -54,7 +56,7 @@ func _init(is_host: bool, from: Shop, my_person: Callable) -> void:
 	_builder.position = START
 	_stand.position = Hill.on_ground(STAND.x, place_z() + STAND.z) - position
 	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
-	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner]:
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, ladder]:
 		add_child(node)
 
 
@@ -141,7 +143,7 @@ func _leave_stand() -> void:
 
 
 func _visit_stand() -> void:
-	if _corner.use() or _gear_corner.use():
+	if ladder.use() or _corner.use() or _gear_corner.use():
 		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
@@ -166,7 +168,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is not InputEventMouse or _is_menu_open():
 		return
 	if _builder.has_control:
-		if _seller.is_called_by(event):
+		if ladder.is_called_by(event) or _seller.is_called_by(event):
 			_visit_stand()
 		elif not _builder.look(event):
 			_hands.use(event)
