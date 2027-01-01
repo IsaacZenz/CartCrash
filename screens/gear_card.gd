@@ -18,16 +18,15 @@ var _person := ""
 func _init(name_of_gear: String) -> void:
 	gear = name_of_gear
 	custom_minimum_size = SIZE
-	add_theme_stylebox_override("panel", ShopLook.box(ShopLook.CARD, 10, ShopLook.DARK, 2))
+	add_theme_stylebox_override("panel", ShopLook.box(ShopLook.PAPER, 8, ShopLook.DARK, 2))
 	var rows := VBoxContainer.new()
 	add_child(rows)
 	_picture.custom_minimum_size.y = PICTURE
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rows.add_child(_picture)
-	rows.add_child(Words.make(20, GearLibrary.find(gear).name_shown().capitalize()))
-	var about := Words.make(15, GearLibrary.find(gear).about)
-	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rows.add_child(Words.title(21, GearLibrary.find(gear).name_shown().capitalize()))
+	var about := Words.on_paper(15, GearLibrary.find(gear).about)
 	about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	about.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rows.add_child(about)
@@ -51,7 +50,7 @@ func show_offer(shop: Shop, person: String) -> void:
 		button.text = "Yours     Sell for " + Materials.words(GearTrade.worth(gear))
 	button.add_theme_color_override("font_color", ShopLook.SALE if _is_mine else ShopLook.FOR_CASH)
 	add_theme_stylebox_override("panel", ShopLook.box(
-		ShopLook.CARD, 10, ShopLook.SALE if _is_mine else ShopLook.DARK, 4 if _is_mine else 2))
+		ShopLook.PAPER, 8, ShopLook.SALE if _is_mine else ShopLook.DARK, 4 if _is_mine else 2))
 
 
 func _on_pressed() -> void:

@@ -1,14 +1,26 @@
 class_name Words
-## Labels that stay readable on top of the game, and plain buttons.
+## Centered lines and plain buttons. The colors and letters come from SignLook.
 
 
+## Cream letters, for on wood.
 static func make(size: int, text := "") -> Label:
-	var label := Label.new()
-	label.text = text
+	return _center(SignLook.text(size, SignLook.PAPER, text))
+
+
+## Dark letters, for on paper. They go on to the next line when they don't fit.
+static func on_paper(size: int, text := "") -> Label:
+	var label := _center(SignLook.text(size, SignLook.INK, text))
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+## A name in chunky letters.
+static func title(size: int, text := "", color := SignLook.INK) -> Label:
+	return _center(SignLook.title(size, color, text))
+
+
+static func _center(label: Label) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_outline_color", Color("26303d"))
-	label.add_theme_constant_override("outline_size", maxi(8, size / 5))
 	return label
 
 

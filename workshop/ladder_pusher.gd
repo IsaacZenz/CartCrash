@@ -18,7 +18,6 @@ var ladder := RollingLadder.new()
 
 var _builder: Builder
 var _hands: Hands
-var _hint := LadderHint.new()
 var _noise := AudioStreamPlayer.new()
 ## Set from asking until you let go, because the host's answer takes a moment.
 var _wants := false
@@ -33,7 +32,7 @@ var _was_at := Vector3.ZERO
 func _init(builder: Builder, hands: Hands) -> void:
 	_builder = builder
 	_hands = hands
-	for node: Node in [ladder, _hint, _noise]:
+	for node: Node in [ladder, _noise]:
 		add_child(node)
 
 
@@ -107,7 +106,6 @@ func _stop_holding() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_hint.say(_words())
 	if _is_holding:
 		_roll(delta)
 	elif ladder.carries(_builder.global_position):
@@ -162,7 +160,7 @@ func _can_take() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(query).get("collider") == ladder
 
 
-func _words() -> String:
+func hint() -> String:
 	if not _builder.has_control:
 		return ""
 	if _is_holding:

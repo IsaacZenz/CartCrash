@@ -142,10 +142,10 @@ func _process(delta: float) -> void:
 	_body.stand(_builder.get_global_transform_interpolated().origin, yaw, delta)
 	_mirror.reflect(camera.global_position, _panel.is_open(), delta)
 	_booth.watch(camera.global_position)
-	_card.hint(_hint())
 
 
-func _hint() -> String:
+## What E does here, or what you should know, or "".
+func hint() -> String:
 	var tokens := Wardrobe.mine.tokens
 	if _panel.is_open() or _booth.is_busy() or not _builder.has_control:
 		return ""

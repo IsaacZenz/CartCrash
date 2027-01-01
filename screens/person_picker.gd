@@ -9,10 +9,10 @@ var _casting: Casting
 var _people := Crew.PLAYABLE.keys()
 var _number := 0
 var _stage := PersonStage.new()
-var _name := Words.make(52)
-var _about := Words.make(24)
+var _name := Words.title(44, "", SignLook.PAPER)
+var _about := Words.on_paper(20)
 var _pick := Words.button("", _on_pick, 30)
-var _news := Words.make(20)
+var _news := Words.make(18)
 
 
 func _init(casting: Casting) -> void:
@@ -22,6 +22,7 @@ func _init(casting: Casting) -> void:
 	visible = false
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.theme = ShopLook.theme()
 	add_child(root)
 	_stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_stage.offset_top = 80
@@ -31,22 +32,29 @@ func _init(casting: Casting) -> void:
 	wall.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(wall)
 	root.add_child(_stage)
-	Words.put(root, Words.make(34, "Who are you?"), 0.0, 24, 74)
-	Words.put(root, _name, 1.0, -212, -146)
-	Words.put(root, _about, 1.0, -144, -110)
-	Words.put(root, _news, 1.0, -36, -8)
+	_add_signs(root)
 	_add_arrow(root, "<", -1, -300)
 	_add_arrow(root, ">", 1, 230)
-	_pick.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_pick.offset_left = -150
-	_pick.offset_right = 150
-	_pick.offset_top = -100
-	_pick.offset_bottom = -46
-	root.add_child(_pick)
 	var back := Words.button("Back", func() -> void: back_pressed.emit())
 	back.position = Vector2(24, 24)
 	back.focus_mode = Control.FOCUS_NONE
 	root.add_child(back)
+
+
+func _add_signs(root: Control) -> void:
+	Words.put(root, Words.title(38, "Who are you?", SignLook.PAPER), 0.0, 20, 74)
+	var name_sign := SignBoard.new(true, 4, -0.015)
+	name_sign.add_child(_name)
+	var slip := SignBoard.new(false, 8)
+	_about.autowrap_mode = TextServer.AUTOWRAP_OFF
+	slip.add_child(_about)
+	_pick.custom_minimum_size.x = 300
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 10)
+	for thing: Control in [name_sign, slip, _pick, _news]:
+		thing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		rows.add_child(thing)
+	Spots.put(root, rows, Control.PRESET_CENTER_BOTTOM)
 
 
 ## Starts at the person you have now.

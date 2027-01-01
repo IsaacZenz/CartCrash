@@ -18,7 +18,7 @@ const HELP := "Click a part to take it. You pay when you stick it on. Cash unloc
 
 var _box := PanelContainer.new()
 var _scroll := ScrollContainer.new()
-var _about := Words.make(20)
+var _about := Words.make(18)
 var _pile := PileRow.new()
 var _pictures := PartPictures.new()
 var _spares := ShopShelf.new("Yours already, free to use")
@@ -52,7 +52,7 @@ func _ready() -> void:
 	var awning := ShopAwning.new()
 	awning.add_child(KeeperWindow.new("scrap", _shop, ShopLook.CREAM))
 	rows.add_child(awning)
-	rows.add_child(_pile)
+	awning.hang(_pile)
 	_put_up(_sale, rows)
 	rows.add_child(_tabs)
 	_fill_scroll()

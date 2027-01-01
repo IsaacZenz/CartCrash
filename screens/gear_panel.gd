@@ -42,7 +42,10 @@ func _ready() -> void:
 	var awning := ShopAwning.new("GEAR SHOP", GearStand.STRIPED)
 	awning.add_child(KeeperWindow.new("gear", _shop, ShopLook.CREAM))
 	rows.add_child(awning)
-	rows.add_child(_pile)
+	awning.hang(_pile)
+	# Tall enough for the window that hangs down beside it.
+	_team.custom_minimum_size.y = 62
+	_team.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	rows.add_child(_team)
 	rows.add_child(_make_cards())
 	rows.add_child(Words.make(18, HELP))

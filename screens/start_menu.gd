@@ -7,9 +7,8 @@ signal join_pressed(address: String)
 signal quit_pressed
 
 const WIDTH := 400
-const SHADE := Color(0.07, 0.09, 0.12, 0.72)
 
-var _news := Words.make(20)
+var _news := Words.on_paper(18)
 var _address := AddressBox.new()
 var _play := Words.button("Play alone", _open_saves.bind(SaveSlot.SOLO), 28)
 ## The first page. The other one is about saved games.
@@ -23,22 +22,22 @@ func _init() -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
-	var shade := ColorRect.new()
-	shade.color = SHADE
-	shade.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	shade.offset_right = WIDTH + 120
-	root.add_child(shade)
+	root.theme = ShopLook.theme()
+	var all := VBoxContainer.new()
+	all.custom_minimum_size.x = WIDTH
+	all.add_theme_constant_override("separation", 18)
+	var sign_board := SignBoard.new(true, 8, -0.025)
+	sign_board.add_child(Words.title(76, "Cart Crash", SignLook.PAPER))
+	all.add_child(sign_board)
+	var page := SignBoard.new(false, 20)
 	var rows := VBoxContainer.new()
-	rows.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	rows.offset_left = 60
-	rows.offset_right = 60 + WIDTH
-	rows.alignment = BoxContainer.ALIGNMENT_CENTER
 	rows.add_theme_constant_override("separation", 14)
-	root.add_child(rows)
+	page.add_child(rows)
+	all.add_child(page)
+	Spots.put(root, all, Control.PRESET_CENTER_LEFT, Vector2(50, 0))
 	_address.visible = false
 	_address.join_pressed.connect(func(address: String) -> void: join_pressed.emit(address))
-	_news.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_news.custom_minimum_size.y = 90
+	_news.visible = false
 	var host := Words.button("Host a game", _open_saves.bind(SaveSlot.HOSTED), 28)
 	var join := Words.button("Join a game", _show_address, 28)
 	var leave := Words.button("Quit", func() -> void: quit_pressed.emit(), 28)
@@ -47,21 +46,22 @@ func _init() -> void:
 		_first.add_child(row)
 	_saves.closed.connect(_show_first)
 	_saves.chosen.connect(func(slot: SaveSlot, is_new: bool) -> void: game_chosen.emit(slot, is_new))
-	for row: Control in [Words.make(68, "Cart Crash"), _first, _saves, _news]:
+	for row: Control in [_first, _saves, _news]:
 		rows.add_child(row)
-	var version := Words.make(16, "Version " + ProjectSettings.get_setting("application/config/version"))
-	Words.put(root, version, 1.0, -36, -12)
-	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var version := SignBoard.new(true, 2)
+	version.add_child(Words.make(14, "Version " + ProjectSettings.get_setting("application/config/version")))
+	Spots.put(root, version, Control.PRESET_BOTTOM_RIGHT)
 
 
 func open() -> void:
 	visible = true
-	_news.text = ""
+	say("")
 	_show_first()
 
 
 func say(words: String) -> void:
 	_news.text = words
+	_news.visible = words != ""
 
 
 func _show_first() -> void:

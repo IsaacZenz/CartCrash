@@ -4,11 +4,10 @@ extends CanvasLayer
 
 const NEWS_TIME := 3.0
 
-var _hint := Words.make(24)
-var _number := Words.make(110)
-var _who := Words.make(28)
-var _stop := Words.make(24, "E: wait, not yet!")
-var _news_for := 0.0
+var _number_sign := SignBoard.new(true, 4, -0.02)
+var _number := Words.title(96, "", SignLook.PAPER)
+var _who := NewsSlip.new()
+var _stop := KeyHints.new()
 
 
 func _ready() -> void:
@@ -16,39 +15,31 @@ func _ready() -> void:
 	layer = 3
 	var root := Words.layer()
 	add_child(root)
-	Words.put(root, _hint, 0.5, 96, 130)
-	Words.put(root, _who, 0.0, 180, 216)
-	Words.put(root, _number, 0.0, 210, 340)
-	Words.put(root, _stop, 0.0, 344, 376)
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_theme_constant_override("separation", 10)
+	_number_sign.custom_minimum_size.x = 150
+	_number_sign.visible = false
+	_number_sign.add_child(_number)
+	_stop.say("E: wait, not yet!")
 	_stop.visible = false
-
-
-## What E does here, or "".
-func hint(words: String) -> void:
-	_hint.text = words
+	for thing: Control in [_who, _number_sign, _stop]:
+		thing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		rows.add_child(thing)
+	Spots.put(root, rows, Control.PRESET_CENTER_TOP, Vector2(0, 100))
 
 
 func start(person: String) -> void:
-	_tell("%s pulled the lever!" % person.capitalize())
+	_who.tell("%s pulled the lever!" % person.capitalize(), NEWS_TIME)
 	_stop.visible = true
 
 
 func stop(person: String) -> void:
-	_tell("%s isn't ready yet" % person.capitalize())
-	_number.text = ""
+	_who.tell("%s isn't ready yet" % person.capitalize(), NEWS_TIME)
+	_number_sign.visible = false
 	_stop.visible = false
 
 
 func show_number(number: int) -> void:
 	_number.text = str(number) if number else "Go!"
-
-
-func _tell(words: String) -> void:
-	_who.text = words
-	_news_for = NEWS_TIME
-
-
-func _process(delta: float) -> void:
-	_news_for -= delta
-	if _news_for < 0.0:
-		_who.text = ""
+	_number_sign.visible = true

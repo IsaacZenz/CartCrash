@@ -7,8 +7,8 @@ signal join_pressed(address: String)
 signal leave_pressed
 signal switched(is_open: bool)
 
-var _box := PanelContainer.new()
-var _news := _words("", 20)
+var _box := SignBoard.new(false, 24)
+var _news := Words.on_paper(18)
 var _address := AddressBox.new()
 var _host := Words.button("Host a game", func() -> void: host_pressed.emit())
 var _leave := Words.button("Stop playing together", func() -> void: leave_pressed.emit())
@@ -16,22 +16,21 @@ var _leave := Words.button("Stop playing together", func() -> void: leave_presse
 
 func _ready() -> void:
 	layer = 2
-	_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_box.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_box.custom_minimum_size = Vector2(560, 0)
+	_box.custom_minimum_size.x = 560
+	_box.theme = ShopLook.theme()
+	_box.mouse_filter = Control.MOUSE_FILTER_STOP
 	_box.visible = false
 	_box.visibility_changed.connect(func() -> void: switched.emit(_box.visible))
-	add_child(_box)
-	var edge := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		edge.add_theme_constant_override("margin_" + side, 24)
-	_box.add_child(edge)
+	var root := Words.layer()
+	add_child(root)
+	Spots.put(root, _box, Control.PRESET_CENTER)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 14)
-	edge.add_child(rows)
+	_box.add_child(rows)
 	_address.join_pressed.connect(func(address: String) -> void: join_pressed.emit(address))
-	for row: Control in [_words("Play with friends", 30), _host, _address, _leave, _news, _words("O or Esc: close", 16)]:
+	_news.visible = false
+	var title := Words.title(34, "Play with friends")
+	for row: Control in [title, _host, _address, _leave, _news, Words.on_paper(15, "O or Esc: close")]:
 		rows.add_child(row)
 
 
@@ -47,6 +46,7 @@ func close() -> void:
 
 func say(words: String) -> void:
 	_news.text = words
+	_news.visible = words != ""
 	_box.visible = true
 
 
@@ -63,11 +63,3 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			close()
 		get_viewport().set_input_as_handled()
 
-
-func _words(text: String, size: int) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", size)
-	return label

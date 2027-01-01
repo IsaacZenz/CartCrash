@@ -38,7 +38,7 @@ func _ready() -> void:
 	rows.add_theme_constant_override("separation", 8)
 	_box.add_child(rows)
 	_tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	for row: Control in [Words.make(30, "Your wardrobe"), _found, _tabs]:
+	for row: Control in [Words.title(32, "Your wardrobe", ShopLook.CREAM), _found, _tabs]:
 		rows.add_child(row)
 	_fill(rows)
 	_about.custom_minimum_size.y = 28

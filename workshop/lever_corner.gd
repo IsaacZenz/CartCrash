@@ -31,6 +31,12 @@ func _init(builder: Builder) -> void:
 		add_child(node)
 
 
+## What E does here, or "".
+func hint() -> String:
+	var can_pull := _builder.has_control and not _is_counting and lever.is_close(_builder.global_position)
+	return "E: pull the lever to start" if can_pull else ""
+
+
 func is_counting() -> bool:
 	return _is_counting
 
@@ -69,8 +75,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	var can_pull := _builder.has_control and not _is_counting and lever.is_close(_builder.global_position)
-	_box.hint("E: pull the lever to start" if can_pull else "")
 	if not _is_counting or _left <= 0.0:
 		return
 	var before := ceili(_left)
