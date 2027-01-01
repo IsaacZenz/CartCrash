@@ -588,8 +588,10 @@ same run (`RunSetup`), then repeats what the host tells it.
   both computers find each other, and pass everything on, unreadable to them, when there is no straight way.
   They want recent versions of Iroh, so when codes stop working, first try a newer release of the add-on.
 - A packet that may get lost has to stay under 1024 bytes, and any other message under 64 kilobytes.
-- An exported game has `godot_iroh.dll` next to it, but the `.exe` works alone. `line_library.gd` has a copy
-  inside, and puts it in `user://godot_iroh` when the file is missing. So only the `.exe` has to be sent.
+- An exported game is one `.exe`, and only that has to be sent. `line_library.gd` has a copy of `godot_iroh.dll`
+  inside, and always loads it from `user://godot_iroh`. Godot also exports the file next to the `.exe`, but that one
+  isn't used. At startup Godot logs "Can't open dynamic library" (error 126), because Windows can't load the copy
+  from inside the `.exe`. That is expected.
 - Tests give `connection.port`, which keeps the game on this computer. `python3 tools/check_online.py --far`
   plays with codes instead. It needs internet, so `check.sh` leaves it out.
 
