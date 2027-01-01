@@ -30,7 +30,8 @@
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
-| `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
+| `places` | The seven places: `data` has the numbers, `scenery` the models, `shaders` the ground. And which one you are in | `level.gd` |
+| `obstacles` | Things on the road that you can hit, and traps: `data` has the numbers, `looks` the models | `course.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
@@ -68,6 +69,17 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
 `sale_box.gd`, and one part is `part_button.gd`.
+
+**Change a place, or add one.** Each place is a file in `places/data`: how long and steep the hill
+is, how the road winds, its light, sky, ground and scenery, what stands on the road, who is new
+there, and the boss's name, base and weapon. To add one, copy a file and put its name in `ORDER` in
+`places/level.gd`. That list is also the order you travel in. New scenery is a script in
+`places/scenery`, and the place names the ones it uses.
+
+**Add an obstacle.** Copy a file in `obstacles/data` and pick how it moves: it stands, crosses, rolls,
+swings or is a trap. Its model is a script in `obstacles/looks`. Then name it in a place's
+`obstacles`, with how many there are on each side of the valley. Ice, sand, mud and oil are `KINDS`
+in `places/patches.gd`, and go in a place's `patches`.
 
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
@@ -201,6 +213,22 @@ gets the free one. Until a newcomer has chosen, others can still take their pers
 for everyone but the driver. `online.casting.my_seat()` says which seat this computer has, and during a
 run `run.my_seat` does. For a fifth player, add a seat and a person, and raise `MOST_FRIENDS` in
 `connection.gd`. `CrewChanges` handles joining and leaving.
+
+## How places and levels work
+
+The level is how many rivals you beat, and nothing else. `places/level.gd` turns that number into
+the place, the length of the hill, whether it's a boss, and which kinds of rivals you meet. Obstacles,
+patches and scenery are laid out from the same number, so the host only sends that one number and
+every computer builds the same hill.
+
+- Each place has five rivals, and the fifth is the boss. After the last place it starts over.
+- `Hill` is the ground of the level you are on. `Surroundings` puts a new one there after a win.
+- The stretch around the valley, `Course.LAST` metres on both sides, has nothing on the road. The
+  carts need it to line up again, or they often miss each other.
+- The host moves the obstacles, and sends where they are after the carts. Hitting one is a
+  happening called `struck`, because it makes a sound and can cost money.
+- A rival cart slows down or speeds up a little, so that both sides reach the valley together even
+  when you got stuck behind a cow.
 
 ## How building works
 
@@ -362,6 +390,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--base=junker_base` | Puts another base under your cart |
 | `--seat=chair` | Puts your people on another seat, again after each run |
 | `--turret=iron_swivel` | Rides with a friend on this platform, who swings a pole once the carts meet. `--still` stops the swinging, to compare |
+| `--level=12` | Starts as if you beat this many rivals. 4, 9, 14 and so on are bosses |
+| `--wheel=race_wheel` | Puts another steering wheel on your cart. Later hills need one |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |
@@ -372,7 +402,7 @@ through the start menu and the choice of person. `-- --swivel` turns platforms a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
 caged chicken. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
-`-- --levels` checks places, bosses and obstacles. `-- --parts` tries
+`-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 
