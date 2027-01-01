@@ -5,19 +5,13 @@ extends Node3D
 var duel := Duel.new()
 var progress := Progress.new(duel)
 var run: CrashRun
+var surroundings := Surroundings.new()
 var camera := CameraRig.new()
 var online := Online.new(duel)
 var build := BuildTime.new(online, duel.shop)
 var door := FrontDoor.new(online)
 var pause := PauseSwitch.new(online)
 
-## One of these takes over when its flag is on the command line.
-var _tests: Array[Script] = [
-	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, HarmTest,
-	UnlockTest, SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest,
-	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, CrewTest,
-	WeaponTest, RivalTest,
-]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
 var _hud := Hud.new()
@@ -35,7 +29,7 @@ func _ready() -> void:
 	PeopleShelf.fill()
 	duel.rng.randomize()
 	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, door, pause]
-	for node: Node in [Daylight.new(), Hill.new(), camera, _effects, _feet, online, _controls] + screens + [build]:
+	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build]:
 		add_child(node)
 	build.changed.connect(progress.save)
 	build.finished.connect(_on_built)
@@ -48,10 +42,9 @@ func _ready() -> void:
 	_controls.view_switched.connect(camera.switch_view)
 	camera.showing.connect(_hud.name_cart)
 	_connect_online()
-	for kind: Script in _tests:
-		_test = kind.from_command_line(self) if not _test else _test
+	_test = AllTests.from_command_line(self)
 	if _test:
-		SaveSlot.folder = "user://test_saves/"
+		SaveSlot.use_test_files()
 		door.saves = false
 		add_child(_test)
 		start_over()
@@ -82,8 +75,23 @@ func open_build() -> void:
 	build.open(duel.player_plan)
 
 
+## Gives up on this cart, and goes back to the first rival of this place.
+func give_up() -> void:
+	duel.give_up()
+	progress.save_journey()
+	begin_run()
+
+
+## Straight to the next place, to try it out.
+func skip_place() -> void:
+	duel.skip_place()
+	progress.save_journey()
+	begin_run()
+
+
 func next_run() -> void:
 	duel.next_run(run)
+	progress.save_journey()
 	begin_run()
 
 
@@ -126,6 +134,7 @@ func _show(next: CrashRun) -> void:
 	if run:
 		run.queue_free()
 	run = next
+	surroundings.refresh()
 	add_child(run)
 	run.started.connect(camera.snap)
 	run.my_seat = online.casting.my_seat()

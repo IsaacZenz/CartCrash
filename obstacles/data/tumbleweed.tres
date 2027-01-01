@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ObstacleDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://obstacles/obstacle_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "tumbleweed"
+moves = 1
+size = Vector3(0.85, 0.85, 0.85)
+mass = 2.0
+is_round = true
+tumbles = true
+speed = 4.5
+notices = 36.0
+sound = "swish"
+look = "tumbleweed"

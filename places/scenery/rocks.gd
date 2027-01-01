@@ -5,6 +5,8 @@ extends Node3D
 const COUNT := 170
 const KINDS := 3
 
+var _look: Dictionary = Hill.level.place.scenery_look.get("rocks", {})
+
 
 func _init() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -13,8 +15,9 @@ func _init() -> void:
 		var places := []
 		for i in COUNT / KINDS:
 			var x := (Hill.TRACK + 1.0 + 26.0 * rng.randf()) * (1.0 if i % 2 else -1.0)
-			var at := Hill.on_ground(x, rng.randf_range(-Hill.SLOPE_END, Hill.SLOPE_END))
-			var size := lerpf(0.15, 0.9, pow(rng.randf(), 3.0))
+			var z := rng.randf_range(-Hill.level.length, Hill.level.length)
+			var at := Hill.on_ground(Hill.road_x(z) + x, z)
+			var size := lerpf(0.15, _look.get("most", 0.9), pow(rng.randf(), 3.0))
 			var turn := Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf()))
 			places.append(Transform3D(turn.scaled(Vector3(1.2, 0.8, 1.0) * size), at))
 		add_child(Scatter.make(_make_rock(kind), places))
@@ -47,6 +50,7 @@ func _make_rock(kind: int) -> ArrayMesh:
 func _make_paint() -> StandardMaterial3D:
 	var paint := StandardMaterial3D.new()
 	paint.albedo_texture = load("res://textures/rock.jpg")
+	paint.albedo_color = _look.get("tint", Color.WHITE)
 	paint.uv1_triplanar = true
 	paint.uv1_scale = Vector3.ONE * 0.6
 	paint.roughness = 0.95

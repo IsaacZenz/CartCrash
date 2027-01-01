@@ -6,11 +6,10 @@ const MOST := 4
 const MOST_EXTRA := 2
 ## Rivals beaten before a crew has this many people. The first rival is alone.
 const GROWS_AT := {2: 1, 3: 5, 4: 10}
-## Rivals beaten before each kind shows up. A Duel can be told other kinds, see Duel.rival_kinds.
-const SHOWS_UP_AT := {
-	"townsfolk": 0, "granny": 5, "farmer": 7, "businessman": 10, "builder": 12,
-	"prisoner": 15, "police": 20, "pirate": 25, "trooper": 30,
-}
+## Every kind, in the order you meet them. Level.kinds() says who comes when.
+const ORDER: Array[String] = [
+	"townsfolk", "granny", "farmer", "businessman", "builder", "prisoner", "police", "pirate", "trooper",
+]
 ## People of one kind can differ. A number below this picks how.
 const VARIETY := 12
 
@@ -22,13 +21,6 @@ static func crew_size(beaten: int, players: int) -> int:
 		if beaten >= GROWS_AT[people]:
 			size = people
 	return mini(mini(size, MOST), players + MOST_EXTRA)
-
-
-## Every kind you have met by now, the newest one last.
-static func kinds_by(beaten: int) -> Array[String]:
-	var kinds: Array[String] = []
-	kinds.assign(SHOWS_UP_AT.keys().filter(func(kind: String) -> bool: return beaten >= SHOWS_UP_AT[kind]))
-	return kinds
 
 
 ## A crew in the order of Crew.SEATS. Someone of the newest kind is always aboard.
@@ -60,7 +52,7 @@ static func announce(crew: Array[String]) -> String:
 		return ""
 	var kinds: Array = crew.map(func(member: String) -> String: return member.get_slice("/", 0))
 	var newest := ""
-	for kind: String in SHOWS_UP_AT:
+	for kind in ORDER:
 		newest = kind if kind in kinds else newest
 	return "Against %s. %s" % [describe(crew), RivalKind.find(newest).about]
 

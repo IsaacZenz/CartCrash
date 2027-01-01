@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, weapons, kinds of rivals, what hurts your own side, running around, odd carts, junk and every single part, crews of four,
+  saws, spikes, the scoop, swivel platforms, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
 ## Folders
@@ -30,11 +30,13 @@
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
-| `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
+| `places` | The seven places: `data` has the numbers, `scenery` the models, `shaders` the ground. And which one you are in | `level.gd` |
+| `obstacles` | Things on the road that you can hit, and traps: `data` has the numbers, `looks` the models | `course.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
 | `screens` | Words and boxes on the screen | `hud.gd` |
+| `hats` | Fortune teller, tokens, and everything you can wear for looks | `vanity.gd` |
 | `shared` | Shapes, materials and physics layers that everything uses | `finishes.gd` |
 | `tests` | Plays runs without a person | `test_runner.gd` |
 | `tools` | Checks, and the scripts that made the sounds, people and textures | `check.sh` |
@@ -67,6 +69,17 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
 `sale_box.gd`, and one part is `part_button.gd`.
+
+**Change a place, or add one.** Each place is a file in `places/data`: how long and steep the hill
+is, how the road winds, its light, sky, ground and scenery, what stands on the road, who is new
+there, and the boss's name, base and weapon. To add one, copy a file and put its name in `ORDER` in
+`places/level.gd`. That list is also the order you travel in. New scenery is a script in
+`places/scenery`, and the place names the ones it uses.
+
+**Add an obstacle.** Copy a file in `obstacles/data` and pick how it moves: it stands, crosses, rolls,
+swings or is a trap. Its model is a script in `obstacles/looks`. Then name it in a place's
+`obstacles`, with how many there are on each side of the valley. Ice, sand, mud and oil are `KINDS`
+in `places/patches.gd`, and go in a place's `patches`.
 
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
@@ -103,7 +116,7 @@ may stand on it, without people and the control panel. A stronger one (`strength
 because a knock is never harder than the weakest join behind it can hold.
 
 **Add or tune a kind of rival.** Each is a file in `rivals/kinds` (`RivalKind`): its people, weapons,
-speed and habits, all numbers. Add a new one to `SHOWS_UP_AT` in `rivals/rival_cast.gd`. Its hat and other
+speed and habits, all numbers. Add a new one to `ORDER` in `rivals/rival_cast.gd`, and to a place, which brings it in. Its hat and other
 things come from a script in `rivals/looks`, which hangs them on the model, so they come along when someone
 is thrown or loses a limb. Someone in a crew is written as `granny/3`: the kind, and a number that
 picks between its people and weapons. `Duel.rival_kinds` says which kinds may come, and
@@ -159,6 +172,38 @@ wheels goes from 0 to 1, and `Handling` adds them up. `cart/cart_steering.gd` tu
 loosest cart and one for the steadiest. Raise `PULL` in small steps: a little more makes the free
 wheels spin around on most rides. `-- --steering` shows how far each tier strays from the middle.
 
+**Add a vanity item.** Write a function that builds it in one of the files in `hats/looks`, and add a
+line with the same name to `FILES` in `hats/vanity.gd`. The booth, the mirror and online play do the
+rest. Zero is the middle of a hat's rim, between the eyes for the face, the middle of the collar for
+the neck, and between the shoulder blades for the back. `VanityLook` has helpers for bent shapes.
+
+**Add a person.** Besides the model, they need their measures in `hats/fit.gd`, or hats float.
+`tools/make_art/measure_fit.gd` prints them.
+
+## How the fortune teller and the wardrobe work
+
+Vanity items only change how someone looks. Nothing in a run may ask what anyone wears.
+
+`Earnings` gives you a token for a win, on each player's own computer. `Wardrobe.mine` has your
+tokens, what you own and what you wear, and `WardrobeFile` keeps it in `user://wardrobe.save`. That
+file is outside the saved games on purpose: items are yours forever, also after New Game, and also
+when someone else hosts. `Prize.draw()` decides what a token gives.
+
+`FortuneCorner` is the spot in the workshop with the `FortuneBooth`, the `LookingGlass` and the
+`Dresser`. Cash and materials go to the team through `Blueprint.earn()`, which undo leaves alone.
+
+`Outfits.of` has what every person wears. Each `PersonModel` of a player gets a `Clothes` node that
+follows it, so an item shows up on the cart, on foot and in the mirror by itself. Online,
+`OutfitLine` tells everyone else what you wear. The mirror is a second camera behind the glass. Your
+own body is on a layer that only this camera sees (`LookingGlass.LAYER`).
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `ITEM_ODDS`: how often a prize is a vanity item | `hats/prize.gd` | 0.4 |
+| `MOST_MISSES`: prizes in a row without a new item, before one is certain | `hats/prize.gd` | 3 |
+| `TICKETS`: how likely common, rare and legendary items are, compared to each other | `hats/prize.gd` | 6, 3, 1 |
+| `DOUBLE`: cash for an item you already have | `hats/prize.gd` | 25, 40, 80 |
+
 ## How choosing a person works
 
 `FrontDoor` shows the start menu (`StartMenu`), then the choice (`PersonPicker`). `Roster` has who
@@ -183,6 +228,22 @@ gets the free one. Until a newcomer has chosen, others can still take their pers
 for everyone but the driver. `online.casting.my_seat()` says which seat this computer has, and during a
 run `run.my_seat` does. For a fifth player, add a seat and a person, and raise `MOST_FRIENDS` in
 `connection.gd`. `CrewChanges` handles joining and leaving.
+
+## How places and levels work
+
+The level is how many rivals you beat, and nothing else. `places/level.gd` turns that number into
+the place, the length of the hill, whether it's a boss, and which kinds of rivals you meet. Obstacles,
+patches and scenery are laid out from the same number, so the host only sends that one number and
+every computer builds the same hill.
+
+- Each place has five rivals, and the fifth is the boss. After the last place it starts over.
+- `Hill` is the ground of the level you are on. `Surroundings` puts a new one there after a win.
+- The stretch around the valley, `Course.LAST` metres on both sides, has nothing on the road. The
+  carts need it to line up again, or they often miss each other.
+- The host moves the obstacles, and sends where they are after the carts. Hitting one is a
+  happening called `struck`, because it makes a sound and can cost money.
+- A rival cart slows down or speeds up a little, so that both sides reach the valley together even
+  when you got stuck behind a cow.
 
 ## How building works
 
@@ -346,7 +407,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--base=junker_base` | Puts another base under your cart |
 | `--seat=chair` | Puts your people on another seat, again after each run |
 | `--turret=iron_swivel` | Rides with a friend on this platform, who swings a pole once the carts meet. `--still` stops the swinging, to compare |
-| `--beaten=12` | Starts as if you beat this many rivals, for bigger crews |
+| `--level=12` | Starts as if you beat this many rivals. 4, 9, 14 and so on are bosses |
+| `--wheel=race_wheel` | Puts another steering wheel on your cart. Later hills need one |
 | `--kinds=pirate,granny` | Only these kinds of rivals |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
@@ -357,7 +419,9 @@ the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
 caged chicken. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
-does. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people. `-- --parts` tries
+does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
+start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
+`-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 

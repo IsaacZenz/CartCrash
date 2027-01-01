@@ -19,7 +19,7 @@ func _init(model: PersonModel, weapon: Weapon) -> void:
 		copy.rotation = Vector3(0, PI / 2.0, 0) if piece == "chest" else Vector3(HAND_LEAN, 0, 0)
 		if piece == "chest":
 			copy.rotate(Vector3.BACK, BACK_LEAN)
-		_copies[piece] = model.add_to(piece, copy)
+		_copies[piece] = model.attach(piece, copy)
 	show_on("hand_r")
 
 

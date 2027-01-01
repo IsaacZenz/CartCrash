@@ -8,6 +8,7 @@ signal enough
 signal start_over
 signal build
 signal rival_rule_switched
+signal skip_place
 signal view_switched
 signal online_pressed
 signal pause_pressed
@@ -33,6 +34,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			build.emit()
 		KEY_K:
 			rival_rule_switched.emit()
+		KEY_N:
+			skip_place.emit()
 		KEY_V:
 			view_switched.emit()
 		KEY_O:

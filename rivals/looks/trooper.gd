@@ -16,16 +16,16 @@ static func dress(model: PersonModel, _number: int) -> void:
 	chest.add_child(Meshes.box(Vector3(0.15, 0.08, 0.03), TEAL, Vector3(0, 0.12, -0.182), "paint", 0.01))
 	for x: float in [-0.045, 0.0, 0.045]:
 		chest.add_child(Meshes.ball(0.013, LIGHT, Vector3(x, 0.12, -0.2), "ceramic"))
-	model.add_to("chest", chest)
+	model.attach("chest", chest)
 	for side: String in ["l", "r"]:
 		var shoulder := Meshes.ball(0.085, TEAL, Vector3(0, -0.01, 0), "paint")
-		model.add_to("arm_" + side, shoulder)
-		model.add_to("hand_" + side, _sleeve(0.055, 0.17, Vector3(0, 0, -0.12), SHELL))
-		model.add_to("leg_" + side, _sleeve(0.095, 0.2, Vector3(0, 0, -0.2), SHELL))
+		model.attach("arm_" + side, shoulder)
+		model.attach("hand_" + side, _sleeve(0.055, 0.17, Vector3(0, 0, -0.12), SHELL))
+		model.attach("leg_" + side, _sleeve(0.095, 0.2, Vector3(0, 0, -0.2), SHELL))
 		var knee := Meshes.ball(0.066, TEAL, Vector3(0, 0, -0.03), "paint")
-		model.add_to("foot_" + side, knee)
+		model.attach("foot_" + side, knee)
 		var shin := Meshes.cylinder(0.088, 0.24, SHELL, Vector3(0, -0.22, 0.01), 0.092, "ceramic")
-		model.add_to("foot_" + side, shin)
+		model.attach("foot_" + side, shin)
 
 
 static func _helmet() -> Node3D:

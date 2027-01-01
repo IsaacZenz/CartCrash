@@ -29,11 +29,11 @@ func _init(person: String, body_scale: float) -> void:
 
 
 func add_to_head(thing: Node3D) -> void:
-	add_to("head", thing)
+	attach("head", thing)
 
 
 func put_on_hat(hat: Node3D) -> void:
-	_hat = add_to("head", hat)
+	_hat = attach("head", hat)
 
 
 func lose_hat() -> void:
@@ -50,7 +50,7 @@ func copy_hat() -> Node3D:
 func replace_foot(foot: String, thing: Node3D) -> void:
 	var leg: String = _plan[foot].to
 	thing.position = (_plan[foot].pin - _joint(leg)) / _scale
-	add_to(leg, thing)
+	attach(leg, thing)
 	_replaced.append(foot)
 	take_off([foot])
 
@@ -78,11 +78,11 @@ func add_stump(limb: String) -> Node3D:
 	var bone := BoneEnd.make(BoneEnd.SIZE)
 	bone.position = (_plan[limb].pin - _joint(from)) / _scale
 	bone.basis = Basis(Quaternion(Vector3.UP, side if limb.begins_with("arm") else Vector3(0, -1, -0.3).normalized()))
-	return add_to(from, bone)
+	return attach(from, bone)
 
 
-## Hangs something from a piece. Returns what holds it.
-func add_to(piece: String, thing: Node3D) -> Node3D:
+## Hangs something on a piece of the body. Returns what to remove to take it off again.
+func attach(piece: String, thing: Node3D) -> Node3D:
 	var holder := BoneAttachment3D.new()
 	holder.bone_name = piece
 	holder.add_child(thing)

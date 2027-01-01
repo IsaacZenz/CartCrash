@@ -16,7 +16,7 @@ static func dress(model: PersonModel, number: int) -> void:
 		hat.add_child(Meshes.cylinder(0.113, 0.02, color, Vector3(0, 0.02 * i - 0.02, 0), -1.0, "fabric"))
 	hat.add_child(Meshes.cylinder(0.106, 0.012, WHITE, Vector3(0, 0.054, 0), 0.09, "fabric"))
 	model.put_on_hat(hat)
-	model.add_to("foot_r" if number % 2 else "foot_l", _shackle())
+	model.attach("foot_r" if number % 2 else "foot_l", _shackle())
 
 
 static func _shackle() -> Node3D:

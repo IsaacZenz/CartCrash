@@ -38,6 +38,11 @@ func show_person(person: String) -> void:
 	_model = PersonModel.new(person, BODY_SCALE)
 	_model.rotation.y = START_TURN
 	_view.add_child(_model)
+	# Shows them in your clothes.
+	var clothes := Clothes.new(_model, person)
+	clothes.remove_from_group(Clothes.group_of(person))
+	clothes.wear(Wardrobe.mine.wearing)
+	_model.add_child(clothes)
 	_pose.swing = 0.0
 	_model.pose(_pose.places(_plan))
 

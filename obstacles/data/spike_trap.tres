@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObstacleDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://obstacles/obstacle_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "spikes"
+moves = 4
+period = 2.6
+share = 0.5
+lowest = 0.0
+highest = 0.7
+bite = 330.0
+look = "spike_trap"

@@ -15,6 +15,7 @@ func _init(game: Node, controls: Controls) -> void:
 	controls.enough.connect(_for_host(_head_back))
 	controls.build.connect(_for_host(_build))
 	controls.start_over.connect(_for_host(_start_over))
+	controls.skip_place.connect(_for_host(_skip_place))
 	controls.rival_rule_switched.connect(_for_host(_game.switch_rival_rule))
 
 
@@ -39,8 +40,13 @@ func _build() -> void:
 
 
 func _start_over() -> void:
-	_game.start_over()
+	_game.give_up()
 	_game.open_build()
+
+
+func _skip_place() -> void:
+	if _game.run.phase == CrashRun.Phase.READY and not _game.door.is_open():
+		_game.skip_place()
 
 
 func _head_back() -> void:

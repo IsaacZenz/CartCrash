@@ -2,9 +2,10 @@ class_name TreeShape
 ## Grows a tree: a bark trunk, and flat pictures of branches fanned out around it.
 
 const BARK := Color("9a8068")
+const PINE := Color("b9c79a")
 
 
-static func pine(rng: RandomNumberGenerator) -> ArrayMesh:
+static func pine(rng: RandomNumberGenerator, tint := PINE) -> ArrayMesh:
 	var mesh := _trunk(0.17, 7.2)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -17,7 +18,7 @@ static func pine(rng: RandomNumberGenerator) -> ArrayMesh:
 			var turn := TAU * (i + rng.randf_range(-0.2, 0.2)) / count + level * 0.7
 			var droop := lerpf(1.75, 0.75, up) + rng.randf_range(-0.12, 0.12)
 			_add_branch(tool, Vector3.UP * lerpf(1.3, 6.8, up), turn, droop, length)
-	return _finish(tool, mesh, "pine_leaves", Color("b9c79a"))
+	return _finish(tool, mesh, "pine_leaves", tint)
 
 
 static func oak(rng: RandomNumberGenerator) -> ArrayMesh:

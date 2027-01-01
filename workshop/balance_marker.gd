@@ -5,6 +5,8 @@ extends Node3D
 
 const GOOD := Color("4fd46b")
 const BAD := Color("ff4a36")
+## Mirrors leave this layer out, or the marker would show through whoever looks in them.
+const LAYER := 19
 
 var _paint := StandardMaterial3D.new()
 var _line := Meshes.cylinder(0.008, 1.0, Color.WHITE)
@@ -18,6 +20,7 @@ func _init() -> void:
 	_paint.render_priority = 10
 	for mesh: MeshInstance3D in [Meshes.ball(0.055, Color.WHITE), _line, _foot]:
 		mesh.material_override = _paint
+		mesh.layers = 1 << (LAYER - 1)
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mesh)
 

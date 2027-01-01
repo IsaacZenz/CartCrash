@@ -11,18 +11,22 @@ signal finished(crashed: bool)
 
 enum Phase { READY, RIDE, CRASH, SCAVENGE, RESULT }
 
-const START_Z := 84.0
 const START_SPEED := 6.0
 const PLAYER_TRIM := Color("a8713f")
 const RIVAL_TRIM := Color("7d6f78")
 ## A cart starts with its lowest point this far above the road.
 const DROP := 0.13
-const RIDE_LIMIT := 16.0
+## Seconds before a ride counts as missed, for each metre of slope.
+const RIDE_LIMIT := 0.2
 const CRASH_TIME := 5.5
 ## Seconds to grab scrap after the crash.
 const SCAVENGE_TIME := 60.0
 ## A softer touch than this (m/s) doesn't count as the crash.
 const REAL_CRASH := 2.0
+
+## Carts slower than this (m/s) for this many seconds won't meet any more.
+const STILL := 0.6
+const PATIENCE := 2.0
 
 var phase := Phase.READY
 ## Seconds since this phase began.
@@ -35,6 +39,8 @@ var cargo: CargoLoad
 var purse: Purse
 ## Chickens that got out of their cage.
 var coop: Coop
+## What stands and runs on the road.
+var course: Course
 ## Everyone who runs around after the crash.
 var crowd: Crowd
 ## Null on a friend's computer.
@@ -52,6 +58,8 @@ var my_seat := "driver"
 ## The FootInput of each seat on your cart that a person plays.
 var feet := {}
 
+var _still_for := 0.0
+
 
 func _init(from: RunSetup) -> void:
 	setup = from
@@ -59,17 +67,21 @@ func _init(from: RunSetup) -> void:
 	process_physics_priority = -2
 	Crew.cast = setup.cast
 	Crew.rivals = setup.rivals
+	# Everything below needs the ground to stand on.
+	Hill.use(Level.new(setup.beaten))
 	player = Cart.new(setup.player_plan, "blue", PLAYER_TRIM)
 	rival = Cart.new(setup.rival_plan, "red", RIVAL_TRIM)
 	rival.driver_skill = RivalCarts.DRIVER_SKILL
-	_place(player, setup.player_plan, 0.0, START_Z, 0.0)
-	_place(rival, setup.rival_plan, setup.rival_x, -START_Z, PI)
+	_place(player, setup.player_plan, 0.0, Hill.start_z(), 0.0)
+	_place(rival, setup.rival_plan, setup.rival_x, -Hill.start_z(), PI)
 	cargo = CargoLoad.new(rival, setup.cargo_size, setup.cargo_seed)
 	cargo.electrical = setup.electrical
 	purse = Purse.new(self)
 	add_child(purse)
 	coop = Coop.new(self)
 	add_child(coop)
+	course = Course.new(self, Hill.level)
+	add_child(course)
 	crowd = Crowd.new(self)
 	add_child(crowd)
 	_prepare_scavenge()
@@ -139,10 +151,25 @@ func _physics_process(delta: float) -> void:
 	if passenger_pilot:
 		passenger_pilot.drive(player)
 	rival_pilot.drive(rival)
-	if phase == Phase.RIDE and clock > RIDE_LIMIT:
+	if phase == Phase.RIDE and (clock > RIDE_LIMIT * Hill.level.length or _is_stuck(delta)):
+		_end_without_crash()
+	elif phase == Phase.CRASH and clock > CRASH_TIME:
+		start_scavenge()
+
+
+## Both carts came to a stop without meeting.
+func _is_stuck(delta: float) -> bool:
+	var is_still := maxf(player.linear_velocity.length(), rival.linear_velocity.length()) < STILL
+	_still_for = _still_for + delta if is_still else 0.0
+	return _still_for > PATIENCE
+
+
+## The road can throw someone off too, and that counts like a crash.
+func _end_without_crash() -> void:
+	if player.has_little_guy() and rival.has_little_guy():
 		decided.emit(false)
 		finish(false)
-	elif phase == Phase.CRASH and clock > CRASH_TIME:
+	else:
 		start_scavenge()
 
 

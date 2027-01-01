@@ -37,9 +37,11 @@ const JUNK := [
 
 
 ## Returns {name, plan}. `crew` counts the people besides the Little Guy, and `beaten`
-## the rivals you beat so far.
-static func make(rng: RandomNumberGenerator, crew: int, beaten := 0) -> Dictionary:
+## the rivals you beat so far. `only` asks for this starter cart.
+static func make(rng: RandomNumberGenerator, crew: int, beaten := 0, only := "") -> Dictionary:
 	var cart_name := StarterCarts.RIVAL_NAMES[rng.randi() % StarterCarts.RIVAL_NAMES.size()]
+	if only:
+		cart_name = only
 	var rows := StarterCarts.rows(cart_name)
 	for junk in JUNK:
 		# The Lancer's pole is already in the way at the front.

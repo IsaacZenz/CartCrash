@@ -24,7 +24,7 @@ var _view: CameraView = _showcase
 
 func _ready() -> void:
 	_camera.near = 0.05
-	_camera.far = 400.0
+	_camera.far = 800.0
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_camera)
 	add_child(look)

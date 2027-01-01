@@ -54,11 +54,11 @@ func _check_crews() -> void:
 		var crew := RivalCast.make(rng, 2, kinds)
 		if not crew.any(func(member: String) -> bool: return member.begins_with("police/")):
 			_expect(false, "the newest kind is always aboard")
-	for kind: String in RivalCast.SHOWS_UP_AT:
+	for kind in RivalCast.ORDER:
 		for number in RivalCast.VARIETY:
 			var model := RivalKind.model_of("%s/%d" % [kind, number], 0.95)
 			model.free()
-	_expect(RivalCast.kinds_by(12)[-1] == "builder", "kinds show up one after another")
+	_expect(Level.new(4).kinds().all(func(kind: String) -> bool: return kind in RivalCast.ORDER), "levels know the kinds")
 	_expect(RivalCast.describe(CREW.slice(0, 2)) == "a police officer and a granny", "the screen says who comes")
 
 
