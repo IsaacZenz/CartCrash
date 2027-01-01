@@ -473,8 +473,8 @@ uses a direct line.
 
 ## Remaking the art
 
-The scripts in `tools/make_art` built the people and textures from free packages. `make_cow.py`
-shapes the cow out of round forms, and needs nothing but the Python packages named at its top. To change
+The scripts in `tools/make_art` built the people and textures from free packages. `make_animals.py`
+shapes the cow, camel and polar bear out of round forms, and needs nothing but the Python packages named at its top. To change
 someone's clothes, hair or face, edit `PEOPLE` in `make_people.py`. Unpack the npm packages
 `ara3d-data`, `aframe-enviropacks` and `@dgreenheck/ez-tree`, then run:
 
