@@ -1,7 +1,7 @@
 class_name DangerIcon
 extends Control
 ## A red picture of what is dangerous about a rival's cart, for under the word WARNING. Each trick in
-## RivalTricks has a function here with its name. Everything is drawn on a square from 0 to 100.
+## CartBook has a function here with its name. Everything is drawn on a square from 0 to 100.
 
 const RED := Color("ff2a1a")
 const SAFE := Color("2fd04a")
@@ -15,7 +15,7 @@ func _init(size_on_screen: float) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## "" is a green check mark.
+## "" is a green check mark, and "none" stays empty.
 func show_trick(trick: String) -> void:
 	_trick = trick
 	queue_redraw()
@@ -57,6 +57,10 @@ func _draw_plow() -> void:
 	for x: float in [58.0, 86.0]:
 		draw_circle(Vector2(x, 76), 13, HOLE)
 		draw_circle(Vector2(x, 76), 10, RED)
+
+
+func _draw_none() -> void:
+	pass
 
 
 func _draw_spikes() -> void:
@@ -129,6 +133,30 @@ func _draw_harpoon() -> void:
 	for i in 17:
 		rope.append(Vector2(28 - i * 1.3, 72 + i * 1.3) + Vector2(1, 1) * sin(i * 0.8) * 9.0)
 	draw_polyline(rope, RED, 5)
+
+
+## The wooden arm on its way down.
+func _draw_arm() -> void:
+	_shape([Vector2(4, 92), Vector2(44, 92), Vector2(36, 66), Vector2(12, 66)])
+	_line(Vector2(24, 72), Vector2(66, 34), 10)
+	draw_circle(Vector2(72, 29), 14, RED)
+	draw_arc(Vector2(24, 72), 68, -0.35, 0.2, 10, RED, 6)
+	_shape([Vector2(78, 82), Vector2(99, 84), Vector2(87, 98)])
+
+
+func _draw_weight() -> void:
+	draw_arc(Vector2(50, 20), 13, 0, TAU, 20, RED, 7)
+	_shape([Vector2(28, 34), Vector2(72, 34), Vector2(94, 92), Vector2(6, 92)])
+	# It says 10.
+	_line(Vector2(37, 48), Vector2(37, 80), 7, HOLE)
+	draw_arc(Vector2(58, 64), 12, 0, TAU, 20, HOLE, 7)
+
+
+## The Little Guy has something over their head.
+func _draw_roof() -> void:
+	_shape([Vector2(50, 6), Vector2(98, 44), Vector2(88, 54), Vector2(50, 24), Vector2(12, 54), Vector2(2, 44)])
+	draw_circle(Vector2(50, 54), 11, RED)
+	_shape([Vector2(36, 68), Vector2(64, 68), Vector2(68, 94), Vector2(32, 94)])
 
 
 ## A skull, for a boss.

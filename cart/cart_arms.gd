@@ -10,6 +10,8 @@ const PULL := 40.0
 const THROUGH := 0.6
 ## How hard the thump shakes everyone on the cart that it lands on, in kg*m/s.
 const SHAKE := 160.0
+## The share of that which someone under a roof feels.
+const COVERED := 0.1
 ## The fastest it throws someone who was off already, in m/s.
 const FLING := 14.0
 ## How finely a step is looked at, so the fist can't skip past anything.
@@ -94,11 +96,13 @@ func _hit(part: CartPart, struck: Cart, index: int) -> void:
 	struck.bumped.emit(struck.to_global(struck.parts[index].at), speed)
 
 
-## People who sit badly fall off when it lands on their cart, wherever that is.
+## People who sit badly fall off when it lands on their cart, wherever that is. A roof keeps most of it off.
 func _shake(struck: Cart, speed: float) -> void:
 	for index in struck.parts.size():
 		var person := struck.parts[index]
-		if person.is_rider() and person.attached and person.wear(SHAKE):
+		if not person.is_rider() or not person.attached:
+			continue
+		if person.wear(SHAKE * (COVERED if CartCover.is_covered(struck, person) else 1.0)):
 			struck.breakage.break_off(index, struck.linear_velocity, speed / 2.0)
 
 

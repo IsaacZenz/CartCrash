@@ -7,9 +7,16 @@ const TURN_SPEED := 0.7
 const BACK := Color("06122e")
 const GRID := Color("1d6f8a")
 const GRID_LINES := 9
+const ARROW := Color("ffe14a")
+## From the middle of the Little Guy to the middle of the arrow.
+const ARROW_ABOVE := 0.85
 
 var _table := Node3D.new()
 var _camera := Camera3D.new()
+## Points at the Little Guy, even through a roof.
+var _arrow := Meshes.cylinder(0.2, 0.42, ARROW, Vector3.ZERO, 0.001)
+var _arrow_at := 0.0
+var _clock := 0.0
 
 
 func _init() -> void:
@@ -20,6 +27,7 @@ func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_table)
 	_add_grid()
+	_add_arrow()
 	_add_light()
 
 
@@ -35,6 +43,8 @@ func show_cart(plan: Array[PlannedPart]) -> void:
 	var check := CartCheck.of(plan)
 	cart.position.y = -check.lowest
 	_table.add_child(cart)
+	_arrow.position = plan[PlanTree.find_type(plan, "little_guy")].at + Vector3.UP * (ARROW_ABOVE - check.lowest)
+	_arrow_at = _arrow.position.y
 	_aim(plan, check.lowest)
 
 
@@ -46,12 +56,14 @@ func run(is_on: bool) -> void:
 
 func _process(delta: float) -> void:
 	_table.rotation.y += delta * TURN_SPEED
+	_clock += delta
+	_arrow.position.y = _arrow_at + absf(sin(_clock * 4.0)) * 0.18
 
 
 ## Far enough back that the whole cart stays in view all the way around.
 func _aim(plan: Array[PlannedPart], lowest: float) -> void:
 	var wide := 1.5
-	var high := 1.5
+	var high := maxf(_arrow_at + 0.6, 1.5)
 	for part in plan:
 		var half := part.def().size.length() / 2.0
 		wide = maxf(wide, Vector2(part.at.x, part.at.z).length() + half * 0.8)
@@ -70,6 +82,15 @@ func _add_grid() -> void:
 			var line := Meshes.box(size_and_place[0], GRID, size_and_place[1], "plain", 0.001)
 			line.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			_table.add_child(line)
+
+
+func _add_arrow() -> void:
+	_arrow.rotation.x = PI
+	var paint: StandardMaterial3D = _arrow.material_override
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.no_depth_test = true
+	paint.render_priority = 1
+	_table.add_child(_arrow)
 
 
 func _add_light() -> void:

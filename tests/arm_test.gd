@@ -22,6 +22,7 @@ func _ready() -> void:
 	await _check_touch()
 	await _check_crash()
 	await _check_blow()
+	await _check_roof()
 	await _check_own_cart()
 	await _check_thrown()
 	_finish("ARMS")
@@ -102,6 +103,22 @@ func _check_blow() -> void:
 		_expect(target.attached_count() == left, "a second crash does nothing")
 		_clear_road([target, cart])
 		await _wait(3)
+
+
+## Whoever has a roof over their head stays on, unlike in the last check.
+func _check_roof() -> void:
+	var level := Level.new(4)
+	var plan: Array[PlannedPart] = LevelCarts.make(_game.duel.rng, 1, level, CartBook.BOSS).plan
+	_expect(CartCover.has_roof(plan) and not CartCover.has_roof(StarterCarts.plan("Brick")), "only the boss has a roof")
+	plan[PlanTree.find_type(plan, "little_guy")].hold = RivalCarts.LITTLE_GUY_HOLD
+	var target := _put(plan, Vector3(0, 0, -3.5), PI)
+	var cart := _put(_plan(), Vector3.ZERO, 0.0)
+	await _wait(20)
+	cart.crashed.emit(Vector3.ZERO, 8.0)
+	await _wait(40)
+	_expect(target.has_little_guy(), "a roof keeps their Little Guy on")
+	_clear_road([target, cart])
+	await _wait(3)
 
 
 ## It comes down on whatever is there, also when that is ours.

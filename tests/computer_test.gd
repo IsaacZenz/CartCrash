@@ -1,6 +1,6 @@
 class_name ComputerTest
 extends PretendBuilder
-## Checks the tricks of rival carts, when the rival fires, and the old computer that warns about them.
+## Checks the carts of all rivals, when the rival fires, and the old computer that warns about them.
 ## godot --headless --fixed-fps 60 -- --computer
 
 
@@ -14,50 +14,84 @@ func _ready() -> void:
 	await _wait(5)
 	RenderingServer.render_loop_enabled = false
 	_check_picking()
-	for trick: String in RivalTricks.FIRST:
-		_check_cart(trick)
+	for place: String in CartBook.PLACES:
+		for title: String in CartBook.PLACES[place]:
+			_check_cart(place, title)
+	_check_cover()
 	_check_sending()
 	await _check_computer()
 	_finish("COMPUTER")
 
 
 func _check_picking() -> void:
-	var rng := RandomNumberGenerator.new()
-	_expect(RivalTricks.pick(rng, 0) == "", "the first rival has no trick")
-	for trick: String in RivalTricks.FIRST:
-		_expect(RivalTricks.pick(rng, RivalTricks.FIRST[trick]) == trick, "you meet the %s on time" % trick)
-		_expect(DangerIcon.has_picture(trick), "and there is a picture of it")
-		_expect(not Level.new(RivalTricks.FIRST[trick]).is_boss, "and it isn't a boss's turn")
-	_expect(DangerIcon.has_picture(RivalTricks.BOSS), "there is a picture for a boss")
+	var met: Array[String] = []
+	var homes := {}
+	for number in Level.ORDER.size() * Level.RIVALS_EACH:
+		var level := Level.new(number)
+		var title := CartBook.pick(_game.duel.rng, level, met)
+		_expect((title == CartBook.BOSS) == level.is_boss, "only the fifth is a boss")
+		if not level.is_boss and number > 0:
+			_expect(number == 1 or title not in homes, "rival %d has a new cart: %s" % [number, title])
+			homes[title] = true
+			_expect(CartBook.home_of(title) == Level.ORDER[number / Level.RIVALS_EACH], title + " is from there")
+	_expect(homes.size() == 27, "27 carts on the way through: %d" % homes.size())
+	var level := Level.new(6)
 	var last := ""
-	var repeats := 0
-	var seen := {}
-	for i in 200:
-		var trick := RivalTricks.pick(rng, 30, last)
-		repeats += int(trick == last)
-		seen[trick] = true
-		last = trick
-	_expect(repeats == 0 and seen.size() == RivalTricks.FIRST.size(), "later all of them come, never twice in a row")
+	for i in 40:
+		var title := CartBook.pick(_game.duel.rng, level, met)
+		_expect(i % 4 == 0 or title != last, "not the same again")
+		last = title
 
 
-func _check_cart(trick: String) -> void:
-	for crew: int in [1, 4]:
-		for seed_number in 6:
+func _check_cart(place: String, title: String) -> void:
+	var is_boss := title == CartBook.BOSS
+	var level := Level.new(Level.ORDER.find(place) * Level.RIVALS_EACH + (Level.RIVALS_EACH - 1 if is_boss else 2))
+	for crew: int in [1, 2, 3, 4]:
+		for seed_number in 4:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = seed_number
-			var plan: Array[PlannedPart] = RivalCarts.make(rng, crew, 7, "", trick).plan
+			var rival := LevelCarts.make(rng, crew, level, title)
+			var plan: Array[PlannedPart] = rival.plan
 			var check := CartCheck.of(plan)
-			var is_odd := not PlanTree.is_sound(plan) or check.wheels_down < 4 or check.is_unbalanced and trick != "tower"
-			if is_odd or PlanTree.passengers(plan).size() != crew - 1:
-				_expect(false, "the %s is a cart that rolls: %s" % [trick, check.warnings])
-			for row: Array in RivalTricks.PARTS[trick]:
-				if PlanTree.find_type(plan, row[0]) < 0:
-					_expect(false, "the %s has a %s" % [trick, row[0]])
+			var can_roll := PlanTree.is_sound(plan) and check.wheels_down >= 4 and not check.is_unbalanced
+			_expect(can_roll, "%s, %s rolls: %s" % [place, title, check.warnings])
+			_expect(PlanTree.passengers(plan).size() == crew - 1, title + " has room for everyone")
+			_expect(DangerIcon.has_picture(rival.trick), "and there is a picture of " + rival.trick)
+			_expect(_crowding(plan) == "", "%s, %s with %d: %s" % [place, title, crew, _crowding(plan)])
+
+
+## Who sits inside something, or "".
+func _crowding(plan: Array[PlannedPart]) -> String:
+	for i in plan.size():
+		if not FitRules.is_person(plan[i]):
+			continue
+		for j in range(Blueprint.DECK_PIECES, plan.size()):
+			var other := plan[j]
+			var is_theirs := i == j or plan[i].parent == j or other.def().is_steering()
+			if not is_theirs and FitRules._overlap(plan[i], other):
+				return "%s and %s" % [plan[i].type, other.type]
+	return ""
+
+
+## Some carts keep an arm off the Little Guy, but not all of them.
+func _check_cover() -> void:
+	var covered := 0
+	for place: String in CartBook.PLACES:
+		var here := 0
+		for title: String in CartBook.PLACES[place]:
+			var level := Level.new(Level.ORDER.find(place) * Level.RIVALS_EACH + 2)
+			if title != CartBook.BOSS:
+				here += int(CartCover.has_roof(LevelCarts.make(_game.duel.rng, 1, level, title).plan))
+		_expect(here < 3, "%s leaves some open from above: %d covered" % [place, here])
+		covered += here
+	_expect(covered > 6, "%d carts have a roof" % covered)
 
 
 ## A friend's computer has to warn about the same thing.
 func _check_sending() -> void:
-	_game.duel.go_to(7)
+	_game.duel.only_rival = "Sand Fort"
+	_game.duel.go_to(16)
+	_game.duel.only_rival = ""
 	_game.begin_run()
 	var setup: RunSetup = _game.run.setup
 	_expect(setup.trick == "cannon", "the run knows the trick: " + setup.trick)
@@ -65,7 +99,7 @@ func _check_sending() -> void:
 
 
 func _check_computer() -> void:
-	for beaten: int in [0] + RivalTricks.FIRST.values() + [4]:
+	for beaten: int in [0, 1, 7, 16, 26, 31, 34]:
 		_game.duel.go_to(beaten)
 		_game.begin_run()
 		_game.open_build()
@@ -81,7 +115,7 @@ func _check_computer() -> void:
 		_expect(computer.screen._icon._trick == trick, "it warns about: " + trick)
 		var shown: Array = computer.screen.stage._table.get_children().filter(func(n: Node) -> bool: return n is Cart)
 		_expect(shown.size() == 1 and shown[0].parts.size() == _game.run.setup.rival_plan.size(), "and shows their cart")
-		await _shoot("screen_" + (trick if trick else "nothing"))
+		await _shoot("screen_%d" % beaten)
 		await _key(KEY_E)
 		await _wait(30)
 

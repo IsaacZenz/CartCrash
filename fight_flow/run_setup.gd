@@ -8,7 +8,7 @@ var cast: Array[String] = []
 var gear := {}
 ## Who is on the rival's cart, in the order of Crew.SEATS, such as "granny/3". See RivalKind.
 var rivals: Array[String] = []
-## What is special about their cart, see RivalTricks.
+## What is special about their cart, see LevelCarts.
 var trick := ""
 ## Rivals beaten before this one. It decides which hill this is, see Level.
 var beaten := 0
