@@ -2,8 +2,6 @@ class_name CameraRig
 extends Node3D
 ## Owns the camera, picks the view for the moment, and adds the shake.
 
-signal showing(cart: Cart, is_mine: bool)
-
 const SHAKE_FADE := 1.3
 const MOST_SHAKE := 0.05
 
@@ -28,7 +26,6 @@ func _ready() -> void:
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_camera)
 	add_child(look)
-	_showcase.showing.connect(func(cart: Cart, is_mine: bool) -> void: showing.emit(cart, is_mine))
 
 
 func follow(run: CrashRun) -> void:

@@ -62,10 +62,14 @@ func kinds() -> Array[String]:
 	return met
 
 
-## In a few words, such as "Farmland, rival 2 of 5".
-func words() -> String:
-	var where := place.title if lap == 0 else "%s, round %d" % [place.title, lap + 1]
-	return "%s     %s" % [where, "BOSS: " + place.boss if is_boss else "Rival %d of %d" % [step + 1, RIVALS_EACH]]
+## Such as "Farmland", or "Farmland 2" the second time around.
+func title() -> String:
+	return place.title if lap == 0 else "%s %d" % [place.title, lap + 1]
+
+
+## Such as "Round 2 of 5".
+func round_words() -> String:
+	return "Boss round" if is_boss else "Round %d of %d" % [step + 1, RIVALS_EACH]
 
 
 ## The very first place keeps one length, because everything is tuned on it.
