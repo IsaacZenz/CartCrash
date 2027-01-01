@@ -6,7 +6,7 @@ extends VBoxContainer
 signal chosen(slot: SaveSlot, is_new: bool)
 signal closed
 
-const TITLES := {SaveSlot.SOLO: "Play alone", SaveSlot.HOSTED: "Host a game"}
+const TITLES := {SaveSlot.SOLO: "Play alone", SaveSlot.HOSTED: "Host a game", SaveSlot.TEST: "Test game"}
 
 var _slot: SaveSlot
 var _title := Words.title(36)

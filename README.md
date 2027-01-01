@@ -16,6 +16,10 @@ anything. When you join a friend, the game is saved on their computer. Then you 
 game everyone is someone else, so a person who is taken can't be picked. The game remembers
 who you were.
 
+**Test game** in the menu is for trying things out. Every part is unlocked, and cash, materials and
+fortune tokens never run out. It has its own save and its own wardrobe, so nothing in it touches your
+real games or prizes. Friends can't join it.
+
 Esc opens the pause menu. Alone, the game stops until you go on. With friends it keeps going, but
 your keys and mouse do nothing until you close the menu. From there you can exit to the start
 menu. Your cart, materials and unlocked parts are kept, dents included. The rival isn't.

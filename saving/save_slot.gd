@@ -5,6 +5,8 @@ extends RefCounted
 
 const SOLO := "solo"
 const HOSTED := "hosted"
+## See TestGame.
+const TEST := "test"
 ## Up to version 0.18 there was one save, in these files.
 const OLD_CART := "user://cart.save"
 const OLD_SHOP := "user://shop.save"
