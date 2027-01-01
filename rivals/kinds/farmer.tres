@@ -7,7 +7,7 @@
 script = ExtResource("1")
 title = "farmer"
 plural = "farmers"
-about = "Farmers reach far with a pitchfork or a hoe."
+about = "Farmers reach far with a pitchfork or a hoe. Knock one out and take it."
 people = Array[String](["farmer_1", "farmer_2"])
 weapons = Array[String](["pitchfork", "", "hoe"])
 temper = 2.4

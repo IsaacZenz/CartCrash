@@ -105,6 +105,8 @@ func _start() -> void:
 func _pick_style(held: Loot) -> Weapon:
 	if Limbs.arms(_me.walker.missing) == 0:
 		return Weapon.find("head")
+	if held and held.weapon:
+		return Weapon.find(held.weapon)
 	if _me.walker.weapon:
 		return Weapon.find(_me.walker.weapon)
 	return Weapon.find("club" if held and held.kind == Loot.Kind.SMALL else "fist")

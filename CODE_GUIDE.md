@@ -152,6 +152,10 @@ picks between its people and weapons. `Duel.rival_kinds` says which kinds may co
 in the middle and the business end up. `walker.arm("sword")` hands it out, to rivals and players alike.
 `limb_chance` is how often a limb comes off someone it knocks out.
 
+With `can_be_taken` it falls out of a rival's hand in a knockout, and your team can pick it up
+(`fighting/dropped_weapon.gd`). `wads` is the cash that bursts out of it, and then its look needs a
+`build_open()`. `fighting/spoils.gd` does both.
+
 **Add something that flies.** Copy a file in `fighting/shots`. `scavenge.shots.fire()` sends it off. It flies
 by plain sums, so every computer sees the same, and only the host decides whom it hits. With
 `hugs_ground` it follows the ground and can be jumped over.
@@ -318,6 +322,11 @@ Selling is the edit `["sell", id]`. `Sale` works out what goes along and what it
 `Seller` in the workshop notices that you hold a part up to the shopkeeper, and `SalePrompt` asks.
 Throwing a part away gives nothing. A replaced base or steering wheel is sold by itself.
 
+Selling the whole cart is the edit `["sell_all", person]`, from a button in the scrap shop. `BlankCart`
+decides what stays: the base, and free seats with the same people. `ClearOut` asks first, in a
+`SureBox`, which can ask about anything else too. Everyone hears who did it, because `Deals` counts
+it in the shop, and friends get the shop after every change.
+
 `ControlSeat` does the same for the control panel, which is optional. Without one nothing fires.
 With friends aboard, one of them sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
 at the panel, or else the driver. `TriggerKeys` reads the keys, and `TriggerList` shows them.
@@ -340,6 +349,12 @@ where it is told, and `LadderPusher` is you taking hold of it and walking. While
 the ladder move as one, so what stops the ladder stops you. Anything solid on the `WALKERS` layer
 stops it. Online, `LadderLine` passes its place around, and the host says who holds it. E on the ladder
 comes before the other uses of E, or setting it down near the lever would pull that. To make it higher, change `TOP`.
+
+`FellowBuilders` shows your friends in the workshop, each as a `FellowBuilder`: their person, their name and
+what they hold. Each computer says 20 times a second where its own player is (`BuilderPose`), and
+`BuildersLine` passes it on. A part that someone took off the cart is hidden on everyone else's cart, and
+nobody else can take it, until they put it back or leave. The plan itself doesn't change while you hold
+something. You walk through each other, so nobody can block the way.
 
 `LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
 everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
@@ -460,6 +475,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
 | Who holds the ladder, and where it goes | Always arrives, up to 20 times a second while it moves | `ladder_line.gd` |
+| Where everyone is in the workshop | 20 times a second, may get lost | `builders_line.gd`, `builder_pose.gd` |
+| What everyone holds in the workshop | On every change, always arrives | `builders_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
@@ -502,7 +519,9 @@ the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
 caged chicken. `-- --ladder` rolls the ladder around and builds from on top of it. `-- --ladder-host=24660` and
-`-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
+`-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike.
+`-- --builders-host=24670`, `-- --builders-join=127.0.0.1:24670` and the same again with `--late`, started
+together, check that three players see each other build. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
 does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries

@@ -18,6 +18,9 @@ const PANIC := 2.5
 ## How far they swerve while they do, in radians, and how fast.
 const SWERVE := Vector2(0.9, 7.0)
 
+## What they leave lying around.
+const NO_SCRAP := [Loot.Kind.BIG, Loot.Kind.WEAPON]
+
 var _me: Scavenger
 var _scavenge: Scavenge
 var _kind: RivalKind
@@ -37,6 +40,7 @@ func _init(me: Scavenger, scavenge: Scavenge, kind: RivalKind) -> void:
 	_me = me
 	_scavenge = scavenge
 	_kind = kind
+	me.carrying.takes_weapons = false
 	_shooter = Shooter.new(me, scavenge, kind)
 
 
@@ -135,7 +139,7 @@ func _collect(delta: float) -> void:
 ## What they like best comes first, however far away it is.
 func _find_loot() -> Loot:
 	var at := _me.walker.global_position
-	var suits := func(loot: Loot) -> bool: return loot.kind != Loot.Kind.BIG and not _is_claimed(loot)
+	var suits := func(loot: Loot) -> bool: return loot.kind not in NO_SCRAP and not _is_claimed(loot)
 	var best: Loot = null
 	if _kind.likes:
 		best = _scavenge.loot.nearest(at, 60.0, func(loot: Loot) -> bool: return _is_liked(loot) and suits.call(loot))

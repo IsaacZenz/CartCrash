@@ -11,6 +11,8 @@ const SWING_TIME := 0.75
 
 var pose := WalkPose.new()
 var model: PersonModel
+## They hold a weapon that a rival lost, so their own stays on their back.
+var has_taken_weapon := false
 
 var _plan: Dictionary
 var _stumps: Array[Node3D] = []
@@ -71,7 +73,7 @@ func _process(delta: float) -> void:
 		pose.swing += delta / SWING_TIME
 		if pose.swing >= 1.0:
 			pose.swing = -1.0
-	model.show_weapon(HeldWeapon.place_for(pose.missing, pose.hold, pose.swing >= 0.0))
+	model.show_weapon(HeldWeapon.place_for(pose.missing, pose.hold, pose.swing >= 0.0 and not has_taken_weapon))
 	model.pose(_blended(places(), delta))
 
 

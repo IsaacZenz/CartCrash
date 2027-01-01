@@ -96,6 +96,7 @@ func _open_workshop(is_host: bool) -> void:
 	workshop = Workshop.new(_shop, _online.casting.my_person)
 	add_child(workshop)
 	_online.ladder.follow(workshop)
+	_online.builders.follow(workshop)
 	workshop.prize_won.connect(_on_prize_won if is_host else _online.outfits.tell_prize)
 	if _is_held_back:
 		workshop.let_go()

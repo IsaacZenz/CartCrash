@@ -1,8 +1,9 @@
 class_name Loot
 extends RefCounted
-## One thing lying around that can be picked up: small scrap, a limb, or a big broken piece.
+## One thing lying around that can be picked up: small scrap, a limb, a big broken
+## piece, or a weapon that a rival lost.
 
-enum Kind { SMALL, LIMB, BIG }
+enum Kind { SMALL, LIMB, BIG, WEAPON }
 
 var kind: Kind
 ## Everything that moves along with it. The first one leads.
@@ -12,6 +13,8 @@ var worth: Dictionary
 var title: String
 ## The part's name when it came off without a scratch and can be used again. Usually "".
 var perfect := ""
+## Its name in fighting/weapons, when it is one.
+var weapon := ""
 var holder: Walker
 ## In someone's bin.
 var is_gone := false
@@ -26,9 +29,10 @@ func _init(what: Kind, made_of: Array[RigidBody3D], amount: Dictionary, called: 
 	title = called
 
 
-## What to show about it on the screen: its name, its materials and whether it is big.
+## What to show about it on the screen: its name, its materials, whether it is big and
+## whether it is a weapon.
 func label() -> Array:
-	return [title, worth.keys(), kind == Kind.BIG]
+	return [title, worth.keys(), kind == Kind.BIG, kind == Kind.WEAPON]
 
 
 func is_free() -> bool:

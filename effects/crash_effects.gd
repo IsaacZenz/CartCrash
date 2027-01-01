@@ -38,6 +38,7 @@ func follow(run: CrashRun) -> void:
 		_sounds.play(ShotKind.find(kind).sound, -6.0))
 	run.crowd.shots.ended.connect(func(_number: int, at: Vector3) -> void:
 		_run.add_child(Burst.new(at, SPARK, 8, 3.0, 0.04)))
+	run.crowd.spoils.fell.connect(_on_spoils_fell)
 	run.cargo.burst.connect(_on_cargo_burst)
 	run.purse.spilled.connect(_on_cash_spilled)
 	run.course.struck.connect(_on_obstacle_struck)
@@ -118,6 +119,12 @@ func _on_cargo_burst(at: Vector3, color: Color) -> void:
 
 func _on_cash_spilled(at: Vector3, _amount: int, _wads: Array[LooseScrap]) -> void:
 	_run.add_child(Burst.new(at, ScrapLooks.MONEY, 24, 5.0, 0.07))
+
+
+func _on_spoils_fell(_who: int, things: Array[LooseScrap]) -> void:
+	if things[0].worth.has("cash"):
+		_run.add_child(Burst.new(things[0].global_position, ScrapLooks.MONEY, 24, 5.0, 0.07))
+	_sounds.play("crack%d" % randi_range(1, 3), -6.0)
 
 
 func _on_rider_lost(_cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:

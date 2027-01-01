@@ -30,6 +30,7 @@ var casting: Casting
 ## What everyone wears.
 var outfits: OutfitLine
 var ladder: LadderLine
+var builders: BuildersLine
 var _line := GameLine.new()
 var _feed: HostFeed
 var _is_in := false
@@ -59,6 +60,10 @@ func _init(duel: Duel) -> void:
 	ladder = LadderLine.new(connection)
 	ladder.name = "Ladder"
 	add_child(ladder)
+	builders = BuildersLine.new(connection, casting.roster)
+	builders.name = "Builders"
+	add_child(builders)
+	casting.changed.connect(builders.update)
 	connection.joined.connect(_on_joined)
 	connection.lost.connect(_on_lost)
 	show.run_ready.connect(func(run: ReplayRun) -> void: run_ready.emit(run))

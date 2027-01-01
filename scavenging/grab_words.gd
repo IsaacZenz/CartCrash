@@ -15,12 +15,19 @@ static func describe(person: Scavenger) -> String:
 		lines.append("Right click: " + _picking_up(wanted, missing) + spills)
 	elif person.carrying.tank:
 		pass
-	elif person.carrying.loot.size() > 1:
-		lines.append("Take them to your bin     Right click: put one down")
 	elif person.carrying.loot:
-		lines.append("Take it to your bin     Right click: put it down")
+		lines.append(_carrying(person.carrying.loot))
 	lines.append("Left click: " + _using(person.carrying.ready_one(), missing, person.walker.weapon))
 	return "\n".join(lines)
+
+
+static func _carrying(loot: Array[Loot]) -> String:
+	var put := "Right click: put %s down" % ("one" if loot.size() > 1 else "it")
+	var scrap := loot.filter(func(thing: Loot) -> bool: return not thing.weapon)
+	if not scrap:
+		return put
+	var what: String = "them" if scrap.size() > 1 else ("it" if loot.size() == 1 else "the " + scrap[0].title)
+	return "Take %s to your bin     %s" % [what, put]
 
 
 static func _picking_up(wanted: Loot, missing: Array[String]) -> String:
@@ -35,6 +42,8 @@ static func _picking_up(wanted: Loot, missing: Array[String]) -> String:
 static func _using(held: Loot, missing: Array[String], weapon: String) -> String:
 	if held and held.kind == Loot.Kind.LIMB:
 		return "throw the " + held.title
+	if held and held.weapon and Limbs.arms(missing) > 0:
+		return "swing the " + held.title
 	if weapon and Limbs.arms(missing) > 0:
 		return "swing your " + Weapon.find(weapon).title
 	if held and held.kind == Loot.Kind.SMALL and Limbs.arms(missing) > 0:

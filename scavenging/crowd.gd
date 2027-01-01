@@ -33,6 +33,8 @@ var bolts: Array[Bolt] = []
 var bins := {}
 ## What flies through the air.
 var shots := ShotField.new()
+## What knocked-out rivals lose.
+var spoils := Spoils.new()
 ## Seconds until everyone goes back up the hill.
 var time_left := 0.0
 ## What your team collected in this run.
@@ -46,6 +48,7 @@ var _thrown := {}
 func _init(run: CrashRun) -> void:
 	_run = run
 	add_child(shots)
+	add_child(spoils)
 	for team in ["blue", "red"]:
 		bins[team] = ScrapBin.new(team)
 		add_child(bins[team])
@@ -115,6 +118,7 @@ func hold(who: int, how: WalkPose.Hold) -> void:
 func carry(who: int, things: Array) -> void:
 	if loads[who] != things:
 		loads[who] = things
+		walkers[who].body.has_taken_weapon = things.any(func(thing: Array) -> bool: return thing[3])
 		GearEvents.carry(walkers[who], things)
 		carried.emit(who, things)
 

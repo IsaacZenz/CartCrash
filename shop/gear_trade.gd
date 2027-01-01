@@ -41,9 +41,10 @@ static func sell(shop: Shop, person: String) -> bool:
 	return true
 
 
-## Nobody may spend a friend's slot. The last word of a gear edit is whose slot it is.
+## Nobody may spend a friend's slot, or sell the cart in their name. The last word of these edits is
+## who it is about.
 static func is_for_someone_else(edit: Array, person: String) -> bool:
-	return edit.size() > 1 and edit[0] in ["buy_gear", "sell_gear"] and edit[-1] != person
+	return edit.size() > 1 and edit[0] in ["buy_gear", "sell_gear", "sell_all"] and edit[-1] != person
 
 
 ## {seat: gear}, for the people who are playing now. See Crew.gear.

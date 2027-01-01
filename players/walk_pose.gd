@@ -15,6 +15,10 @@ const STRIDE := 0.75
 ## the middle of them, in metres.
 const ROLL := 2.0
 const HALF_TRUNK := 0.3
+## Crouching: how far the thighs come up and the back leans, in radians.
+const KNEES := 1.35
+const LEAN := 0.3
+const MOST_LOOK := 0.7
 
 ## How far through a step, in radians. It goes up with the distance walked.
 var step := 0.0
@@ -27,13 +31,17 @@ var swing := -1.0
 ## Swings a held thing down from above instead of punching.
 var has_club := false
 
+## How far down they crouch, from 0 to 1, and how far up they look, in radians. Only while building.
+var crouch := 0.0
+var look := 0.0
+
 var _turns := {}
 
 
 ## Returns {piece: Transform3D}, with the ground at height 0 and forward along -Z.
 func places(plan: Dictionary) -> Dictionary:
 	var legs := Limbs.legs(missing)
-	_turns = {hips = 0.0, chest = -0.08 * effort, head = 0.0}
+	_turns = {hips = 0.0, chest = -0.08 * effort - LEAN * crouch, head = clampf(look, -MOST_LOOK, MOST_LOOK)}
 	if Limbs.has_none(missing):
 		_lie_flat()
 	elif legs == 0:
@@ -56,8 +64,8 @@ func _walk(legs: int) -> void:
 		if legs == 1:
 			# One leg bends and pushes off again.
 			way = 0.35 * effort * sin(step)
-		_turns["leg_" + side] = -QUARTER + way
-		_turns["foot_" + side] = way * 0.4 - maxf(-way, 0.0) * 0.9 - 0.08
+		_turns["leg_" + side] = -QUARTER + way + KNEES * crouch
+		_turns["foot_" + side] = way * 0.4 - maxf(-way, 0.0) * 0.9 - 0.08 - KNEES * crouch
 		if hold == Hold.OVERHEAD:
 			_set_arm(side, 2.7, 1.45)
 		elif hold == Hold.BOTH_HANDS or (hold == Hold.ONE_HAND and "hand_" + side == grip):
