@@ -23,19 +23,23 @@ static func load_of(plan: Array[PlannedPart], platform: int) -> float:
 
 ## Whether a change with these parts could break a rule here. Checking takes a copy of the plan.
 static func is_involved(plan: Array[PlannedPart], moving: Array[PlannedPart]) -> bool:
-	return (plan + moving).any(func(part: PlannedPart) -> bool: return part.def().is_swivel())
+	return (plan + moving).any(func(part: PlannedPart) -> bool:
+		return part.def().is_swivel() or part.def().only_on_swivels)
 
 
 ## Why the plan may not change from one into the other, or "" when it may. A platform that already
 ## holds too much may stay that way, but can't get heavier.
 static func problem(before: Array[PlannedPart], after: Array[PlannedPart]) -> String:
 	for i in after.size():
+		if after[i].def().only_on_swivels and under(after, i) < 0:
+			return "That only goes on a swivel platform"
 		if not after[i].def().is_swivel():
 			continue
 		var on_it := PlanTree.hanging_from(after, i).slice(1)
 		if on_it.any(func(j: int) -> bool: return after[j].def().is_swivel()):
 			return "A platform can't go on another platform"
-		if on_it.filter(func(j: int) -> bool: return after[j].def().is_seat).size() > 1:
+		# A tank turret is a platform and a seat in one.
+		if PlanTree.hanging_from(after, i).filter(func(j: int) -> bool: return after[j].def().is_seat).size() > 1:
 			return "A platform has room for only one seat"
 		var old := PlanTree.find_id(before, after[i].id) if after[i].id else -1
 		var over_before := load_of(before, old) - before[old].def().swivel_holds if old >= 0 else 0.0

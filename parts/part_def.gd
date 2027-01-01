@@ -4,7 +4,7 @@ extends Resource
 
 enum Role { STRUCTURE, WHEEL, RIDER }
 ## Where it is listed in the workshop. NONE keeps it out.
-enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING, BASES, BOOSTERS }
+enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING, BASES, BOOSTERS, SWIVELS }
 
 @export var role := Role.STRUCTURE
 ## Metres.
@@ -50,6 +50,8 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export var keeps_in := 1.0
 ## Strapped in, so nobody drops out when the cart rolls over.
 @export var has_belt := false
+## How far down in it people sit, in metres. For a hatch.
+@export var sits_deep := 0.0
 
 @export_group("Weapons")
 ## How many times harder it wears down what it hits.
@@ -73,6 +75,16 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 ## Only for swivel platforms: how many kilograms may stand on it. People and the control panel
 ## don't count. What is stuck to it turns with it.
 @export var swivel_holds := 0.0
+
+@export_group("Big weapons")
+## Only goes on a swivel platform, or on something that stands on one.
+@export var only_on_swivels := false
+## What it fires: a name from guns/data. Whoever sits on its platform does the firing.
+@export var shot := ""
+## Where a shot comes out, or the chain of a wrecking ball starts, from the middle of the part.
+@export var muzzle := Vector3.ZERO
+## Only for cranes: how long that chain is, in metres.
+@export var ball_rope := 0.0
 
 @export_group("Wheels")
 @export var grip := 1.0

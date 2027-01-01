@@ -39,6 +39,11 @@ func is_manned_by(seat: String) -> bool:
 	return is_manned() and _friend.type == seat
 
 
+## Where whoever turns it sits, from Crew.SEATS.
+func seat() -> String:
+	return _friend.type
+
+
 func has(part: CartPart) -> bool:
 	return part in _parts
 

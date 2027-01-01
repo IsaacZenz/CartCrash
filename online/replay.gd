@@ -18,6 +18,7 @@ var _doers := {
 	"go": _go, "hit": _hit, "bump": _bump, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
 	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
 	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed, "purse": _purse, "struck": _struck,
+	"blow": _blow,
 }
 
 
@@ -25,6 +26,7 @@ func _init(run: ReplayRun, movers: Movers) -> void:
 	_run = run
 	_movers = movers
 	_carts = [run.player, run.rival]
+	run.guns.launched.connect(func(shell: Shell) -> void: _movers.add([shell]))
 	_foot = FootReplay.new(run, movers, _thrown)
 	_doers.merge(_foot.doers)
 
@@ -85,6 +87,10 @@ func _chicken(number: int, index: int) -> void:
 
 func _struck(number: int, at: Vector3, is_mine: bool) -> void:
 	_run.course.strike(number, at, is_mine)
+
+
+func _blow(at: Vector3, size: float) -> void:
+	_run.guns.struck.emit(at, size)
 
 
 func _peck(at: Vector3) -> void:

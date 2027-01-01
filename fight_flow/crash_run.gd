@@ -39,6 +39,8 @@ var cargo: CargoLoad
 var purse: Purse
 ## Chickens that got out of their cage.
 var coop: Coop
+## The big weapons, and what they fired.
+var guns: Guns
 ## What stands and runs on the road.
 var course: Course
 ## Everyone who runs around after the crash.
@@ -81,6 +83,8 @@ func _init(from: RunSetup) -> void:
 	add_child(purse)
 	coop = Coop.new(self)
 	add_child(coop)
+	guns = Guns.new([player, rival])
+	add_child(guns)
 	course = Course.new(self, Hill.level)
 	add_child(course)
 	crowd = Crowd.new(self)
@@ -96,13 +100,14 @@ func start_ride() -> void:
 	started.emit()
 
 
-## Someone at your cart's controls presses a number key. Returns false when that does nothing.
-## `who` is their seat, from Crew.SEATS.
+## Someone on your cart fires something. False when that does nothing. `who` is their seat, from Crew.SEATS.
 func fire(who: String, number: int) -> bool:
-	return phase in [Phase.RIDE, Phase.CRASH] and player.triggers.operator() == who and player.triggers.pull(number)
+	var all := player.triggers.all()
+	var is_on := phase in [Phase.RIDE, Phase.CRASH] and number > 0 and number <= all.size()
+	return is_on and player.triggers.who_fires(all[number - 1]) == who and player.triggers.pull(number)
 
 
-## Losing both Little Guys in one crash counts for nobody, and is run again.
+## Losing both Little Guys counts for nobody, and is run again.
 func is_won() -> bool:
 	return player.has_little_guy() and not rival.has_little_guy()
 

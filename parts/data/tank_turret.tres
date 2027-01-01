@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/tank_turret.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(1.2, 0.55, 1.2)
+mass = 620.0
+strength = 5000.0
+color = Color(0.36, 0.4, 0.26, 1)
+finish = "metal"
+stays_straight = true
+look = ExtResource("2")
+family = 12
+title = "tank turret"
+about = "A platform, a seat and a gun in one. One shot a ride, and only a tank hull can carry it"
+is_seat = true
+keeps_in = 4.0
+sits_deep = 0.42
+swivel_holds = 20.0
+trigger = "Tank gun"
+shot = "tank_shell"
+muzzle = Vector3(0, 0.02, -2.1)
+cost = Dictionary[String, int]({"metal": 90, "electrical": 30})
+unlock_price = 800
+comes_after = "pirate_cannon"

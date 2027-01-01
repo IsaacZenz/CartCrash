@@ -27,6 +27,9 @@ var _front: String
 ## Only set to put a friend on this platform with a pole before each run. They swing it when the
 ## carts meet.
 var _swivel: String
+## Only set to ride with this big weapon and a friend on its platform. They fire it when the carts are close,
+## or swing it. `--still` keeps them from doing anything, to compare.
+var _gun: String
 ## How many random parts to stick on before each run.
 var _build: int
 ## Seconds of grabbing scrap after each crash. Your side is played by a rival's brain.
@@ -56,8 +59,9 @@ func _init(game: Node, options: Dictionary) -> void:
 	_boost = options.get("boost", "")
 	_front = options.get("front", "")
 	_swivel = options.get("turret", "")
+	_gun = options.get("gun", "")
 	game.duel.rival_kinds.assign(options.get("kinds", "").split(",", false))
-	game.duel.cast.assign(Crew.PLAYABLE.keys().slice(0, int(options.get("people", "2" if _swivel else "1"))))
+	game.duel.cast.assign(Crew.PLAYABLE.keys().slice(0, int(options.get("people", "2" if _swivel or _gun else "1"))))
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
@@ -76,8 +80,10 @@ func follow(run: CrashRun) -> void:
 	run.player_pilot.course = run.course
 	if _game.duel.is_mirrored:
 		run.rival_pilot = AimingPilot.new(run.player, -_aim)
-	if _swivel:
+	if _swivel or _gun == "ball_crane":
 		run.passenger_pilot = SwingPilot.new(run)
+	elif _gun:
+		run.passenger_pilot = GunnerPilot.new(run)
 	run.scavenge_time = _scavenge
 	run.scavenge.bots = Crew.SEATS
 	run.finished.connect(_on_finished)
@@ -123,6 +129,8 @@ func _start() -> void:
 		_game.build.finished.emit(GadgetTest.add_front(_game.duel.player_plan, _front))
 	elif _swivel and PlanTree.find_type(_game.duel.player_plan, _swivel) < 0:
 		_game.build.finished.emit(SwivelTest.add_turret(_game.duel.player_plan, _swivel))
+	elif _gun and PlanTree.find_type(_game.duel.player_plan, _gun) < 0:
+		_game.build.finished.emit(GunTest.armed(_gun))
 	elif _build and not _is_built:
 		_is_built = true
 		var plan := RandomBuilder.add_parts(_game.duel.player_plan, _build, _game.duel.rng)

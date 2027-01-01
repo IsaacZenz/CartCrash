@@ -13,18 +13,21 @@ var _run: CrashRun
 var _sounds := Sounds.new()
 var _slow_motion := SlowMotion.new()
 var _gear := GearEffects.new(_sounds)
+var _guns := GunEffects.new(_sounds)
 
 
 func _ready() -> void:
 	add_child(_slow_motion)
 	add_child(_sounds)
 	add_child(_gear)
+	add_child(_guns)
 
 
 func follow(run: CrashRun) -> void:
 	_run = run
 	_slow_motion.stop()
 	_gear.follow(run)
+	_guns.follow(run)
 	run.crash_started.connect(_on_crash_started)
 	run.decided.connect(_on_decided)
 	run.crowd.swung.connect(func(_who: int, _club: bool) -> void: _sounds.play("swish", -8.0))
@@ -98,7 +101,8 @@ func _on_fired(_number: int, part: CartPart) -> void:
 			part.visual.add_child(FanSpin.new(part.visual.get_node("Fan"), part.def.burn))
 	if part.def.lift > 0.0:
 		part.visual.add_child(ScoopSwing.new(part))
-	_sounds.play("whoosh", -4.0)
+	if not part.def.shot:
+		_sounds.play("whoosh", -4.0)
 
 
 func _on_sawed(at: Vector3) -> void:

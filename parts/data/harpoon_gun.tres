@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PartDef" format=3]
+
+[ext_resource type="Script" path="res://parts/part_def.gd" id="1"]
+[ext_resource type="Script" path="res://parts/looks/harpoon_gun.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+size = Vector3(0.3, 0.6, 1.0)
+mass = 38.0
+strength = 1300.0
+color = Color(0.36, 0.42, 0.46, 1)
+finish = "metal"
+look = ExtResource("2")
+family = 12
+title = "harpoon gun"
+about = "One shot a ride. The rope ties you to whatever it hits, and nobody can let go"
+only_on_swivels = true
+trigger = "Harpoon"
+shot = "harpoon"
+muzzle = Vector3(0, 0.18, -0.6)
+cost = Dictionary[String, int]({"wood": 10, "metal": 26})
+unlock_price = 130
+comes_after = "iron_swivel"

@@ -204,3 +204,9 @@ glass = sum(np.roll(rng.normal(size=len(t)) * np.exp(-t * 55), int(RATE * wait))
             for wait, loud in [(0.05, 0.8), (0.14, 0.5), (0.22, 0.6), (0.37, 0.3)])
 hubcap = np.sin(6.283 * 1180 * t) * np.abs(np.sin(6.283 * (4 + 5 * t) * t)) ** 6 * np.clip(t - 0.3, 0, 1) * np.exp(-t * 2)
 save("smash", lowpass(rng.normal(size=len(t)), 900) * np.exp(-t * 11) * 9 + metal * 0.7 + glass * 0.6 + hubcap * 0.9, 0.9)
+
+# An old cannon: a crack, a deep thump, and smoke rolling away over the hills.
+t = times(1.8)
+save("cannon", lowpass(rng.normal(size=len(t)), 6000) * np.exp(-t * 45) * 1.5
+     + np.sin(6.283 * (38 * t + 6.5 * (1 - np.exp(-t * 14)))) * np.exp(-t * 4.5) * 1.8
+     + lowpass(rng.normal(size=len(t)), 420) * np.exp(-t * 3) * 3.5, 0.95)
