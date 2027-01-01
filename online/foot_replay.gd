@@ -6,7 +6,7 @@ var doers := {
 	"assemble": _assemble, "knock": _knock, "rise": _rise, "swing": _swing, "bonk": _bonk, "grab": _grab,
 	"hold": _hold, "carry": _carry, "hint": _hint, "bank": _bank, "perfect": _perfect, "clock": _clock, "popped": _popped,
 	"gear": _gear,
-	"shoot": _shoot, "end_shot": _end_shot, "hat": _hat,
+	"shoot": _shoot, "end_shot": _end_shot, "hat": _hat, "spoils": _spoils,
 }
 
 var _run: ReplayRun
@@ -17,6 +17,7 @@ var _thrown: Dictionary
 
 func _init(run: ReplayRun, movers: Movers, thrown: Dictionary) -> void:
 	_run = run
+	run.crowd.spoils.fell.connect(_on_spoils_fell)
 	_movers = movers
 	_thrown = thrown
 
@@ -93,6 +94,16 @@ func _end_shot(number: int, at: Vector3) -> void:
 
 func _hat(who: int) -> void:
 	_run.crowd.knock_hat_off(who)
+
+
+func _spoils(who: int) -> void:
+	_run.crowd.spoils.fall(who, _run.crowd.walkers[who], Vector3.ZERO)
+
+
+## The host says where they go.
+func _on_spoils_fell(_who: int, things: Array[LooseScrap]) -> void:
+	things.map(Puppet.make)
+	_movers.add(things)
 
 
 func _popped(first: int, limb: String) -> void:

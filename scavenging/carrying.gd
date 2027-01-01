@@ -18,6 +18,8 @@ var loot: Array[Loot] = []
 ## How many small things a vacuum cleaner has room for. It takes both hands, so while this isn't 0
 ## they can only put it on their back and lift something big. Then the tank spills.
 var tank := 0
+## Rivals leave weapons that lie around alone.
+var takes_weapons := true
 
 var _walker: Walker
 var _list: LootList
@@ -71,7 +73,11 @@ func pick_up(wanted: Loot) -> void:
 		drop_all()
 		tank = 0
 	wanted.take(_walker)
-	loot.append(wanted)
+	if wanted.weapon:
+		# A weapon goes in the right hand, which is the one that swings.
+		loot.push_front(wanted)
+	else:
+		loot.append(wanted)
 	_crowd.grab(wanted.at())
 
 
@@ -92,17 +98,22 @@ func drop_all() -> void:
 func _suits(wanted: Loot) -> bool:
 	if (wanted.kind != Loot.Kind.BIG) if tank else (wanted.kind == Loot.Kind.BIG and loot):
 		return false
+	if wanted.weapon and (not takes_weapons or Limbs.arms(_walker.missing) == 0):
+		return false
 	var to := wanted.at() - _walker.global_position
 	to.y = 0.0
 	return to.length() < UNDERFOOT or to.normalized().dot(_walker.facing()) > 0.3
 
 
 func _empty_into_bin() -> void:
+	var weapons := loot.filter(func(thing: Loot) -> bool: return thing.weapon != "")
 	for thing in loot:
+		if thing in weapons:
+			continue
 		thing.is_gone = true
 		var amount := {} if thing.perfect else thing.worth
 		_crowd.bank(_walker.team, thing.bodies, amount, thing.perfect)
-	loot.clear()
+	loot.assign(weapons)
 
 
 func _hold() -> void:
@@ -152,7 +163,10 @@ func _hold_small() -> void:
 		var grip := grips[i]
 		var tip := TEETH if grip == "head" else FINGERS
 		var turn := Basis.IDENTITY if grip == "head" else Basis(Vector3.UP, PI / 2.0)
-		loot[i].carry_to(_walker.global_transform * places[grip] * Transform3D(turn, tip))
+		var place := Transform3D(turn, tip)
+		if loot[i].weapon:
+			place = Transform3D(Basis.IDENTITY, tip) * (loot[i].bodies[0] as DroppedWeapon).in_hand()
+		loot[i].carry_to(_walker.global_transform * places[grip] * place)
 
 
 ## They stick out of the top of the tank.

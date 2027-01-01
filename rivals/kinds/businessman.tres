@@ -6,7 +6,7 @@
 script = ExtResource("1")
 title = "banker"
 plural = "bankers"
-about = "Bankers hit you over the head with their briefcases."
+about = "Bankers hit you over the head with briefcases full of cash. Knock one out and it bursts."
 people = Array[String](["businessman_1", "businessman_2"])
 weapons = Array[String](["briefcase"])
 temper = 2.2
