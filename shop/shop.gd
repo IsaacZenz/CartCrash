@@ -21,6 +21,8 @@ var specials: Array[String] = []
 var sold := {}
 ## What is in everyone's gear slot, as {person: gear}. See GearTrade.
 var gear := {}
+## How often both shops bought and sold something. See Deals.
+var deals := {}
 
 
 func restock(rng: RandomNumberGenerator) -> void:
@@ -107,7 +109,7 @@ func lose_cash(amount: int) -> void:
 
 func pack() -> Dictionary:
 	var all := {pile = pile, unlocked = unlocked, spares = spares, specials = specials, sold = sold,
-		gear = gear}
+		gear = gear, deals = deals}
 	return all.duplicate(true)
 
 
@@ -130,6 +132,7 @@ func unpack(from: Variant) -> void:
 	spares = _known(from.spares)
 	sold = _known(from.sold)
 	gear = GearTrade.known(from.get("gear"))
+	deals = from.deals.duplicate() if from.get("deals") is Dictionary else {}
 	specials.assign(from.specials.filter(func(type: Variant) -> bool:
 		return type is String and PartLibrary.has(type) and SpecialBuys.can_be(type)).slice(0, SpecialBuys.COUNT))
 

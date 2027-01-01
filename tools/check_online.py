@@ -112,8 +112,9 @@ for cart, line, people, host, friends, networks in groups:
     if asked < RUNS * 2 * len(people):
         problems.append(f"Friends only built {asked} times")
     bought = find(r"^GEAR .*", host_log)
-    if not bought or '"driver": "vacuum"' not in bought[0] or bought[0].count("crossbow") != len(people):
-        problems.append(f"Not everyone got the gear they bought: {bought[:1]}")
+    # On a slow computer, someone may still be arriving while the others build for the first run.
+    if not bought or '"driver": "vacuum"' not in bought[-1] or bought[-1].count("crossbow") != len(people):
+        problems.append(f"Not everyone got the gear they bought: {bought}")
     if not find(r"^GEARED .*shoot", host_log):
         problems.append("No friend's crossbow fired")
     if len(results) != RUNS:

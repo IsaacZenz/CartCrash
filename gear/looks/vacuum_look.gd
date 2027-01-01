@@ -23,7 +23,23 @@ static func show() -> Node3D:
 
 static func wear(model: PersonModel) -> void:
 	put(model, "chest", _pack())
-	put(model, "hand_r", _wand())
+	var held := _wand()
+	held.name = "HeldWand"
+	put(model, "hand_r", held)
+	var stowed := _wand()
+	stowed.name = "StowedWand"
+	stowed.position = Vector3(-0.16, 0.5, 0.2)
+	stowed.rotation = Vector3(-PI / 2.0 + 0.35, 0, 0.25)
+	stowed.visible = false
+	put(model, "chest", stowed)
+
+
+## Puts the tube on their back, or in their hand again.
+static func stow(model: PersonModel, is_stowed: bool) -> void:
+	for wand: String in ["HeldWand", "StowedWand"]:
+		var node: Node3D = model.find_child(wand, true, false)
+		if node:
+			node.visible = (wand == "StowedWand") == is_stowed
 
 
 ## Where the next thing in the tank goes, measured from the middle of the chest.

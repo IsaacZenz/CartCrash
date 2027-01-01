@@ -16,7 +16,7 @@ const TEETH := Vector3(0, -0.07, -0.16)
 ## In the order of Limbs.grips(), so the first one is in the right hand if there is one.
 var loot: Array[Loot] = []
 ## How many small things a vacuum cleaner has room for. It takes both hands, so while this isn't 0
-## they can't hold anything.
+## they can only put it on their back and lift something big. Then the tank spills.
 var tank := 0
 
 var _walker: Walker
@@ -47,7 +47,7 @@ func ready_one() -> Loot:
 
 ## What a right click would pick up, or null.
 func target() -> Loot:
-	if is_full() or tank:
+	if is_full() and not tank:
 		return null
 	return _list.nearest(_walker.global_position, REACH, _suits)
 
@@ -66,6 +66,10 @@ func update() -> void:
 
 
 func pick_up(wanted: Loot) -> void:
+	if wanted.kind == Loot.Kind.BIG:
+		# Only a tank can have something in it by now.
+		drop_all()
+		tank = 0
 	wanted.take(_walker)
 	loot.append(wanted)
 	_crowd.grab(wanted.at())
@@ -86,7 +90,7 @@ func drop_all() -> void:
 
 
 func _suits(wanted: Loot) -> bool:
-	if wanted.kind == Loot.Kind.BIG and loot:
+	if (wanted.kind != Loot.Kind.BIG) if tank else (wanted.kind == Loot.Kind.BIG and loot):
 		return false
 	var to := wanted.at() - _walker.global_position
 	to.y = 0.0

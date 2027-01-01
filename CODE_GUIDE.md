@@ -71,6 +71,11 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
 `sale_box.gd`, and one part is `part_button.gd`.
 
+**Change what a shopkeeper does when you buy or sell.** `KINDS` in `workshop/keeper.gd` says which act
+belongs to which deal, and the acts are in `workshop/keeper_acts.gd`. The shop counts its deals
+(`shop/deals.gd`), so friends see the same. The menu has a live window on the shopkeeper,
+`screens/keeper_window.gd`.
+
 **Add something to the gear shop.** Copy a file in `gear/data`. Its name is the gear's name, and the shop
 shows it by itself. `look` is a script in `gear/looks`, with `show()` for the shop and `wear()` for
 hanging it on someone. `use` is a script in `gear/uses`, for what it does on foot. A plain weapon

@@ -1,6 +1,6 @@
 extends GearUse
 ## Vacuum cleaner: small loose things in front of you go into the tank by themselves. It takes both
-## hands, so with one arm it is dead weight, and you can't carry anything else.
+## hands, so with one arm it is dead weight. While you carry something big it is on your back.
 
 const REACH := 3.6
 const SPEED := 7.0
@@ -9,12 +9,15 @@ const AHEAD := 0.45
 
 
 func update(_delta: float) -> void:
-	_me.carrying.tank = _def.holds if Limbs.arms(_me.walker.missing) == 2 else 0
+	var is_free := Limbs.arms(_me.walker.missing) == 2 and not _me.carrying.has_big()
+	_me.carrying.tank = _def.holds if is_free else 0
 	if _me.carrying.tank:
 		Pull.draw(_me, _scavenge.loot, REACH, SPEED, _is_ahead)
 
 
 func words() -> String:
+	if _me.carrying.has_big():
+		return ""
 	if _me.carrying.tank == 0:
 		return "The vacuum cleaner takes two hands"
 	if _me.carrying.is_full():

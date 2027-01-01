@@ -47,6 +47,7 @@ func _init(is_host: bool, from: Shop, my_person: Callable) -> void:
 	_is_host = is_host
 	shop = from
 	_panel = ShopPanel.new(shop)
+	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	position = Hill.on_ground(0, place_z())
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
@@ -130,6 +131,7 @@ func _process(_delta: float) -> void:
 
 
 func _on_part_picked(type: String) -> void:
+	edit_wanted.emit(["take", type])
 	_hands.take_new(type)
 	_leave_stand()
 
