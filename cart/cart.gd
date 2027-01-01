@@ -6,9 +6,10 @@ extends RigidBody3D
 ## This file holds the cart together. The work is done by CartWheels (rolling),
 ## CartDamage (what a hit does), CartBreakage (parts coming off), CartRiders
 ## (people coming off), CartTriggers (what the control panel fires), CartBoosters (pushing),
-## CartScoops (throwing up the other cart), CartSaws (being cut), CartHubs (what turns with a
-## wheel), CartSwivel (turning platforms), CartKnocks (being hit by one), CartLean (your
-## friends' weight), CartDig (scraping the ground) and CartBalance (weight).
+## CartScoops (throwing up the other cart), CartArms (wooden arms that swing down), CartSaws
+## (being cut), CartHubs (what turns with a wheel), CartSwivel (turning platforms),
+## CartKnocks (being hit by one), CartLean (your friends' weight), CartDig (scraping the
+## ground) and CartBalance (weight).
 
 signal crashed(at: Vector3, strength: float)
 signal part_broke(at: Vector3, color: Color)
@@ -51,6 +52,7 @@ var riders := CartRiders.new(self)
 var breakage := CartBreakage.new(self)
 var boosters := CartBoosters.new(self)
 var scoops := CartScoops.new(self)
+var arms := CartArms.new(self)
 var damage := CartDamage.new(self)
 ## Both are set once the parts are there.
 var triggers: CartTriggers
@@ -138,6 +140,7 @@ func _physics_process(delta: float) -> void:
 		boosters.push()
 		scoops.swing(delta)
 		scoops.push()
+		arms.swing(delta)
 		riders.spill_if_flipped(delta)
 
 

@@ -92,6 +92,7 @@ func follow(run: CrashRun) -> void:
 	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
 	run.rival.sawed.connect(func(at: Vector3) -> void: print("SAWED ", at.snapped(Vector3.ONE * 0.1)))
 	run.finished.connect(func(_crashed: bool) -> void: _print_platform(run.player))
+	run.finished.connect(func(_crashed: bool) -> void: OnlineCart.print_arm(run.player))
 	OnlineRivals.watch(run, not _join_address)
 	OnlineCart.watch_for_tipping(run, FIRE_AT + 0.5)
 	if not _join_address:
