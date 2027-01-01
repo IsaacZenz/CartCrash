@@ -7,7 +7,7 @@ signal join_pressed(address: String)
 signal leave_pressed
 signal switched(is_open: bool)
 
-var _box := SignBoard.new(false, 24)
+var _box := SignBoard.new(false, 24).solid()
 var _news := Words.on_paper(18)
 var _address := AddressBox.new()
 var _host := Words.button("Host a game", func() -> void: host_pressed.emit())

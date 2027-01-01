@@ -36,9 +36,12 @@ func _show_workshop() -> void:
 	await _look(Vector3(2.7, 0, 2.2), Workshop.STAND + Vector3(0, 0.3, 0))
 	await _shoot("3_stand")
 	await _add_boosters()
+	await _key(KEY_F)
 	_shop()._on_part_picked("fridge")
 	await _look(Vector3(3.2, 0, 2.6), Vector3(0.95, 0.0, 0.9))
 	await _shoot("3_trouble")
+	await _key(KEY_F)
+	await _shoot("3_trouble_closed")
 	_hands().put_back()
 	_game.build.finish()
 
@@ -66,6 +69,10 @@ func _show_ride() -> void:
 	await _key(KEY_1)
 	await _wait(25)
 	await _shoot("5_ride")
+	while _game.run.phase != CrashRun.Phase.CRASH:
+		await _wait(1)
+	await _wait(70)
+	await _shoot("5_zcrash")
 
 
 func _show_scavenging() -> void:

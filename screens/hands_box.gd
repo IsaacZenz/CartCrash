@@ -34,7 +34,8 @@ func show_load(missing: Array[String], things: Array, tank := 0) -> void:
 		return
 	# The left hand goes on the left, though the right hand is filled first.
 	for i in range(grips.size() - 1, -1, -1):
-		add_child(_make_box(NAMES[grips[i]], things[i] if i < things.size() else []))
+		if i < things.size():
+			add_child(_make_box(NAMES[grips[i]], things[i]))
 
 
 ## The whole tank in one box, or a full one would cover the materials in the middle.

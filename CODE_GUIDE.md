@@ -98,7 +98,8 @@ in `places/patches.gd`, and go in a place's `patches`.
 
 **Put words on the screen.** Everything is a `SignBoard`, wood or paper, with letters from
 `screens/sign_look.gd`. Menus use `ShopLook.theme()`. `Spots.put()` gives it a corner. `KeyHints.say("E: shop     X: throw away")`
-draws the keys by itself. Show only what someone can do right now, and add every key to the `KEYS` of
+draws the keys by itself. Messages that come and go open
+through `PopUps`, so only one shows at a time. Show only what someone can do right now, and add every key to the `KEYS` of
 that screen, which Tab lists. `-- --hud-pictures --shots=/tmp/pictures` takes a picture of each
 screen, and `--menu-pictures=front` or `=shops` of the menus. What E does at a spot on the hilltop is
 the `hint()` of that spot, and `workshop.gd` gathers them.

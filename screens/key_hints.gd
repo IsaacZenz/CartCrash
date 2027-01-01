@@ -17,6 +17,12 @@ func _init(is_wood := false) -> void:
 	visible = false
 
 
+## For on another sign, without a slip of its own.
+func bare() -> KeyHints:
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	return self
+
+
 func say(words: String) -> void:
 	words = words.strip_edges()
 	visible = words != ""

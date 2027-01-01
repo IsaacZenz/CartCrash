@@ -22,6 +22,7 @@ func _init(title := "SCRAP SHOP", stripes := [ShopLook.RED, ShopLook.CREAM]) -> 
 
 ## What your team owns goes at the right end, where it takes no room from the shelves.
 func hang(pile: PileRow) -> void:
+	pile.solid()
 	Spots.put(self, pile, Control.PRESET_CENTER_RIGHT)
 
 
