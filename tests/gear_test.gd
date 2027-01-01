@@ -84,6 +84,8 @@ func _check_shop() -> void:
 	await _click_on(_card("bat").button)
 	_expect(_game.duel.shop.gear == {"hank": "bat"} and _game.duel.shop.pile.cash == 110, "a click buys it")
 	_expect(corner.stand.keeper.pose.is_busy(), "the shopkeeper is happy about it")
+	for lines: AudioStreamRandomizer in corner.stand.keeper._lines.values():
+		_expect(range(3).all(func(i: int) -> bool: return lines.get_stream(i) != null), "with three things to say")
 	_expect(not _shop()._stand.keeper.pose.is_busy(), "but not the one next door")
 	await _film("gear_buy")
 	_expect(_card("vacuum").button.disabled and "Sell yours" in _card("vacuum").button.text, "then you can't have another")

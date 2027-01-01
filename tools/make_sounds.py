@@ -177,6 +177,20 @@ say("hey", 0.75, lambda t: 165 + 75 * np.sin(np.pi * np.clip((t % 0.3) / 0.3, 0,
      (lambda t: 1750 + 450 * np.clip((t % 0.3) / 0.25, 0, 1), 260, 1.3), (lambda t: 2700 + 0 * t, 350, 0.6)], 0.6)
 say("hmm", 0.8, lambda t: 135 - 25 * np.sin(np.minimum(t / 0.45, 1) * np.pi) + 45 * np.clip((t - 0.4) / 0.35, 0, 1),
     lambda t: bump(t, 0.02, 0.78), [(lambda t: 260 + 0 * t, 150, 1.0), (lambda t: 1100 + 0 * t, 200, 0.12)], 0.6)
+# "Woo-hoo!" jumps up and slides down. "Ha-ha-ha!" is open and short.
+say("woohoo", 0.95, lambda t: 190 + 60 * np.clip(t / 0.25, 0, 1) + (t > 0.33) * (130 - 190 * np.clip((t - 0.45) / 0.45, 0, 1)),
+    lambda t: bump(t, 0.02, 0.3) + bump(t, 0.35, 0.92) * 1.2,
+    [(lambda t: 370 + 0 * t, 170, 1.0), (lambda t: 850 + 150 * np.sin(t * 9), 220, 0.5)], 0.6)
+say("haha", 0.85, lambda t: 215 - 45 * t / 0.85 + 30 * np.exp(-(t % 0.2) * 20),
+    lambda t: sum(bump(t, 0.03 + i * 0.2, 0.17 + i * 0.2) * (1 - i * 0.12) for i in range(4)),
+    [(lambda t: 760 + 0 * t, 200, 1.0), (lambda t: 1250 + 0 * t, 220, 0.8), (lambda t: 2600 + 0 * t, 350, 0.3)], 0.6)
+# "Hrmph" drops and rattles. "Mm-mm-mm" shakes its head.
+say("hrmph", 0.6, lambda t: 150 - 70 * np.clip(t / 0.5, 0, 1),
+    lambda t: bump(t, 0.02, 0.5) * (1 + 0.6 * np.sin(6.283 * 27 * t)),
+    [(lambda t: 420 - 200 * np.clip(t / 0.4, 0, 1), 170, 1.0), (lambda t: 1000 + 0 * t, 250, 0.35)], 0.6)
+say("tuttut", 0.95, lambda t: 165 - 22 * np.floor(t / 0.28) + 12 * np.sin((t % 0.28) * 22),
+    lambda t: sum(bump(t, 0.03 + i * 0.28, 0.24 + i * 0.28) for i in range(3)),
+    [(lambda t: 280 + 0 * t, 150, 1.0), (lambda t: 1050 + 0 * t, 200, 0.15)], 0.6)
 
 # A cartoon laser: a buzzy tone that slides down.
 t = times(0.4)
