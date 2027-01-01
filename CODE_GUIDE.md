@@ -26,7 +26,7 @@
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
-| `saving` | Saved games: one for playing alone, one for hosting. And who you were | `progress.gd` |
+| `saving` | Saved games: one for playing alone, one for hosting, one for testing. And who you were | `progress.gd` |
 | `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
@@ -202,6 +202,13 @@ the neck, and between the shoulder blades for the back. `VanityLook` has helpers
 
 **Add a person.** Besides the model, they need their measures in `hats/fit.gd`, or hats float.
 `tools/make_art/measure_fit.gd` prints them.
+
+## How the test game works
+
+`TestGame` is a third `SaveSlot`. `Progress` fills the shop up again after everything that changes it,
+and swaps the wardrobe for a spare one until you are back at the menu. It is only for while the game
+is being made. To take it out, delete `saving/test_game.gd` and whatever names `TestGame` or
+`SaveSlot.TEST`.
 
 ## How the fortune teller and the wardrobe work
 
