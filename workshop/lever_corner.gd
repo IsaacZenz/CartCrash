@@ -10,7 +10,8 @@ signal counted(is_go: bool, person: String)
 ## The countdown ran out. Only the host listens to this.
 signal ran_out
 
-const PLACE := Vector3(1.7, 0, -4.9)
+## Parts reach up to 7 metres in front of the middle of the cart. This is beyond the longest of them.
+const PLACE := Vector3(2.0, 0, -8.4)
 ## Seconds from pulling the lever until building is over.
 const COUNTDOWN := 3.0
 
