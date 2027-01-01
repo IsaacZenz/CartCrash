@@ -24,6 +24,7 @@ func follow(_run: CrashRun) -> void:
 
 func _ready() -> void:
 	SaveSlot.folder = FOLDER
+	WardrobeFile.use_test_file("user://test_wardrobe_saves.save")
 	_clean()
 	# Lets the game finish starting.
 	await get_tree().process_frame

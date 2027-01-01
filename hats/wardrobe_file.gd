@@ -37,6 +37,7 @@ static func use_spare(is_spare: bool) -> void:
 
 
 ## From here on nothing touches your real wardrobe. Starts with an empty one.
-static func use_test_file() -> void:
-	_path = TEST
+## Tests run side by side, so one that reads it back needs a file of its own.
+static func use_test_file(path := TEST) -> void:
+	_path = path
 	Wardrobe.mine.unpack({})
