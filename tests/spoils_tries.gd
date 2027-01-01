@@ -35,6 +35,8 @@ func _burst_briefcase() -> void:
 
 func _take_pitchfork() -> void:
 	await _get_up()
+	# The crash may have taken an arm, and this needs both.
+	_me().walker.lose([] as Array[String])
 	await _knock_out("farmer", 0)
 	var forks := _lying(Loot.Kind.WEAPON)
 	_test._expect(forks.size() == 1, "a farmer loses the pitchfork")

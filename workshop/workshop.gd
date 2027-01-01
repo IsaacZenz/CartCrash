@@ -34,12 +34,10 @@ var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
 var _gear_corner: GearCorner
 var _corner := FortuneCorner.new(_builder)
-## Someone else is being served.
-var _is_busy := false
+var _is_busy := false  ## Someone else is being served.
 ## Set from asking to be served until you leave, because the host's answer takes a moment.
 var _wants_in := false
-## Something changed since the cart was last judged.
-var _is_stale := false
+var _is_stale := false  ## Something changed since the cart was last judged.
 
 
 ## `my_person` returns the name of who you play.
@@ -96,10 +94,13 @@ func shows(other: Array[PlannedPart]) -> bool:
 	return cart != null and not _gear_corner.is_new() and PlannedPart.to_rows(plan) == PlannedPart.to_rows(other)
 
 
+func make_lessons() -> BuildingLessons:
+	return BuildingLessons.new(self, _builder, _hands, _stand)
+
+
 ## The host says whose turn it is at the stand. `me` is this computer's number.
 func serve(customer: int, me: int) -> void:
-	# What the team owns may have changed.
-	_is_stale = true
+	_is_stale = true  # What the team owns may have changed.
 	_is_busy = customer not in [Counter.NOBODY, me]
 	if customer == me and _wants_in and not _panel.is_open():
 		_builder.release_control()
@@ -173,10 +174,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_visit_stand()
 		elif not _builder.look(event):
 			_hands.use(event)
-	elif event is InputEventMouseButton and event.pressed:
+	elif event is InputEventMouseButton and event.pressed and event.button_index <= MOUSE_BUTTON_RIGHT:
 		# Scrolling counts as pressing a button too, but only a real click takes the mouse back.
-		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-			_builder.take_control()
+		_builder.take_control()
 
 
 func _is_menu_open() -> bool:

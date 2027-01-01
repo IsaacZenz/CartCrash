@@ -25,6 +25,10 @@ Esc opens the pause menu. Alone, the game stops until you go on. With friends it
 your keys and mouse do nothing until you close the menu. From there you can exit to the start
 menu. Your cart, materials and unlocked parts are kept, dents included. The rival isn't.
 
+New players get short tips, one at a time, with an arrow over what to use next. They come in any round,
+so friends who join later learn too, and each tip goes away once you did it. "Tips" in the pause menu turns
+them off, or starts them again. The very first rival is an easy one to practice on.
+
 ## Building
 
 You start at the hilltop with a plain wooden box on wheels. Stick anything anywhere, at any
