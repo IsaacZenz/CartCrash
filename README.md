@@ -269,7 +269,7 @@ The host drives. Each friend has a job:
 
 It works between homes, without an account or anything else to install:
 
-1. The host clicks "Copy the code for your friends" and sends it to them, in a chat for example. The
+1. The host clicks "Copy the code for your friends", while choosing a person or later behind O, and sends it to them, in a chat for example. The
    code is long, so paste it. It is new every time you host, so an old one doesn't work.
 2. The friend copies it, opens "Join a game" and presses Join. The code is already filled in.
 
@@ -277,14 +277,14 @@ Everyone needs the same version of the game and an internet connection. Keep `go
 same folder as the game, also when you send the game to a friend. About one in ten connections can't
 go straight from home to home. Those go through a free public server of the makers of Iroh, and may be slower.
 
-Without internet, press O and pick "Only on my home network". Then friends at home type the address
+Without internet, press O and pick "No internet? Host for your home only". "Host a game" switches back to a code. Then friends at home type the address
 that the host sees. Windows may ask the host to let the game through the firewall. Say yes for private
 networks.
 
 After each run, a friend's screen says whether it saw the same result as the host, and how
 long the delay is.
 
-To try it on one computer, open the game twice, pick "Only on my home network" in one and
+To try it on one computer, open the game twice, pick "No internet? Host for your home only" in one and
 join `127.0.0.1` in the other.
 
 ## How a duel goes

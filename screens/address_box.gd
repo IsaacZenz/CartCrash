@@ -1,20 +1,18 @@
 class_name AddressBox
 extends HBoxContainer
-## Where you paste the code of a friend's game, or type its address at home. It remembers the last
-## address, but no codes, because those are new every time.
+## Where you paste the code of a friend's game, or type its address at home. It starts empty, because
+## codes are new every time and an old address only leads nowhere.
 
 signal join_pressed(address: String)
-
-const LAST_ADDRESS := "user://last_address.txt"
 
 var _address := LineEdit.new()
 
 
 func _init() -> void:
 	_address.placeholder_text = "Paste your friend's code"
-	_address.text = FileAccess.get_file_as_string(LAST_ADDRESS) if FileAccess.file_exists(LAST_ADDRESS) else ""
 	_address.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_address.text_submitted.connect(func(_text: String) -> void: _on_join())
+	_address.text_changed.connect(_on_typed)
 	add_child(_address)
 	add_child(Words.button("Join", _on_join))
 
@@ -25,17 +23,21 @@ func focus() -> void:
 	_address.select_all()
 
 
-## Someone who just copied a code only has to press Join.
+## Someone who just copied a code, or the whole message around it, only has to press Join.
 func look_for_code() -> void:
-	var copied := DisplayServer.clipboard_get().strip_edges()
-	if Lines.is_code(copied):
-		_address.text = copied
+	var code := Lines.find_code(DisplayServer.clipboard_get())
+	if code:
+		_address.text = code
+
+
+## Pasting glues lines together, so the code is taken from what was copied.
+func _on_typed(text: String) -> void:
+	var code := Lines.find_code(DisplayServer.clipboard_get())
+	if code and text != code and code in text:
+		_address.text = code
+		_address.caret_column = code.length()
 
 
 func _on_join() -> void:
-	var address := _address.text.strip_edges()
-	if address:
-		var file := null if Lines.is_code(address) else FileAccess.open(LAST_ADDRESS, FileAccess.WRITE)
-		if file:
-			file.store_string(address)
-		join_pressed.emit(address)
+	if _address.text.strip_edges():
+		join_pressed.emit(_address.text)

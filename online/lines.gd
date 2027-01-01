@@ -39,6 +39,30 @@ static func is_code(text: String) -> bool:
 	return text.length() == CODE_LENGTH and RegEx.create_from_string("^[A-Za-z0-9_-]+$").search(text) != null
 
 
+## Finds the code in a whole message, or in one that was broken into lines. "" when there is none.
+static func find_code(text: String) -> String:
+	var alone := RegEx.create_from_string("(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{%d}(?![A-Za-z0-9_-])" % CODE_LENGTH)
+	var found := alone.search(text)
+	if found:
+		return found.get_string()
+	var joined := "".join(text.split(" ", false)).replace("\n", "").replace("\r", "").replace("\t", "")
+	return joined if is_code(joined) else ""
+
+
+## Something like 192.168.1.20 or 192.168.1.20:24567.
+static func is_address(text: String) -> bool:
+	var pieces := text.split(":")
+	var has_port := pieces.size() == 2
+	return pieces[0].is_valid_ip_address() and (pieces.size() == 1 or has_port and pieces[1].is_valid_int())
+
+
+## For when it is neither a code nor an address.
+static func what_is_wrong(text: String) -> String:
+	if " " not in text and text.length() > CODE_LENGTH / 2:
+		return "That code isn't right: it has %d characters instead of %d. Copy it again." % [text.length(), CODE_LENGTH]
+	return "That isn't a code. Your friend can copy it with O, \"Copy the code for your friends\"."
+
+
 ## What friends need to join this line, or "" when it isn't a far one.
 static func code_of(line: MultiplayerPeer) -> String:
 	return line.call(&"connection_string") if line and line.is_class(HOST) else ""
