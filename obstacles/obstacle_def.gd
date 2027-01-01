@@ -8,6 +8,7 @@ enum Moves {
 	ROLLS,  ## Rolls down from the side when a cart comes.
 	SWINGS,  ## Hangs from ropes over the road.
 	TRAPS,  ## Hurts whoever is in the wrong half of the road at the wrong moment.
+	STAYS,  ## Stands beside the road and stops a cart. See Smasher.
 }
 
 @export var title := ""
@@ -36,6 +37,14 @@ enum Moves {
 @export var bill := 0
 ## A name from Sounds.
 @export var sound := "bonk"
+
+@export_group("Beside the road")
+## File name in obstacles/looks. It is made with a paint and whether it is smashed.
+@export var model := ""
+## The share of its speed a cart keeps.
+@export var leaves := 0.2
+## Falls over, instead of being shoved aside.
+@export var topples := false
 
 @export_group("Trap")
 ## Seconds from one time to the next, and the share of that it is dangerous.

@@ -33,8 +33,11 @@ static func lay(level: Level) -> void:
 				half = kind.size * rng.randf_range(0.8, 1.2)})
 
 
-## The kind of ground here, or an empty dictionary for plain road.
+## The kind of ground here, or an empty dictionary for plain road. On the rival's side patches are
+## only there to look at.
 static func under(at: Vector3) -> Dictionary:
+	if at.z < 0.0:
+		return {}
 	for patch in all:
 		var gap: Vector2 = (Vector2(at.x, at.z) - patch.at) / patch.half
 		if gap.length_squared() < 1.0:

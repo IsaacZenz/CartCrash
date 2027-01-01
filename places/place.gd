@@ -43,6 +43,8 @@ extends Resource
 @export var obstacles := {}
 ## The same for spots of ground: {name from Patches.KINDS: how many}.
 @export var patches := {}
+## Cars and light posts beside the road. They are solid. See Roadside.
+@export var has_parked_cars := false
 
 @export_group("Rivals")
 ## Who you meet here for the first time. File names in rivals/kinds.

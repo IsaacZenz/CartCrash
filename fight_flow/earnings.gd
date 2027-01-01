@@ -30,7 +30,7 @@ func _on_cash_spilled(_at: Vector3, amount: int, _wads: Array[LooseScrap]) -> vo
 
 ## Some things on the road belong to someone.
 func _on_struck(number: int, _at: Vector3, is_mine: bool, course: Course) -> void:
-	var bill := course.things[number].def.bill
+	var bill := course.obstacle(number).def.bill
 	if is_mine and bill:
 		_shop.lose_cash(bill)
 		_save()

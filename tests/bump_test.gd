@@ -38,6 +38,9 @@ func _ready() -> void:
 				for aside in ASIDE:
 					await _bump(def, aside)
 	await _check_rising()
+	for look in ["parked_car", "lamp_post"]:
+		await _check_solid(look)
+	_check_rival_side()
 	print("BUMPS " + ("%d checks failed" % _failed if _failed else "all good"))
 	get_tree().quit(mini(_failed, 1))
 
@@ -68,6 +71,49 @@ func _check_rising() -> void:
 	_expect(cart.linear_velocity.length() > SPEED * KEEPS_HEAVY, "a cow getting up isn't a wall")
 
 
+## Parked cars and light posts are another matter. You don't go through them, but you don't stay
+## stuck against them either.
+func _check_solid(look: String) -> void:
+	_game.duel.go_to(10)
+	_game.begin_run()
+	var run: CrashRun = _game.run
+	var is_it := func(thing: Smasher) -> bool: return thing.def.model == look and thing.position.z > 63.0
+	var thing: Smasher = run.course.roadside[run.course.roadside.find_custom(is_it)]
+	for other in run.course.roadside:
+		if other != thing:
+			# The next one may be right behind.
+			other.position.y += 50.0
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var cart := _launch(Vector2(thing.position.x, thing.position.z + 8.0))
+	var went := cart.linear_velocity.length()
+	var steps := 0
+	while not thing.is_smashed and steps < 200:
+		await get_tree().physics_frame
+		steps += 1
+	_expect(thing.is_smashed, "a cart smashes a %s" % thing.def.title)
+	await get_tree().physics_frame
+	_expect(cart.linear_velocity.length() < went * 0.5, "and loses most of its speed")
+	_expect(cart.position.z > thing.position.z, "without going through it")
+	_expect(cart.condition() < 1.0, "and is worn by it")
+	for i in 600:
+		await get_tree().physics_frame
+	_expect(cart.position.z < thing.position.z - 4.0, "and then goes on: %.1f" % (cart.position.z - thing.position.z))
+
+
+## Rivals ride on a clear road.
+func _check_rival_side() -> void:
+	for place in Level.ORDER:
+		_game.duel.go_to(Level.ORDER.find(place) * Level.RIVALS_EACH)
+		_game.begin_run()
+		var run: CrashRun = _game.run
+		for thing in run.course.things:
+			if thing.position.z < 0.0:
+				var aside := absf(thing.position.x - Hill.road_x(thing.position.z))
+				_expect(aside > 5.0 or thing is Shopper, "%s is out of the rival's way: %.1f" % [thing.def.title, aside])
+				_expect(run.rival in thing.get_collision_exceptions(), "and can't touch them")
+
+
 func _put(def: ObstacleDef, aside: float) -> Obstacle:
 	_game.duel.go_to(0)
 	_game.begin_run()
@@ -77,11 +123,11 @@ func _put(def: ObstacleDef, aside: float) -> Obstacle:
 	return thing
 
 
-func _launch() -> Cart:
+func _launch(at := Vector2(0, 76.0)) -> Cart:
 	_game.run.start_ride()
 	var cart: Cart = _game.run.player
-	cart.position = Hill.on_ground(0, 76.0) + Vector3.UP * 0.5
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, 76.0))
+	cart.position = Hill.on_ground(at.x, at.y) + Vector3.UP * 0.5
+	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.y))
 	cart.launch(SPEED)
 	return cart
 

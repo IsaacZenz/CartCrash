@@ -152,7 +152,7 @@ who pays double. Beat the boss and you move on to the next one.
 | --- | --- | --- |
 | Green Valley | Nothing, so you can get used to steering | The Neighborhood Watch |
 | Farmland | Cows, hay bales, picket fences. The farmer charges $15 for a cow | The County Fair |
-| Downtown | Trash cans, cones, strollers, a hydrant | The Board of Directors |
+| Downtown | Trash cans, cones, strollers, a hydrant. Parked cars and light posts stop you hard | The Board of Directors |
 | Sahara Desert | Soft sand, boulders, cactuses, tumbleweeds, camels | The Chain Gang |
 | Winter Mountain | Ice, polar bears, snowmen, rolling snowballs | Scotland Yard On Ice |
 | Jungle Ruins | Swinging logs, spike traps, pillars, boulders, mud | The Cursed Galleon |

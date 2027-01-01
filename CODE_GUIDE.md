@@ -258,6 +258,9 @@ every computer builds the same hill.
 - Hitting an obstacle turns a cart off its course and takes a little speed, more for something
   heavy. The obstacle flies off and goes through the cart for a moment, because anything caught
   under the floor works like a brake. The numbers are at the top of `obstacles/obstacle.gd`.
+- Parked cars and light posts are solid. `obstacles/roadside.gd` says where they stand, and
+  `obstacles/smasher.gd` what hitting one does. They don't move until then, so only the hit is sent to friends.
+- On the rival's side everything stands beside the road, traps are off, and rivals can't touch any of it.
 - A rival cart slows down or speeds up a little, so that both sides reach the valley together even
   when you got stuck behind a cow.
 
