@@ -4,6 +4,8 @@ extends RefCounted
 ## gives you a moment to get out of the way.
 
 const AIM_TIME := 0.6
+## Seconds between the shots of one burst.
+const BURST_GAP := 0.35
 
 var _me: Scavenger
 var _scavenge: Scavenge
@@ -11,6 +13,8 @@ var _kind: RivalKind
 var _rest: float
 var _aimed_for := 0.0
 var _target: Scavenger
+## How many they fired of the burst they are in.
+var _fired := 0
 
 
 func _init(me: Scavenger, scavenge: Scavenge, kind: RivalKind) -> void:
@@ -28,13 +32,13 @@ func aim(delta: float) -> Scavenger:
 		return null
 	if not _target or not _is_in_range(_target):
 		_aimed_for = 0.0
+		_fired = 0
 		_target = _find_target()
 		if not _target:
 			return null
 	_aimed_for += delta
 	if _aimed_for >= AIM_TIME:
 		_fire()
-		return null
 	return _target
 
 
@@ -42,6 +46,10 @@ func _fire() -> void:
 	var aside := randf_range(-1.0, 1.0) * _kind.shot_miss
 	_scavenge.crowd.swing(_me.number, ShotKind.find(_kind.shot).gravity > 0.0)
 	_scavenge.shots.fire(_me, _kind.shot, aside, _target.walker.middle())
+	_fired += 1
+	if _fired < _kind.shot_burst:
+		_aimed_for = AIM_TIME - BURST_GAP
+		return
 	_rest = _kind.shot_rest * randf_range(0.8, 1.2)
 	_target = null
 
