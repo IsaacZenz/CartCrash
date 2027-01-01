@@ -21,11 +21,13 @@ static func build(size: Vector3, color: Color, finish: String) -> Node3D:
 	lid.rotation.x = PI / 2.0 + 0.25
 	root.add_child(lid)
 	var line := 0.02
-	root.add_child(Meshes.box(Vector3(0.42, 0.32, 0.3), color.darkened(0.12), Vector3(0, line, -radius * 0.86), finish, 0.05))
+	var shield := Vector3(0, line, -radius * 0.86)
+	root.add_child(Meshes.box(Vector3(0.42, 0.32, 0.3), color.darkened(0.12), shield, finish, 0.05))
 	root.add_child(bar(Vector3(0, line, -radius), Vector3(0, line, -GUN), 0.085, color, finish, 0.065))
 	root.add_child(bar(Vector3(0, line, -GUN + 0.22), Vector3(0, line, -GUN), 0.1, color.darkened(0.25), finish))
 	root.add_child(bar(Vector3(0, line, -GUN + 0.05), Vector3(0, line, -GUN - 0.004), 0.05, Color.BLACK))
-	root.add_child(bar(Vector3(0, line, -radius - 0.55), Vector3(0, line, -radius - 0.8), 0.105, color.darkened(0.15), finish))
+	var sleeve := Vector3(0, line, -radius - 0.55)
+	root.add_child(bar(sleeve, sleeve + Vector3(0, 0, -0.25), 0.105, color.darkened(0.15), finish))
 	for i in 10:
 		var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * (i + 0.5) / 10.0)
 		root.add_child(Meshes.ball(0.02, color.darkened(0.35), way * radius * 0.9 + Vector3(0, -0.06, 0), finish))

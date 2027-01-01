@@ -2,7 +2,8 @@ class_name Movers
 ## Numbers everything that moves in a run. Both computers use the same numbers, so
 ## "number 12 is here now" means the same thing on each.
 ##
-## The carts and their wheels come first, then what is on the road and the balls of cranes. Whatever comes off is added as it happens.
+## The carts and their wheels come first, then what is on the road and the balls of cranes.
+## Whatever comes off is added as it happens.
 
 var _things: Array[Node3D] = []
 

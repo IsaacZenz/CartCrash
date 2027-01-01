@@ -46,7 +46,9 @@ func _check_model(type: String) -> void:
 	var below := (around.position + def.size / 2.0).abs()
 	var above := (around.end - def.size / 2.0).abs()
 	var out := maxf(below[below.max_axis_index()], maxf(above.x, above.z))
-	_expect(out < STICKS_OUT and above.y < FREE_ABOVE, "%s fits its box: %.2f m out" % [type, out])
+	# A barrel or a crane arm may reach past it. What it meets is up to CartSweep.
+	var reach := maxf(def.muzzle.length() - def.size.z / 2.0, 0.0)
+	_expect(out < STICKS_OUT + reach and above.y < FREE_ABOVE, "%s fits its box: %.2f m out" % [type, out])
 	look.free()
 
 
@@ -62,7 +64,7 @@ func _prepare(type: String) -> void:
 	elif def.push > 0.0:
 		CartBase.change(plan, "banana_base")
 		plan = BoosterTest.add_booster(plan, type)
-	elif def.is_seat:
+	elif def.is_seat and not def.is_swivel():
 		for i in plan.size():
 			if plan[i].def().is_seat and plan[i].type != type:
 				_expect(SeatSwap.problem(plan, i, type) == "", type + " fits where a pail was")

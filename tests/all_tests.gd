@@ -6,7 +6,7 @@ static var kinds: Array[Script] = [
 	SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest, BoosterTest, TriggerTest,
 	SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, CrewTest, WeaponTest, GearTest, RivalTest, LevelTest,
 	LevelPictures, HudPictures, MenuPictures, SignTest, VanityTest, OutfitTest, BumpTest, LadderTest, LadderPairTest,
-	BuildersTest, ClearTest,
+	BuildersTest, VisitTest, ClearTest,
 ]
 
 

@@ -47,7 +47,6 @@ func is_open() -> bool:
 ## Shows the start menu, with a line about why you are back there.
 func open(news := "") -> void:
 	panel.close()
-	panel.allow_friends(true)
 	picker.visible = false
 	menu.open()
 	menu.say(news)
@@ -78,7 +77,7 @@ func _choose() -> void:
 
 func _on_game_chosen(slot: SaveSlot, is_new: bool) -> void:
 	game_chosen.emit(slot, is_new)
-	panel.allow_friends(slot.kind != SaveSlot.TEST)
+	_online.connection.is_test = TestGame.is_it(slot)
 	_choose()
 	if slot.kind == SaveSlot.HOSTED:
 		_online.host()

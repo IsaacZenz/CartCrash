@@ -4,6 +4,9 @@ class_name CartPlatform
 
 ## How fast it turns with A or D held, in radians per second.
 const SPEED := 3.2
+## With more on it than this, in kilograms, it turns slower: twice the weight, half the speed.
+const LIGHT := 62.0
+const SLOWEST := 0.4
 ## How quickly it gets there, in radians per second, every second.
 const PICK_UP := 14.0
 ## Slower than this it doesn't hurt anyone.
@@ -17,6 +20,8 @@ var _friend: CartPart
 ## Everything that turns, the platform included.
 var _parts: Array[CartPart] = []
 var _sweep: CartSweep
+## Its speed with everything on it.
+var _speed := SPEED
 var _angle := 0.0
 var _rate := 0.0
 
@@ -27,6 +32,10 @@ func _init(cart: Cart, platform: CartPart, friend: CartPart) -> void:
 	_friend = friend
 	for i in cart.joins.hanging_from(cart.parts.find(_platform)):
 		_parts.append(cart.parts[i])
+	var load := 0.0
+	for part in _parts:
+		load += 0.0 if part.is_rider() else part.def.mass
+	_speed *= clampf(LIGHT / load, SLOWEST, 1.0)
 	_sweep = CartSweep.new(cart, _parts, _platform, _friend)
 
 
@@ -52,7 +61,7 @@ func turn(delta: float) -> void:
 	if not is_manned():
 		_rate = 0.0
 		return
-	_rate = move_toward(_rate, -_cart.lean_of(_friend.type) * SPEED, delta * PICK_UP)
+	_rate = move_toward(_rate, -_cart.lean_of(_friend.type) * _speed, delta * PICK_UP)
 	if not _rate:
 		return
 	var next := wrapf(_angle + _rate * delta, -PI, PI)

@@ -28,6 +28,7 @@
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting, one for testing. And who you were | `progress.gd` |
 | `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
+| `guns` | The big weapons on swivel platforms: `data` has the numbers of each shot. Shells, the rope and the crane's ball | `guns.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
@@ -141,6 +142,11 @@ whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node 
 may stand on it, without people and the control panel. A stronger one (`strength`) also hits harder,
 because a knock is never harder than the weakest join behind it can hold.
 
+**Add a big weapon.** Copy `parts/data/pirate_cannon.tres`. `shot` names a file in `guns/data` (`ShellKind`),
+which says how fast, heavy and hard the shot is, and how much it kicks back. `muzzle` is where it
+comes out, and `only_on_swivels` keeps it on platforms. Something with a `ball_rope` swings a ball
+instead. See "How the big weapons work".
+
 **Add or tune a kind of rival.** Each is a file in `rivals/kinds` (`RivalKind`): its people, weapons,
 speed and habits, all numbers. Add a new one to `ORDER` in `rivals/rival_cast.gd`, and to a place, which brings it in. Its hat and other
 things come from a script in `rivals/looks`, which hangs them on the model, so they come along when someone
@@ -174,6 +180,9 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `KICK`: how much of a scoop's push its own cart feels | `cart/cart_scoops.gd` | 0.35 |
 | `SPEED`: how fast a swivel platform turns, in radians per second | `cart/cart_swivel.gd` | 3.2 |
 | `WEIGHT`: how hard a swing hits, in kilograms behind it | `cart/cart_knocks.gd` | 130 |
+| `power`, `heft`, `recoil`: what a shot breaks, how hard it shoves, and how hard it kicks | `guns/data/*.tres` | cannon 1800, 10, 600 |
+| `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |
+| `HEFT`: how hard the crane's ball hits | `guns/crane_ball.gd` | 170 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
@@ -213,7 +222,8 @@ the neck, and between the shoulder blades for the back. `VanityLook` has helpers
 ## How the test game works
 
 `TestGame` is a third `SaveSlot`. `Progress` fills the shop up again after everything that changes it,
-and swaps the wardrobe for a spare one until you are back at the menu. It is only for while the game
+and swaps the wardrobe for a spare one until you are back at the menu. A friend who joins hears from
+`Connection` that it is a test game, and gets a spare wardrobe too (`TestGame.visit()`). It is only for while the game
 is being made. To take it out, delete `saving/test_game.gd` and whatever names `TestGame` or
 `SaveSlot.TEST`.
 
@@ -461,6 +471,19 @@ where the platform itself is, and `follow()` places the rest.
 
 Only a friend can turn one. Playing alone, it stands still.
 
+## How the big weapons work
+
+`Guns` belongs to a run and has everything that is fired or swings. `CartTriggers.who_fires()` says who
+fires a weapon: whoever turns its platform, or else whoever has the control panel. `GunAim` picks how
+high to aim, because the player only turns left and right.
+
+- A `Shell` flies by itself and hits the first thing in its way, on either cart. `Smash` takes its power
+  off each part it breaks, and it goes on with what is left.
+- `RopePull` is the harpoon's rope. It only gets shorter, until the part it holds comes off.
+- `CraneBall` works out its own swing, and hits both carts and everyone on them.
+
+Only the host decides what gets hit. A friend's computer draws the shots, the ropes and the chains.
+
 ## How online play works
 
 One host and up to three friends play together. The host's computer runs all the physics. A friend's computer decides nothing: it builds the
@@ -507,6 +530,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--base=junker_base` | Puts another base under your cart |
 | `--seat=chair` | Puts your people on another seat, again after each run |
 | `--turret=iron_swivel` | Rides with a friend on this platform, who swings a pole once the carts meet. `--still` stops the swinging, to compare |
+| `--gun=pirate_cannon` | Rides with a friend behind this weapon, who aims and fires. `--still` stops that, to compare |
 | `--level=12` | Starts as if you beat this many rivals. 4, 9, 14 and so on are bosses |
 | `--wheel=race_wheel` | Puts another steering wheel on your cart. Later hills need one |
 | `--kinds=pirate,granny` | Only these kinds of rivals |
@@ -517,12 +541,14 @@ same run (`RunSetup`), then repeats what the host tells it.
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
-cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
+cart. `-- --guns` fires every big weapon at both carts. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
 caged chicken. `-- --ladder` rolls the ladder around and builds from on top of it. `-- --ladder-host=24660` and
 `-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike.
 `-- --builders-host=24670`, `-- --builders-join=127.0.0.1:24670` and the same again with `--late`, started
 together, check that three players see each other build. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
-does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
+does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. `-- --visit-host=24680` and
+`-- --visit-join=127.0.0.1:24680`, started together, check that a friend wins nothing real in a test game.
+For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its

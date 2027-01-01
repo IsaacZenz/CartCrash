@@ -4,7 +4,8 @@ extends Resource
 
 enum Role { STRUCTURE, WHEEL, RIDER }
 ## Where it is listed in the workshop. NONE keeps it out.
-enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING, BASES, BOOSTERS, SWIVELS }
+enum Family {
+	NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, JUNK, STEERING, BASES, BOOSTERS, SWIVELS }
 
 @export var role := Role.STRUCTURE
 ## Metres.

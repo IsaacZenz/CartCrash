@@ -22,7 +22,7 @@ func _init(part: CartPart, end: Node3D, is_chain := false) -> void:
 	_end = end
 	_sag = 0.0 if is_chain else SAG
 	for i in PIECES:
-		var piece := Meshes.cylinder(THICK * (1.5 if is_chain else 1.0), 1.0, CHAIN if is_chain else ROPE,
+		var piece := Meshes.cylinder(THICK * (1.1 if is_chain else 1.0), 1.0, CHAIN if is_chain else ROPE,
 			Vector3.ZERO, -1.0, "metal" if is_chain else "fabric")
 		_pieces.append(piece)
 		add_child(piece)
@@ -52,5 +52,6 @@ func _stretch(piece: Node3D, from: Vector3, to: Vector3) -> void:
 		return
 	piece.visible = true
 	piece.global_position = (from + to) / 2.0
-	var turn := Basis(Quaternion(Vector3.UP, way.normalized())) if way.normalized().y > -0.999 else Basis(Vector3.RIGHT, PI)
+	# Turning it exactly upside down has no one right way, and a cylinder looks the same either way up.
+	var turn := Basis(Quaternion(Vector3.UP, way.normalized() if way.y >= 0.0 else -way.normalized()))
 	piece.global_basis = turn * Basis.from_scale(Vector3(1, way.length(), 1))
