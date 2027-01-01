@@ -3,7 +3,7 @@ extends Node3D
 ## A carnival booth with Professor Probably inside. Put in a token, get bad advice and a prize.
 ## This is what it looks like and how it moves. What you win is decided in Prize.
 
-## The toast is up, and the prize comes out.
+## The rabbit is out of the hat, and the prize comes out.
 signal revealed
 
 const PAINT := Color("6a2350")
@@ -17,9 +17,10 @@ const ROOF := 2.25
 const REACH := 2.6
 const VISION_TIME := 2.6
 const BULBS := 11
+const PUPPET_SIZE := 1.2
 const BULB_ON := Color("fff0b0")
 
-var _robot := RobotTeller.new()
+var _puppet := PuppetTeller.new()
 var _bulbs: Array[MeshInstance3D] = []
 var _vision := -1.0
 var _clock := 0.0
@@ -32,8 +33,10 @@ func _init() -> void:
 	_add_front()
 	_add_signs()
 	_add_bulbs()
-	_robot.position = Vector3(0, SILL, 0.12)
-	add_child(_robot)
+	_puppet.position = Vector3(0, SILL, 0.17)
+	_puppet.scale = Vector3.ONE * PUPPET_SIZE
+	add_child(_puppet)
+	_add_lamp()
 	_show.position = Vector3(0, 1.3, -DEEP / 2.0 - 0.42)
 	add_child(_show)
 
@@ -49,6 +52,7 @@ func is_busy() -> bool:
 ## The professor starts thinking. `revealed` comes when he is done.
 func tell_fortune() -> void:
 	_vision = 0.0
+	_puppet.mumble()
 	_show.clear()
 
 
@@ -58,7 +62,7 @@ func show_prize(prize: Prize) -> void:
 
 ## He keeps an eye on you.
 func watch(spot: Vector3) -> void:
-	_robot.look_at_spot(_robot.to_local(spot))
+	_puppet.look_at_spot(_puppet.to_local(spot))
 
 
 func _process(delta: float) -> void:
@@ -66,13 +70,13 @@ func _process(delta: float) -> void:
 	for i in _bulbs.size():
 		var is_on := (int(_clock * 2.0) + i) % 3 != 0
 		_bulbs[i].material_override.emission_energy_multiplier = 1.6 if is_on else 0.15
-	_robot.effort = move_toward(_robot.effort, float(is_busy()), delta * 2.0)
+	_puppet.effort = move_toward(_puppet.effort, float(is_busy()), delta * 2.0)
 	if not is_busy():
 		return
 	_vision += delta
 	if _vision > VISION_TIME:
 		_vision = -1.0
-		_robot.pop_toast()
+		_puppet.present()
 		revealed.emit()
 
 
@@ -139,6 +143,16 @@ func _write(words: String, size: int, at: Vector3, color: Color) -> void:
 	label.position = at
 	label.rotation.y = PI
 	add_child(label)
+
+
+## Hidden behind the top of the window, or his face would be in the shade of the roof.
+func _add_lamp() -> void:
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color("ffe2b0")
+	lamp.light_energy = 1.1
+	lamp.omni_range = 1.7
+	lamp.position = Vector3(0, ROOF - 0.2, -DEEP / 2.0 + 0.12)
+	add_child(lamp)
 
 
 func _add_bulbs() -> void:

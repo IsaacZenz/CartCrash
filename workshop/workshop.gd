@@ -141,7 +141,7 @@ func _leave_stand() -> void:
 
 
 func _visit_stand() -> void:
-	if _gear_corner.use() or _corner.use():
+	if _corner.use() or _gear_corner.use():
 		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
