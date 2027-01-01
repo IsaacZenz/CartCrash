@@ -38,7 +38,7 @@ const CARTS := {
 		],
 	},
 	"Pitchfork Tractor": {
-		trick = "spikes", back_wheels = "tractor_tire",
+		trick = "spikes", hold = 0.4, back_wheels = "tractor_tire",
 		little = [Vector3(0, 0.11, -0.95), 1], driver = [Vector3(0, 0.11, 0.9), 2],
 		rows = [
 			["plank_wall #front", Vector3(0, 0.49, -1.55), 1],
@@ -50,6 +50,7 @@ const CARTS := {
 		],
 	},
 	"boss": {
+		hold = 0.5,
 		back_wheels = "tractor_tire", little = [Vector3(0, 1.42, -0.15), "roof"],
 		rows = [
 			["metal_wall", Vector3(0, 0.56, -1.55), 1],

@@ -31,6 +31,7 @@ const CARTS := {
 		],
 	},
 	"boss": {
+		hold = 0.5,
 		little = [Vector3(0, 0.11, 1.1), 2], driver = [Vector3(0, 0.11, -0.2), 0],
 		rows = [
 			["metal_wall", Vector3(0, 0.56, -1.55), 1],

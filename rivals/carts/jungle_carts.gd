@@ -3,7 +3,7 @@ class_name JungleCarts
 
 const CARTS := {
 	"Pirate Ship": {
-		trick = "cannon", hold = 0.35, little = [Vector3(0, 1.97, 0.3), "nest"],
+		trick = "cannon", hold = 0.25, little = [Vector3(0, 1.97, 0.3), "nest"],
 		rows = [
 			["pirate_cannon", Vector3(0, 0.41, -1.25), 1],
 			["pair giant_bone #mast", Vector3(0.24, 1.01, 0.3), 0, CartKit.UPRIGHT],
@@ -35,7 +35,7 @@ const CARTS := {
 		],
 	},
 	"Bone Beast": {
-		trick = "spikes", hold = 0.5, little = [Vector3(0, 0.11, -0.3), 0],
+		trick = "spikes", hold = 0.42, little = [Vector3(0, 0.11, -0.3), 0],
 		rows = [
 			["rib_cage #chest", Vector3(0, 0.66, -1.45), 1],
 			["pair giant_bone", Vector3(0.68, 1.01, -0.6), 0, CartKit.UPRIGHT],
@@ -51,7 +51,7 @@ const CARTS := {
 		],
 	},
 	"Swamp Croc": {
-		trick = "saws", hold = 0.4, little = [Vector3(0, 0.11, 2.15), "tail"],
+		trick = "saws", hold = 0.32, little = [Vector3(0, 0.11, 2.15), "tail"],
 		driver = [Vector3(0, 0.11, 0.0), 0],
 		rows = [
 			["scrap_deck #tail", Vector3(0, 0.03, 2.15), 2],
@@ -66,24 +66,25 @@ const CARTS := {
 		],
 	},
 	"boss": {
-		little = [Vector3(0, 0.11, 2.15), "stern"], driver = [Vector3(0, 0.11, 0.9), 2],
+		hold = 0.6,
+		little = [Vector3(0, 0.11, 2.15), "stern"], driver = [Vector3(0, 0.11, 0.9), 0],
 		rows = [
-			["scrap_deck #stern", Vector3(0, 0.03, 2.15), 2],
+			["scrap_deck #stern", Vector3(0, 0.03, 2.15), 0],
 			["pair wheel", Vector3(0.95, -0.12, 2.3), "stern"],
 			["pair wheel", Vector3(0.95, -0.12, 0.0), 0],
-			["metal_wall #bow", Vector3(0, 0.56, -1.55), 1],
+			["metal_wall #bow", Vector3(0, 0.56, -1.55), 0],
 			["dragon_skull", Vector3(0, 0.55, -2.2), "bow"],
-			["pair pirate_cannon", Vector3(0.52, 0.41, -0.75), 1],
-			["pair steel_beam", Vector3(0.66, 0.81, 1.7), 2, CartKit.UPRIGHT],
-			["pair steel_beam #cabin", Vector3(0.66, 0.81, 2.6), 2, CartKit.UPRIGHT],
+			["pair pirate_cannon", Vector3(0.52, 0.41, -0.75), 0],
+			["pair steel_beam", Vector3(0.66, 0.81, 1.7), 0, CartKit.UPRIGHT],
+			["pair steel_beam #cabin", Vector3(0.66, 0.81, 2.6), 0, CartKit.UPRIGHT],
 			["floor_grate #poop", Vector3(0, 1.56, 2.15), "cabin"],
 			["pair giant_bone #rail", Vector3(0.68, 1.71, 2.15), "poop"],
 			["sheet_wall", Vector3(0, 0.49, 2.74), "stern"],
-			["pair fortified_wall", Vector3(0.84, 0.49, 2.15), 2, CartKit.TO_RIGHT],
-			["pair fortified_wall", Vector3(0.84, 0.49, 0.65), 2, CartKit.TO_RIGHT],
+			["pair fortified_wall", Vector3(0.84, 0.49, 2.15), 0, CartKit.TO_RIGHT],
+			["pair fortified_wall", Vector3(0.84, 0.49, 0.65), 0, CartKit.TO_RIGHT],
 			["pole #mast", Vector3(0, 1.41, 0.05), 0, CartKit.UPRIGHT],
 			["mattress", Vector3(0, 1.9, -0.17), "mast"],
-			["pair swordfish", Vector3(0.6, 0.3, -2.45), 1],
+			["pair swordfish", Vector3(0.6, 0.3, -2.45), 0],
 			["pair tusks", Vector3(1.3, 0.4, 0.0), 0, CartKit.TO_RIGHT],
 		],
 	},

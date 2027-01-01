@@ -40,7 +40,7 @@ const CARTS := {
 		],
 	},
 	"Ice Cream Truck": {
-		trick = "weight", hold = 0.45, little = [Vector3(0, 0.11, -0.3), 0],
+		trick = "weight", hold = 0.3, little = [Vector3(0, 0.11, -0.3), 0],
 		rows = [
 			["metal_wall", Vector3(0, 0.56, -1.55), 1],
 			["vending_machine", Vector3(0, 0.96, 2.02), 2],
@@ -51,6 +51,7 @@ const CARTS := {
 		],
 	},
 	"boss": {
+		hold = 0.42,
 		back_wheels = "monster_tire", little = [Vector3(0, 0.11, 1.0), 2], driver = [Vector3(0, 0.11, -0.3), 0],
 		rows = [
 			["metal_wall", Vector3(0, 0.56, -1.55), 1],

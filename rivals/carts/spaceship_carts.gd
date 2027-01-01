@@ -3,7 +3,7 @@ class_name SpaceshipCarts
 
 const CARTS := {
 	"Star Fighter": {
-		trick = "rocket", hold = 0.5, little = [Vector3(0, 0.11, -0.75), 1], driver = [Vector3(0, 0.11, 0.35), 0],
+		trick = "rocket", hold = 0.65, little = [Vector3(0, 0.11, -0.75), 1], driver = [Vector3(0, 0.11, 0.35), 0],
 		rows = [
 			["turtle_shell #nose", Vector3(0, 0.56, -1.75), 1],
 			["lance", Vector3(0, 0.1, -3.2), 1],

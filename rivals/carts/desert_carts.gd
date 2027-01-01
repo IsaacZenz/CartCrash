@@ -3,7 +3,7 @@ class_name DesertCarts
 
 const CARTS := {
 	"Cactus Garden": {
-		trick = "spikes", little = [Vector3(-0.4, 0.11, 0.3), 0], driver = [Vector3(0.4, 0.11, 1.0), 2],
+		trick = "spikes", hold = 0.33, little = [Vector3(-0.4, 0.11, 0.3), 0], driver = [Vector3(0.4, 0.11, 1.0), 2],
 		rows = [
 			["plank_wall #front", Vector3(0, 0.49, -1.55), 1],
 			["pair cactus", Vector3(0.5, 0.45, -2.05), "front"],
@@ -16,7 +16,7 @@ const CARTS := {
 		],
 	},
 	"Jail Wagon": {
-		trick = "roof",
+		trick = "roof", hold = 0.42,
 		rows = [
 			["sheet_wall", Vector3(0, 0.49, -1.55), 1],
 			["pair pipe", Vector3(0.62, 0.81, -0.6), 0, CartKit.UPRIGHT],
@@ -49,6 +49,7 @@ const CARTS := {
 		],
 	},
 	"boss": {
+		hold = 0.5,
 		little = [Vector3(0, 0.11, -0.2), 0],
 		rows = [
 			["metal_wall", Vector3(0, 0.56, -1.55), 1],

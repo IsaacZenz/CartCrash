@@ -211,7 +211,7 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `power`, `heft`, `recoil`: what a shot breaks, how hard it shoves, and how hard it kicks | `guns/data/*.tres` | cannon 1800, 10, 600 |
 | `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |
 | `HEFT`: how hard the crane's ball hits | `guns/crane_ball.gd` | 170 |
-| `COVERED`: the share of `SHAKE` that someone under a roof feels | `cart/cart_arms.gd` | 0.25 |
+| `COVERED`: the share of `SHAKE` that someone under a roof feels | `cart/cart_arms.gd` | 0.1 |
 | `USUAL_WEIGHT`: on a cart heavier than this, the Little Guy sits looser | `rivals/level_carts.gd` | 300 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |

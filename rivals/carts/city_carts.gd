@@ -3,7 +3,7 @@ class_name CityCarts
 
 const CARTS := {
 	"Taxi": {
-		trick = "roof", little = [Vector3(0.3, 0.11, 0.75), 2], driver = [Vector3(-0.3, 0.11, -0.05), 0],
+		trick = "roof", hold = 0.34, little = [Vector3(0.3, 0.11, 0.75), 2], driver = [Vector3(-0.3, 0.11, -0.05), 0],
 		rows = [
 			["metal_wall #hood", Vector3(0, 0.56, -1.55), 1],
 			["chrome_bumper", Vector3(0, 0.14, -1.75), 1],
@@ -16,7 +16,7 @@ const CARTS := {
 		],
 	},
 	"Snack Van": {
-		trick = "rocket", little = [Vector3(0, 0.11, -0.45), 0],
+		trick = "rocket", hold = 0.38, little = [Vector3(0, 0.11, -0.45), 0],
 		rows = [
 			["pair fridge", Vector3(0.56, 0.71, -0.45), 0],
 			["plank_wall", Vector3(0, 0.49, -1.55), 1],
@@ -26,7 +26,7 @@ const CARTS := {
 		],
 	},
 	"Digger": {
-		trick = "scoop", hold = 0.35, back_wheels = "tractor_tire",
+		trick = "scoop", hold = 0.3, back_wheels = "tractor_tire",
 		little = [Vector3(-0.42, 0.11, -0.2), 0], driver = [Vector3(0.42, 0.11, -0.2), 0],
 		rows = [
 			["sheet_wall", Vector3(0, 0.49, -1.55), 1],
@@ -46,21 +46,22 @@ const CARTS := {
 		],
 	},
 	"boss": {
+		hold = 0.5,
 		little = [Vector3(0, 0.11, 2.15), "trunk"], driver = [Vector3(0, 0.11, -0.5), 0],
 		rows = [
-			["scrap_deck #trunk", Vector3(0, 0.03, 2.15), 2],
+			["scrap_deck #trunk", Vector3(0, 0.03, 2.15), 0],
 			["pair wheel", Vector3(0.95, -0.12, 2.3), "trunk"],
 			["pair wheel", Vector3(0.95, -0.12, 0.0), 0],
-			["metal_wall", Vector3(0, 0.56, -1.55), 1],
-			["chrome_bumper", Vector3(0, 0.14, -1.95), 1],
-			["pair steel_beam", Vector3(0.66, 0.71, 1.7), 2, CartKit.UPRIGHT],
-			["pair steel_beam #post", Vector3(0.66, 0.71, 2.6), 2, CartKit.UPRIGHT],
+			["metal_wall", Vector3(0, 0.56, -1.55), 0],
+			["chrome_bumper", Vector3(0, 0.14, -1.95), 0],
+			["pair steel_beam", Vector3(0.66, 0.71, 1.7), 0, CartKit.UPRIGHT],
+			["pair steel_beam #post", Vector3(0.66, 0.71, 2.6), 0, CartKit.UPRIGHT],
 			["floor_grate #roof", Vector3(0, 1.46, 2.15), "post"],
 			["pair car_door", Vector3(0.84, 0.5, -0.5), 0, CartKit.TO_RIGHT],
-			["pair car_door", Vector3(0.84, 0.5, 2.15), 2, CartKit.TO_RIGHT],
-			["pair sheet_wall", Vector3(0.84, 0.49, 0.9), 2, CartKit.TO_RIGHT],
+			["pair car_door", Vector3(0.84, 0.5, 2.15), 0, CartKit.TO_RIGHT],
+			["pair sheet_wall", Vector3(0.84, 0.49, 0.9), 0, CartKit.TO_RIGHT],
 			["disco_ball", Vector3(0, 1.81, 2.15), "roof"],
-			["pair stop_sign", Vector3(0.45, 0.6, -1.66), 1],
+			["pair stop_sign", Vector3(0.45, 0.6, -1.66), 0],
 		],
 	},
 }
