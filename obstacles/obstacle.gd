@@ -49,9 +49,10 @@ func _init(kind: ObstacleDef) -> void:
 	var shape := CollisionShape3D.new()
 	shape.shape = _make_shape()
 	add_child(shape)
-	var look: Node3D = load("res://obstacles/looks/%s.gd" % def.look).new()
-	look.position.y = 0.0 if def.is_round else -def.size.y / 2.0
-	add_child(look)
+	if def.look:
+		var look: Node3D = load("res://obstacles/looks/%s.gd" % def.look).new()
+		look.position.y = 0.0 if def.is_round else -def.size.y / 2.0
+		add_child(look)
 	body_entered.connect(_on_touched)
 
 

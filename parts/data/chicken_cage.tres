@@ -15,6 +15,6 @@ family = 8
 title = "caged chicken"
 about = "Opens in a crash, and then it's everyone's problem"
 has_chicken = true
-cost = Dictionary[String, int]({"wood": 4, "metal": 3})
+cost = Dictionary[String, int]({"wood": 6, "metal": 5})
 unlock_price = 40
 comes_after = "toilet"

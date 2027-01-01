@@ -182,3 +182,11 @@ say("hmm", 0.8, lambda t: 135 - 25 * np.sin(np.minimum(t / 0.45, 1) * np.pi) + 4
 t = times(0.4)
 slide = 6.283 * np.cumsum(260 + 1500 * np.exp(-t * 9)) / RATE
 save("zap", (np.sin(slide) + 0.35 * np.sign(np.sin(slide))) * np.exp(-t * 8), 0.6)
+
+# A parked car: sheet metal, glass, and a hubcap that rolls away.
+t = times(1.5)
+metal = sum(np.sin(6.283 * hz * t + hz) * np.exp(-t * (5 + hz / 260)) for hz in [143, 231, 389, 617, 942, 1510])
+glass = sum(np.roll(rng.normal(size=len(t)) * np.exp(-t * 55), int(RATE * wait)) * loud
+            for wait, loud in [(0.05, 0.8), (0.14, 0.5), (0.22, 0.6), (0.37, 0.3)])
+hubcap = np.sin(6.283 * 1180 * t) * np.abs(np.sin(6.283 * (4 + 5 * t) * t)) ** 6 * np.clip(t - 0.3, 0, 1) * np.exp(-t * 2)
+save("smash", lowpass(rng.normal(size=len(t)), 900) * np.exp(-t * 11) * 9 + metal * 0.7 + glass * 0.6 + hubcap * 0.9, 0.9)

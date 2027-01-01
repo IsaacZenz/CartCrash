@@ -17,7 +17,7 @@ def macro(sex,age,folk,build='averagemuscle-averageweight',**more):
 BLUE=(52,104,190); RED=(196,48,42); OWN=(255,255,255)
 # cloth: tint for the top. jeans: parts of the texture that keep their own colour (left,top,right,bottom).
 PEOPLE={
- # The four that players choose from. Crew.PLAYABLE lists them.
+ # The six that players choose from. Crew.PLAYABLE lists them.
  'hank':dict(shape=macro('male','old','caucasian','averagemuscle-maxweight'),height=1.80,skin='middleage_caucasian_male',eyes='blue',brow='eyebrow006',
     hair='short03',outfit='male_casualsuit05',shoes='shoes02',cloth=OWN,whole=True),
  'june':dict(shape=macro('female','young','asian'),height=1.66,skin='young_asian_female',eyes='darkbrown',brow='eyebrow010',
@@ -26,6 +26,10 @@ PEOPLE={
     hair='afro01',outfit='toigo_suit_with_jacket_and_bowtie',shoes='shoes02',cloth=OWN,whole=True),
  'dolores':dict(shape=macro('female','old','caucasian'),height=1.60,skin='old_caucasian_female',eyes='green',brow='eyebrow010',
     hair='bob02',outfit='toigo_cut_out_dress',shoes='shoes04',cloth=OWN,whole=True),
+ 'gus':dict(shape=macro('male','young','asian','maxmuscle-maxweight'),height=1.76,skin='middleage_asian_male',eyes='darkbrown',brow='eyebrow001',
+    hair='short02',outfit='wdg_mycenaean_tunic',shoes='shoes03',cloth=OWN,whole=True),
+ 'mabel':dict(shape=macro('female','young','african'),height=1.73,skin='middleage_african_female',eyes='brown',brow='eyebrow010',
+    hair='toigo_curled_under_bob',outfit='aethelraed_flapper_dress',shoes='shoes04',cloth=OWN,whole=True),
  'driver_red':dict(shape=macro('female','young','african'),height=1.70,skin='young_african_female',eyes='brown',brow='eyebrow010',
     hair='ponytail01',outfit='female_casualsuit01',shoes='shoes04',cloth=RED,jeans=(0,.42,.73,1),logo=(.66,.1,.86,.28)),
  'passenger_red':dict(shape=macro('male','young','caucasian'),height=1.82,skin='middleage_caucasian_male',eyes='green',brow='eyebrow006',
@@ -121,6 +125,11 @@ def painted(p,a,grey):
     c[t:b,l:r]=jeans
     return c
 
+def squares(a,name):
+    """Some clothes have triangles too. They become squares with two corners in the same place."""
+    sizes=a['faceSizes'].astype(int); first=np.cumsum(sizes)-sizes
+    return a[name][first[:,None]+np.minimum(np.arange(4),sizes[:,None]-1)]
+
 def mesh_part(pos,W,q,u,uvs):
     """Splits shared corners by texture position, and makes triangles and smooth normals."""
     tri=np.concatenate([q[:,[0,1,2]],q[:,[0,2,3]]]); tu=np.concatenate([u[:,[0,1,2]],u[:,[0,2,3]]])
@@ -139,7 +148,7 @@ def build(name,p,folder):
     parts=[]; hidden=np.zeros(len(v),bool)
     def add(file,mat,pic,mime,quality=88,cut=False,hide=False,rough=.8,both=False):
         meta,a=load(file); pos,pw=shape.fit((meta,a),v,W)
-        q=a['faceVerts'].reshape(-1,4); u=a['faceUVs'].reshape(-1,4)
+        q=squares(a,'faceVerts'); u=squares(a,'faceUVs')
         if hide: hidden[a['deleteVerts']]=True
         parts.append((mat,mesh_part(pos,pw,q,u,a['uvs']),pic,mime,cut,rough,both))
     o=item('outfits',p['outfit']); add(o['file'],'clothes',cloth_picture(p,o['material']),'jpeg',hide=True,rough=.9,both=True)

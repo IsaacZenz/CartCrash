@@ -6,6 +6,7 @@ const DUST := Color("b8a383")
 const BONE_WHITE := Color("fbf7ea")
 const FEATHER := Color("f7f3ea")
 const BONK := Color("ffd75e")
+const GLASS := Color("bcd3da")
 const SPARK := Color("ffb347")
 
 var _run: CrashRun
@@ -77,8 +78,12 @@ func _on_shattered(index: int, cart: Cart) -> void:
 
 
 func _on_obstacle_struck(number: int, at: Vector3, _is_mine: bool) -> void:
-	_sounds.play(_run.course.things[number].def.sound, -3.0)
+	var def := _run.course.obstacle(number).def
+	_sounds.play(def.sound, -3.0)
 	_run.add_child(Dust.new(at, DUST, 10, 3.0, 0.8))
+	if def.moves == ObstacleDef.Moves.STAYS:
+		_run.add_child(Burst.new(at, GLASS, 30, 7.0, 0.07))
+		_run.add_child(Burst.new(at, SPARK, 14, 6.0, 0.05))
 
 
 func _ruffle(at: Vector3) -> void:
