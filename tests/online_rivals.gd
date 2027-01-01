@@ -8,14 +8,15 @@ const CREWS := {
 	"Lancer": ["trooper/0", "granny/1", "builder/2"],
 }
 ## What their cart has up its sleeve. All of these are fired.
-const TRICKS := {"Soapbox": "cannon", "Brick": "rocket", "Lancer": "harpoon"}
+const CARTS := {"Soapbox": "Sand Fort", "Brick": "Snack Van", "Lancer": "Whaler"}
 
 
 ## Puts the crew for this cart on the next rival's.
 static func board(duel: Duel) -> void:
 	duel.rivals.assign(CREWS[duel.cart_name])
-	duel.rival_plan = RivalCarts.make(duel.rng, duel.rivals.size(), 10, "", TRICKS[duel.cart_name]).plan
-	duel.trick = TRICKS[duel.cart_name]
+	var rival := LevelCarts.make(duel.rng, duel.rivals.size(), Level.new(10), CARTS[duel.cart_name])
+	duel.rival_plan = rival.plan
+	duel.trick = rival.trick
 
 
 static func watch(run: CrashRun, is_host: bool) -> void:

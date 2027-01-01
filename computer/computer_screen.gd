@@ -24,6 +24,8 @@ var _loading := HBoxContainer.new()
 var _view := TextureRect.new()
 var _warning := _words("", 30, DangerIcon.RED)
 var _icon := DangerIcon.new(150)
+## Below the other one, when a roof covers the Little Guy.
+var _roof := DangerIcon.new(84)
 var _is_on := false
 var _clock := 0.0
 var _way := Vector2.ONE
@@ -41,10 +43,11 @@ func _init() -> void:
 	add_child(_saver)
 
 
-## `trick` is from RivalTricks.
+## `trick` is from LevelCarts.
 func show_rival(plan: Array[PlannedPart], trick: String) -> void:
 	stage.show_cart(plan)
 	_icon.show_trick(trick)
+	_roof.show_trick("roof" if trick != "roof" and CartCover.has_roof(plan) else "none")
 	_warning.text = "WARNING" if trick else "CLEAR"
 	_warning.add_theme_color_override("font_color", DangerIcon.RED if trick else DangerIcon.SAFE)
 
@@ -74,6 +77,7 @@ func _process(delta: float) -> void:
 	# The word blinks. The picture stays, so you can always see what it is.
 	_warning.visible = not is_loading and (not _is_warning() or fmod(_clock * BLINKS, 1.0) < 0.7)
 	_icon.visible = not is_loading
+	_roof.visible = not is_loading
 
 
 func _is_warning() -> bool:
@@ -147,11 +151,12 @@ func _add_warning(window: Control) -> void:
 	back.size = Vector2(162, 348)
 	frame.add_child(back)
 	_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_warning.position = Vector2(0, 58)
+	_warning.position = Vector2(0, 28)
 	_warning.size = Vector2(162, 40)
 	back.add_child(_warning)
-	_icon.position = Vector2(6, 118)
-	back.add_child(_icon)
+	for icon: Array in [[_icon, Vector2(6, 78)], [_roof, Vector2(39, 246)]]:
+		icon[0].position = icon[1]
+		back.add_child(icon[0])
 
 
 func _add_bar() -> void:

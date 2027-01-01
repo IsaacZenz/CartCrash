@@ -8,10 +8,12 @@ var cast: Array[String] = []
 var gear := {}
 ## Who is on the rival's cart, in the order of Crew.SEATS, such as "granny/3". See RivalKind.
 var rivals: Array[String] = []
-## What is special about their cart, see RivalTricks.
+## What is special about their cart, see LevelCarts.
 var trick := ""
 ## Rivals beaten before this one. It decides which hill this is, see Level.
 var beaten := 0
+## Your team just beat the game, so first there is a party on this hill. See Ceremony.
+var is_party := false
 var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## How far to the side the rival starts, in metres.

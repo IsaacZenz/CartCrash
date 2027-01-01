@@ -42,6 +42,8 @@ static var _loaded := {}
 @export var shot_range := Vector2(3, 10)
 ## Seconds between shots.
 @export var shot_rest := 4.0
+## How many they fire in a row each time.
+@export var shot_burst := 1
 ## How far off they may aim, in radians.
 @export var shot_miss := 0.05
 

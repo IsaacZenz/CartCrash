@@ -128,6 +128,8 @@ func _describe(item: String) -> void:
 	var kind: String = Vanity.RARITY_NAMES[rarity]
 	if Wardrobe.mine.owned.has(item):
 		_about.text = "%s (%s)" % [Vanity.title(item), kind]
+	elif rarity == Vanity.Rarity.TROPHY:
+		_about.text = "Only for those who beat the game"
 	else:
 		_about.text = "Something %s. Professor Probably has it" % kind
 

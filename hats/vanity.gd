@@ -5,16 +5,18 @@ class_name Vanity
 ## same name. The booth, the mirror and the online game pick it up from there.
 
 enum Slot { HAT, FACE, NECK, BACK }
-enum Rarity { COMMON, RARE, LEGENDARY }
+## A trophy is never in the booth. You only get it for beating the game.
+enum Rarity { COMMON, RARE, LEGENDARY, TROPHY }
 
 const C := Rarity.COMMON
 const R := Rarity.RARE
 const L := Rarity.LEGENDARY
+const T := Rarity.TROPHY
 const LOOKS := "res://hats/looks/%s.gd"
 
 const SLOT_NAMES := {Slot.HAT: "Hats", Slot.FACE: "Face", Slot.NECK: "Neck", Slot.BACK: "Back"}
-const RARITY_NAMES := {C: "common", R: "rare", L: "legendary"}
-const RARITY_COLORS := {C: Color("efe6d2"), R: Color("7cc4ff"), L: Color("ffcf4a")}
+const RARITY_NAMES := {C: "common", R: "rare", L: "legendary", T: "trophy"}
+const RARITY_COLORS := {C: Color("efe6d2"), R: Color("7cc4ff"), L: Color("ffcf4a"), T: Color("ff9d5c")}
 
 ## The file in hats/looks: {slot, items: {name of the function: [what it is called, how rare]}}
 const FILES := {
@@ -35,17 +37,20 @@ const FILES := {
 	"grand_hats": {slot = Slot.HAT, items = {
 		"bigger_crown": ["Bigger crown", L], "wizard_hat": ["Wizard hat", R], "jester_hat": ["Jester hat", R],
 		"halo": ["Undeserved halo", L], "disco_ball": ["Disco ball", L], "roosting_chicken": ["Roosting chicken", L],
-		"traffic_light": ["Traffic light", L], "tiny_cart": ["Tiny cart", L]}},
+		"traffic_light": ["Traffic light", L], "tiny_cart": ["Tiny cart", L],
+		"champion_crown": ["Champion's crown", T]}},
 	"face_things": {slot = Slot.FACE, items = {
 		"round_glasses": ["Round glasses", C], "star_shades": ["Star shades", R], "heart_shades": ["Heart shades", C],
 		"deal_with_it": ["Cool shades", R], "movie_glasses": ["3D glasses", C], "monocle": ["Monocle", C],
 		"clown_nose": ["Clown nose", C], "carrot_nose": ["Carrot nose", C],
 		"handlebar_mustache": ["Handlebar mustache", C], "disguise": ["Perfect disguise", R],
-		"long_beard": ["Long beard", R], "swim_goggles": ["Snorkel", C], "googly_eyes": ["Googly eyes", L]}},
+		"long_beard": ["Long beard", R], "swim_goggles": ["Snorkel", C], "googly_eyes": ["Googly eyes", L],
+		"clout_goggles": ["Clout goggles", T]}},
 	"neck_things": {slot = Slot.NECK, items = {
 		"bow_tie": ["Bow tie", C], "striped_scarf": ["Striped scarf", C], "gold_chain": ["Gold chain", R],
 		"flower_lei": ["Flower necklace", C], "cowbell": ["Cowbell", R], "medal": ["Medal for something", C],
-		"ruff_collar": ["Fancy ruff", R], "novelty_tie": ["Fish tie", C], "toilet_seat": ["Toilet seat", L]}},
+		"ruff_collar": ["Fancy ruff", R], "novelty_tie": ["Fish tie", C], "toilet_seat": ["Toilet seat", L],
+		"gold_medal": ["Gold medal", T]}},
 	"back_things": {slot = Slot.BACK, items = {
 		"hero_cape": ["Hero cape", C], "golden_cape": ["Golden cape", L], "angel_wings": ["Angel wings", R],
 		"butterfly_wings": ["Butterfly wings", R], "wind_up_key": ["Wind-up key", L], "shark_fin": ["Shark fin", C],
@@ -58,6 +63,15 @@ static var _file_of := {}
 
 static func all() -> Array:
 	return _files().keys()
+
+
+## What the fortune teller gives away.
+static func prizes() -> Array:
+	return all().filter(func(item: String) -> bool: return rarity(item) != T)
+
+
+static func trophies() -> Array:
+	return all().filter(func(item: String) -> bool: return rarity(item) == T)
 
 
 static func has(item: Variant) -> bool:

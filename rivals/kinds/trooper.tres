@@ -7,12 +7,13 @@
 script = ExtResource("1")
 title = "space trooper"
 plural = "space troopers"
-about = "Space troopers fire slow lasers, and badly. Jump over them!"
+about = "Space troopers fire bursts of slow lasers, and badly. Jump over them!"
 people = Array[String](["trooper_1"])
 weapons = Array[String](["laser_gun"])
 temper = 1.5
 shot = "laser"
 shot_range = Vector2(3, 18)
-shot_rest = 3.4
+shot_rest = 2.2
+shot_burst = 3
 shot_miss = 0.16
 look = ExtResource("2")

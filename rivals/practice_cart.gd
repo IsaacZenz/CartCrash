@@ -11,7 +11,7 @@ static func is_for(level: Level) -> bool:
 	return level.number == 0
 
 
-## Returns {name, plan}, like RivalCarts.
+## Returns {name, plan, trick}, like LevelCarts.
 static func make(crew: int) -> Dictionary:
 	var plan := PlannedPart.from_rows(StarterCarts.BASE)
 	CrewSeats.fit(plan, crew)
@@ -20,4 +20,4 @@ static func make(crew: int) -> Dictionary:
 			part.hold = HOLD
 		elif part.def().is_steering():
 			part.type = RivalCarts.PLAIN_STEERING
-	return {name = NAME, plan = plan}
+	return {name = NAME, plan = plan, trick = ""}

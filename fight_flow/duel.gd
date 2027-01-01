@@ -31,22 +31,26 @@ var cast: Array[String] = [Crew.PLAYABLE.keys()[0]]
 var rival_kinds: Array[String] = []
 ## Who rides on the rival's cart now. See RunSetup.rivals.
 var rivals: Array[String] = []
-## What is special about the rival's cart, see RivalTricks. "" for nothing.
+## What is special about the rival's cart, see LevelCarts. "" for nothing.
 var trick := ""
-## Every rival has this trick, or "none". Only tests use it.
-var only_trick := ""
+## Every rival has this cart from CartBook, or "none" for a plain one. Only tests use it.
+var only_rival := ""
 ## Rivals beaten when a new game starts. Only tests change this.
 var first_rival := 0
+## Your team just beat the game. Over as soon as you build again.
+var is_party := false
 var rng := RandomNumberGenerator.new()
 
 var _new_rival_plan: Array[PlannedPart] = []
-var _last_trick := ""
+## Carts you met already, so the same one doesn't come back soon.
+var _met: Array[String] = []
 
 
 ## A clean cart and a new rival.
 func start_over() -> void:
 	player_plan = StarterCarts.plan(cart_name)
 	rivals_beaten = first_rival
+	is_party = false
 	_open_stand()
 	_meet_rival()
 
@@ -57,12 +61,16 @@ func give_up() -> void:
 	go_to(level().first_here())
 
 
-func skip_place() -> void:
+## `may_win` is for a test game, where skipping the last place shows how winning looks.
+func skip_place(may_win := false) -> void:
+	var is_last := level().is_last_place()
 	go_to(level().first_here() + Level.RIVALS_EACH)
+	is_party = may_win and is_last
 
 
 ## A new rival, as if you beat this many.
 func go_to(beaten: int) -> void:
+	is_party = false
 	rivals_beaten = beaten
 	_meet_rival()
 
@@ -82,6 +90,7 @@ func next_run(last: CrashRun) -> void:
 	player_plan = PatchUp.of(last.player, rng).plan
 	shop.restock(rng)
 	if last.is_won():
+		is_party = Ceremony.is_earned(last)
 		rivals_beaten += 1
 		_meet_rival()
 		return
@@ -104,6 +113,7 @@ func _make_setup() -> RunSetup:
 	setup.cast = cast.duplicate()
 	setup.gear = {"blue": GearTrade.by_seat(shop, cast)}
 	setup.beaten = rivals_beaten
+	setup.is_party = is_party
 	setup.player_plan = player_plan
 	setup.rival_plan = rival_plan
 	setup.rivals = rivals.duplicate()
@@ -127,12 +137,11 @@ func _cargo_size() -> int:
 func _meet_rival() -> void:
 	var size := RivalCast.crew_size(rivals_beaten, Crew.seats_of(cast).size())
 	rivals = RivalCast.make(rng, size, rival_kinds if rival_kinds else level().kinds())
-	trick = RivalTricks.BOSS if level().is_boss else only_trick.trim_suffix("none")
-	if not trick and not only_trick:
-		trick = RivalTricks.pick(rng, rivals_beaten, _last_trick)
-	_last_trick = trick
-	var rival := LevelCarts.make(rng, size, level(), trick)
+	var rival := PracticeCart.make(size)
+	if only_rival or not PracticeCart.is_for(level()):
+		rival = LevelCarts.make(rng, size, level(), only_rival if only_rival else CartBook.pick(rng, level(), _met))
 	rival_name = rival.name
+	trick = rival.trick
 	_new_rival_plan = rival.plan
 	if is_mirrored:
 		rival_name = cart_name

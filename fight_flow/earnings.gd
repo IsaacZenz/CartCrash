@@ -43,6 +43,8 @@ func _on_decided(crashed: bool, run: CrashRun) -> void:
 		_earn({"cash": run.setup.prize}, "")
 		# On a friend's computer too: everyone gets a token of their own.
 		Wardrobe.mine.earn_token()
+	if Ceremony.is_earned(run):
+		Wardrobe.mine.earn_trophies()
 
 
 func _earn(amount: Dictionary, perfect: String) -> void:
