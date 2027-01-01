@@ -4,8 +4,6 @@ extends Node3D
 ## wants changed. It never changes the plan itself, because in an online game the host does that.
 
 signal edit_wanted(edit: Array)  ## See Blueprint for what an edit looks like.
-## You step up to the stand, or away from it.
-signal counter_wanted(wants_in: bool)
 ## The fortune teller had something for the team.
 signal prize_won(amount: Dictionary)
 
@@ -33,9 +31,6 @@ var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
 var _gear_corner: GearCorner
 var _corner := FortuneCorner.new(_builder)
-var _is_busy := false  ## Someone else is being served.
-## Set from asking to be served until you leave, because the host's answer takes a moment.
-var _wants_in := false
 var _is_stale := false  ## Something changed since the cart was last judged.
 
 
@@ -99,15 +94,21 @@ func make_lessons() -> BuildingLessons:
 	return BuildingLessons.new(self, _builder, _hands, _stand)
 
 
-## The host says whose turn it is at the stand. `me` is this computer's number.
-func serve(customer: int, me: int) -> void:
-	_is_stale = true  # What the team owns may have changed.
-	_is_busy = customer not in [Counter.NOBODY, me]
-	if customer == me and _wants_in and not _panel.is_open():
-		_builder.release_control()
-		_panel.open()
-	elif _panel.is_open():
+## Shows what the team owns now. You or a friend may just have bought or sold something.
+func show_shop() -> void:
+	_is_stale = true
+	var held := _hands.held
+	if held.is_new() and not shop.can_take(held.parts[0].type):
+		tell("There isn't enough left for another " + held.def().name_shown())
+		_hands.put_back()
+	if _panel.is_open():
 		_panel.refresh()
+
+
+## Shows a line for a moment, also while the shop is open.
+func tell(words: String) -> void:
+	_hud.tell(words)
+	_panel.say(words)
 
 
 ## Lets go of the mouse, for example while another box is open.
@@ -140,9 +141,7 @@ func _on_part_picked(type: String) -> void:
 
 
 func _leave_stand() -> void:
-	_wants_in = false
 	_builder.take_control()
-	counter_wanted.emit(false)
 
 
 func _visit_stand() -> void:
@@ -150,13 +149,11 @@ func _visit_stand() -> void:
 		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
-	elif _is_busy:
-		_hud.tell("Someone else is being served. Wait your turn")
 	elif _seller.is_asking():
 		_hud.tell(_seller.accept())
 	else:
-		_wants_in = true
-		counter_wanted.emit(true)
+		_builder.release_control()
+		_panel.open()
 
 
 ## These come here first, as the newest part of the tree. Keys with a meaning in a run do nothing here.

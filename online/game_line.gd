@@ -11,15 +11,15 @@ signal happenings_told(list: Array)
 ## Where everything is at one moment. See PosePacket.
 signal poses_told(packet: PackedByteArray)
 
-## The cart being built, as rows, what the team owns, and who is at the stand. See
-## PlannedPart, Shop and Counter.
-signal build_told(rows: Array, shop: Dictionary, customer: int)
-signal counter_asked(friend: int, wants_in: bool)
+## The cart being built, as rows, and what the team owns. See PlannedPart and Shop.
+signal build_told(rows: Array, shop: Dictionary)
 ## The start lever. See LeverCorner.
 signal lever_asked(friend: int, is_go: bool)
 signal lever_told(is_go: bool, person: String)
 ## A friend wants to change the cart. See Blueprint.
 signal edit_asked(friend: int, edit: Array)
+## The host couldn't do your change.
+signal edit_refused(why: String)
 ## A friend presses a number key at the control panel.
 signal fire_asked(friend: int, number: int)
 ## Who plays which person now. See Roster.
@@ -80,17 +80,17 @@ func tell_feet(feet: FootInput) -> void:
 	_hear_feet.rpc_id(1, feet.pack())
 
 
-func tell_build(to: Array[int], rows: Array, shop: Dictionary, customer: int) -> void:
+func tell_build(to: Array[int], rows: Array, shop: Dictionary) -> void:
 	for id in to:
-		_hear_build.rpc_id(id, Squeeze.pack([rows, shop, customer]))
+		_hear_build.rpc_id(id, Squeeze.pack([rows, shop]))
 
 
 func ask_edit(edit: Array) -> void:
 	_hear_edit.rpc_id(1, edit)
 
 
-func ask_counter(wants_in: bool) -> void:
-	_hear_counter.rpc_id(1, wants_in)
+func tell_refused(friend: int, why: String) -> void:
+	_hear_refused.rpc_id(friend, why)
 
 
 func ask_lever(is_go: bool) -> void:
@@ -130,9 +130,9 @@ func _hear_person(person: String) -> void:
 	person_asked.emit(multiplayer.get_remote_sender_id(), person)
 
 
-@rpc("any_peer", "reliable")
-func _hear_counter(wants_in: bool) -> void:
-	counter_asked.emit(multiplayer.get_remote_sender_id(), wants_in)
+@rpc("authority", "reliable")
+func _hear_refused(why: String) -> void:
+	edit_refused.emit(why)
 
 
 @rpc("any_peer", "reliable")

@@ -17,7 +17,6 @@ var _online: Online
 ## A menu covers the game, so the mouse belongs to that.
 var _is_held_back := false
 var _shop: Shop
-var _counter := Counter.new()
 ## Only the host has one, because the host makes the changes.
 var _blueprint: Blueprint
 
@@ -27,7 +26,7 @@ func _init(online: Online, shop: Shop) -> void:
 	_shop = shop
 	online.build_told.connect(_on_build_told)
 	online.edit_asked.connect(_on_edit_asked)
-	online.counter_asked.connect(_on_counter_asked)
+	online.edit_refused.connect(_on_edit_refused)
 	online.lever_asked.connect(_on_lever_asked)
 	online.lever_told.connect(_on_lever_told)
 	online.outfits.prize_told.connect(_on_prize_won)
@@ -39,7 +38,6 @@ func is_open() -> bool:
 
 func open(plan: Array[PlannedPart]) -> void:
 	close()
-	_counter = Counter.new()
 	_blueprint = Blueprint.new(plan, _shop)
 	_blueprint.wheel_given.connect(_online.casting.give_wheel)
 	_blueprint.changed.connect(_on_changed)
@@ -47,7 +45,6 @@ func open(plan: Array[PlannedPart]) -> void:
 	workshop.edit_wanted.connect(func(edit: Array) -> void: _blueprint.apply(edit))
 	workshop.lever.wanted.connect(_on_my_lever)
 	workshop.lever.ran_out.connect(finish)
-	workshop.counter_wanted.connect(func(wants_in: bool) -> void: _on_counter_asked(Counter.HOST, wants_in))
 	_on_changed()
 
 
@@ -72,7 +69,6 @@ func change_crew(cast: Array[String]) -> void:
 	if not _blueprint:
 		workshop.show_plan(workshop.plan)
 		return
-	_counter.keep_only(_online.connection.friends())
 	if is_same:
 		_on_changed()
 	else:
@@ -109,26 +105,30 @@ func _on_changed() -> void:
 	# First, because a test game fills up what was just paid.
 	changed.emit(_blueprint.plan)
 	workshop.show_plan(_blueprint.plan)
-	workshop.serve(_counter.customer, Counter.HOST)
-	_online.share_build(_blueprint.plan, _shop, _counter.customer)
+	workshop.show_shop()
+	_online.share_build(_blueprint.plan, _shop)
 
 
 ## On a friend's computer: the host opened the workshop, or something changed in it.
-func _on_build_told(plan: Array[PlannedPart], shop: Dictionary, customer: int) -> void:
+func _on_build_told(plan: Array[PlannedPart], shop: Dictionary) -> void:
 	_shop.unpack(shop)
 	if not workshop:
 		_open_workshop(false)
 		workshop.edit_wanted.connect(_online.ask_edit)
-		workshop.counter_wanted.connect(_online.ask_counter)
 		workshop.lever.wanted.connect(_online.ask_lever)
 	if not workshop.shows(plan):
 		workshop.show_plan(plan)
-	workshop.serve(customer, multiplayer.get_unique_id())
+	workshop.show_shop()
 
 
-func _on_edit_asked(edit: Array) -> void:
-	if _blueprint:
-		_blueprint.apply(edit)
+func _on_edit_asked(friend: int, edit: Array) -> void:
+	if _blueprint and not _blueprint.apply(edit):
+		_online.refuse_edit(friend, TooLate.words(_shop, edit))
+
+
+func _on_edit_refused(why: String) -> void:
+	if workshop:
+		workshop.tell(why)
 
 
 ## The fortune teller had cash or materials for the team. It may come just after building ended.
@@ -138,12 +138,6 @@ func _on_prize_won(amount: Dictionary) -> void:
 		_on_changed()
 	else:
 		_shop.earn(amount, "")
-
-
-func _on_counter_asked(who: int, wants_in: bool) -> void:
-	if _blueprint and _counter.ask(who, wants_in):
-		workshop.serve(_counter.customer, Counter.HOST)
-		_online.share_build(_blueprint.plan, _shop, _counter.customer)
 
 
 func _on_my_lever(is_go: bool) -> void:

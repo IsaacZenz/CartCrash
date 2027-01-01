@@ -51,7 +51,8 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
   that kind either. Cart bases are never on sale.
 - To sell a part for half its price, pick it up from the cart, carry it to the shopkeeper and
   press E. Throwing it away with X gives nothing. Undo gives back everything.
-- The shopkeeper serves one person at a time.
+- Everyone can be in the shop at the same time, to buy and to sell. The team shares its cash and
+  materials, so when a friend spends the last of them you hear that it is gone.
 
 | Key | Does |
 | --- | --- |
