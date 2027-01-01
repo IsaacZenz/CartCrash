@@ -5,6 +5,8 @@ extends CanvasLayer
 const MPH := 2.237
 ## Seconds that news stays up.
 const NEWS_TIME := 3.5
+## Seconds to read about the rival before the sign gets smaller.
+const READ_TIME := 12.0
 
 const KEYS: Array[String] = [
 	"V: first or third person", "Mouse: look around", "Wheel: zoom", "O: play with friends", "Esc: pause"]
@@ -24,8 +26,6 @@ var _keys := KeyList.new()
 var _news := NewsSlip.new()
 var _run: CrashRun
 var _duel: Duel
-## The last news was about a Little Guy.
-var _has_big_news := false
 ## True when a friend's computer runs the game.
 var _is_guest := false
 
@@ -38,6 +38,9 @@ func _ready() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(label)
 	_sign.add_child(rows)
+	# The sign keeps the height it starts with, so it has to start small.
+	_clear()
+	_cart_name.visible = false
 	Spots.put(_root, _sign, Control.PRESET_CENTER_TOP)
 	Spots.put(_root, _news, Control.PRESET_CENTER_TOP)
 	Spots.put(_root, _hints, Control.PRESET_CENTER_BOTTOM)
@@ -57,8 +60,6 @@ func follow(run: CrashRun, duel: Duel, is_guest: bool) -> void:
 	run.finished.connect(_on_finished)
 	for cart: Cart in [run.player, run.rival]:
 		cart.rider_lost.connect(_on_rider_lost)
-		cart.limb_lost.connect(_on_limb_lost)
-	_has_big_news = false
 	_show_ready()
 
 
@@ -94,6 +95,8 @@ func _process(_delta: float) -> void:
 	if is_riding and _hints.visible:
 		_clear()
 	_speed_sign.visible = is_riding
+	if _run.phase == CrashRun.Phase.READY and _run.clock > READ_TIME:
+		_detail.visible = false
 	_keys.reminds = _run.phase in [CrashRun.Phase.READY, CrashRun.Phase.RESULT]
 	_speed.text = str(roundi(Motion.speed(_run.player) * MPH))
 	_cart_name.visible = _run.phase == CrashRun.Phase.READY and _cart_name.text != ""
@@ -131,16 +134,10 @@ func _show_ready() -> void:
 	show_rival_rule(_duel.rival_keeps_damage)
 
 
+## The only words during a crash, because this is what decides it.
 func _on_rider_lost(cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:
 	if is_little_guy:
-		_has_big_news = true
 		tell_news("Your Little Guy!" if cart == _run.player else "Their Little Guy is down!")
-
-
-## A Little Guy matters more, so a limb doesn't take the place of that.
-func _on_limb_lost(_at: Vector3, limb: String) -> void:
-	if not (_has_big_news and _news.visible):
-		tell_news("There goes %s!" % ("an arm" if limb.begins_with("arm") else "a leg"))
 
 
 func _on_finished(crashed: bool) -> void:

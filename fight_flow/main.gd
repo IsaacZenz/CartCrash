@@ -50,6 +50,8 @@ func _ready() -> void:
 		start_over()
 	else:
 		SaveSlot.adopt_old()
+		KnownKeys.load_file()
+		SignRoot.load_choice()
 		progress.begin(SaveSlot.new(SaveSlot.SOLO), false)
 		online.casting.pick(PersonFile.load_last())
 		go_home()

@@ -84,6 +84,7 @@ func _add_sign() -> void:
 	for facing: float in [0.0, PI]:
 		var words := Label3D.new()
 		words.text = "START"
+		words.font = SignLook.title_font()
 		words.font_size = 96
 		words.pixel_size = 0.003
 		words.outline_size = 20

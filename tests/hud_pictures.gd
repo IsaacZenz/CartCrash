@@ -42,6 +42,11 @@ func _show_workshop() -> void:
 	await _shoot("3_trouble")
 	await _key(KEY_F)
 	await _shoot("3_trouble_closed")
+	await _key(KEY_F)
+	SignRoot.chosen = "Extra large"
+	await _shoot("3_trouble_extra_large")
+	SignRoot.chosen = "Normal"
+	await _key(KEY_F)
 	_hands().put_back()
 	_game.build.finish()
 

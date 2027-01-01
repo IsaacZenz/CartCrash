@@ -37,7 +37,10 @@ func stop(person: String) -> void:
 
 
 func show_number(number: int) -> void:
+	var was := _number.text
 	_number.text = str(number) if number else "Go!"
+	if _number.text != was:
+		Pop.jump(_number)
 
 
 func _show(words: String, is_counting: bool) -> void:

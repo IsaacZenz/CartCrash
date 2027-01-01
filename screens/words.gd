@@ -39,10 +39,7 @@ static func put(root: Control, label: Label, anchor_y: float, top: int, bottom: 
 
 ## Covers the whole screen without catching the mouse.
 static func layer() -> Control:
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return root
+	return SignRoot.new()
 
 
 static func button(text: String, action: Callable, size := 22) -> Button:
