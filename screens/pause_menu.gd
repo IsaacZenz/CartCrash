@@ -18,14 +18,15 @@ func _init() -> void:
 	shade.color = SHADE
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var board := SignBoard.new(false, 26)
+	var board := SignBoard.new(false, 26).solid()
 	board.custom_minimum_size.x = 440
 	board.theme = ShopLook.theme()
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 14)
 	board.add_child(rows)
 	var leave := Words.button("Exit to menu", func() -> void: exit_pressed.emit(), 26)
-	for row: Control in [Words.title(46, "Pause"), _resume, leave, _about]:
+	var tip := Words.on_paper(15, "Hold Tab during the game to see all keys")
+	for row: Control in [Words.title(46, "Pause"), _resume, leave, _about, tip]:
 		rows.add_child(row)
 	var root := Words.layer()
 	add_child(root)

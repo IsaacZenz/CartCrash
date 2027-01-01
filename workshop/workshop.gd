@@ -16,8 +16,6 @@ const BEHIND := 12.0
 ## How high the deck stands, so you can reach under it.
 const DECK_HEIGHT := 1.0
 const START := Vector3(2.4, 0, 3.6)
-## Within this many metres of your cart you see how it is doing.
-const CLOSE := 4.6
 const STAND := Vector3(5.0, 0, 3.2)
 
 var cart: Cart
@@ -123,7 +121,7 @@ func take_back() -> void:
 ## What the plan would be with the held part in it, for judging balance.
 func _process(_delta: float) -> void:
 	var hints: Array[String] = [lever.hint(), ladder.hint(), _corner.hint(), _gear_corner.hint(_stand)]
-	_hud.show_place(hints, Vector2(_builder.position.x, _builder.position.z).length() < CLOSE)
+	_hud.show_place(hints)
 	if not cart or not _is_stale:
 		return
 	_is_stale = false
@@ -193,6 +191,8 @@ func _use_key(event: InputEvent) -> bool:
 	match event.physical_keycode:
 		KEY_E:
 			_visit_stand()
+		KEY_F:
+			_hud.toggle_cart()
 		KEY_ENTER, KEY_KP_ENTER:
 			_hud.tell("Pull the big lever in front of the cart to start")
 		_:

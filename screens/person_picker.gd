@@ -43,9 +43,9 @@ func _init(casting: Casting) -> void:
 
 func _add_signs(root: Control) -> void:
 	Words.put(root, Words.title(38, "Who are you?", SignLook.PAPER), 0.0, 20, 74)
-	var name_sign := SignBoard.new(true, 4, -0.015)
+	var name_sign := SignBoard.new(true, 4, -0.015).solid()
 	name_sign.add_child(_name)
-	var slip := SignBoard.new(false, 8)
+	var slip := SignBoard.new(false, 8).solid()
 	_about.autowrap_mode = TextServer.AUTOWRAP_OFF
 	slip.add_child(_about)
 	_pick.custom_minimum_size.x = 300

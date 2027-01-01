@@ -4,7 +4,8 @@ extends CanvasLayer
 
 const KEYS: Array[String] = [
 	"W A S D: move", "Space: jump", "Mouse: look", "V: first or third person", "Esc: pause",
-	"Right click: pick up or put down", "Left click: swing"]
+	"Right click: pick up or put down", "Left click: punch or swing"]
+const BARE: Array[String] = ["Left click: punch", "Left click: headbutt"]
 const HURRY := 10.0
 
 var _clock := SignLook.title(46)
@@ -57,10 +58,15 @@ func _process(_delta: float) -> void:
 	_clock.add_theme_color_override("font_color", SignLook.MIDDLING if left < HURRY else SignLook.PAPER)
 	_pile.show_pile(_shop.pile)
 	var me := _run.crowd.find("blue", _run.my_seat)
-	_hint.say(_run.crowd.hints[_run.crowd.walkers.find(me)].replace("\n", KeyHints.GAP) if me else "")
+	_hint.say(_useful(_run.crowd.hints[_run.crowd.walkers.find(me)]) if me else "")
 	_hands.visible = me != null and not me.is_down
 	if _hands.visible:
 		_show_hands(me)
+
+
+## That you can punch is always true, so it only shows next to something else.
+func _useful(hint: String) -> String:
+	return "" if hint in BARE else hint.replace("\n", KeyHints.GAP)
 
 
 func _show_hands(me: Walker) -> void:

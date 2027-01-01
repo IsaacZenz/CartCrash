@@ -26,10 +26,10 @@ func _init() -> void:
 	var all := VBoxContainer.new()
 	all.custom_minimum_size.x = WIDTH
 	all.add_theme_constant_override("separation", 18)
-	var sign_board := SignBoard.new(true, 8, -0.025)
+	var sign_board := SignBoard.new(true, 8, -0.025).solid()
 	sign_board.add_child(Words.title(76, "Cart Crash", SignLook.PAPER))
 	all.add_child(sign_board)
-	var page := SignBoard.new(false, 20)
+	var page := SignBoard.new(false, 20).solid()
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 14)
 	page.add_child(rows)

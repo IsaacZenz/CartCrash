@@ -1,10 +1,11 @@
 class_name WorkshopHud
 extends CanvasLayer
-## What you see while building. Only what matters now: what you point at or hold, and your cart
-## when you are close to it. Every other key is in the list behind Tab.
+## What you see while building. Only what matters now: one slip about what you point at or hold,
+## and your cart when you open that. Every other key is in the list behind Tab.
 
 const KEYS: Array[String] = [
-	"W A S D: walk", "Shift: faster", "Space: jump", "C: crouch", "E: use what you stand at", "Z: undo", "Esc: pause",
+	"W A S D: walk", "Shift: faster", "Space: jump", "C: crouch", "E: use what you stand at", "Z: undo",
+	"F: how your cart is doing", "Esc: pause",
 	"Right click: pick up, or put back", "Left click: stick it on", "Scroll: turn", "Shift + scroll: tip sideways",
 	"Ctrl + scroll: tip forwards", "T: straighten", "Q: snapping on or off", "X: throw away"]
 const POINTED := "Right click: pick up     X: throw away"
@@ -14,17 +15,16 @@ var _pile := PileRow.new()
 var _card := CartCard.new()
 var _news := NewsSlip.new()
 var _dot := Panel.new()
-var _middle := VBoxContainer.new()
-var _tag := SignBoard.new(true, 5)
-var _name := SignLook.title(22)
+var _slip := SignBoard.new(false, 7)
+var _tag := HBoxContainer.new()
+var _name := SignLook.title(22, SignLook.INK)
 var _about := SignLook.text(16)
-var _problem := SignLook.text(18, SignLook.BAD)
-var _problem_slip := SignBoard.new(false, 6)
-var _hints := KeyHints.new()
+var _problem := SignLook.text(18, SignLook.WARNING)
+var _hints := KeyHints.new().bare()
 var _place_hint := ""
 var _hand_hint := ""
-var _is_close := false
 var _is_holding := false
+var _is_pointing := false
 
 
 func _ready() -> void:
@@ -53,19 +53,19 @@ func _add_dot(root: Control) -> void:
 
 
 func _add_middle(root: Control) -> void:
-	var words := HBoxContainer.new()
-	words.add_theme_constant_override("separation", 12)
-	words.add_child(_name)
-	words.add_child(_about)
-	_about.add_theme_color_override("font_color", SignLook.PAPER)
-	_tag.add_child(words)
-	_problem_slip.add_child(_problem)
-	_middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_middle.add_theme_constant_override("separation", 8)
-	for slip: Control in [_problem_slip, _tag, _hints]:
-		slip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		_middle.add_child(slip)
-	Spots.put(root, _middle, Control.PRESET_CENTER_BOTTOM, Vector2(0, -12))
+	_tag.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tag.add_theme_constant_override("separation", 12)
+	_tag.add_child(_name)
+	_tag.add_child(_about)
+	_problem.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 2)
+	for row: Control in [_tag, _problem, _hints]:
+		rows.add_child(row)
+	_slip.add_child(rows)
+	# It never gets smaller than it is here, so it has to start empty.
+	_refresh()
+	Spots.put(root, _slip, Control.PRESET_CENTER_BOTTOM)
 
 
 ## Shows a line for a moment.
@@ -73,11 +73,15 @@ func tell(words: String) -> void:
 	_news.tell(words)
 
 
-## What you can do where you stand (empty ones are left out), and whether you are close to your cart.
-func show_place(hints: Array[String], is_close: bool) -> void:
+## What you can do where you stand. Empty ones are left out.
+func show_place(hints: Array[String]) -> void:
 	_place_hint = KeyHints.GAP.join(hints.filter(func(words: String) -> bool: return words != ""))
-	_is_close = is_close
 	_refresh()
+
+
+## Opens or closes what you see about your cart.
+func toggle_cart() -> void:
+	_card.toggle()
 
 
 func describe(check: CartCheck, hands: Hands, shop: Shop) -> void:
@@ -101,17 +105,18 @@ func show_control(has_control: bool) -> void:
 
 func _say_problem(words: String) -> void:
 	_problem.text = words
-	_problem_slip.visible = words != ""
 
 
+## What you hold or point at comes first. The place you are at only shows without that.
 func _refresh() -> void:
-	_card.visible = _is_close or _is_holding
-	# What you hold or point at comes first, and the place you are at goes below it.
-	_hints.say(_hand_hint + "\n" + ("" if _is_holding else _place_hint))
+	_tag.visible = _is_holding or _is_pointing
+	_problem.visible = _problem.text != ""
+	_hints.say(_hand_hint if _tag.visible else _place_hint)
+	_slip.visible = (_tag.visible or _problem.visible or _hints.visible) and not PopUps.is_big_open()
 
 
 func _describe_pointed(part: PlannedPart) -> void:
-	_tag.visible = part != null
+	_is_pointing = part != null
 	_hand_hint = ""
 	if not part:
 		return
@@ -124,7 +129,6 @@ func _describe_pointed(part: PlannedPart) -> void:
 
 
 func _describe_part(def: PartDef, more: String) -> void:
-	_tag.visible = true
 	var mass := def.mass * (Blueprint.DECK_PIECES if def.is_base() else 1)
 	_name.text = def.name_shown().capitalize()
 	_about.text = String.num(mass, 1).trim_suffix(".0") + " kg" + ("     " + more if more else "")

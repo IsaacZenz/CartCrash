@@ -6,10 +6,12 @@ const WOOD := Color("6a4529")
 const DARK := Color("3a2415")
 const PAPER := Color("f6edd3")
 const INK := Color("3b2a1d")
-const FAINT := Color("8a7359")
+const FAINT := Color("54422f")
 const GOOD := Color("5d9c3f")
 const MIDDLING := Color("e0a52c")
 const BAD := Color("c8402f")
+## Red for words on paper, dark enough to read when the world shows through.
+const WARNING := Color("8c1d12")
 
 static var _title_font: Font = load("res://fonts/lilita_one.ttf")
 static var _text_font: Font = _make_text_font()
@@ -37,6 +39,10 @@ static func _label(font: Font, size: int, color: Color, text: String) -> Label:
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
+	# A soft edge, because the world shows through most signs.
+	var is_light := color.get_luminance() > 0.5
+	label.add_theme_color_override("font_outline_color", Color(DARK, 0.85) if is_light else Color(PAPER, 0.6))
+	label.add_theme_constant_override("outline_size", 5)
 	return label
 
 
