@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://fighting/weapon.gd" id="1"]
+[ext_resource type="Script" path="res://fighting/looks/pitchfork.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "pitchfork"
+reach = 2.3
+power = 0.7
+push = 5.0
+look = ExtResource("2")

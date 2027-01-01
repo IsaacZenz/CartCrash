@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ObstacleDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://obstacles/obstacle_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "giant snowball"
+moves = 2
+size = Vector3(1.5, 1.5, 1.5)
+mass = 50.0
+is_round = true
+speed = 2.5
+notices = 38.0
+sound = "thud"
+look = "snowball"

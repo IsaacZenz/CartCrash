@@ -110,6 +110,8 @@ enum Family { NONE, BUILDING, WHEELS, SEATS, BUMPERS, WEAPONS, ARMOR, BALANCE, J
 @export var body_scale := 1.0
 
 @export_group("Junk")
+## How many of these fit on one cart. 0 is as many as you like.
+@export var most_on_cart := 0
 ## Gone for good at the slightest knock, with nothing left to carry home.
 @export var is_fragile := false
 ## Cash your team gets when this is still in one piece after a crash. Only the best one counts.
@@ -135,6 +137,11 @@ func is_swivel() -> bool:
 ## A cart has at most one of these, and it has its own place.
 func is_one_per_cart() -> bool:
 	return is_steering() or is_base() or is_control_panel
+
+
+## Nobody can use a second one.
+func is_single() -> bool:
+	return is_one_per_cart() or most_on_cart == 1
 
 
 func name_shown() -> String:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GearDef" format=3]
+
+[ext_resource type="Script" path="res://gear/gear_def.gd" id="1"]
+[ext_resource type="Script" path="res://gear/looks/vacuum_look.gd" id="2"]
+[ext_resource type="Script" path="res://gear/uses/vacuum_use.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+title = "vacuum cleaner"
+about = "Sucks up small scrap and holds 4 pieces. They fall out if you lift something big."
+price = 100
+look = ExtResource("2")
+use = ExtResource("3")
+holds = 4

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GearDef" format=3]
+
+[ext_resource type="Script" path="res://gear/gear_def.gd" id="1"]
+[ext_resource type="Script" path="res://gear/looks/crossbow_look.gd" id="2"]
+[ext_resource type="Script" path="res://gear/uses/crossbow_use.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+about = "Press F: one bolt, one knockout. Fetch the bolt, then wind it up again."
+price = 150
+look = ExtResource("2")
+use = ExtResource("3")

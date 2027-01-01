@@ -1,6 +1,7 @@
 class_name ShopStand
 extends Node3D
-## The shopkeeper and his stand, on the hilltop next to your cart.
+## The shopkeeper and his stand, on the hilltop next to your cart. Other shops start from this one
+## and change the words, the colors, who sells there and what is on the counter.
 
 const WOOD := Color("9a6f42")
 const CLOTH := [Color("b8382e"), Color("efe6d2")]
@@ -14,25 +15,18 @@ const WARES := [
 	["little_wheel", Vector3(0.45, 1.13, 0.1), Vector3(0, 0.9, 0)],
 ]
 
-var _keeper: PersonModel
-var _pose := WalkPose.new()
-var _age := 0.0
+var keeper: Keeper
 
 
-func _init() -> void:
+## `which` is the name of its shopkeeper in Keeper.KINDS.
+func _init(title := "SCRAP SHOP", which := "scrap", cloth := CLOTH) -> void:
 	_add_counter()
-	_add_roof()
-	for ware: Array in WARES:
-		var def := PartLibrary.find(ware[0])
-		var model: Node3D = def.look.build(def.size, def.color, def.finish)
-		model.position += ware[1]
-		model.rotation += ware[2]
-		add_child(model)
-	_keeper = PersonModel.new("shopkeeper", 0.98)
-	_keeper.position = Vector3(-0.15, 0.14, 0.75)
-	add_child(_keeper)
+	_add_roof(cloth)
+	_add_wares()
+	keeper = Keeper.new(which, Vector3(-0.15, 0.14, 0.75))
+	add_child(keeper)
 	var sign_words := Label3D.new()
-	sign_words.text = "SCRAP SHOP"
+	sign_words.text = title
 	sign_words.font_size = 72
 	sign_words.pixel_size = 0.0042
 	sign_words.outline_size = 16
@@ -50,12 +44,13 @@ func is_looked_at(camera: Camera3D) -> bool:
 	return is_close(camera.global_position) and to.normalized().dot(-camera.global_basis.z) > 0.8
 
 
-## He sways a little while he waits.
-func _process(delta: float) -> void:
-	_age += delta
-	_pose.step = _age * 1.6
-	_pose.effort = 0.06
-	_keeper.pose(_pose.places(BodyPlan.make(0.98)))
+func _add_wares() -> void:
+	for ware: Array in WARES:
+		var def := PartLibrary.find(ware[0])
+		var model: Node3D = def.look.build(def.size, def.color, def.finish)
+		model.position += ware[1]
+		model.rotation += ware[2]
+		add_child(model)
 
 
 func _add_counter() -> void:
@@ -73,13 +68,13 @@ func _add_counter() -> void:
 	add_child(solid)
 
 
-func _add_roof() -> void:
+func _add_roof(cloth: Array) -> void:
 	for x in [-0.5, 0.5]:
 		for z in [-0.35, 1.2]:
 			add_child(Meshes.box(Vector3(0.09, 2.4, 0.09), WOOD.darkened(0.25), Vector3(x * WIDE, 1.2, z), "wood"))
 	var stripe := (WIDE + 0.4) / STRIPES
 	for i in STRIPES:
 		var size := Vector3(stripe, 0.05, 2.2)
-		var cloth := Meshes.box(size, CLOTH[i % 2], Vector3((i + 0.5) * stripe - WIDE / 2.0 - 0.2, 2.42, 0.4), "fabric")
-		cloth.rotation.x = 0.12
-		add_child(cloth)
+		var strip := Meshes.box(size, cloth[i % 2], Vector3((i + 0.5) * stripe - WIDE / 2.0 - 0.2, 2.42, 0.4), "fabric")
+		strip.rotation.x = 0.12
+		add_child(strip)

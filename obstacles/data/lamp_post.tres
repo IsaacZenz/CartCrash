@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ObstacleDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://obstacles/obstacle_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "light post"
+moves = 5
+size = Vector3(0.3, 5.4, 0.3)
+mass = 150.0
+sound = "smash"
+model = "lamp_post"
+leaves = 0.35
+topples = true

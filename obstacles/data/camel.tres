@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ObstacleDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://obstacles/obstacle_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "camel"
+moves = 1
+size = Vector3(0.8, 2.4, 1.9)
+mass = 80.0
+speed = 2.2
+notices = 42.0
+gets_up = 4.0
+sound = "moo"
+look = "camel"

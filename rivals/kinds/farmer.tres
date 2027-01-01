@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="RivalKind" format=3]
+
+[ext_resource type="Script" path="res://rivals/rival_kind.gd" id="1"]
+[ext_resource type="Script" path="res://rivals/looks/farmer.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "farmer"
+plural = "farmers"
+about = "Farmers reach far with a pitchfork or a hoe."
+people = Array[String](["farmer_1", "farmer_2"])
+weapons = Array[String](["pitchfork", "", "hoe"])
+temper = 2.4
+look = ExtResource("2")

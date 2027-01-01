@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GearDef" format=3]
+
+[ext_resource type="Script" path="res://gear/gear_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+about = "Two hits for a knockout, and it may take an arm or a leg off."
+price = 130
+weapon = "sword"

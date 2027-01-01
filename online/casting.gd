@@ -41,10 +41,15 @@ func my_person() -> String:
 	return roster.person_of(_my_number())
 
 
+## The seat this computer plays. See Crew.SEATS.
+func my_seat() -> String:
+	return roster.seat_of(_my_number())
+
+
 ## Who else plays this person: "", "the host" or "a friend".
 func taken_by(person: String) -> String:
-	var owner := roster.owner_of(person)
-	if owner in [0, _my_number()]:
+	var owner := roster.taker_of(person, _my_number())
+	if not owner:
 		return ""
 	return "the host" if owner == Roster.HOST else "a friend"
 

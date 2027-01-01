@@ -88,7 +88,7 @@ func _check_pushing() -> void:
 		var cart := _make_cart(kind if kind else "fireworks")
 		cart.collision_layer = 0
 		cart.collision_mask = Layers.GROUND
-		var z := CrashRun.START_Z
+		var z := Hill.start_z()
 		cart.position = Vector3(0, Hill.height(0, z) + 0.6, z)
 		cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, z))
 		add_child(cart)

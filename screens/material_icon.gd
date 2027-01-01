@@ -6,16 +6,18 @@ const SIZE := 44.0
 const EDGE := Color("26303d")
 
 var _kind: String
+var _scale: Vector2
 
 
-func _init(kind: String) -> void:
+func _init(kind: String, wide := SIZE) -> void:
 	_kind = kind
-	custom_minimum_size = Vector2.ONE * SIZE
+	_scale = Vector2.ONE * wide / 2.0
+	custom_minimum_size = Vector2.ONE * wide
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _draw() -> void:
-	draw_set_transform(size / 2.0, 0.0, Vector2.ONE * SIZE / 2.0)
+	draw_set_transform(size / 2.0, 0.0, _scale)
 	var color: Color = Materials.COLORS[_kind]
 	match _kind:
 		"cash":
@@ -37,7 +39,7 @@ func _draw_bill(color: Color) -> void:
 
 
 func _draw_plank(color: Color) -> void:
-	draw_set_transform(size / 2.0, -0.5, Vector2.ONE * SIZE / 2.0)
+	draw_set_transform(size / 2.0, -0.5, _scale)
 	draw_rect(Rect2(-0.95, -0.34, 1.9, 0.68), color)
 	for y in [-0.12, 0.12]:
 		draw_line(Vector2(-0.8, y), Vector2(0.75, y), color.darkened(0.35), 0.06)

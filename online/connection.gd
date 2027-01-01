@@ -11,7 +11,7 @@ signal joined
 signal lost(reason: String)
 
 const USUAL_PORT := 24567
-const MOST_FRIENDS := 1
+const MOST_FRIENDS := 3
 ## Seconds before giving up on an address that doesn't answer.
 const PATIENCE := 8.0
 
@@ -42,6 +42,12 @@ func is_guest() -> bool:
 
 func friends() -> Array[int]:
 	return _friends
+
+
+## How long a word to the host and back takes, in milliseconds. Only for a friend.
+func delay() -> int:
+	var line := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	return roundi(line.get_peer(Roster.HOST).get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME)) if line else 0
 
 
 ## Returns false when this computer won't allow it, usually because a game is already hosted.

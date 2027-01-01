@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ObstacleDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://obstacles/obstacle_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "cargo crate"
+size = Vector3(1.0, 0.92, 1.0)
+mass = 48.0
+sound = "bank"
+look = "space_crate"

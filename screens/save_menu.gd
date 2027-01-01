@@ -9,8 +9,8 @@ signal closed
 const TITLES := {SaveSlot.SOLO: "Play alone", SaveSlot.HOSTED: "Host a game"}
 
 var _slot: SaveSlot
-var _title := Words.make(40)
-var _about := Words.make(20)
+var _title := Words.title(36)
+var _about := Words.on_paper(18)
 var _continue := Words.button("Continue", func() -> void: chosen.emit(_slot, false), 28)
 var _new := Words.button("New Game", _on_new, 28)
 var _erase := Words.button("Erase it and start new", func() -> void: chosen.emit(_slot, true), 28)
@@ -21,7 +21,6 @@ var _back := Words.button("Back", func() -> void: closed.emit(), 28)
 func _init() -> void:
 	visible = false
 	add_theme_constant_override("separation", 14)
-	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for row: Control in [_title, _about, _continue, _new, _keep, _erase, _back]:
 		add_child(row)
 

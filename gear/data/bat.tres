@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GearDef" format=3]
+
+[ext_resource type="Script" path="res://gear/gear_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "baseball bat"
+about = "Knocks someone out in one swing and sends them flying."
+price = 60
+weapon = "bat"

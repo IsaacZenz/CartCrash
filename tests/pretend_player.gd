@@ -37,6 +37,13 @@ func _key(key: Key) -> void:
 	await _press_and_release(InputEventKey.new(), "physical_keycode", key)
 
 
+func _hold_key(key: Key, is_down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = is_down
+	Input.parse_input_event(event)
+
+
 func _wheel(steps: int) -> void:
 	for i in steps:
 		await _click(MOUSE_BUTTON_WHEEL_UP)

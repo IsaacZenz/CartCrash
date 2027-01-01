@@ -1,31 +1,71 @@
 class_name Hill
 extends StaticBody3D
 ## Two slopes facing each other across a valley floor. Z runs along the track.
-## This file is the shape of the ground. What it looks like is in ground.gdshader.
+## This file is the shape of the ground, for whichever level is in use. What it looks like is in the
+## place's ground shader.
 
-const TOP := 31.0
 const FLOOR_END := 9.0
-const SLOPE_END := 94.0
-const END := 170.0
+## Ground behind the top of the slope.
+const BEHIND := 76.0
 const HALF_WIDTH := 81.0
 const TRACK := 8.0
 const STEP := 1.5
 ## Past this distance from the track the banks level off into rolling hills.
 const BANK := 13.0
-const BANK_STEEPNESS := 0.075
 const HILLS := 10.0
+## Bends and humps start this far from the middle, so carts meet on a straight piece of road.
+const STRAIGHT := 42.0
+const EASE_IN := 24.0
+## How quickly bends and humps follow each other, in radians per metre.
+const BENDS := 0.05
+const HUMPS := 0.23
+
+## The level everything stands on now.
+static var level := Level.new(0)
+
+
+## From here on the ground is that level's. What was built before has to be built again.
+static func use(next: Level) -> void:
+	level = next
+	Patches.lay(next)
+
+
+## Where a cart starts.
+static func start_z() -> float:
+	return level.length - 10.0
+
+
+## How far the ground goes.
+static func end() -> float:
+	return level.length + BEHIND
+
+
+## The middle of the road.
+static func road_x(z: float) -> float:
+	return signf(z) * level.place.winding * sin((absf(z) - STRAIGHT) * BENDS) * _off_the_flat(z)
 
 
 static func height(x: float, z: float) -> float:
-	var s := clampf((absf(z) - FLOOR_END) / (SLOPE_END - FLOOR_END), 0.0, 1.0)
-	var along := TOP * s * s * (3.0 - 2.0 * s)
+	var place := level.place
+	var s := clampf((absf(z) - FLOOR_END) / (level.length - FLOOR_END), 0.0, 1.0)
+	var along := place.top * s * s * (3.0 - 2.0 * s)
+	if place.humps:
+		along += place.humps * sin((absf(z) - STRAIGHT) * HUMPS) * _off_the_flat(z)
+	if place.winding:
+		x -= road_x(z)
 	var out := maxf(absf(x) - TRACK, 0.0)
 	var bank := minf(out, BANK)
 	var beyond := out - bank
-	var rolling := 2.0 * BANK * BANK_STEEPNESS * HILLS * (1.0 - exp(-beyond / HILLS))
-	rolling += 0.12 * beyond * sin(z * 0.045 + signf(x)) * minf(beyond / 20.0, 1.0)
+	var rolling := 2.0 * BANK * place.bank * HILLS * (1.0 - exp(-beyond / HILLS))
+	rolling += place.rolling * 0.12 * beyond * sin(z * 0.045 + signf(x)) * minf(beyond / 20.0, 1.0)
 	var bumps := 0.07 * sin(z * 0.55 + x * 0.3) + 0.05 * sin(x * 0.9 - z * 0.2)
-	return along + bank * bank * BANK_STEEPNESS + rolling + bumps
+	return along + bank * bank * place.bank + rolling + bumps * minf(place.rolling, 1.0)
+
+
+## 0 in the middle of the valley and at the top, where carts are built, and 1 on the way down.
+static func _off_the_flat(z: float) -> float:
+	var from_top := level.length - 14.0 - absf(z)
+	return smoothstep(0.0, EASE_IN, absf(z) - STRAIGHT) * smoothstep(0.0, EASE_IN, from_top)
 
 
 ## The angle to tilt something by so it sits flat on the slope.
@@ -57,18 +97,24 @@ func _init() -> void:
 	var shape := CollisionShape3D.new()
 	shape.shape = mesh.create_trimesh_shape()
 	add_child(shape)
-	for scenery: Node3D in [Trees.new(), Grass.new(), Rocks.new()]:
-		add_child(scenery)
+	if level.place.walls:
+		_add_walls()
+	add_child(PatchLooks.new())
+	for scene: String in level.place.scenery:
+		add_child(load("res://places/scenery/%s.gd" % scene).new())
 
 
 func _make_mesh() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var across := int(HALF_WIDTH * 2.0 / STEP) + 1
-	var along := int(END * 2.0 / STEP) + 1
+	var along := int(end() * 2.0 / STEP) + 1
 	for i in across:
 		for j in along:
-			tool.add_vertex(on_ground(-HALF_WIDTH + i * STEP, -END + j * STEP))
+			var at := on_ground(-HALF_WIDTH + i * STEP, -end() + j * STEP)
+			# The shader reads how far this is from the middle of the road.
+			tool.set_uv(Vector2(at.x - road_x(at.z), at.z))
+			tool.add_vertex(at)
 	for i in across - 1:
 		for j in along - 1:
 			var a := i * along + j
@@ -78,10 +124,27 @@ func _make_mesh() -> ArrayMesh:
 	return tool.commit()
 
 
+## They keep carts and loose scrap in. People turn around before they get there.
+func _add_walls() -> void:
+	var walls := StaticBody3D.new()
+	walls.collision_layer = Layers.DEBRIS | Layers.LOOSE_SCRAP
+	walls.collision_mask = 0
+	for side in [-1.0, 1.0]:
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(2.0, level.place.top + 40.0, end() * 2.0)
+		shape.position = Vector3(side * (level.place.walls + 1.0), level.place.top / 2.0, 0)
+		walls.add_child(shape)
+	add_child(walls)
+
+
 func _make_paint() -> ShaderMaterial:
+	var look := level.place.ground_look
 	var paint := ShaderMaterial.new()
-	paint.shader = load("res://places/ground.gdshader")
+	paint.shader = level.place.ground
 	for picture in ["grass", "dirt", "dirt_normal"]:
 		paint.set_shader_parameter(picture, load("res://textures/%s.jpg" % picture))
 	paint.set_shader_parameter("track", TRACK)
+	for setting: String in look:
+		paint.set_shader_parameter(setting, look[setting])
 	return paint

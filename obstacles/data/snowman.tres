@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ObstacleDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://obstacles/obstacle_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "snowman"
+size = Vector3(0.8, 1.9, 0.8)
+mass = 30.0
+sound = "thud"
+look = "snowman"

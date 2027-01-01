@@ -23,7 +23,7 @@ func _draw() -> void:
 	draw_set_transform(size / 2.0, sin(_age * SPEED) * SWING - 0.12)
 	_draw_star(1.0, ShopLook.CREAM)
 	_draw_star(0.88, ShopLook.RED)
-	var font := get_theme_default_font()
+	var font := SignLook.title_font()
 	_write(font, "SPECIAL", -4.0, 19)
 	_write(font, "BUY!", 20.0, 25)
 

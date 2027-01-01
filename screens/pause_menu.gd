@@ -5,10 +5,10 @@ extends CanvasLayer
 signal resume_pressed
 signal exit_pressed
 
-const SHADE := Color(0.07, 0.09, 0.12, 0.6)
+const SHADE := Color(0.07, 0.09, 0.12, 0.45)
 
-var _about := Words.make(20)
-var _resume := Words.button("Resume", func() -> void: resume_pressed.emit(), 28)
+var _about := Words.on_paper(18)
+var _resume := Words.button("Resume", func() -> void: resume_pressed.emit(), 26)
 
 
 func _init() -> void:
@@ -18,16 +18,18 @@ func _init() -> void:
 	shade.color = SHADE
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
+	var board := SignBoard.new(false, 26)
+	board.custom_minimum_size.x = 440
+	board.theme = ShopLook.theme()
 	var rows := VBoxContainer.new()
-	rows.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	rows.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	rows.grow_vertical = Control.GROW_DIRECTION_BOTH
-	rows.custom_minimum_size = Vector2(400, 0)
 	rows.add_theme_constant_override("separation", 14)
-	add_child(rows)
-	var leave := Words.button("Exit to menu", func() -> void: exit_pressed.emit(), 28)
-	for row: Control in [Words.make(52, "Pause"), _resume, leave, _about]:
+	board.add_child(rows)
+	var leave := Words.button("Exit to menu", func() -> void: exit_pressed.emit(), 26)
+	for row: Control in [Words.title(46, "Pause"), _resume, leave, _about]:
 		rows.add_child(row)
+	var root := Words.layer()
+	add_child(root)
+	Spots.put(root, board, Control.PRESET_CENTER)
 
 
 func open() -> void:

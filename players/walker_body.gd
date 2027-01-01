@@ -71,6 +71,7 @@ func _process(delta: float) -> void:
 		pose.swing += delta / SWING_TIME
 		if pose.swing >= 1.0:
 			pose.swing = -1.0
+	model.show_weapon(HeldWeapon.place_for(pose.missing, pose.hold, pose.swing >= 0.0))
 	model.pose(_blended(places(), delta))
 
 

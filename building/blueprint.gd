@@ -4,7 +4,9 @@ extends RefCounted
 ## people can build at once. Only the host has one of these.
 ##
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
-## ["remove", id], ["sell", id], ["unlock", type] and ["undo"]. EditCheck has their exact form.
+## ["remove", id], ["sell", id], ["unlock", type], ["buy_gear", gear, person], ["sell_gear", person],
+## ["take", type] and ["undo"]. EditCheck has their exact form.
+## Taking a part changes nothing yet, because you pay when it goes on. Only the shopkeeper reacts.
 ## Moving, removing or selling a part takes along what hangs from it. A steering wheel or a
 ## control panel only goes on a seat: see DriverSeat and ControlSeat. Those, a base and a seat on
 ## a seat take the place of what is there: see Swaps.
@@ -32,6 +34,9 @@ func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
 	for type in DriverSeat.settle(plan):
 		if _shop:
 			_shop.sell(type)
+	for type in PartLimit.settle(plan):
+		if _shop:
+			_shop.earn({}, type)
 	for part in plan:
 		part.id = _new_id()
 
@@ -41,6 +46,9 @@ func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
 func apply(edit: Array) -> bool:
 	if not EditCheck.makes_sense(edit):
 		return false
+	if edit[0] == "take":
+		Deals.note(_shop, edit)
+		return true
 	var before := {plan = PlannedPart.copy(plan), shop = _shop.pack() if _shop else {}}
 	var done := false
 	match edit[0]:
@@ -54,12 +62,17 @@ func apply(edit: Array) -> bool:
 			done = _take_off(PlanTree.find_id(plan, edit[1]), true)
 		"unlock":
 			done = _unlock(edit[1])
+		"buy_gear":
+			done = _shop != null and GearTrade.buy(_shop, edit[1], edit[2])
+		"sell_gear":
+			done = _shop != null and GearTrade.sell(_shop, edit[1])
 		"undo":
 			done = _undo()
 	if done and edit[0] != "undo":
 		if SwivelPlatform.problem(before.plan, plan):
 			_go_back(before)
 			return false
+		Deals.note(_shop, edit)
 		_before.append(before)
 		if _before.size() > MOST_UNDO:
 			_before.pop_front()
@@ -69,8 +82,23 @@ func apply(edit: Array) -> bool:
 	return done
 
 
+## Someone joined or left, and these seats are taken now. Undo can't go back to before that.
+func change_crew(seats: Array[String]) -> void:
+	CrewSeats.fit_seats(plan, seats)
+	_before.clear()
+	_number_new_parts()
+	changed.emit()
+
+
 static func is_in_reach(at: Vector3) -> bool:
 	return at.abs() == at.abs().min(REACH)
+
+
+## Something the team got while building. Undo doesn't take it away again.
+func earn(amount: Dictionary) -> void:
+	_shop.earn(amount, "")
+	for before in _before:
+		Materials.add(before.shop.pile, amount)
 
 
 func _add(type: String, place: Transform3D, onto: int) -> bool:
@@ -99,7 +127,7 @@ func _is_allowed(type: String, onto: int) -> bool:
 		return false
 	if WheelMount.problem(plan, PartLibrary.find(type), onto):
 		return false
-	return WeightLimit.problem(plan, type, onto) == "" and Triggers.problem(plan, type) == ""
+	return not (WeightLimit.problem(plan, type, onto) + Triggers.problem(plan, type) + PartLimit.problem(plan, type))
 
 
 func _move(index: int, place: Transform3D, onto: int) -> bool:

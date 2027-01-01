@@ -45,21 +45,31 @@ static func problem(before: Array[PlannedPart], after: Array[PlannedPart]) -> St
 	return ""
 
 
-## Seats your friend on a seat that was just put on a platform, if nobody sits there yet.
+## Seats a friend on a seat that was just put on a platform, if nobody sits there yet. Whoever is at
+## the control panel only goes when there is nobody else, so that everyone has something to do.
 static func welcome(plan: Array[PlannedPart], seat: int) -> void:
-	var friend := PlanTree.find_type(plan, "passenger")
-	if friend < 0 or under(plan, friend) >= 0 or seat != empty_seat(plan):
+	var friends := PlanTree.passengers(plan).filter(func(i: int) -> bool: return under(plan, i) < 0)
+	if friends.is_empty() or not _is_empty_seat(plan, seat):
 		return
+	var friend: int = friends[0]
+	for other: int in friends:
+		if ControlSeat.is_at_it(plan, friend):
+			friend = other
+	var had_panel := plan[friend].type if ControlSeat.is_at_it(plan, friend) else ""
 	DriverSeat.sit(plan, plan[friend], seat)
-	ControlSeat.settle(plan)
+	ControlSeat.settle(plan, had_panel)
 
 
 ## A seat on a platform with nobody on it, or -1.
 static func empty_seat(plan: Array[PlannedPart]) -> int:
 	for i in plan.size():
-		if plan[i].def().is_seat and under(plan, i) >= 0 and not PlanTree.carries_rider(plan, i):
+		if _is_empty_seat(plan, i):
 			return i
 	return -1
+
+
+static func _is_empty_seat(plan: Array[PlannedPart], index: int) -> bool:
+	return plan[index].def().is_seat and under(plan, index) >= 0 and not PlanTree.carries_rider(plan, index)
 
 
 static func warnings(plan: Array[PlannedPart]) -> Array[String]:
@@ -76,6 +86,6 @@ static func warnings(plan: Array[PlannedPart]) -> Array[String]:
 			found.append("Swung all the way around, the platform hits " + ", ".join(hit.slice(0, 3)))
 	for who: String in ["driver", "little_guy"]:
 		if under(plan, PlanTree.find_type(plan, who)) >= 0:
-			found.append("Only a second player can turn a platform, not %s" % (
+			found.append("Only a friend can turn a platform, not %s" % (
 				"the driver" if who == "driver" else "the Little Guy"))
 	return found

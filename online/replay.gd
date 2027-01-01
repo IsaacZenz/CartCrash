@@ -5,6 +5,7 @@ extends RefCounted
 
 ## The two computers ended up with a different result. This is a bug if it ever happens.
 signal disagreed(host_says: String, i_say: String)
+signal agreed
 
 var _run: ReplayRun
 var _movers: Movers
@@ -16,7 +17,7 @@ var _foot: FootReplay
 var _doers := {
 	"go": _go, "hit": _hit, "bump": _bump, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
 	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
-	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed, "purse": _purse,
+	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed, "purse": _purse, "struck": _struck,
 }
 
 
@@ -80,6 +81,10 @@ func _shatter(number: int, index: int) -> void:
 
 func _chicken(number: int, index: int) -> void:
 	_movers.add([_run.coop.open(_carts[number], index)])
+
+
+func _struck(number: int, at: Vector3, is_mine: bool) -> void:
+	_run.course.strike(number, at, is_mine)
 
 
 func _peck(at: Vector3) -> void:
@@ -146,3 +151,5 @@ func _finish(crashed: bool, host_says: String) -> void:
 	_run.finish(crashed)
 	if _run.outcome() != host_says:
 		disagreed.emit(host_says, _run.outcome())
+	else:
+		agreed.emit()

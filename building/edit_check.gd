@@ -8,6 +8,9 @@ const SHAPES := {
 	"remove": [TYPE_STRING, TYPE_INT],
 	"sell": [TYPE_STRING, TYPE_INT],
 	"unlock": [TYPE_STRING, TYPE_STRING],
+	"buy_gear": [TYPE_STRING, TYPE_STRING, TYPE_STRING],
+	"sell_gear": [TYPE_STRING, TYPE_STRING],
+	"take": [TYPE_STRING, TYPE_STRING],
 	"undo": [TYPE_STRING],
 }
 

@@ -37,10 +37,10 @@ func _ready() -> void:
 func _check_roster() -> void:
 	var roster := Roster.new()
 	var people := Crew.PLAYABLE.keys()
-	_expect(people.size() == 4, "there are four people")
+	_expect(people.size() == 6, "there are six people")
 	for id: int in [20, 30, 40]:
 		roster.join(id)
-	_expect(roster.cast() == people, "four players all get someone else")
+	_expect(roster.cast() == people.slice(0, 4), "four players all get someone else")
 	_expect(not roster.pick(20, people[0]), "nobody gets someone who is taken")
 	_expect(not roster.pick(20, "nobody"), "or someone who doesn't exist")
 	_expect(not roster.pick(50, people[0]), "strangers can't pick")
@@ -60,7 +60,7 @@ func _check_menu() -> void:
 	await _press(KEY_LEFT)
 	await _press(KEY_ENTER)
 	_expect(not door.is_open() and _game.build.is_open(), "picking someone opens the workshop")
-	_expect(_driver() == "dolores", "left from the first is the last, and they drive")
+	_expect(_driver() == "mabel", "left from the first is the last, and they drive")
 	_expect(_game.build.workshop._builder.has_control, "the mouse looks around again")
 
 
@@ -106,7 +106,7 @@ func _check_going_back() -> void:
 	await _press(KEY_D)
 	await _press(KEY_ESCAPE)
 	_expect(_game.door.menu.visible and not _game.door.picker.visible, "Esc goes back from choosing")
-	_expect(_driver() == "dolores", "without changing who you are")
+	_expect(_driver() == "mabel", "without changing who you are")
 
 
 func _driver() -> String:

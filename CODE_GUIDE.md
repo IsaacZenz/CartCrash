@@ -9,9 +9,9 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, what hurts your own side, running around, odd carts, junk and every single part, and plays 6
-  runs between pairs of copies.
+  24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
+  saws, spikes, the scoop, swivel platforms, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  and plays 6 runs between two to four copies of the game.
 
 ## Folders
 
@@ -24,17 +24,20 @@
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
 | `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
-| `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
+| `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
+| `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting. And who you were | `progress.gd` |
-| `rivals` | Making up a rival cart, and how rivals think on foot | `rival_carts.gd` |
+| `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
-| `places` | The valley: ground, trees, grass, rocks, sky | `hill.gd` |
+| `places` | The seven places: `data` has the numbers, `scenery` the models, `shaders` the ground. And which one you are in | `level.gd` |
+| `obstacles` | Things on the road that you can hit, and traps: `data` has the numbers, `looks` the models | `course.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
 | `screens` | Words and boxes on the screen | `hud.gd` |
+| `hats` | Fortune teller, tokens, and everything you can wear for looks | `vanity.gd` |
 | `shared` | Shapes, materials and physics layers that everything uses | `finishes.gd` |
 | `tests` | Plays runs without a person | `test_runner.gd` |
 | `tools` | Checks, and the scripts that made the sounds, people and textures | `check.sh` |
@@ -52,6 +55,7 @@
 6. Set `unlock_price` and `comes_after`, which put it in a branch. See below.
 7. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
    harder it wears what it hits, `steering` for steering wheels,
+   `most_on_cart` when a cart may have only so many of it,
    and `turning` for how well a wheel follows them.
 
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
@@ -68,9 +72,41 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
 `sale_box.gd`, and one part is `part_button.gd`.
 
+**Change what a shopkeeper does when you buy or sell.** `KINDS` in `workshop/keeper.gd` says which act
+belongs to which deal, and the acts are in `workshop/keeper_acts.gd`. The shop counts its deals
+(`shop/deals.gd`), so friends see the same. The menu has a live window on the shopkeeper,
+`screens/keeper_window.gd`.
+
+**Add something to the gear shop.** Copy a file in `gear/data`. Its name is the gear's name, and the shop
+shows it by itself. `look` is a script in `gear/looks`, with `show()` for the shop and `wear()` for
+hanging it on someone. `use` is a script in `gear/uses`, for what it does on foot. A plain weapon
+needs neither: set `weapon` to a file in `fighting/weapons`. Nothing goes on the head, because hats are
+only for looks. When it does something others should see or hear, call `crowd.use_gear()`, and add the word to
+`gear/gear_events.gd` for the picture and `effects/gear_effects.gd` for the sound. That also
+sends it to friends.
+
+**Change a place, or add one.** Each place is a file in `places/data`: how long and steep the hill
+is, how the road winds, its light, sky, ground and scenery, what stands on the road, who is new
+there, and the boss's name, base and weapon. To add one, copy a file and put its name in `ORDER` in
+`places/level.gd`. That list is also the order you travel in. New scenery is a script in
+`places/scenery`, and the place names the ones it uses.
+
+**Add an obstacle.** Copy a file in `obstacles/data` and pick how it moves: it stands, crosses, rolls,
+swings or is a trap. Its model is a script in `obstacles/looks`. Then name it in a place's
+`obstacles`, with how many there are on each side of the valley. Ice, sand, mud and oil are `KINDS`
+in `places/patches.gd`, and go in a place's `patches`.
+
+**Put words on the screen.** Everything is a `SignBoard`, wood or paper, with letters from
+`screens/sign_look.gd`. Menus use `ShopLook.theme()`. `Spots.put()` gives it a corner. `KeyHints.say("E: shop     X: throw away")`
+draws the keys by itself. Show only what someone can do right now, and add every key to the `KEYS` of
+that screen, which Tab lists. `-- --hud-pictures --shots=/tmp/pictures` takes a picture of each
+screen, and `--menu-pictures=front` or `=shops` of the menus. What E does at a spot on the hilltop is
+the `hint()` of that spot, and `workshop.gd` gathers them.
+
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
-`players/crew.gd`. The screen and the online game pick it up from there.
+`players/crew.gd`. The screen and the online game pick it up from there. Put their measures in
+`hats/fit.gd` too, or hats float.
 
 **Add a booster.** Give a part `push` (newtons), `burn` (seconds), `exhaust` and `trigger = "Boost"`.
 It pushes towards its own front, and the flame comes out of its back.
@@ -101,6 +137,21 @@ whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node 
 **Add a swivel platform.** Copy `parts/data/iron_swivel.tres`. `swivel_holds` is how many kilograms
 may stand on it, without people and the control panel. A stronger one (`strength`) also hits harder,
 because a knock is never harder than the weakest join behind it can hold.
+
+**Add or tune a kind of rival.** Each is a file in `rivals/kinds` (`RivalKind`): its people, weapons,
+speed and habits, all numbers. Add a new one to `ORDER` in `rivals/rival_cast.gd`, and to a place, which brings it in. Its hat and other
+things come from a script in `rivals/looks`, which hangs them on the model, so they come along when someone
+is thrown or loses a limb. Someone in a crew is written as `granny/3`: the kind, and a number that
+picks between its people and weapons. `Duel.rival_kinds` says which kinds may come, and
+`RivalCast.crew_size()` how many.
+
+**Add a weapon.** Copy a file in `fighting/weapons` and write its model in `fighting/looks`, with the grip
+in the middle and the business end up. `walker.arm("sword")` hands it out, to rivals and players alike.
+`limb_chance` is how often a limb comes off someone it knocks out.
+
+**Add something that flies.** Copy a file in `fighting/shots`. `scavenge.shots.fire()` sends it off. It flies
+by plain sums, so every computer sees the same, and only the host decides whom it hits. With
+`hugs_ground` it follows the ground and can be jumped over.
 
 **Make crashes gentler or wilder.**
 
@@ -144,6 +195,42 @@ wheels goes from 0 to 1, and `Handling` adds them up. `cart/cart_steering.gd` tu
 loosest cart and one for the steadiest. Raise `PULL` in small steps: a little more makes the free
 wheels spin around on most rides. `-- --steering` shows how far each tier strays from the middle.
 
+**Add a vanity item.** Write a function that builds it in one of the files in `hats/looks`, and add a
+line with the same name to `FILES` in `hats/vanity.gd`. The booth, the mirror and online play do the
+rest. Zero is the middle of a hat's rim, between the eyes for the face, the middle of the collar for
+the neck, and between the shoulder blades for the back. `VanityLook` has helpers for bent shapes.
+
+**Add a person.** Besides the model, they need their measures in `hats/fit.gd`, or hats float.
+`tools/make_art/measure_fit.gd` prints them.
+
+## How the fortune teller and the wardrobe work
+
+Vanity items only change how someone looks. Nothing in a run may ask what anyone wears.
+
+`Earnings` gives you a token for a win, on each player's own computer. `Wardrobe.mine` has your
+tokens, what you own and what you wear, and `WardrobeFile` keeps it in `user://wardrobe.save`. That
+file is outside the saved games on purpose: items are yours forever, also after New Game, and also
+when someone else hosts. `Prize.draw()` decides what a token gives.
+
+`FortuneCorner` is the spot in the workshop with the `FortuneBooth`, the `LookingGlass` and the
+`Dresser`. Cash and materials go to the team through `Blueprint.earn()`, which undo leaves alone.
+
+`Outfits.of` has what every person wears. Each `PersonModel` of a player gets a `Clothes` node that
+follows it, so an item shows up on the cart, on foot and in the mirror by itself. Online,
+`OutfitLine` tells everyone else what you wear. The mirror is plain silver until you press E. Then a
+second camera behind the glass shows you. Your own body is on a layer that only this camera sees
+(`LookingGlass.LAYER`).
+
+`PuppetTeller` is the professor. `PuppetShape` is the carved shape of the head, and `PuppetHead` cuts
+the hair, the eyebrows and the jaw out of it. To change the face, change `BUMPS`.
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `ITEM_ODDS`: how often a prize is a vanity item | `hats/prize.gd` | 0.4 |
+| `MOST_MISSES`: prizes in a row without a new item, before one is certain | `hats/prize.gd` | 3 |
+| `TICKETS`: how likely common, rare and legendary items are, compared to each other | `hats/prize.gd` | 6, 3, 1 |
+| `DOUBLE`: cash for an item you already have | `hats/prize.gd` | 25, 40, 80 |
+
 ## How choosing a person works
 
 `FrontDoor` shows the start menu (`StartMenu`), then the choice (`PersonPicker`). `Roster` has who
@@ -160,9 +247,36 @@ do that. A node that has to work during a pause needs `PROCESS_MODE_ALWAYS`. Wit
 tree keeps going, so anything that reads held keys must listen to `KeyboardPilot.is_resting`,
 `MouseLook.is_on()` or `Builder.has_control`.
 
-Each run has a `cast` in its `RunSetup`: one person for each seat in `Crew.SEATS`, host first. For
-more than two players, add their seats there and raise `MOST_FRIENDS` in `connection.gd`. The
-seats on the cart (`CrewSeats`) and what friends send (`GameLine`) still know one friend only.
+Each run has a `cast` in its `RunSetup`: one person for each seat in `Crew.SEATS`, host first, or ""
+for a seat that nobody has. You keep your seat when someone else leaves, and the next one to join
+gets the free one. Until a newcomer has chosen, others can still take their person.
+
+`Crew.SEATS` has four names, and each is also a part in `parts/data`. `Crew.is_passenger()` is true
+for everyone but the driver. `online.casting.my_seat()` says which seat this computer has, and during a
+run `run.my_seat` does. For a fifth player, add a seat and a person, and raise `MOST_FRIENDS` in
+`connection.gd`. `CrewChanges` handles joining and leaving.
+
+## How places and levels work
+
+The level is how many rivals you beat, and nothing else. `places/level.gd` turns that number into
+the place, the length of the hill, whether it's a boss, and which kinds of rivals you meet. Obstacles,
+patches and scenery are laid out from the same number, so the host only sends that one number and
+every computer builds the same hill.
+
+- Each place has five rivals, and the fifth is the boss. After the last place it starts over.
+- `Hill` is the ground of the level you are on. `Surroundings` puts a new one there after a win.
+- The stretch around the valley, `Course.LAST` metres on both sides, has nothing on the road. The
+  carts need it to line up again, or they often miss each other.
+- The host moves the obstacles, and sends where they are after the carts. Hitting one is a
+  happening called `struck`, because it makes a sound and can cost money.
+- Hitting an obstacle turns a cart off its course and takes a little speed, more for something
+  heavy. The obstacle flies off and goes through the cart for a moment, because anything caught
+  under the floor works like a brake. The numbers are at the top of `obstacles/obstacle.gd`.
+- Parked cars and light posts are solid. `obstacles/roadside.gd` says where they stand, and
+  `obstacles/smasher.gd` what hitting one does. They don't move until then, so only the hit is sent to friends.
+- On the rival's side everything stands beside the road, traps are off, and rivals can't touch any of it.
+- A rival cart slows down or speeds up a little, so that both sides reach the valley together even
+  when you got stuck behind a cow.
 
 ## How building works
 
@@ -195,7 +309,7 @@ Selling is the edit `["sell", id]`. `Sale` works out what goes along and what it
 Throwing a part away gives nothing. A replaced base or steering wheel is sold by itself.
 
 `ControlSeat` does the same for the control panel, which is optional. Without one nothing fires.
-A friend always sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
+With friends aboard, one of them sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
 at the panel, or else the driver. `TriggerKeys` reads the keys, and `TriggerList` shows them.
 
 Unlocking goes through `Blueprint` too, as `["unlock", type]`, though it doesn't change the cart.
@@ -210,6 +324,23 @@ locked or not, and then `Shop.sold` marks it as gone. Undo brings it back.
 
 A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
 holds up its share and rolls the way it faces.
+
+The rolling ladder is three files. `LadderShape` has its measures and its model, `RollingLadder` stands
+where it is told, and `LadderPusher` is you taking hold of it and walking. While you hold it, you and
+the ladder move as one, so what stops the ladder stops you. Anything solid on the `WALKERS` layer
+stops it. Online, `LadderLine` passes its place around, and the host says who holds it. E on the ladder
+comes before the other uses of E, or setting it down near the lever would pull that. To make it higher, change `TOP`.
+
+`LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
+everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
+After that, `SetOff` starts the ride by itself. `StartLever` is what the lever looks like, and
+`CountdownBox` the words.
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `COUNTDOWN`: seconds in which anyone can still stop it | `workshop/lever_corner.gd` | 3 |
+| `PLACE`: where the lever stands | `workshop/lever_corner.gd` | in front, on the right |
+| `MOMENT`: seconds on the hill before the cart leaves | `fight_flow/set_off.gd` | 2 |
 
 ## How scavenging works
 
@@ -231,7 +362,9 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | --- | --- | --- |
 | `SCAVENGE_TIME`: seconds to grab scrap | `fight_flow/crash_run.gd` | 60 |
 | `OUT_TIME`: seconds a knockout lasts | `scavenging/scavenger.gd` | 5 |
-| `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
+| `power`: how much of a knockout one hit is | `fighting/weapons/*.tres` | fist 0.6, club 1.0 |
+| `RIVAL_POWER`: how hard rivals hit compared to you | `fighting/brawler.gd` | 0.7 |
+| `MERCY`: seconds rivals leave you alone after you get up | `scavenging/scavenger.gd` | 3 |
 | `fury`: seconds a loose chicken chases rivals | `chickens/chicken.gd` | 12 |
 | `PANIC`: seconds a pecked rival runs around | `rivals/scavenger_brain.gd` | 2.5 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
@@ -252,6 +385,28 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 `Coop` opens the cages in a crash and picks whom each chicken chases. A pecked rival drops
 everything and runs: `get_pecked()` in `scavenger_brain.gd`.
 
+## How gear works
+
+Everyone has one slot. `Shop.gear` remembers it by person, as `{"hank": "bat"}`, so friends can join in
+another order. `GearTrade` has the rules for buying and selling, and goes through `Blueprint` as
+`["buy_gear", gear, person]` and `["sell_gear", person]`. That gives it undo, saving and friends for free.
+
+For a run, `RunSetup.gear` has it by team and seat, and `Crew.gear` is the copy that `GearLook.dress()`
+uses for every model it makes: on the cart, on foot and as a floppy body. A rival can have gear too, by
+filling in `"red"`. The air horn and the crossbow would also need a brain that presses `gadgets`.
+
+On the host each `Scavenger` has a `GearUse`. A crossbow's `Bolt` is made along with the walkers, so
+that `Movers` gives it the same number on every computer.
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `price` | `gear/data` | $35 to $150 |
+| `BACK`: the share you get for selling | `shop/gear_trade.gd` | 0.5 |
+| `FASTER`: what running shoes add | `gear/uses/shoes_use.gd` | 0.2 |
+| `holds`: pieces in the vacuum cleaner | `gear/data/vacuum.tres` | 4 |
+| `WIND_UP`: seconds before the crossbow shoots again | `gear/uses/crossbow_use.gd` | 25 |
+| `REACH`: of the air horn, the magnet and the vacuum cleaner, in metres | `gear/uses` | 9, 5.5, 3.6 |
+
 ## How a hit works
 
 A cart is one physics object plus a list of what is attached to what. In a hit, both carts
@@ -266,10 +421,11 @@ one cart takes about twice the damage of the other.
 
 `building/swivel_platform.gd` has the rules: one seat, a weight limit, and no platform on a platform.
 `Blueprint` compares the plan before and after each edit with them, and takes the edit back when
-one is broken. Whoever sits there needs no special seat: `CrewSeats` and `welcome()` put the friend
-on the platform's seat.
+one is broken. Whoever sits there needs no special seat: `CrewSeats` and `welcome()` put a friend
+on the platform's seat, first of all one who isn't at the control panel.
 
-During a ride, `CartSwivel` turns the platform with the friend's A and D (`cart.lean`). Each `CartPart` on it
+During a ride, `CartSwivel` has a `CartPlatform` for each platform with a friend on it, which turns
+with that friend's A and D (`cart.leans`). Each `CartPart` on it
 knows where it started (`rest_at`, `rest_tilt`) and where it is now (`at`, `tilt`), so balance, boosters
 and breaking off need no extra code. The next run starts from where it started. `CartKnocks` works
 out a hit, because physics doesn't know how fast something swings. A friend's computer is only told
@@ -282,7 +438,7 @@ Only a friend can turn one. Playing alone, it stands still.
 
 ## How online play works
 
-The host's computer runs all the physics. A friend's computer decides nothing: it builds the
+One host and up to three friends play together. The host's computer runs all the physics. A friend's computer decides nothing: it builds the
 same run (`RunSetup`), then repeats what the host tells it.
 
 | What is sent | How | Files |
@@ -293,6 +449,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | Who plays which person | On every change, always arrives | `casting.gd`, `roster.gd` |
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
+| Who holds the ladder, and where it goes | Always arrives, up to 20 times a second while it moves | `ladder_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
@@ -314,6 +471,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--rounds=20` | How many runs to play |
 | `--cart=Brick` | Box, Soapbox, Brick or Lancer |
 | `--scavenge=60` | Seconds of grabbing scrap after each crash, 6 if left out. A brain plays your side |
+| `--people=4` | How many people ride on your cart, 1 if left out |
 | `--build=8` | Sticks this many random parts on before each run |
 | `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
 | `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet |
@@ -322,6 +480,9 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--base=junker_base` | Puts another base under your cart |
 | `--seat=chair` | Puts your people on another seat, again after each run |
 | `--turret=iron_swivel` | Rides with a friend on this platform, who swings a pole once the carts meet. `--still` stops the swinging, to compare |
+| `--level=12` | Starts as if you beat this many rivals. 4, 9, 14 and so on are bosses |
+| `--wheel=race_wheel` | Puts another steering wheel on your cart. Later hills need one |
+| `--kinds=pirate,granny` | Only these kinds of rivals |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |
@@ -330,17 +491,23 @@ same run (`RunSetup`), then repeats what the host tells it.
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
-caged chicken. `-- --purse` checks electrical scrap and the cash that falls out. `-- --parts` tries
+caged chicken. `-- --ladder` rolls the ladder around and builds from on top of it. `-- --ladder-host=24660` and
+`-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
+does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
+start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
+`-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 
-`python3 tools/check_online.py` plays runs between pairs of game copies, through a pretend
-slow connection, and fails if they disagree on a result. `--runs 4` plays more, and `--good`
+`python3 tools/check_online.py` plays runs between two pairs and a group of four game copies, through
+pretend slow connections, and fails if they disagree on a result. In the group, everyone joins while
+the host is building, and one friend leaves during a ride. `--runs 4` plays more, and `--good`
 uses a direct line.
 
 ## Remaking the art
 
-The scripts in `tools/make_art` built the people and textures from free packages. To change
+The scripts in `tools/make_art` built the people and textures from free packages. `make_animals.py`
+shapes the cow, camel and polar bear out of round forms, and needs nothing but the Python packages named at its top. To change
 someone's clothes, hair or face, edit `PEOPLE` in `make_people.py`. Unpack the npm packages
 `ara3d-data`, `aframe-enviropacks` and `@dgreenheck/ez-tree`, then run:
 

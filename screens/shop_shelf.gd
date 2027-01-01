@@ -6,7 +6,7 @@ signal picked(type: String)
 signal pointed_at(words: String)
 
 var _shelf := HFlowContainer.new()
-var _title := Words.make(20)
+var _title := Words.title(20, "", ShopLook.CREAM)
 var _buttons := {}
 var _words := ""
 

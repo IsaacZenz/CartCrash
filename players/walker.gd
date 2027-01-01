@@ -13,17 +13,26 @@ const ROOM := Vector2(26, 60)
 
 var team: String
 var def: PartDef
-## The seat they came from: "driver" or "passenger".
+## The seat they came from. See Crew.SEATS.
 var type: String
 var missing: Array[String] = []
+## What is in their gear slot, or "".
+var gear := ""
 var input := FootInput.new()
 var body: WalkerBody
+## A name from fighting/weapons, or "" for bare hands. Set it with arm().
+var weapon := ""
+## What kind of rival this is, such as "granny/3". "" for your team. See RivalKind.
+var member := ""
+var has_hat := true
 ## Knocked out. Their floppy body takes over until they get up.
 var is_down := false
 ## Set by what they carry: 1 is not slowed at all.
 var burden := 1.0
 ## Rivals are slower than you.
 var pace := 1.0
+## Set by running shoes: more than 1 is faster.
+var fleetness := 1.0
 ## Seconds left of stumbling, when they can hardly steer.
 var stumble := 0.0
 
@@ -44,12 +53,20 @@ func _init(team_name: String, seat: String, lost: Array[String]) -> void:
 	body = WalkerBody.new(def, team, lost)
 	add_child(body)
 	lose(lost)
+	if not is_mine():
+		member = Crew.rival_in(seat)
+		arm(RivalKind.of(member).weapon_of(RivalKind.number_of(member)))
 
 
 ## `from` keeps counting between runs, so old presses are ignored.
 func listen_to(from: FootInput) -> void:
 	input = from
 	_jumps_seen = from.jumps
+
+
+func arm(with: String) -> void:
+	weapon = with
+	body.model.hold(with)
 
 
 func is_mine() -> bool:
@@ -91,7 +108,7 @@ func walk(delta: float) -> void:
 	if is_down:
 		return
 	stumble = maxf(stumble - delta, 0.0)
-	var speed := Limbs.speed(missing) * burden * pace
+	var speed := Limbs.speed(missing) * burden * pace * fleetness
 	var control := 0.15 if stumble > 0.0 else 1.0
 	var want := input.move.limit_length(1.0) * speed
 	velocity.x = move_toward(velocity.x, want.x, PUSH * control * delta)

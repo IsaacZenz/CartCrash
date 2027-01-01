@@ -133,6 +133,7 @@ func _check_stand() -> void:
 	await _shoot("offer")
 	await _key(KEY_E)
 	_expect(shop.pile.metal == 6 and shop.pile.electrical == 2, "E sells it: %s" % shop.pile)
+	_expect(_shop()._stand.keeper.pose.is_busy(), "the shopkeeper puts it away")
 	_expect(_hands().held.is_empty() and _find(_plan(), "fridge") == null, "and it is gone")
 	_expect(not _shop()._panel.is_open(), "the list stays closed")
 	await _shoot("sold")

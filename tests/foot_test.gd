@@ -69,20 +69,8 @@ func _check_carrying() -> void:
 
 
 func _check_big() -> void:
-	var chunk := Debris.new()
-	var fridge := PlannedPart.from_rows([["fridge", Vector3.ZERO, 0]])[0]
-	var part := CartPart.new(fridge, "red", Color.WHITE)
-	chunk.add_part(part, Transform3D.IDENTITY)
-	_run.add_child(chunk)
-	chunk.release(Vector3.ZERO, 0.0)
-	# This part was never on a cart, so nothing else cleans it up.
-	part.visual.free()
-	part.shape.free()
-	chunk.global_position = Hill.on_ground(4, 4) + Vector3.UP
-	chunk.make_perfect()
-	var loot := Loot.new(Loot.Kind.BIG, [chunk], {"metal": 6}, "perfect fridge")
-	loot.perfect = "fridge"
-	_run.scavenge.loot.all.append(loot)
+	var loot := BigPiece.drop(_run, Hill.on_ground(4, 4))
+	var chunk := loot.bodies[0]
 	await _wait(80)
 	await _shoot("perfect")
 	await _stand_at(chunk.global_position)
@@ -185,10 +173,3 @@ func _face_off() -> void:
 	_me().walker.position = Hill.on_ground(spot.x, spot.z)
 	_me().walker.velocity = Vector3.ZERO
 	await _wait(6)
-
-
-func _hold_key(key: Key, is_down: bool) -> void:
-	var event := InputEventKey.new()
-	event.physical_keycode = key
-	event.pressed = is_down
-	Input.parse_input_event(event)

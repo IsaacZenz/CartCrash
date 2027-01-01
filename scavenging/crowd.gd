@@ -8,6 +8,7 @@ signal assembled(rows: Array)
 signal swung(who: int, has_club: bool)
 signal bonked(at: Vector3, strength: float)
 signal knocked(who: int, ragdoll: Ragdoll)
+signal hat_lost(who: int)
 signal got_up(who: int, at: Vector3, yaw: float)
 signal grabbed(at: Vector3)
 ## See WalkPose.Hold.
@@ -16,6 +17,8 @@ signal held(who: int, how: WalkPose.Hold)
 signal carried(who: int, things: Array)
 ## `amount` went into a team's bin. `perfect` is a part to use again, or "".
 signal banked(team: String, bodies: Array, amount: Dictionary, perfect: String)
+## Someone's gear did something, such as "honk". GearEvents shows it.
+signal geared(who: int, what: String)
 signal hinted(who: int, words: String)
 
 var walkers: Array[Walker] = []
@@ -25,7 +28,11 @@ var fallen: Array[Ragdoll] = []
 var hints: Array[String] = []
 ## What each walker carries. See `carried`.
 var loads: Array[Array] = []
+## The crossbow bolt of each walker, or null.
+var bolts: Array[Bolt] = []
 var bins := {}
+## What flies through the air.
+var shots := ShotField.new()
 ## Seconds until everyone goes back up the hill.
 var time_left := 0.0
 ## What your team collected in this run.
@@ -38,6 +45,7 @@ var _thrown := {}
 
 func _init(run: CrashRun) -> void:
 	_run = run
+	add_child(shots)
 	for team in ["blue", "red"]:
 		bins[team] = ScrapBin.new(team)
 		add_child(bins[team])
@@ -59,6 +67,7 @@ func assemble(rows: Array) -> void:
 		fallen.append(_thrown.get(part))
 		hints.append("")
 		loads.append([])
+		bolts.append(GearEvents.equip(walker, self))
 		walker.position = row[2]
 		walker.rotation.y = row[3]
 		_leave_wreck(walker, part)
@@ -67,22 +76,8 @@ func assemble(rows: Array) -> void:
 	assembled.emit(rows)
 
 
-## Where everyone gets up: next to the cart they sat on, or where they landed.
 func starting_rows() -> Array:
-	var rows := []
-	var carts: Array[Cart] = [_run.player, _run.rival]
-	for number in 2:
-		for part in carts[number].parts.filter(func(p: CartPart) -> bool: return p.is_rider() and not p.is_little_guy()):
-			var at := _beside(carts[number], carts[1 - number], part)
-			var missing: Array[String] = []
-			if part.type == "driver":
-				missing = carts[number].arms_off
-			if _thrown.has(part):
-				at = _thrown[part].torso.global_position
-				missing = _thrown[part].missing
-			var yaw := atan2(at.x, at.z)
-			rows.append([number, carts[number].parts.find(part), Hill.on_ground(at.x, at.z), yaw, missing.duplicate()])
-	return rows
+	return StartingSpots.rows([_run.player, _run.rival], _thrown)
 
 
 func find(team: String, type: String) -> Walker:
@@ -105,6 +100,11 @@ func grab(at: Vector3) -> void:
 	grabbed.emit(at)
 
 
+func use_gear(who: int, what: String) -> void:
+	GearEvents.show(walkers[who], bolts[who], what)
+	geared.emit(who, what)
+
+
 func hold(who: int, how: WalkPose.Hold) -> void:
 	var pose := walkers[who].body.pose
 	if pose.hold != how:
@@ -115,6 +115,7 @@ func hold(who: int, how: WalkPose.Hold) -> void:
 func carry(who: int, things: Array) -> void:
 	if loads[who] != things:
 		loads[who] = things
+		GearEvents.carry(walkers[who], things)
 		carried.emit(who, things)
 
 
@@ -128,10 +129,25 @@ func knock(who: int, velocity: Vector3) -> Ragdoll:
 	for piece: String in places:
 		places[piece] = walker.global_transform * places[piece]
 	ragdoll.take_pose(places)
+	ragdoll.arm(walker.weapon)
+	if not walker.has_hat:
+		ragdoll.lose_hat()
 	walker.go_down()
 	fallen[who] = ragdoll
 	knocked.emit(who, ragdoll)
 	return ragdoll
+
+
+## Their hat flies off for good, and whatever it protected them from isn't stopped any more.
+func knock_hat_off(who: int) -> void:
+	walkers[who].has_hat = false
+	var hat := walkers[who].body.model.copy_hat()
+	walkers[who].body.model.lose_hat()
+	if hat:
+		var lost := LostHat.new(hat)
+		add_child(lost)
+		lost.fly_from(walkers[who].middle() + Vector3.UP * 0.85)
+	hat_lost.emit(who)
 
 
 func rise(who: int, at: Vector3, yaw: float) -> void:
@@ -161,13 +177,3 @@ func _leave_wreck(walker: Walker, part: CartPart) -> void:
 		_thrown[part].stand_up()
 	else:
 		part.visual.visible = false
-
-
-## On the side of the cart that is further from the other one.
-func _beside(cart: Cart, other: Cart, part: CartPart) -> Vector3:
-	var spots: Array[Vector3] = []
-	for x: float in [-2.1, 2.1]:
-		spots.append(cart.to_global(Vector3(x, 0, part.at.z)))
-	spots.sort_custom(func(a: Vector3, b: Vector3) -> bool:
-		return a.distance_to(other.global_position) > b.distance_to(other.global_position))
-	return spots[0]

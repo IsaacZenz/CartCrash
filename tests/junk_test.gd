@@ -26,6 +26,7 @@ func _ready() -> void:
 	# Drawing only happens for pictures, see _shoot().
 	RenderingServer.render_loop_enabled = false
 	_check_gnome()
+	_check_only_one()
 	_game.build.finished.emit(_make_plan())
 	var lost: Array[String] = []
 	_run.player.shattered.connect(func(index: int) -> void: lost.append(_run.player.parts[index].type))
@@ -69,6 +70,25 @@ func _check_gnome() -> void:
 	_expect(_game.duel.shop.pile.cash == cash + gnome.def.survival_bonus, "then it pays nothing")
 	_run.player = real
 	cart.free()
+
+
+func _check_only_one() -> void:
+	var plan := _make_plan()
+	var extra := PlannedPart.copy(plan)[PlanTree.find_type(plan, "garden_gnome")]
+	plan.append(extra)
+	var shop := Shop.new()
+	shop.pile = {"wood": 20, "metal": 20}
+	shop.spares = {"garden_gnome": 1}
+	# A cart from before the limit has two.
+	var blueprint := Blueprint.new(plan, shop)
+	_expect(blueprint.plan.size() == plan.size() - 1, "an old cart keeps one gnome")
+	_expect(shop.spares.garden_gnome == 2, "and you get the other one back")
+	var again := ["add", "garden_gnome", FRONT + Vector3.RIGHT * 0.5, Vector3.ZERO, blueprint.plan[1].id]
+	_expect(not blueprint.apply(again), "a second gnome doesn't go on")
+	_expect("Only 1 garden gnome" in PartLimit.problem(blueprint.plan, "garden_gnome"), "and you are told why")
+	var gnome := blueprint.plan[PlanTree.find_type(blueprint.plan, "garden_gnome")]
+	_expect(blueprint.apply(["remove", gnome.id]), "it comes off")
+	_expect(blueprint.apply(again), "and then another one fits")
 
 
 func _check_havoc(chicken: Chicken) -> void:

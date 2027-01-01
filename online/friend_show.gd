@@ -6,6 +6,9 @@ extends Node
 signal run_ready(run: ReplayRun)
 signal disagreed(host_says: String, i_say: String)
 
+## A run is over, and this is how many of them ended the same here as on the host's computer.
+signal compared(same: int, runs: int)
+
 ## Times a second that the lean goes out.
 const RATE := 30.0
 
@@ -21,6 +24,8 @@ var _movers: Movers
 var _poses: PoseHistory
 var _replay: Replay
 var _since := 0.0
+var _same := 0
+var _runs := 0
 
 
 func _init(connection: Connection, line: GameLine, duel: Duel) -> void:
@@ -40,6 +45,8 @@ func _ready() -> void:
 
 func stop() -> void:
 	_run_id = -1
+	_same = 0
+	_runs = 0
 	set_physics_process(false)
 
 
@@ -49,10 +56,19 @@ func _on_run_told(message: Dictionary) -> void:
 	_movers = Movers.new(run)
 	_poses = PoseHistory.new()
 	_replay = Replay.new(run, _movers)
-	_replay.disagreed.connect(func(host_says: String, i_say: String) -> void: disagreed.emit(host_says, i_say))
+	_replay.disagreed.connect(func(host_says: String, i_say: String) -> void:
+		disagreed.emit(host_says, i_say)
+		_count(false))
+	_replay.agreed.connect(_count.bind(true))
 	_clock.start_run()
 	set_physics_process(true)
 	run_ready.emit(run)
+
+
+func _count(is_same: bool) -> void:
+	_runs += 1
+	_same += int(is_same)
+	compared.emit(_same, _runs)
 
 
 func _on_happenings_told(list: Array) -> void:

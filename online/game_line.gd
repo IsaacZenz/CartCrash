@@ -15,6 +15,9 @@ signal poses_told(packet: PackedByteArray)
 ## PlannedPart, Shop and Counter.
 signal build_told(rows: Array, shop: Dictionary, customer: int)
 signal counter_asked(friend: int, wants_in: bool)
+## The start lever. See LeverCorner.
+signal lever_asked(friend: int, is_go: bool)
+signal lever_told(is_go: bool, person: String)
 ## A friend wants to change the cart. See Blueprint.
 signal edit_asked(friend: int, edit: Array)
 ## A friend presses a number key at the control panel.
@@ -23,10 +26,27 @@ signal fire_asked(friend: int, number: int)
 signal roster_told(picks: Dictionary)
 signal person_asked(friend: int, person: String)
 
-## The friend's last lean, from -1 to 1. Only the host uses it.
-var friend_lean := 0.0
-## What the friend wants to do on foot. Only the host uses it.
-var friend_feet := FootInput.new()
+## Each friend's last lean, from -1 to 1. Only the host uses it.
+var _leans := {}
+## What each friend wants to do on foot. Only the host uses it.
+var _feet := {}
+
+
+func lean_of(friend: int) -> float:
+	return _leans.get(friend, 0.0)
+
+
+func feet_of(friend: int) -> FootInput:
+	if not _feet.has(friend):
+		_feet[friend] = FootInput.new()
+	return _feet[friend]
+
+
+## A friend left. Without this they would keep walking the way they last went.
+func forget(friend: int) -> void:
+	feet_of(friend).move = Vector3.ZERO
+	_feet.erase(friend)
+	_leans.erase(friend)
 
 
 func tell_run(to: Array[int], run: Dictionary) -> void:
@@ -65,6 +85,15 @@ func ask_counter(wants_in: bool) -> void:
 	_hear_counter.rpc_id(1, wants_in)
 
 
+func ask_lever(is_go: bool) -> void:
+	_hear_lever_asked.rpc_id(1, is_go)
+
+
+func tell_lever(to: Array[int], is_go: bool, person: String) -> void:
+	for id in to:
+		_hear_lever.rpc_id(id, is_go, person)
+
+
 func ask_fire(number: int) -> void:
 	_hear_fire.rpc_id(1, number)
 
@@ -98,6 +127,16 @@ func _hear_counter(wants_in: bool) -> void:
 	counter_asked.emit(multiplayer.get_remote_sender_id(), wants_in)
 
 
+@rpc("any_peer", "reliable")
+func _hear_lever_asked(is_go: bool) -> void:
+	lever_asked.emit(multiplayer.get_remote_sender_id(), is_go)
+
+
+@rpc("authority", "reliable")
+func _hear_lever(is_go: bool, person: String) -> void:
+	lever_told.emit(is_go, person)
+
+
 @rpc("authority", "reliable")
 func _hear_build(packed: PackedByteArray) -> void:
 	build_told.emit.callv(Squeeze.unpack(packed))
@@ -128,9 +167,9 @@ func _hear_poses(packet: PackedByteArray) -> void:
 @rpc("any_peer", "unreliable_ordered", "call_remote", 2)
 func _hear_lean(lean: float) -> void:
 	if is_finite(lean):
-		friend_lean = clampf(lean, -1.0, 1.0)
+		_leans[multiplayer.get_remote_sender_id()] = clampf(lean, -1.0, 1.0)
 
 
 @rpc("any_peer", "unreliable_ordered", "call_remote", 2)
 func _hear_feet(packed: Array) -> void:
-	friend_feet.unpack(packed)
+	feet_of(multiplayer.get_remote_sender_id()).unpack(packed)

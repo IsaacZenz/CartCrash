@@ -19,25 +19,22 @@ var _showcase := ShowcaseView.new()
 var _chase := ChaseView.new(look)
 var _crash := CrashView.new(look)
 var _first_person := FirstPersonView.new()
-var _seat := "driver"
 var _view: CameraView = _showcase
 
 
 func _ready() -> void:
 	_camera.near = 0.05
-	_camera.far = 400.0
+	_camera.far = 800.0
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_camera)
 	add_child(look)
 	_showcase.showing.connect(func(cart: Cart, is_mine: bool) -> void: showing.emit(cart, is_mine))
 
 
-## `seat` is the kind of rider you are: "driver" or "passenger".
-func follow(run: CrashRun, seat: String) -> void:
+func follow(run: CrashRun) -> void:
 	_run = run
 	_shake = 0.0
-	_seat = seat
-	_first_person.start_run(seat)
+	_first_person.start_run(run.my_seat)
 	run.crash_started.connect(func(at: Vector3) -> void: _crash.start(_camera, at))
 	for cart: Cart in [run.player, run.rival]:
 		cart.crashed.connect(_on_hit)
@@ -85,7 +82,7 @@ func _pick_view() -> CameraView:
 	if _run.phase == CrashRun.Phase.READY:
 		return _showcase
 	if _run.phase == CrashRun.Phase.SCAVENGE:
-		var me := _run.crowd.find("blue", _seat)
+		var me := _run.crowd.find("blue", _run.my_seat)
 		if me:
 			foot.is_first_person = is_first_person
 			foot.watch(me, _run.crowd.fallen[_run.crowd.walkers.find(me)])

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RivalKind" format=3]
+
+[ext_resource type="Script" path="res://rivals/rival_kind.gd" id="1"]
+[ext_resource type="Script" path="res://rivals/looks/builder.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "construction worker"
+plural = "construction workers"
+about = "Construction workers can take twice as much, until their helmet flies off."
+people = Array[String](["builder_1", "builder_2"])
+toughness = 2.0
+look = ExtResource("2")

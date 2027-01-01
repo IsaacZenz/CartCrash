@@ -26,6 +26,11 @@ func expect(velocity: Vector3) -> void:
 	_last_velocity = velocity
 
 
+## How fast the cart went before whatever it just touched slowed it.
+func speed_before() -> Vector3:
+	return _last_velocity
+
+
 ## A blow to one part that the cart's own speed has nothing to do with. `violence` is how fast it
 ## came in, in m/s.
 func strike(index: int, load: float, velocity: Vector3, violence: float) -> void:
@@ -34,6 +39,21 @@ func strike(index: int, load: float, velocity: Vector3, violence: float) -> void
 	_cart.riders.check_arm(index, load, velocity)
 	for gone in worn_out:
 		_cart.breakage.break_off.call_deferred(gone, velocity, violence)
+
+
+## Something solid that isn't a cart stopped it, by this much speed.
+func slam(at: Vector3, stop: float) -> void:
+	var touch := CartContacts.Touch.new()
+	touch.part = _cart.joins.nearest_part(at)
+	touch.push = 1.0
+	var contacts := CartContacts.new()
+	contacts.touches.append(touch)
+	contacts.total_push = 1.0
+	var worn_out: Array[int] = []
+	_wear_struck_parts(contacts, _cart.mass * stop, worn_out)
+	_tug_other_parts(contacts, stop, worn_out)
+	for index in worn_out:
+		_cart.breakage.break_off.call_deferred(index, _last_velocity, stop)
 
 
 func check(state: PhysicsDirectBodyState3D) -> void:

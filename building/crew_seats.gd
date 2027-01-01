@@ -8,21 +8,36 @@ const SIDE := 0.42
 const USUAL_SPOT := Vector3(0, 0.29, 1.1)
 
 
+## For this many people, the driver included.
 static func fit(plan: Array[PlannedPart], crew: int) -> void:
-	var friend := PlanTree.find_type(plan, "passenger")
-	if crew > 1 and friend < 0:
-		_seat_friend(plan)
-	elif crew < 2 and friend >= 0:
-		var seat := plan[friend].parent
-		PlanTree.take_out(plan, friend)
-		seat -= int(seat > friend)
-		if plan[seat].type == EXTRA_SEAT and SwivelPlatform.under(plan, seat) < 0:
-			ControlSeat.save_from(plan, seat)
-			PlanTree.take_out(plan, seat)
+	fit_seats(plan, Crew.SEATS.slice(0, crew))
+
+
+## `seats` are the names from Crew.SEATS that someone has. Everyone who stays keeps their place.
+static func fit_seats(plan: Array[PlannedPart], seats: Array[String]) -> void:
+	for who in Crew.SEATS.slice(1):
+		if who not in seats and PlanTree.find_type(plan, who) >= 0:
+			_let_off(plan, who)
+	for who in Crew.SEATS.slice(1):
+		if who in seats and PlanTree.find_type(plan, who) < 0:
+			_seat_friend(plan, who)
+
+
+static func _let_off(plan: Array[PlannedPart], who: String) -> void:
+	var friend := PlanTree.find_type(plan, who)
+	var seat := plan[friend].parent
+	PlanTree.take_out(plan, friend)
+	seat -= int(seat > friend)
+	if plan[seat].type == EXTRA_SEAT and SwivelPlatform.under(plan, seat) < 0:
+		ControlSeat.save_from(plan, seat)
+		PlanTree.take_out(plan, seat)
+	else:
+		ControlSeat.settle(plan)
+	if PlanTree.passengers(plan).is_empty():
 		_slide_driver(plan, -SIDE, 0.0)
 
 
-static func _seat_friend(plan: Array[PlannedPart]) -> void:
+static func _seat_friend(plan: Array[PlannedPart], who: String) -> void:
 	var seat := SwivelPlatform.empty_seat(plan)
 	if seat < 0:
 		seat = ControlSeat.find_empty(plan)
@@ -32,16 +47,16 @@ static func _seat_friend(plan: Array[PlannedPart]) -> void:
 		_slide_driver(plan, 0.0, -SIDE)
 		seat = plan.size()
 		plan.append(PlannedPart.from_rows([[EXTRA_SEAT, USUAL_SPOT, StarterCarts.BACK_DECK]])[0])
-		plan.append(_friend_on(plan, seat))
+		plan.append(_friend_on(plan, seat, who))
 		FreeSpot.give(plan, seat)
 	else:
-		plan.append(_friend_on(plan, seat))
+		plan.append(_friend_on(plan, seat, who))
 	ControlSeat.settle(plan)
 
 
-static func _friend_on(plan: Array[PlannedPart], seat: int) -> PlannedPart:
+static func _friend_on(plan: Array[PlannedPart], seat: int, who: String) -> PlannedPart:
 	var friend := PlannedPart.new()
-	friend.type = "passenger"
+	friend.type = who
 	friend.put(PlanTree.on_seat(plan[seat], friend.def()))
 	friend.parent = seat
 	return friend

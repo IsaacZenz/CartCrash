@@ -96,28 +96,28 @@ func _check_seating() -> void:
 func _check_solo() -> void:
 	var cart := Cart.new(add_turret(_crew_plan(1)), "blue", Color.WHITE)
 	var pole := _part(cart, POLE)
-	cart.lean = 1.0
+	cart.lean_all(1.0)
 	cart.swivel.turn(0.5)
-	_expect(not cart.swivel.is_manned() and pole.at == pole.rest_at, "alone it stays still")
+	_expect(not cart.swivel.is_manned_by("passenger") and pole.at == pole.rest_at, "alone it stays still")
 	cart.free()
 
 
 func _check_turning() -> void:
 	var plan := add_turret(_crew_plan(2))
-	var cart := _put(plan, Vector3(0, 0, CrashRun.START_Z - 20.0), 0.0)
+	var cart := _put(plan, Vector3(0, 0, Hill.start_z() - 20.0), 0.0)
 	var pole := _part(cart, POLE)
 	var friend := _part(cart, "passenger")
 	var stool := _part(cart, "stool")
 	cart.launch(CrashRun.START_SPEED)
 	var balance := cart.center_of_mass.x
-	cart.lean = 1.0
+	cart.lean_all(1.0)
 	await _wait(30)
 	_expect(pole.at.x > 0.8 and pole.at.z > pole.rest_at.z, "D swings the pole to the right: %s" % pole.at)
 	_expect(pole.shape.position == pole.at and pole.visual.position == pole.at, "what it hits turns with it")
 	_expect(is_equal_approx(pole.at.distance_to(stool.at), pole.rest_at.distance_to(stool.rest_at)), "still attached")
 	_expect(absf(friend.tilt.y) > 0.5, "the friend turns along")
 	_expect(cart.center_of_mass.x > balance + 0.02, "and so does the balance")
-	cart.lean = 0.0
+	cart.lean_all(0.0)
 	await _wait(20)
 	var angle := pole.tilt.y
 	await _wait(10)
@@ -128,7 +128,7 @@ func _check_turning() -> void:
 	var patched := next[PlanTree.find_type(next, POLE)]
 	_expect(patched.at == pole.rest_at, "the next run starts with it facing front")
 	cart.breakage.break_off(cart.parts.find(friend), Vector3.ZERO, 1.0)
-	cart.lean = -1.0
+	cart.lean_all(-1.0)
 	await _wait(10)
 	_expect(is_equal_approx(pole.tilt.y, angle), "without your friend it stops")
 	cart.free()
@@ -149,7 +149,7 @@ func _check_knocks() -> void:
 		await _wait(20)
 		await _shoot("before_" + platform)
 		hits[0] = 0
-		cart.lean = 1.0 if platform else 0.0
+		cart.lean_all(1.0 if platform else 0.0)
 		for i in 60:
 			await _wait(1)
 			if hits[0] == 1:

@@ -65,6 +65,14 @@ func take_pose(places: Dictionary) -> void:
 		pieces[piece].reset_physics_interpolation()
 
 
+func arm(weapon: String) -> void:
+	_body_model.hold(weapon)
+
+
+func lose_hat() -> void:
+	_body_model.lose_hat()
+
+
 ## Where each piece is in the world.
 func lying() -> Dictionary:
 	var places := {}
@@ -128,6 +136,7 @@ func pop_limb(limb: String) -> void:
 	missing.append(limb)
 	var parts := [limb, Limbs.ENDS[limb]]
 	_body_model.take_off(parts)
+	_body_model.show_weapon(HeldWeapon.place_for(missing, WalkPose.Hold.NOTHING, false))
 	add_model(parts)
 	add_limb_bone(limb)
 	add_stump(limb)

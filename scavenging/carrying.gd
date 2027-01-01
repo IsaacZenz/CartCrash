@@ -15,6 +15,9 @@ const TEETH := Vector3(0, -0.07, -0.16)
 
 ## In the order of Limbs.grips(), so the first one is in the right hand if there is one.
 var loot: Array[Loot] = []
+## How many small things a vacuum cleaner has room for. It takes both hands, so while this isn't 0
+## they can only put it on their back and lift something big. Then the tank spills.
+var tank := 0
 
 var _walker: Walker
 var _list: LootList
@@ -34,17 +37,17 @@ func has_big() -> bool:
 
 
 func is_full() -> bool:
-	return has_big() or loot.size() >= Limbs.grips(_walker.missing).size()
+	return has_big() or loot.size() >= (tank if tank else Limbs.grips(_walker.missing).size())
 
 
 ## The thing that a left click uses.
 func ready_one() -> Loot:
-	return loot[0] if loot else null
+	return loot[0] if loot and not tank else null
 
 
 ## What a right click would pick up, or null.
 func target() -> Loot:
-	if is_full():
+	if is_full() and not tank:
 		return null
 	return _list.nearest(_walker.global_position, REACH, _suits)
 
@@ -55,7 +58,7 @@ func update() -> void:
 		var wanted := target()
 		if wanted:
 			pick_up(wanted)
-		elif loot:
+		elif loot and not tank:
 			put_down(Vector3.UP)
 	if loot and _crowd.bins[_walker.team].is_close(_walker.global_position):
 		_empty_into_bin()
@@ -63,6 +66,10 @@ func update() -> void:
 
 
 func pick_up(wanted: Loot) -> void:
+	if wanted.kind == Loot.Kind.BIG:
+		# Only a tank can have something in it by now.
+		drop_all()
+		tank = 0
 	wanted.take(_walker)
 	loot.append(wanted)
 	_crowd.grab(wanted.at())
@@ -83,7 +90,7 @@ func drop_all() -> void:
 
 
 func _suits(wanted: Loot) -> bool:
-	if wanted.kind == Loot.Kind.BIG and loot:
+	if (wanted.kind != Loot.Kind.BIG) if tank else (wanted.kind == Loot.Kind.BIG and loot):
 		return false
 	var to := wanted.at() - _walker.global_position
 	to.y = 0.0
@@ -99,7 +106,8 @@ func _empty_into_bin() -> void:
 
 
 func _hold() -> void:
-	var way := [WalkPose.Hold.NOTHING, WalkPose.Hold.ONE_HAND, WalkPose.Hold.BOTH_HANDS][loot.size()] as WalkPose.Hold
+	var busy := 2 if tank else loot.size()
+	var way := [WalkPose.Hold.NOTHING, WalkPose.Hold.ONE_HAND, WalkPose.Hold.BOTH_HANDS][busy] as WalkPose.Hold
 	if has_big():
 		way = WalkPose.Hold.OVERHEAD if _can_lift() else WalkPose.Hold.NOTHING
 	var who := _crowd.walkers.find(_walker)
@@ -110,6 +118,8 @@ func _hold() -> void:
 		_walker.burden = lerpf(0.75, 0.35, clampf(loot[0].mass() / HEAVIEST, 0.0, 1.0))
 		_walker.burden *= 0.75 if Limbs.arms(_walker.missing) < 2 else 1.0
 		_hold_big()
+	elif tank:
+		_keep_in_tank()
 	elif loot:
 		_hold_small()
 
@@ -143,3 +153,10 @@ func _hold_small() -> void:
 		var tip := TEETH if grip == "head" else FINGERS
 		var turn := Basis.IDENTITY if grip == "head" else Basis(Vector3.UP, PI / 2.0)
 		loot[i].carry_to(_walker.global_transform * places[grip] * Transform3D(turn, tip))
+
+
+## They stick out of the top of the tank.
+func _keep_in_tank() -> void:
+	var chest: Transform3D = _walker.global_transform * _walker.body.places().chest
+	for i in loot.size():
+		loot[i].carry_to(chest * VacuumLook.slot(i))

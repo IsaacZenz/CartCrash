@@ -32,9 +32,9 @@ func _init() -> void:
 
 
 ## Puts the part's picture on the button as soon as there is one.
-func want(type: String, button: PartButton) -> void:
+func want(type: String, button: Control) -> void:
 	if _taken.has(type):
-		button.set_pictures.callv(_taken[type])
+		_show_on(button, _taken[type])
 	else:
 		_waiting.append([type, button])
 
@@ -51,7 +51,7 @@ func _ready() -> void:
 			return
 		_taken[order[0]] = _develop(get_texture().get_image())
 		if is_instance_valid(order[1]):
-			order[1].set_pictures.callv(_taken[order[0]])
+			_show_on(order[1], _taken[order[0]])
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
@@ -64,17 +64,31 @@ func _develop(photo: Image) -> Array[Texture2D]:
 func _pose(type: String) -> void:
 	if _model:
 		_model.free()
-	var def := PartLibrary.find(type)
-	_model = def.look.build(def.size, def.color, def.finish)
+	_model = _build(type)
 	add_child(_model)
-	var around := _bounds(AABB(-def.size / 2.0, def.size))
+	var around := _bounds(_box_of(type))
 	_camera.size = around.size.length() * 0.95
 	var from := Vector3(1.0, 0.75, -1.3).normalized() * 5.0
 	_camera.look_at_from_position(around.get_center() + from, around.get_center())
 
 
+func _build(type: String) -> Node3D:
+	var def := PartLibrary.find(type)
+	return def.look.build(def.size, def.color, def.finish)
+
+
+func _box_of(type: String) -> AABB:
+	var size := PartLibrary.find(type).size
+	return AABB(-size / 2.0, size)
+
+
+func _show_on(button: Control, pictures: Array) -> void:
+	button.set_pictures.callv(pictures)
+
+
 ## Models can stick out of the part's box, such as the back of a chair.
 func _bounds(around: AABB) -> AABB:
 	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-		around = around.merge(mesh.global_transform * mesh.get_aabb())
+		var box := mesh.global_transform * mesh.get_aabb()
+		around = around.merge(box) if around.size else box
 	return around
