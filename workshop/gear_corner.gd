@@ -21,6 +21,7 @@ func _init(workshop: Workshop, builder: Builder, my_person: Callable) -> void:
 	var here := Workshop.place_z()
 	stand.position = Hill.on_ground(PLACE.x, here + PLACE.z) - Hill.on_ground(0, here)
 	stand.rotation.y = atan2(-PLACE.x, -PLACE.z) + PI
+	stand.keeper.watch(workshop.shop)
 	add_child(stand)
 	add_child(panel)
 	panel.edit_wanted.connect(func(edit: Array) -> void: _workshop.edit_wanted.emit(edit))

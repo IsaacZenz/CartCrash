@@ -32,6 +32,12 @@ static func show(walker: Walker, bolt: Bolt, what: String) -> void:
 			_show_loaded(walker, true)
 
 
+## `things` is what Crowd.loads has for them.
+static func carry(walker: Walker, things: Array) -> void:
+	if walker.gear == "vacuum":
+		VacuumLook.stow(walker.body.model, not things.is_empty() and things[0][2])
+
+
 static func _show_loaded(walker: Walker, is_loaded: bool) -> void:
 	var loaded: Node3D = walker.body.model.find_child("Loaded", true, false)
 	if loaded:

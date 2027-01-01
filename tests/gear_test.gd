@@ -83,10 +83,15 @@ func _check_shop() -> void:
 	_expect(_card("bat").button.text.begins_with("Buy") and _card("air_horn").gear == "air_horn", "it has things to sell")
 	await _click_on(_card("bat").button)
 	_expect(_game.duel.shop.gear == {"hank": "bat"} and _game.duel.shop.pile.cash == 110, "a click buys it")
+	_expect(corner.stand.keeper.pose.is_busy(), "the shopkeeper is happy about it")
+	_expect(not _shop()._stand.keeper.pose.is_busy(), "but not the one next door")
+	await _film("gear_buy")
 	_expect(_card("vacuum").button.disabled and "Sell yours" in _card("vacuum").button.text, "then you can't have another")
 	await _shoot("bought")
 	await _click_on(_card("bat").button)
 	_expect(_game.duel.shop.gear.is_empty() and _game.duel.shop.pile.cash == 140, "another click sells it")
+	_expect(corner.stand.keeper.pose.is_busy(), "and the shopkeeper reacts to that too")
+	await _film("gear_sell")
 	await _click_on(_card("bat").button)
 	await _key(KEY_O)
 	_expect(corner.panel.is_open(), "other keys do nothing in it")
@@ -97,6 +102,15 @@ func _check_shop() -> void:
 	await _look(Vector3(2.4, 0, 1.6), Vector3(0, 0.4, 0.3))
 	await _shoot("wearing")
 	_expect(_plan().size() == plan, "the cart stays the same")
+
+
+## A few pictures of one act. Waits until it is over.
+func _film(title: String) -> void:
+	for i in 4:
+		await _wait(20)
+		await _shoot("%s_%d" % [title, i])
+	await _wait(40)
+	_expect(not _shop()._gear_corner.stand.keeper.pose.is_busy(), "then it is over")
 
 
 func _card(gear: String) -> GearCard:

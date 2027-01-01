@@ -11,7 +11,8 @@ static func describe(person: Scavenger) -> String:
 		lines.append(person.gear.words())
 	var wanted := person.carrying.target()
 	if wanted:
-		lines.append("Right click: " + _picking_up(wanted, missing))
+		var spills := ", and spill the tank" if person.carrying.tank and person.carrying.loot else ""
+		lines.append("Right click: " + _picking_up(wanted, missing) + spills)
 	elif person.carrying.tank:
 		pass
 	elif person.carrying.loot.size() > 1:

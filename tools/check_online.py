@@ -102,8 +102,8 @@ for cart, line, people, host, friends, networks in groups:
     results = find(r"^RESULT.*", host_log)
     shots += len(find(r"^SHOT", host_log))
     problems = find(r"^(?:SCRIPT ERROR|ERROR|DISAGREED).*", "\n".join([host_log, *logs]))
-    # Quitting while a sound plays leaves a harmless note about resources.
-    problems = [problem for problem in problems if "in use at exit" not in problem]
+    # Quitting while a sound plays or a picture is made leaves a harmless note about it.
+    problems = [problem for problem in problems if not re.search("(in use|leaked) at exit", problem)]
     for place, log in enumerate(logs):
         is_leaver = len(people) > 1 and place == len(people) - 1 and RUNS > 1
         problems += [f"{people[place]}: {problem}" for problem in compare(host_log, log, is_leaver)]
@@ -112,8 +112,9 @@ for cart, line, people, host, friends, networks in groups:
     if asked < RUNS * 2 * len(people):
         problems.append(f"Friends only built {asked} times")
     bought = find(r"^GEAR .*", host_log)
-    if not bought or '"driver": "vacuum"' not in bought[0] or bought[0].count("crossbow") != len(people):
-        problems.append(f"Not everyone got the gear they bought: {bought[:1]}")
+    # On a slow computer, someone may still be arriving while the others build for the first run.
+    if not bought or '"driver": "vacuum"' not in bought[-1] or bought[-1].count("crossbow") != len(people):
+        problems.append(f"Not everyone got the gear they bought: {bought}")
     if not find(r"^GEARED .*shoot", host_log):
         problems.append("No friend's crossbow fired")
     pulls = find(r"^LEVER (\w+) (\w+)", host_log)

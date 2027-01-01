@@ -46,6 +46,7 @@ func _init(from: Shop, my_person: Callable) -> void:
 	shop = from
 	_panel = ShopPanel.new(shop)
 	ladder = LadderPusher.new(_builder, _hands)
+	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	lever = LeverCorner.new(_builder)
 	position = Hill.on_ground(0, place_z())
@@ -129,6 +130,7 @@ func _process(_delta: float) -> void:
 
 
 func _on_part_picked(type: String) -> void:
+	edit_wanted.emit(["take", type])
 	_hands.take_new(type)
 	_leave_stand()
 

@@ -189,7 +189,7 @@ func _print_platform(cart: Cart) -> void:
 
 func _on_finished(_crashed: bool) -> void:
 	_done += 1
-	print("RESULT %d %s scrap %d dropped $%d owns %s cast %s" % [_done, _run.outcome(), _run.cargo.spilled,
-		_run.purse.lost, Materials.words(_game.duel.shop.pile), ",".join(_run.setup.cast)])
+	print("RESULT %d %s scrap %d dropped $%d owns %s deals %s cast %s" % [_done, _run.outcome(), _run.cargo.spilled,
+		_run.purse.lost, Materials.words(_game.duel.shop.pile), _game.duel.shop.deals, ",".join(_run.setup.cast)])
 	if _join_address:
 		print("SMOOTH ", _watch.describe())

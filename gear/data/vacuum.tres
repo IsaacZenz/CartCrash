@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 title = "vacuum cleaner"
-about = "Sucks up small scrap in front of you and holds 4 pieces. Takes both hands."
+about = "Sucks up small scrap and holds 4 pieces. They fall out if you lift something big."
 price = 100
 look = ExtResource("2")
 use = ExtResource("3")
