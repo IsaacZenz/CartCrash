@@ -23,7 +23,7 @@ func host() -> void:
 		if _connection.port:
 			said.emit("Could not start. Is another game already hosting on this computer?")
 		else:
-			host_at_home("This computer can't reach other homes. Is godot_iroh.dll next to the game? ")
+			host_at_home("Codes don't work on this computer. Maybe a virus scanner blocked godot_iroh.dll. ")
 		return
 	var code := _connection.code()
 	invited.emit(code)
@@ -54,7 +54,7 @@ func join(text: String) -> void:
 	elif is_code and address == _connection.code():
 		said.emit("That is your own code. Send it to your friends.")
 	elif is_code and not Lines.can_go_far():
-		said.emit("Codes don't work here, because godot_iroh.dll isn't next to the game.")
+		said.emit("Codes don't work on this computer. Maybe a virus scanner blocked godot_iroh.dll.")
 	elif not is_code and not Lines.is_address(address):
 		said.emit(Lines.what_is_wrong(address))
 	elif _connection.join(address):

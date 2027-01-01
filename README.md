@@ -273,8 +273,8 @@ It works between homes, without an account or anything else to install:
    code is long, so paste it. It is new every time you host, so an old one doesn't work.
 2. The friend copies it, opens "Join a game" and presses Join. The code is already filled in.
 
-Everyone needs the same version of the game and an internet connection. Keep `godot_iroh.dll` in the
-same folder as the game, also when you send the game to a friend. About one in ten connections can't
+Everyone needs the same version of the game and an internet connection. The `.exe` is all
+a friend needs. About one in ten connections can't
 go straight from home to home. Those go through a free public server of the makers of Iroh, and may be slower.
 
 Without internet, press O and pick "No internet? Host for your home only". "Host a game" switches back to a code. Then friends at home type the address
