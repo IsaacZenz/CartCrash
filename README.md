@@ -12,7 +12,7 @@ free models and textures it uses.
 
 The game opens on a menu: play alone, host a game, join a game, or quit. Playing alone and hosting
 each have their own saved game, with Continue and New Game. New Game asks before it erases
-anything. When you join a friend, the game is saved on their computer. Then you choose who to be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and D. In an online
+anything. When you join a friend, the game is saved on their computer. Then you choose who to be: Hank, June, Otis, Dolores, Gus or Mabel. Go through them with the arrows, or with A and D. In an online
 game everyone is someone else, so a person who is taken can't be picked. The game remembers
 who you were.
 
