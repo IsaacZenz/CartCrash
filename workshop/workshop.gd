@@ -23,6 +23,7 @@ var plan: Array[PlannedPart] = []
 var shop: Shop
 var ladder: LadderPusher
 var lever: LeverCorner
+var fellows: FellowBuilders
 
 var _builder := Builder.new()
 var _hands := Hands.new(self, _builder)
@@ -46,16 +47,16 @@ func _init(from: Shop, my_person: Callable) -> void:
 	shop = from
 	_panel = ShopPanel.new(shop)
 	ladder = LadderPusher.new(_builder, _hands)
+	fellows = FellowBuilders.new(self, _builder, _hands)
 	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	lever = LeverCorner.new(_builder)
 	position = Hill.on_ground(0, place_z())
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
-	_balance.position.y = DECK_HEIGHT
 	_builder.position = START
-	_stand.position = Hill.on_ground(STAND.x, place_z() + STAND.z) - position
-	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
-	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, lever, ladder]:
+	_stand.face_cart(Hill.on_ground(STAND.x, place_z() + STAND.z) - position)
+	for node: Node in [
+			_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, lever, ladder, fellows]:
 		add_child(node)
 
 
@@ -120,8 +121,7 @@ func take_back() -> void:
 
 ## What the plan would be with the held part in it, for judging balance.
 func _process(_delta: float) -> void:
-	var hints: Array[String] = [lever.hint(), ladder.hint(), _corner.hint(), _gear_corner.hint(_stand)]
-	_hud.show_place(hints)
+	_hud.show_place([lever.hint(), ladder.hint(), _corner.hint(), _gear_corner.hint(_stand)])
 	if not cart or not _is_stale:
 		return
 	_is_stale = false

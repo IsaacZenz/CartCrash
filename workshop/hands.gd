@@ -14,19 +14,19 @@ var snapping := true
 var problem: String:
 	get: return "" if held.is_empty() else _target.problem
 var held := HeldPart.new()
+var ghost := GhostPart.new()
 
 var _workshop: Workshop
 var _builder: Builder
 var _aim := Aim.new()
 var _target := Target.new()
-var _ghost := GhostPart.new()
 var _paint := PartPaint.new()
 
 
 func _init(workshop: Workshop, builder: Builder) -> void:
 	_workshop = workshop
 	_builder = builder
-	add_child(_ghost)
+	add_child(ghost)
 
 
 func pointed_part() -> PlannedPart:
@@ -37,14 +37,14 @@ func take_new(type: String) -> void:
 	put_back()
 	held.take_new(type)
 	_forget_aim()
-	_ghost.show_parts(held.parts)
+	ghost.show_parts(held.parts)
 	changed.emit()
 
 
 ## Empties your hands. A part from the cart goes back where it was.
 func put_back() -> void:
 	held.drop()
-	_ghost.clear()
+	ghost.clear()
 	_paint.show_all(_workshop.cart)
 	changed.emit()
 
@@ -139,18 +139,18 @@ func _forget_aim() -> void:
 func _move_ghost() -> void:
 	_target = Target.find(_workshop.plan, held, _aim, snapping)
 	if _target.onto < 0:
-		_ghost.global_transform = held.floating(_builder.camera.global_transform)
-		_ghost.tint(GhostPart.Tint.NONE)
+		ghost.global_transform = held.floating(_builder.camera.global_transform)
+		ghost.tint(GhostPart.Tint.NONE)
 		return
-	_ghost.global_transform = _workshop.cart.global_transform * _target.spot
-	_ghost.tint(GhostPart.Tint.BAD if problem else GhostPart.Tint.GOOD)
+	ghost.global_transform = _workshop.cart.global_transform * _target.spot
+	ghost.tint(GhostPart.Tint.BAD if problem else GhostPart.Tint.GOOD)
 
 
 func _pick_up() -> void:
 	var group := _group_pointed_at()
 	if group:
 		held.take_from(_workshop.plan, group, snapping)
-		_ghost.show_parts(held.parts)
+		ghost.show_parts(held.parts)
 		_hide_held()
 		_forget_aim()
 		changed.emit()
@@ -186,7 +186,7 @@ func _throw_away() -> void:
 
 
 func _group_pointed_at() -> Array[int]:
-	return Target.pick(_workshop.plan, _aim.part)
+	return _workshop.fellows.free_to_take(Target.pick(_workshop.plan, _aim.part))
 
 
 func _hide_held() -> void:

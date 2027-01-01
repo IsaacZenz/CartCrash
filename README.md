@@ -222,7 +222,8 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 Up to four people can play, each on their own computer. One picks "Host a game" in the menu. The others
 pick "Join a game" and type the address the host sees. During a game, O does the same. Friends can
 join and leave at any time. Whoever joins during a ride gets on at the next one. Everyone can build
-at the same time, and the host says when it's done.
+at the same time, and the host says when it's done. You see your friends walk around the cart, with
+their names and what they hold. A part in someone's hands is theirs until they put it back.
 
 The host drives. Each friend has a job:
 
