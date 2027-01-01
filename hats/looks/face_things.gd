@@ -155,3 +155,20 @@ static func _mustache(color: Color) -> Node3D:
 			root.add_child(bar(from, bends[i + 1] * Vector3(side, 1, 1), thick[i], color, "fabric", thick[i + 1]))
 			root.add_child(Meshes.ball(thick[i], color, from, "fabric"))
 	return root
+
+
+## Thick white ovals with black glass, for beating the game.
+static func clout_goggles() -> Node3D:
+	var things: Array = []
+	for side: float in [-1.0, 1.0]:
+		var frame := lay_down(Meshes.ring(0.04, 0.013, WHITE, Vector3.ZERO, "ceramic"))
+		var lens := lay_down(Meshes.cylinder(0.031, 0.01, Color("0b0b10"), Vector3.ZERO, -1.0, "ceramic"))
+		var eye := group([frame, lens])
+		eye.scale = Vector3(1.12, 0.86, 1.3)
+		eye.rotation.z = side * 0.16
+		eye.position = Vector3(side * 0.043, 0.002, -0.02)
+		things.append(eye)
+	var root := _glasses(things, WHITE)
+	for side: float in [-1.0, 1.0]:
+		root.add_child(bar(Vector3(side * 0.082, 0.008, -0.016), EAR * Vector3(side, 1, 1), 0.0075, WHITE, "ceramic"))
+	return root

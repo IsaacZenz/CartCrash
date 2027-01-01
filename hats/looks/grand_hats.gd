@@ -105,3 +105,25 @@ static func tiny_cart() -> Node3D:
 			wheel.add_child(Meshes.box(Vector3(0.022, 0.07, 0.01), WHITE))
 			cart.add_child(wheel)
 	return cart
+
+
+## For beating the game. Too big for any head.
+static func champion_crown() -> Node3D:
+	var hat := group([
+		Meshes.cylinder(HEAD * 1.06, 0.06, GOLD, Vector3(0, 0.02, 0), HEAD * 1.16, "gold"),
+		Meshes.ring(HEAD * 1.2, 0.03, WHITE, Vector3(0, -0.005, 0), "fabric"),
+		Meshes.cylinder(HEAD * 1.1, 0.13, GOLD, Vector3(0, 0.11, 0), HEAD * 1.55, "gold"),
+		dome(HEAD * 1.5, 0.15, Color("7d1fa0"), Vector3(0, 0.17, 0), "fabric")])
+	var jewels := [RED, Color("2f7fd0"), Color("2f9b5a")]
+	for i in 8:
+		var turn := TAU * i / 8.0
+		var out := Vector3.FORWARD.rotated(Vector3.UP, turn)
+		hat.add_child(Meshes.cylinder(0.042, 0.17, GOLD, out * HEAD * 1.62 + Vector3(0, 0.245, 0), 0.004, "gold"))
+		hat.add_child(Meshes.ball(0.026, WHITE, out * HEAD * 1.62 + Vector3(0, 0.34, 0), "ceramic"))
+		hat.add_child(Meshes.ball(0.023, jewels[i % 3], out * HEAD * 1.36 + Vector3(0, 0.12, 0), "ceramic"))
+		if i % 2 == 0:
+			hat.add_child(bar(out * HEAD * 1.5 + Vector3(0, 0.18, 0), Vector3(0, 0.35, 0), 0.013, GOLD, "gold"))
+	hat.add_child(Meshes.ball(0.04, GOLD, Vector3(0, 0.37, 0), "gold"))
+	hat.add_child(Meshes.box(Vector3(0.02, 0.1, 0.02), GOLD, Vector3(0, 0.445, 0), "gold", 0.004))
+	hat.add_child(Meshes.box(Vector3(0.07, 0.02, 0.02), GOLD, Vector3(0, 0.455, 0), "gold", 0.004))
+	return hat

@@ -10,6 +10,7 @@ var online := Online.new(duel)
 var build := BuildTime.new(online, duel.shop)
 var door := FrontDoor.new(online)
 var pause := PauseSwitch.new(online)
+var ceremony := Ceremony.new(duel, build)
 
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
@@ -29,7 +30,7 @@ func _ready() -> void:
 	PeopleShelf.fill()
 	duel.rng.randomize()
 	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, _teacher, door, pause]
-	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build]:
+	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build, ceremony]:
 		add_child(node)
 	build.changed.connect(progress.save)
 	build.finished.connect(_on_built)
@@ -86,7 +87,7 @@ func give_up() -> void:
 
 ## Straight to the next place, to try it out.
 func skip_place() -> void:
-	duel.skip_place()
+	duel.skip_place(progress.is_test())
 	progress.save_journey()
 	begin_run()
 
@@ -142,14 +143,13 @@ func _show(next: CrashRun) -> void:
 	run.my_seat = online.casting.my_seat()
 	run.feet.driver = _feet.input
 	_earnings = Earnings.new(run, duel.shop, null if online.is_guest() else progress)
-	_feet.follow(run)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
-	_effects.follow(run)
-	_triggers.follow(run)
-	_teacher.follow(run)
-	camera.follow(run)
+	for each: Node in [_feet, _effects, _triggers, _teacher, camera]:
+		each.follow(run)
 	camera.take_over()
 	_hud.follow(run, duel, online.is_guest())
+	if ceremony.follow(run, online.is_guest()):
+		_hud.visible = false
 	if _test:
 		_test.follow(run)
 
@@ -166,7 +166,7 @@ func _on_door_switched(is_open: bool) -> void:
 		build.close()
 	camera.look.pause(is_open)
 	build.hold_back(is_open)
-	_hud.visible = not is_open and not build.is_open()
+	_hud.visible = not is_open and not build.is_open() and not ceremony.is_on()
 
 
 func _on_pause_switched(is_open: bool) -> void:

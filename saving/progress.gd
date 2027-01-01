@@ -29,6 +29,10 @@ func begin(slot: SaveSlot, is_new: bool) -> void:
 	_refill()
 
 
+func is_test() -> bool:
+	return TestGame.is_it(_slot)
+
+
 ## Back to how it was last saved. A test game ends at the menu, and so does
 ## a visit to a friend's.
 func reload() -> void:

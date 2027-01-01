@@ -11,7 +11,7 @@ const THROUGH := 0.6
 ## How hard the thump shakes everyone on the cart that it lands on, in kg*m/s.
 const SHAKE := 160.0
 ## The share of that which someone under a roof feels.
-const COVERED := 0.35
+const COVERED := 0.25
 ## The fastest it throws someone who was off already, in m/s.
 const FLING := 14.0
 ## How finely a step is looked at, so the fist can't skip past anything.

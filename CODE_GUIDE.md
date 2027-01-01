@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, the award ceremony, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
 ## Folders
@@ -41,6 +41,7 @@
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
 | `screens` | Words and boxes on the screen | `hud.gd` |
 | `hats` | Fortune teller, tokens, and everything you can wear for looks | `vanity.gd` |
+| `ceremony` | The party after you beat the last boss: podium, crowd, confetti, camera | `ceremony.gd` |
 | `shared` | Shapes, materials and physics layers that everything uses | `finishes.gd` |
 | `tests` | Plays runs without a person | `test_runner.gd` |
 | `tools` | Checks, and the scripts that made the sounds, people and textures | `check.sh` |
@@ -210,7 +211,8 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `power`, `heft`, `recoil`: what a shot breaks, how hard it shoves, and how hard it kicks | `guns/data/*.tres` | cannon 1800, 10, 600 |
 | `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |
 | `HEFT`: how hard the crane's ball hits | `guns/crane_ball.gd` | 170 |
-| `COVERED`: the share of `SHAKE` that someone under a roof feels | `cart/cart_arms.gd` | 0.35 |
+| `COVERED`: the share of `SHAKE` that someone under a roof feels | `cart/cart_arms.gd` | 0.25 |
+| `USUAL_WEIGHT`: on a cart heavier than this, the Little Guy sits looser | `rivals/level_carts.gd` | 300 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
@@ -299,6 +301,19 @@ the hair, the eyebrows and the jaw out of it. To change the face, change `BUMPS`
 | `MOST_MISSES`: prizes in a row without a new item, before one is certain | `hats/prize.gd` | 3 |
 | `TICKETS`: how likely common, rare and legendary items are, compared to each other | `hats/prize.gd` | 6, 3, 1 |
 | `DOUBLE`: cash for an item you already have | `hats/prize.gd` | 25, 40, 80 |
+
+## How winning the game works
+
+Beating the boss of the last place (`Level.is_final()`) beats the game, whichever time around it is.
+`Earnings` then puts the three trophies in the wardrobe of everyone who played, on their own computer.
+Trophies are vanity items with the rarity `TROPHY`, and `Vanity.prizes()` keeps them out of the booth.
+
+The next run is made as always, back in the first place, but its `RunSetup.is_party` is on. Whoever gets
+such a run, host or friend, shows the `Ceremony` over it and puts on their trophies. It ends when the host
+opens the workshop, which also turns `is_party` off. `Stage` has everything on the hilltop, `Winner` who
+stands where, and `CeremonyView` what the camera does.
+
+To see it without winning, start a Test game, pull the lever and press N until you are past the Mothership.
 
 ## How choosing a person works
 
@@ -603,7 +618,9 @@ caged chicken. `-- --ladder` rolls the ladder around and builds from on top of i
 `-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike.
 `-- --builders-host=24670`, `-- --builders-join=127.0.0.1:24670` and the same again with `--late`, started
 together, check that three players see each other build. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
-does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. `-- --visit-host=24680` and
+does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. `-- --ceremony` beats the last boss and goes
+to the party, and takes pictures of it with `--shots=/some/folder --people=4`. `-- --party-host=24700` and
+`-- --party-join=127.0.0.1:24700`, started together, do that with a friend. `-- --visit-host=24680` and
 `-- --visit-join=127.0.0.1:24680`, started together, check that a friend wins nothing real in a test game.
 For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --lessons` plays the first round as

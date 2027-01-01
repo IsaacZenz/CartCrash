@@ -27,19 +27,26 @@ func _for_host(action: Callable) -> Callable:
 
 func _go() -> void:
 	var run: CrashRun = _game.run
-	if run.phase == CrashRun.Phase.READY:
+	if _game.ceremony.is_on():
+		if _game.ceremony.can_end():
+			_game.open_build()
+	elif run.phase == CrashRun.Phase.READY:
 		_game.start_ride()
 	elif run.phase == CrashRun.Phase.RESULT and run.clock > BREATHER:
 		_game.next_run()
-		_game.open_build()
+		if not _game.ceremony.is_on():
+			_game.open_build()
 
 
 func _build() -> void:
-	if _game.run.phase == CrashRun.Phase.READY:
+	if _game.run.phase == CrashRun.Phase.READY and not _game.ceremony.is_on():
 		_game.open_build()
 
 
 func _start_over() -> void:
+	# Nobody throws away a win over the last boss.
+	if _game.ceremony.is_on() or Ceremony.is_earned(_game.run):
+		return
 	_game.give_up()
 	_game.open_build()
 

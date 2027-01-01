@@ -210,3 +210,24 @@ t = times(1.8)
 save("cannon", lowpass(rng.normal(size=len(t)), 6000) * np.exp(-t * 45) * 1.5
      + np.sin(6.283 * (38 * t + 6.5 * (1 - np.exp(-t * 14)))) * np.exp(-t * 4.5) * 1.8
      + lowpass(rng.normal(size=len(t)), 420) * np.exp(-t * 3) * 3.5, 0.95)
+
+# The award ceremony: trumpets that go up, and a crowd that cheers.
+t = times(3.2)
+brass = np.zeros(len(t))
+for start, length, chord in [(0, .16, [392, 523]), (.2, .16, [392, 523]), (.4, .16, [392, 523]), (.6, .5, [523, 659, 784]),
+                             (1.15, .25, [440, 587, 698]), (1.45, 1.5, [523, 659, 784, 1047])]:
+    late = np.clip(t - start, 0, None)
+    loud = (t >= start) * np.minimum(late * 40, 1) * np.exp(-np.clip(late - length, 0, None) * 12)
+    for hz in chord:
+        turn = 6.283 * hz * late + 0.02 * hz / 100 * np.sin(late * 33)
+        brass += loud * sum(np.sin(turn * k) / k ** 1.1 * np.exp(-k * 0.16 / np.minimum(late * 9 + 0.15, 1)) for k in range(1, 10))
+save("fanfare", brass, 0.5)
+t = times(4.5)
+crowd = lowpass(rng.normal(size=len(t)), 1400) * 1.6
+for i in range(46):
+    start, hz = rng.uniform(0, 3.3), rng.uniform(190, 480)
+    late = np.clip(t - start, 0, None)
+    loud = (t >= start) * np.clip(late * 9, 0, 1) * np.exp(-np.clip(late - 0.4, 0, None) * 5)
+    turn = 6.283 * np.cumsum(hz * (1 + 0.28 * np.sin(np.clip(late * 4, 0, 3)))) / RATE
+    crowd += loud * sum(np.sin(turn * k) / k * np.exp(-((k * hz - 800) / 700) ** 2) for k in range(1, 9)) * 0.55
+save("crowd", crowd * np.clip(t * 4, 0, 1) * np.clip((4.5 - t) * 0.8, 0, 1), 0.45)
