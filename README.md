@@ -89,7 +89,7 @@ what you swing hits your boards, your driver and your Little Guy just as hard. T
 says what is in the way. Alone, a platform stands still.
 
 Most junk is only heavy, but two kinds do something. A garden gnome shatters at a touch, and pays your
-team $15 if it comes through a crash whole. Only one gnome a run pays. A caged chicken gets out in
+team $15 if it comes through a crash whole. A cart holds only one gnome. A caged chicken gets out in
 the crash and chases the rivals for a while. Whoever it pecks drops everything and runs.
 
 The ball with a line under it is your cart's balance point. It turns red when the cart will

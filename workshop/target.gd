@@ -30,6 +30,8 @@ static func find(plan: Array[PlannedPart], held: HeldPart, aim: Aim, snapping: b
 	if held.is_new() and target.problem == "":
 		var type := held.parts[0].type
 		target.problem = WeightLimit.problem(plan, type, target.onto) + Triggers.problem(plan, type)
+		if not target.problem:
+			target.problem = PartLimit.problem(plan, type)
 	if target.problem == "" and SwivelPlatform.is_involved(plan, held.parts):
 		target.problem = SwivelPlatform.problem(plan, held.added_to(plan, target.onto, target.spot))
 	return target
