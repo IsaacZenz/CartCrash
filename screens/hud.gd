@@ -27,7 +27,7 @@ func _ready() -> void:
 	Words.put(_root, _detail, 0.0, 176, 216)
 	Words.put(_root, _bottom, 1.0, -86, -20)
 	Words.put(_root, _speed, 1.0, -70, -20)
-	Words.put(_root, _news, 0.0, 262, 298)
+	Words.put(_root, _news, 0.0, 300, 336)
 	Words.put(_root, _rule, 1.0, -112, -88)
 	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 

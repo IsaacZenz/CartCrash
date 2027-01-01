@@ -54,7 +54,7 @@ static func announce(crew: Array[String]) -> String:
 	var newest := ""
 	for kind in ORDER:
 		newest = kind if kind in kinds else newest
-	return "Against %s. %s" % [describe(crew), RivalKind.find(newest).about]
+	return "Against %s.\n%s" % [describe(crew), RivalKind.find(newest).about]
 
 
 static func _a(title: String) -> String:
