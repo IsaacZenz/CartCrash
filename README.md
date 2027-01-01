@@ -109,6 +109,22 @@ Press E at the mirror next to it to get dressed: one thing each for your head, f
 Everyone in the game sees what you wear. Your items and tokens belong to you, not to a saved game.
 They stay on your computer when you start a new game or play at a friend's.
 
+## The gear shop
+
+Everyone has one gear slot, and the gear shop sells what goes in it, for the team's cash. You can't
+lose it, but to change it you sell it for half the price first.
+
+| Gear | Price | Does |
+| --- | --- | --- |
+| Air horn | $35 | Press F once a run, and rivals close to you drop everything and run |
+| Running shoes | $50 | A fifth faster |
+| Baseball bat | $60 | Knocks someone out in one swing |
+| Hockey pads | $75 | The first knockout only makes you stumble |
+| Magnet glove | $90 | Loose metal flies to you |
+| Vacuum cleaner | $100 | Sucks up small scrap and holds 4 pieces. Takes both hands |
+| Pirate sword | $130 | Two hits for a knockout, and it may take a limb |
+| Crossbow | $150 | Press F: one bolt, one knockout. Then fetch the bolt |
+
 ## Riding
 
 | Key | Does |
@@ -145,6 +161,23 @@ who pays double. Beat the boss and you move on to the next one.
 After the Mothership it starts over with tougher rivals. If you give up with R, you go back to the
 first rival of the place you are in.
 
+### Who you meet
+
+Each place brings someone new, and after that they keep showing up. Crews grow from one person to
+four, but never more than two more than you are.
+
+| Who | First seen | Watch out for |
+| --- | --- | --- |
+| Townsfolk | Green Valley | Nothing much. They want your scrap |
+| Grannies | Farmland | Slow, but they throw purses |
+| Farmers | Farmland | Pitchforks and hoes reach far |
+| Businessmen | Downtown | A briefcase over the head |
+| Construction workers | Downtown | Take twice as much, until the helmet flies off |
+| Prisoners | Sahara Desert | Fast, and go for your cash first |
+| Police officers | Winter Mountain | Come after you with batons |
+| Pirates | Jungle Ruins | Swords take limbs |
+| Space troopers | The Mothership | Slow lasers and bad aim. Jump over them |
+
 ## Grabbing scrap
 
 After the crash you have 60 seconds. Pick things up and carry them to your blue bin.
@@ -172,7 +205,8 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 - When a crash knocks your Little Guy off, a quarter of your team's cash falls out. Grab it back before
   the rivals do, because what stays behind is gone.
 - The first rivals leave hardly any electrical scrap. You find more of it as they get more advanced.
-- Beating a rival pays a prize: $50 for the first, $8 more for each one after that, up to $120.
+- Beating a rival pays a prize: $50 for the first, $8 more for each one after that, up to $200.
+  A boss pays double.
   Cash belongs to the whole team.
 
 ## Playing with friends
