@@ -121,13 +121,14 @@ func _say(big: String, small: String, detail: String) -> void:
 func _show_ready() -> void:
 	var level := _duel.level()
 	var small := "%s     Run %d     Prize $%d" % [level.words(), _duel.run_number, _run.setup.prize]
-	var detail := RivalCast.announce(_run.setup.rivals).replace("\n", " ") + "\n" + _duel.note
+	var detail := RivalCast.announce(_run.setup.rivals) + "\n" + _duel.note
 	if level.step == 0 and _duel.run_number == 1:
 		detail = "%s\n%s" % [level.place.about, detail]
 	_say(level.place.title, small.trim_prefix(level.place.title).strip_edges(), detail)
 	if _is_guest:
 		var is_gunner := _run.player.swivel.is_manned_by(_run.my_seat)
-		_hints.say("Your friend drives     A and D: " + ("swing your platform" if is_gunner else "lean"))
+		var guns := "     Space: fire" if _run.player.triggers.loaded_gun(_run.my_seat) else ""
+		_hints.say("Your friend drives     A and D: " + ("swing your platform" if is_gunner else "lean") + guns)
 		_keys.fill(KEYS)
 		return
 	_hints.say("Space: go     B: back to building")

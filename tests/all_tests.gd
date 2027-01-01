@@ -2,10 +2,11 @@ class_name AllTests
 ## Every way to play the game without a person. One takes over when its flag is on the command line.
 
 static var kinds: Array[Script] = [
-	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, HarmTest, UnlockTest,
+	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, GunTest, HarmTest, UnlockTest,
 	SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest, BoosterTest, TriggerTest,
 	SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, CrewTest, WeaponTest, GearTest, RivalTest, LevelTest,
 	LevelPictures, HudPictures, MenuPictures, SignTest, VanityTest, OutfitTest, BumpTest, LadderTest, LadderPairTest,
+	BuildersTest, VisitTest, ClearTest,
 ]
 
 

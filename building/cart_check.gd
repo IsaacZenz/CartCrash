@@ -115,7 +115,7 @@ func _check_steering(plan: Array[PlannedPart]) -> void:
 
 
 func _check_triggers(plan: Array[PlannedPart]) -> void:
-	if Triggers.count(plan) and ControlSeat.find(plan) < 0:
+	if Triggers.needs_panel(plan) and ControlSeat.find(plan) < 0:
 		warnings.append("Nothing can fire without a control panel. It's free at the shop, and goes on a seat")
 
 

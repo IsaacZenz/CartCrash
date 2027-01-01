@@ -48,6 +48,7 @@ func is_fair_game() -> bool:
 func go_down(velocity: Vector3, crowd: Crowd) -> Ragdoll:
 	carrying.drop_all()
 	_down_for = 0.0
+	crowd.spoils.fall(number, walker, velocity)
 	return crowd.knock(number, velocity)
 
 

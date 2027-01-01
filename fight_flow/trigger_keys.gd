@@ -1,7 +1,8 @@
 class_name TriggerKeys
 extends Node
 ## The number keys during a ride. They fire what is on the cart, if you are the one at the
-## controls. A friend's keys go to the host, who does the firing.
+## controls. Space fires the weapon on your swivel platform. A friend's keys go to the host, who does the
+## firing.
 
 var _online: Online
 var _run: CrashRun
@@ -22,11 +23,15 @@ func follow(run: CrashRun) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.pressed or event.is_echo():
 		return
-	press(number_of(event.physical_keycode))
+	if event.physical_keycode == KEY_SPACE:
+		press(_run.player.triggers.loaded_gun(_run.my_seat))
+	else:
+		press(number_of(event.physical_keycode))
 
 
 func press(number: int) -> void:
-	if number and _run.player.triggers.operator() == _run.my_seat:
+	var all := _run.player.triggers.all()
+	if number and number <= all.size() and _run.player.triggers.who_fires(all[number - 1]) == _run.my_seat:
 		if _online.is_guest():
 			_online.ask_fire(number)
 		else:

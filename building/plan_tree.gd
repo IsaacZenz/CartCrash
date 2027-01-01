@@ -66,7 +66,7 @@ static func find_empty_seat(plan: Array[PlannedPart]) -> int:
 
 ## Where someone sits on this seat.
 static func on_seat(seat: PlannedPart, rider: PartDef) -> Transform3D:
-	var up := seat.def().size.y / 2.0 + SITTING * rider.body_scale
+	var up := seat.def().size.y / 2.0 - seat.def().sits_deep + SITTING * rider.body_scale
 	return seat.place() * Transform3D(Basis.IDENTITY, Vector3(0, up, 0))
 
 

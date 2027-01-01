@@ -18,7 +18,8 @@ who you were.
 
 **Test game** in the menu is for trying things out. Every part is unlocked, and cash, materials and
 fortune tokens never run out. It has its own save and its own wardrobe, so nothing in it touches your
-real games or prizes. Friends can't join it.
+real games or prizes. Friends can join it, by pressing O and then "Host a game", and nothing they win
+there is real either.
 
 Esc opens the pause menu. Alone, the game stops until you go on. With friends it keeps going, but
 your keys and mouse do nothing until you close the menu. From there you can exit to the start
@@ -92,9 +93,22 @@ it, and so do ordinary spikes that you stick on a wheel.
 A swivel platform turns with everything on it. Put one seat on it and stick on whatever you like, such as
 a pole for jousting or boards for a shield. During the ride, a friend sits there and swings it
 with A and D. Each platform holds only so much weight, people not counted: 30 kg for the wooden one,
-60 for iron, 120 for steel. Tougher ones also hit harder. Mind your own cart:
+60 for iron, 120 for steel. The more is on it, the slower it turns. Tougher ones also hit harder. Mind your own cart:
 what you swing hits your boards, your driver and your Little Guy just as hard. The top of the screen
 says what is in the way. Alone, a platform stands still.
+
+Big weapons go on a swivel platform, and whoever sits there aims with A and D and fires with Space. How
+high to aim is done for you. Each fires once a ride, and is ready again for the next one.
+
+| Weapon | Needs | Does |
+| --- | --- | --- |
+| Harpoon gun | Iron swivel | Sticks in the rival's cart, with a rope to yours that winds itself in. It tears off what it hit, or drags the carts together. You can't let go |
+| Pirate cannon | Steel swivel | One heavy ball, through whatever is in its way |
+| Wrecking ball crane | Steel swivel | Swing the arm to get the ball going. It never runs out |
+| Tank turret | Tank hull as your base | A platform, a seat and the biggest gun in one. It shoves your own cart too |
+
+All of them hurt your own cart and your own people just as much. Alone, the weapon points straight
+ahead, and its number key fires it if you have a control panel.
 
 Most junk is only heavy, but two kinds do something. A garden gnome shatters at a touch, and pays your
 team $15 if it comes through a crash whole. A cart holds only one gnome. A caged chicken gets out in
@@ -140,6 +154,7 @@ lose it, but to change it you sell it for half the price first.
 | Space | Go, and go back to building after a result |
 | A / D or arrow keys | Steer |
 | S or down arrow | Brake |
+| Space, on a swivel platform | Fire the weapon on it, once each ride |
 | 1 to 9 | Fire a booster or a scoop, once each ride. The list on the right shows which key is which |
 | V | Switch between third and first person |
 | Mouse | Look around, in third person during the ride and the crash |
@@ -222,7 +237,8 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 Up to four people can play, each on their own computer. One picks "Host a game" in the menu. The others
 pick "Join a game" and type the address the host sees. During a game, O does the same. Friends can
 join and leave at any time. Whoever joins during a ride gets on at the next one. Everyone can build
-at the same time, and the host says when it's done.
+at the same time, and the host says when it's done. You see your friends walk around the cart, with
+their names and what they hold. A part in someone's hands is theirs until they put it back.
 
 The host drives. Each friend has a job:
 

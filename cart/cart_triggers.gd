@@ -31,6 +31,19 @@ func operator() -> String:
 	return "driver" if _cart.has_driver() else ""
 
 
+## Who fires this one. A weapon on a swivel platform is up to whoever turns it. When nobody does, it is on
+## the control panel like everything else.
+func who_fires(part: CartPart) -> String:
+	var gunner := _cart.swivel.gunner_of(part) if part.def.shot else ""
+	return gunner if gunner else operator()
+
+
+## The number of the first weapon that whoever has this seat can aim and fire, or 0.
+func loaded_gun(seat: String) -> int:
+	return _parts.find_custom(func(p: CartPart) -> bool:
+		return p.def.shot != "" and state(p) == State.READY and _cart.swivel.gunner_of(p) == seat) + 1
+
+
 func state(part: CartPart) -> State:
 	if not part.attached:
 		return State.LOST

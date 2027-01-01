@@ -39,7 +39,9 @@ func _check_branches() -> void:
 		_expect(is_open == (family in NEEDED or family == PartDef.Family.BUILDING),
 			"%s start open only if you can't do without" % ShopPanel.FAMILIES[family])
 		_expect(starter.cost.is_empty() == (family in NEEDED), "and free only if a cart needs them")
-		_expect(starter.unlock_price <= 5 and Materials.total(starter.cost) <= 2, "and cheap otherwise")
+		# Swivels only do something for two, so they can wait.
+		if family != PartDef.Family.SWIVELS:
+			_expect(starter.unlock_price <= 5 and Materials.total(starter.cost) <= 2, "and cheap otherwise")
 		var spots := Branches.places(family).values()
 		_expect_quietly(spots.all(func(spot: Vector2) -> bool: return spot.y <= 2.0 and spot.x <= 6.0),
 			"a tab fits without scrolling")

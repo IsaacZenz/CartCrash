@@ -57,6 +57,8 @@ func _make_box(title: String, thing: Array) -> Control:
 	icons.alignment = BoxContainer.ALIGNMENT_CENTER
 	icons.custom_minimum_size.y = ICON
 	rows.add_child(icons)
+	# A weapon isn't made of anything you can use.
+	icons.visible = not thing or not thing[1].is_empty()
 	if thing:
 		for kind: String in thing[1]:
 			icons.add_child(MaterialIcon.new(kind, ICON))

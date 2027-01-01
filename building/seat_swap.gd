@@ -3,9 +3,11 @@ class_name SeatSwap
 ## the control panel.
 
 
-## Whether sticking this part on that spot means changing the seat there.
+## Whether sticking this part on that spot means changing the seat there. A tank turret has a seat in
+## it, but it is much more than that.
 static func is_swap(plan: Array[PlannedPart], type: String, onto: int) -> bool:
-	return PartLibrary.find(type).is_seat and DriverSeat.seat_of(plan, onto) >= 0
+	var seat := DriverSeat.seat_of(plan, onto)
+	return _is_plain_seat(PartLibrary.find(type)) and seat >= 0 and _is_plain_seat(plan[seat].def())
 
 
 ## Why the seat can't be changed, or "" when it can.
@@ -43,3 +45,7 @@ static func change(plan: Array[PlannedPart], seat: int, type: String) -> void:
 			PlanTree.move(plan, plan.find(part), DriverSeat.mount(plan[seat], part.def()), seat)
 	# It stands next to the seat, so its height depends on the seat too.
 	ControlSeat.settle(plan)
+
+
+static func _is_plain_seat(def: PartDef) -> bool:
+	return def.is_seat and not def.is_swivel()

@@ -10,4 +10,5 @@ reach = 1.5
 power = 0.95
 push = 3.5
 is_overhead = true
+wads = 3
 look = ExtResource("2")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShellKind" format=3]
+
+[ext_resource type="Script" path="res://guns/shell_kind.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+look = "harpoon"
+speed = 45.0
+radius = 0.08
+power = 250.0
+heft = 5.0
+recoil = 180.0
+has_rope = true
+sound = "twang"

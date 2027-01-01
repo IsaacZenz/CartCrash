@@ -60,6 +60,10 @@ func pick(id: int, person: String) -> bool:
 	return true
 
 
+func ids() -> Array:
+	return _players.keys()
+
+
 func is_free(person: String) -> bool:
 	return owner_of(person) == 0
 

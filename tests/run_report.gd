@@ -11,12 +11,15 @@ var _top_speed := 0.0
 var _tipped := 1.0
 ## Showers of sparks from the rival's cart.
 var _sawed := 0
+## Hits by big weapons, on anything.
+var _blows := 0
 
 
 func _init(run: CrashRun, duel: Duel) -> void:
 	_run = run
 	_duel = duel
 	run.crowd.knocked.connect(func(_who: int, _ragdoll: Ragdoll) -> void: knockouts += 1)
+	run.guns.struck.connect(func(_at: Vector3, _size: float) -> void: _blows += 1)
 	run.rival.sawed.connect(func(_at: Vector3) -> void: _sawed += 1)
 
 
@@ -43,7 +46,7 @@ func line(crashed: bool) -> String:
 		"home=(%s) knockouts=%d" % [Materials.words(_run.crowd.earned), knockouts],
 		"driver=%s/%s" % [mine.has_driver(), theirs.has_driver()],
 		"at=%s,%s" % [_place(mine), _place(theirs)],
-		"tipped=%.2f sawed=%d" % [_tipped, _sawed],
+		"tipped=%.2f sawed=%d blows=%d" % [_tipped, _sawed, _blows],
 		"speed=%.1f/%.1f" % [mine.linear_velocity.length(), theirs.linear_velocity.length()],
 	])
 

@@ -13,7 +13,7 @@ var _note := SignLook.text(15, SignLook.PAPER)
 var _name: String
 
 
-func _init(number: int, def: PartDef) -> void:
+func _init(key: String, def: PartDef) -> void:
 	_name = def.name_shown().capitalize()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back.set_corner_radius_all(8)
@@ -24,7 +24,7 @@ func _init(number: int, def: PartDef) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	add_child(row)
-	row.add_child(_make_key(number))
+	row.add_child(_make_key(key))
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override("separation", -4)
 	row.add_child(words)
@@ -50,7 +50,7 @@ func show_state(state: CartTriggers.State, left: float) -> void:
 
 
 ## Looks like the key on the keyboard.
-func _make_key(number: int) -> Control:
+func _make_key(key: String) -> Control:
 	var cap := PanelContainer.new()
 	cap.custom_minimum_size = Vector2(42, 42)
 	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -61,9 +61,9 @@ func _make_key(number: int) -> Control:
 	face.border_width_bottom = 5
 	cap.add_theme_stylebox_override("panel", face)
 	var label := Label.new()
-	label.text = str(number)
+	label.text = key
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_font_size_override("font_size", 24 if key.length() == 1 else 17)
 	label.add_theme_color_override("font_color", INK)
 	cap.add_child(label)
 	return cap

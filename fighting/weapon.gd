@@ -21,6 +21,10 @@ static var _loaded := {}
 @export var cuts_legs := false
 ## Comes down from above instead of straight ahead.
 @export var is_overhead := false
+## Falls out of a rival's hand in a knockout, and then anyone on your team can take it.
+@export var can_be_taken := false
+## Wads of cash that burst out of it when a rival who has it is knocked out. It is gone after that.
+@export var wads := 0
 ## Builds the model, with the grip in the middle and the business end up. Empty for bare hands.
 @export var look: Script
 

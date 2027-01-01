@@ -19,6 +19,14 @@ func is_manned_by(seat: String) -> bool:
 	return _platforms.any(func(platform: CartPlatform) -> bool: return platform.is_manned_by(seat))
 
 
+## The seat of whoever turns the platform that this part is on, or "" when nobody does.
+func gunner_of(part: CartPart) -> String:
+	for platform in _platforms:
+		if platform.has(part) and platform.is_manned():
+			return platform.seat()
+	return ""
+
+
 func turn(delta: float) -> void:
 	for platform in _platforms:
 		platform.turn(delta)
