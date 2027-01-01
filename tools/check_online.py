@@ -5,23 +5,33 @@ Two pairs and a group of four play at once, each friend through a pretend connec
 bad_network.py). In the group, everyone joins while the host is building, and one friend leaves
 during the last ride.
 --good uses a direct line instead. Needs Godot as "godot".
+--far joins with codes, the way friends in other homes do, so it needs internet. --game=CartCrash.exe
+plays an exported game instead of this folder.
 """
 import math
 import re
 import subprocess
 import sys
 import tempfile
+import time
 
 RUNS = int(sys.argv[sys.argv.index("--runs") + 1]) if "--runs" in sys.argv else 3
-GOOD = "--good" in sys.argv
+FAR = "--far" in sys.argv
+GOOD = "--good" in sys.argv or FAR
+GAME = ([flag.split("=", 1)[1] for flag in sys.argv if flag.startswith("--game=")] or ["godot"])[0]
 # Delay one way (ms), extra delay at random (ms), packets lost (%).
 LINES = {"Soapbox": (30, 10, 1), "Brick": (60, 30, 3), "Lancer": (100, 60, 8)}
 TIME_LIMIT = 60 + RUNS * 35
 
 
 def start(*flags):
-    log = tempfile.TemporaryFile("w+")
-    return subprocess.Popen(["godot", "--headless", "--", *flags], stdout=log, stderr=log), log
+    log = tempfile.NamedTemporaryFile("w+", delete=False)
+    return subprocess.Popen([GAME, "--headless", "--", *flags], stdout=log, stderr=log), log
+
+
+def read_along(log):
+    with open(log.name) as copy:
+        return copy.read()
 
 
 def finish(game, log):
@@ -32,6 +42,17 @@ def finish(game, log):
         game.wait()
     log.seek(0)
     return log.read()
+
+
+def code_of(log):
+    """Waits for the code that the host would send to friends."""
+    for _ in range(60):
+        time.sleep(1)
+        # Another handle, because reading this one would move where the host writes.
+        code = re.search(r"^CODE (\S+)", read_along(log), re.M)
+        if code:
+            return code[1]
+    sys.exit("The host got no code")
 
 
 FULL = "Brick"
@@ -57,7 +78,7 @@ def always_tipped(log):
 def compare(host_log, log, is_leaver):
     """What a friend saw differently from the host."""
     problems = []
-    for word in ("RESULT", "FIRED", "SAWED", "CREW", "SHOT", "HAT", "SPOILS", "LEVER"):
+    for word in ("RESULT", "TRICK", "FIRED", "SAWED", "CREW", "SHOT", "HAT", "SPOILS", "LEVER", "ARM"):
         ours, theirs = find(rf"^{word}.*", host_log), find(rf"^{word}.*", log)
         if is_leaver:
             ours = ours[:len(theirs)]
@@ -85,8 +106,9 @@ groups = []
 for number, (cart, line) in enumerate(LINES.items()):
     port = 24600 + number * 10
     people = PEOPLE.get(cart, ["dolores"])
-    host = start(f"--online-host={port}", f"--runs={RUNS}", f"--cart={cart}", f"--seed={number + 1}",
+    host = start(f"--online-host={'far' if FAR else port}", f"--runs={RUNS}", f"--cart={cart}", f"--seed={number + 1}",
                  f"--friends={len(people)}")
+    code = code_of(host[1]) if FAR else ""
     friends, networks = [], []
     for place, person in enumerate(people):
         address = port if GOOD else port + 1 + place
@@ -94,7 +116,7 @@ for number, (cart, line) in enumerate(LINES.items()):
             flags = [str(value) for value in (address, port, *line)]
             networks.append(subprocess.Popen([sys.executable, "tools/bad_network.py", *flags]))
         quits = [f"--quits-in={RUNS}"] if len(people) > 1 and place == len(people) - 1 and RUNS > 1 else []
-        friends.append(start(f"--online-join=127.0.0.1:{address}", f"--plays={person}", *quits))
+        friends.append(start(f"--online-join={code or f'127.0.0.1:{address}'}", f"--plays={person}", *quits))
     groups.append((cart, line, people, host, friends, networks))
 
 failed = False
@@ -139,7 +161,7 @@ for cart, line, people, host, friends, networks in groups:
         problems.append("Not everyone plays who they picked: " + results[0])
     failed = failed or bool(problems)
     steps = [find(r"^SMOOTH worst step (.*)", log) for log in logs]
-    print(f"{cart}, {len(people) + 1} players, {'direct' if GOOD else line}: "
+    print(f"{cart}, {len(people) + 1} players, {'by code' if FAR else 'direct' if GOOD else line}: "
           f"{'PROBLEM' if problems else 'same results'}, {len(results)} runs, "
           f"worst step {' / '.join(step[-1] if step else '?' for step in steps)}")
     if problems:

@@ -14,5 +14,9 @@ static func open(box: Control, is_big := false) -> void:
 	box.visible = true
 
 
+static func is_open() -> bool:
+	return is_instance_valid(_now) and _now.is_visible_in_tree()
+
+
 static func is_big_open() -> bool:
 	return is_instance_valid(_now) and _is_big and _now.is_visible_in_tree()

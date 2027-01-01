@@ -20,8 +20,6 @@ var run_number := 1
 var rivals_beaten := 0
 var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
-## What was added to your cart since the last run.
-var note := ""
 ## Your team's materials, and what the stand sells.
 var shop := Shop.new()
 ## Gives both sides the same cart and start. Only the automatic test uses this.
@@ -33,18 +31,22 @@ var cast: Array[String] = [Crew.PLAYABLE.keys()[0]]
 var rival_kinds: Array[String] = []
 ## Who rides on the rival's cart now. See RunSetup.rivals.
 var rivals: Array[String] = []
+## What is special about the rival's cart, see RivalTricks. "" for nothing.
+var trick := ""
+## Every rival has this trick, or "none". Only tests use it.
+var only_trick := ""
 ## Rivals beaten when a new game starts. Only tests change this.
 var first_rival := 0
 var rng := RandomNumberGenerator.new()
 
 var _new_rival_plan: Array[PlannedPart] = []
+var _last_trick := ""
 
 
 ## A clean cart and a new rival.
 func start_over() -> void:
 	player_plan = StarterCarts.plan(cart_name)
 	rivals_beaten = first_rival
-	note = ""
 	_open_stand()
 	_meet_rival()
 
@@ -52,7 +54,6 @@ func start_over() -> void:
 ## A clean cart, and back to the first rival of this place.
 func give_up() -> void:
 	player_plan = StarterCarts.plan(cart_name)
-	note = ""
 	go_to(level().first_here())
 
 
@@ -78,9 +79,7 @@ func _open_stand() -> void:
 ## Gets both carts ready for another run. Broken parts stay broken, so carts get
 ## stranger every time.
 func next_run(last: CrashRun) -> void:
-	var patch := PatchUp.of(last.player, rng)
-	player_plan = patch.plan
-	note = _describe(patch.added)
+	player_plan = PatchUp.of(last.player, rng).plan
 	shop.restock(rng)
 	if last.is_won():
 		rivals_beaten += 1
@@ -93,7 +92,7 @@ func next_run(last: CrashRun) -> void:
 func make_run() -> CrashRun:
 	var run := CrashRun.new(_make_setup())
 	run.player_pilot = KeyboardPilot.new()
-	run.rival_pilot = AimingPilot.new(run.player, rng.randf_range(-0.9, 0.9))
+	run.rival_pilot = RivalPilot.new(run.player, rng.randf_range(-0.9, 0.9))
 	run.rival_pilot.course = run.course
 	run.rival_pilot.keeps_pace = true
 	return run
@@ -108,6 +107,7 @@ func _make_setup() -> RunSetup:
 	setup.player_plan = player_plan
 	setup.rival_plan = rival_plan
 	setup.rivals = rivals.duplicate()
+	setup.trick = trick
 	setup.rival_x = 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
 	setup.cargo_size = _cargo_size()
 	setup.cargo_seed = rng.randi()
@@ -119,17 +119,6 @@ func _make_setup() -> RunSetup:
 	return setup
 
 
-func _describe(added: Array[String]) -> String:
-	if added.is_empty():
-		return "Nothing needed replacing"
-	var counts := {}
-	for type in added:
-		var title := PartLibrary.find(type).name_shown()
-		counts[title] = counts.get(title, 0) + 1
-	var words := counts.keys().map(func(title: String) -> String: return "%d %s" % [counts[title], title])
-	return "Free replacements: " + ", ".join(words)
-
-
 ## The first crash against a rival pays best, so nobody keeps an easy one around.
 func _cargo_size() -> int:
 	return maxi(MOST_CARGO - (run_number - 1) * 2, LEAST_CARGO)
@@ -138,11 +127,16 @@ func _cargo_size() -> int:
 func _meet_rival() -> void:
 	var size := RivalCast.crew_size(rivals_beaten, Crew.seats_of(cast).size())
 	rivals = RivalCast.make(rng, size, rival_kinds if rival_kinds else level().kinds())
-	var rival := LevelCarts.make(rng, size, level())
+	trick = RivalTricks.BOSS if level().is_boss else only_trick.trim_suffix("none")
+	if not trick and not only_trick:
+		trick = RivalTricks.pick(rng, rivals_beaten, _last_trick)
+	_last_trick = trick
+	var rival := LevelCarts.make(rng, size, level(), trick)
 	rival_name = rival.name
 	_new_rival_plan = rival.plan
 	if is_mirrored:
 		rival_name = cart_name
+		trick = ""
 		_new_rival_plan = StarterCarts.plan(cart_name)
 	rival_plan = _new_rival_plan
 	run_number = 1

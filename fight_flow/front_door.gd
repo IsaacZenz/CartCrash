@@ -33,9 +33,12 @@ func _init(online: Online) -> void:
 	picker.picked.connect(pick)
 	picker.back_pressed.connect(_on_back)
 	panel.host_pressed.connect(online.host)
+	panel.home_pressed.connect(online.meeting.host_at_home)
 	panel.join_pressed.connect(online.join)
 	panel.leave_pressed.connect(online.leave)
-	online.said.connect(_say)
+	online.meeting.said.connect(_say)
+	online.meeting.invited.connect(picker.invite.offer)
+	online.meeting.invited.connect(panel.offer)
 	online.joined.connect(_choose)
 	online.casting.changed.connect(_on_cast_changed)
 

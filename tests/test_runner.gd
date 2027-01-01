@@ -58,10 +58,13 @@ func _init(game: Node, options: Dictionary) -> void:
 	_steering = options.get("wheel", "")
 	_boost = options.get("boost", "")
 	_front = options.get("front", "")
+	if _front == ArmTest.KIND and options.has("still"):
+		PartLibrary.find(_front).arm_power = 0.0
 	_swivel = options.get("turret", "")
 	_gun = options.get("gun", "")
 	game.duel.rival_kinds.assign(options.get("kinds", "").split(",", false))
 	game.duel.cast.assign(Crew.PLAYABLE.keys().slice(0, int(options.get("people", "2" if _swivel or _gun else "1"))))
+	game.duel.only_trick = options.get("trick", "")
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
@@ -80,7 +83,7 @@ func follow(run: CrashRun) -> void:
 	run.player_pilot.course = run.course
 	if _game.duel.is_mirrored:
 		run.rival_pilot = AimingPilot.new(run.player, -_aim)
-	if _swivel or _gun == "ball_crane":
+	if _swivel or _gun in ["ball_crane", "battle_axe"]:
 		run.passenger_pilot = SwingPilot.new(run)
 	elif _gun:
 		run.passenger_pilot = GunnerPilot.new(run)

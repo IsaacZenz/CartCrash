@@ -9,6 +9,7 @@ const PLATFORM_AT := Vector3(0, 0.17, -0.9)
 const SETUPS := {
 	"harpoon_gun": [Vector3(0, 0.5, -1.55), "iron_swivel", "aluminum_base"],
 	"pirate_cannon": [Vector3(0.0, 0.5, -1.8), "steel_swivel", "junker_base"],
+	"battle_axe": [Vector3(0, 0.54, -2.3), "iron_swivel", "aluminum_base"],
 	"ball_crane": [Vector3(0, 1.18, -1.35), "steel_swivel", "junker_base"],
 }
 

@@ -4,8 +4,8 @@ class_name PosePacket
 
 const HEADER := 5
 const EACH := 22
-## Keeps a packet small enough to travel in one piece.
-const MOST_EACH := 50
+## Keeps a packet under 1024 bytes, so that it travels in one piece. Bigger ones may get lost between homes.
+const MOST_EACH := 45
 
 
 ## `poses` is {number: Transform3D}. Returns one or more packets.

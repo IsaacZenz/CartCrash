@@ -46,6 +46,13 @@ func speed_at(part: CartPart, spot: Vector3) -> Vector3:
 	return Vector3.ZERO
 
 
+## Something on the platform with this part chopped through what it hit.
+func go_through(part: CartPart) -> void:
+	for platform in _platforms:
+		if platform.has(part):
+			platform.go_through()
+
+
 ## The platform with this part hit something and swings back.
 func bounce(part: CartPart) -> void:
 	for platform in _platforms:

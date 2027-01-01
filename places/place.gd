@@ -4,7 +4,7 @@ extends Resource
 ## Each place is a file in places/data.
 
 @export var title := ""
-## A line about it, for when you arrive.
+## A line about it. Not on the screen now, because the sign before a run stays short.
 @export var about := ""
 
 @export_group("Hill")

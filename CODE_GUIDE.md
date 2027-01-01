@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, tricks of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
 ## Folders
@@ -27,7 +27,9 @@
 | `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting, one for testing. And who you were | `progress.gd` |
-| `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
+| `rivals` | Making up a rival cart, its trick and its crew, the kinds of rivals, and how they drive and think on foot | `rival_cast.gd` |
+| `computer` | The old computer in the workshop that shows the next rival's cart and warns about its trick | `computer_corner.gd` |
+| `lessons` | Teaching new players: what to learn, when, and who knows it already | `teacher.gd` |
 | `guns` | The big weapons on swivel platforms: `data` has the numbers of each shot. Shells, the rope and the crane's ball | `guns.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
@@ -138,9 +140,17 @@ what counts in a hit. In the model, put what spins in a `Spinner`.
 whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node called `Arms`, which
 `effects/scoop_swing.gd` swings.
 
+**Add something that swings down by itself.** Give a part `arm_length` (metres) and `arm_power` (what it can
+break, next to the `strength` of parts). `cart/cart_arms.gd` sets it off when the cart crashes into the other one,
+so it needs no key and no panel. The model needs a node called `Arm`, and `cart/arm_path.gd` says where it turns.
+`ArmReach` warns in the workshop about what it will hit on your own cart.
+
 **Add a swivel platform.** Copy `parts/data/iron_swivel.tres`. `swivel_holds` is how many kilograms
 may stand on it, without people and the control panel. A stronger one (`strength`) also hits harder,
 because a knock is never harder than the weakest join behind it can hold.
+
+**Add something to chop with.** Give a part `chops`, which is how much it can break for each m/s of a swing. On a
+swivel platform it takes off what isn't too strong and goes on, instead of bouncing off (`CartKnocks`).
 
 **Add a big weapon.** Copy `parts/data/pirate_cannon.tres`. `shot` names a file in `guns/data` (`ShellKind`),
 which says how fast, heavy and hard the shot is, and how much it kicks back. `muzzle` is where it
@@ -153,6 +163,12 @@ things come from a script in `rivals/looks`, which hangs them on the model, so t
 is thrown or loses a limb. Someone in a crew is written as `granny/3`: the kind, and a number that
 picks between its people and weapons. `Duel.rival_kinds` says which kinds may come, and
 `RivalCast.crew_size()` how many.
+
+**Add a trick for rival carts, or change one.** They are in `rivals/rival_tricks.gd`: `FIRST` says from which rival
+on you meet it, and `PARTS` has the parts, as rows like in `StarterCarts`. A new one also needs a red picture, which is
+a function called `_draw_` and its name in `computer/danger_icon.gd`. Whatever has a trigger is fired by
+`rivals/rival_pilot.gd`, once a ride. Watch how hard it is with `-- --rounds=6 --trick=cannon --level=7`, next to
+`--trick=none`. `-- --computer` checks all of it.
 
 **Add a weapon.** Copy a file in `fighting/weapons` and write its model in `fighting/looks`, with the grip
 in the middle and the business end up. `walker.arm("sword")` hands it out, to rivals and players alike.
@@ -181,6 +197,10 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `SPEED`: how fast a swivel platform turns, in radians per second | `cart/cart_platform.gd` | 3.2 |
 | `LIGHT`: with more kilograms than this on it, a platform turns slower | `cart/cart_platform.gd` | 62 |
 | `WEIGHT`: how hard a swing hits, in kilograms behind it | `cart/cart_knocks.gd` | 130 |
+| `chops`: how much the battle axe chops through, for each m/s | `parts/data/battle_axe.tres` | 150 |
+| `THROUGH`: how much of its speed a platform keeps after a chop | `cart/cart_platform.gd` | 0.75 |
+| `arm_power`: how much the wooden arm breaks | `parts/data/wooden_arm.tres` | 600 |
+| `SHAKE`: how hard its thump shakes the people on the cart it lands on | `cart/cart_arms.gd` | 160 |
 | `power`, `heft`, `recoil`: what a shot breaks, how hard it shoves, and how hard it kicks | `guns/data/*.tres` | cannon 1800, 10, 600 |
 | `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |
 | `HEFT`: how hard the crane's ball hits | `guns/crane_ball.gd` | 170 |
@@ -219,6 +239,23 @@ the neck, and between the shoulder blades for the back. `VanityLook` has helpers
 
 **Add a person.** Besides the model, they need their measures in `hats/fit.gd`, or hats float.
 `tools/make_art/measure_fit.gd` prints them.
+
+## How the lessons work
+
+A new player sees one thing to do at a time, with an arrow that shows where. `Teacher` picks it, and
+`LessonSlip` and `PointerArrow` in `screens` show it. Each part of the game has a `LessonSet`: building, the
+ride and grabbing scrap. So a friend who joins in round ten gets the same lessons as someone in round one.
+Each computer remembers in `LessonBook` what its own player learned.
+
+- You learn something by doing it, also before you are told. Nothing waits for a lesson.
+- Who ignores a lesson `TIMES` times (3) isn't told again. The "Tips" button in the pause menu turns all of
+  them off, or starts them again.
+- Say only what to do. Which key does it is up to the `KeyHints` at the bottom.
+- To add one, put a `Lesson` in a set, and its name in `LessonBook.ALL`. It may only look at things that a
+  friend's computer has too.
+
+The very first rival is a `PracticeCart` (`rivals/practice_cart.gd`): bare, with a Little Guy who hardly holds on.
+The starter cart wins about 8 of 10 crashes against it, and 1 of 4 against the other early rivals.
 
 ## How the test game works
 
@@ -504,6 +541,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | Where everyone is in the workshop | 20 times a second, may get lost | `builders_line.gd`, `builder_pose.gd` |
 | What everyone holds in the workshop | On every change, always arrives | `builders_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
+| How long a word to the host and back takes | Once a second, may get lost | `delay_meter.gd` |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
 - The friend sees everything about a tenth of a second late, which hides lost packets.
@@ -513,7 +551,16 @@ same run (`RunSetup`), then repeats what the host tells it.
 - Both copies need the same version number, in `project.godot`. Raise it with every build.
 - Carts and shops are squeezed before they are sent (`squeeze.gd`). Big messages arrive late on a bad
   connection, and a run that arrives late starts with a jump.
-- `connection.gd` is the only file that knows how the computers reach each other.
+- `lines.gd` is the only file that knows how the computers reach each other. `connection.gd` lets
+  friends in, and `meeting.gd` tells the player how it goes.
+- Between homes the game uses [Godot Iroh](https://github.com/tipragot/godot-iroh), in
+  `addons/godot_iroh`. The host's code is the name of a random key. Iroh's free public servers help
+  both computers find each other, and pass everything on, unreadable to them, when there is no straight way.
+  They want recent versions of Iroh, so when codes stop working, first try a newer release of the add-on.
+- A packet that may get lost has to stay under 1024 bytes, and any other message under 64 kilobytes.
+- An exported game has `godot_iroh.dll` next to it. Without that file, only the home network works.
+- Tests give `connection.port`, which keeps the game on this computer. `python3 tools/check_online.py --far`
+  plays with codes instead. It needs internet, so `check.sh` leaves it out.
 
 ## Automatic test
 
@@ -527,7 +574,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--people=4` | How many people ride on your cart, 1 if left out |
 | `--build=8` | Sticks this many random parts on before each run |
 | `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
-| `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet |
+| `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet. With a wooden arm, `--still` takes the blow out of it, to compare |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |
@@ -544,7 +591,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
-cart. `-- --guns` fires every big weapon at both carts. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
+cart. `-- --guns` fires every big weapon at both carts. `-- --arms` sets off the wooden arm, and `-- --axe` swings the battle axe. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
 caged chicken. `-- --ladder` rolls the ladder around and builds from on top of it. `-- --ladder-host=24660` and
 `-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike.
 `-- --builders-host=24670`, `-- --builders-join=127.0.0.1:24670` and the same again with `--late`, started
@@ -552,7 +599,8 @@ together, check that three players see each other build. `-- --gear` buys gear a
 does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. `-- --visit-host=24680` and
 `-- --visit-join=127.0.0.1:24680`, started together, check that a friend wins nothing real in a test game.
 For hats online,
-start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
+start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --lessons` plays the first round as
+a beginner, and `-- --lessons-host=24690` with `-- --lessons-join=127.0.0.1:24690` checks a friend who joins later. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.

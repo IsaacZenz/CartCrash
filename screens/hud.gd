@@ -5,8 +5,6 @@ extends CanvasLayer
 const MPH := 2.237
 ## Seconds that news stays up.
 const NEWS_TIME := 3.5
-## Seconds to read about the rival before the sign gets smaller.
-const READ_TIME := 12.0
 
 const KEYS: Array[String] = [
 	"V: first or third person", "Mouse: look around", "Wheel: zoom", "O: play with friends", "Esc: pause"]
@@ -19,7 +17,6 @@ var _big := SignLook.title(40, SignLook.INK)
 var _top := SignLook.text(19, SignLook.FAINT)
 var _detail := SignLook.text(20)
 var _hints := KeyHints.new()
-var _cart_name := SignLook.text(18)
 var _speed_sign := SignBoard.new(true, 2, -0.02)
 var _speed := SignLook.title(42)
 var _keys := KeyList.new()
@@ -34,13 +31,12 @@ func _ready() -> void:
 	add_child(_root)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 2)
-	for label: Label in [_big, _top, _detail, _cart_name]:
+	for label: Label in [_big, _top, _detail]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(label)
 	_sign.add_child(rows)
 	# The sign keeps the height it starts with, so it has to start small.
 	_clear()
-	_cart_name.visible = false
 	Spots.put(_root, _sign, Control.PRESET_CENTER_TOP)
 	Spots.put(_root, _news, Control.PRESET_CENTER_TOP)
 	Spots.put(_root, _hints, Control.PRESET_CENTER_BOTTOM)
@@ -61,11 +57,6 @@ func follow(run: CrashRun, duel: Duel, is_guest: bool) -> void:
 	for cart: Cart in [run.player, run.rival]:
 		cart.rider_lost.connect(_on_rider_lost)
 	_show_ready()
-
-
-func name_cart(cart: Cart, is_mine: bool) -> void:
-	var title := "Your cart" if is_mine else "Their cart"
-	_cart_name.text = "%s: %d%%" % [title, roundi(cart.condition() * 100.0)]
 
 
 ## Shows a line for a few seconds, whatever else is going on.
@@ -95,11 +86,8 @@ func _process(_delta: float) -> void:
 	if is_riding and _hints.visible:
 		_clear()
 	_speed_sign.visible = is_riding
-	if _run.phase == CrashRun.Phase.READY and _run.clock > READ_TIME:
-		_detail.visible = false
 	_keys.reminds = _run.phase in [CrashRun.Phase.READY, CrashRun.Phase.RESULT]
 	_speed.text = str(roundi(Motion.speed(_run.player) * MPH))
-	_cart_name.visible = _run.phase == CrashRun.Phase.READY and _cart_name.text != ""
 	# They share a place, and news goes away by itself.
 	_sign.visible = not _news.visible and [_big, _top, _detail].any(func(label: Label) -> bool: return label.visible)
 
@@ -120,11 +108,8 @@ func _say(big: String, small: String, detail: String) -> void:
 
 func _show_ready() -> void:
 	var level := _duel.level()
-	var small := "%s     Run %d     Prize $%d" % [level.words(), _duel.run_number, _run.setup.prize]
-	var detail := RivalCast.announce(_run.setup.rivals) + "\n" + _duel.note
-	if level.step == 0 and _duel.run_number == 1:
-		detail = "%s\n%s" % [level.place.about, detail]
-	_say(level.place.title, small.trim_prefix(level.place.title).strip_edges(), detail)
+	# Only these three, because the carts are what to look at now.
+	_say(level.title(), "%s     Prize $%d" % [level.round_words(), _run.setup.prize], "")
 	if _is_guest:
 		var is_gunner := _run.player.swivel.is_manned_by(_run.my_seat)
 		var guns := "     Space: fire" if _run.player.triggers.loaded_gun(_run.my_seat) else ""

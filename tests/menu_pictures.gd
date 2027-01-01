@@ -42,7 +42,8 @@ func _show_front() -> void:
 	await _shoot("saves")
 	door.menu.visible = false
 	door.picker.open()
-	door.picker.say("Your friends join at 192.168.1.20")
+	door.picker.invite.offer("code")
+	door.picker.say("Waiting for friends. Send them the code.")
 	await _wait(20)
 	await _shoot("person")
 	door.picker.visible = false
@@ -53,6 +54,9 @@ func _show_front() -> void:
 	_game.pause.close()
 	door.panel.toggle()
 	await _shoot("online")
+	door.panel.offer("code")
+	door.panel.say("Waiting for friends. Send them the code.")
+	await _shoot("online_hosting")
 
 
 func _show_shops() -> void:
