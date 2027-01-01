@@ -39,7 +39,18 @@ func _ready() -> void:
 		_game._hud.visible = false
 		_camera.make_current()
 		await _show_place(name)
+		await _show_hilltop(name)
 	get_tree().quit()
+
+
+## The corner with the mirror and the gear shop, where nothing may be in the way.
+func _show_hilltop(name: String) -> void:
+	_game.open_build()
+	_camera.make_current()
+	var middle := Workshop.place_z()
+	var from := Hill.on_ground(2, middle - 5.0) + Vector3.UP * 3.0
+	await _shoot(name + "_hilltop", from, Hill.on_ground(-3, middle + 6.0) + Vector3.UP)
+	_game.build.close()
 
 
 func _show_place(name: String) -> void:
