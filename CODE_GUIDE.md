@@ -178,7 +178,8 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `LEVER`: how much a booster up high tips the cart | `cart/cart_boosters.gd` | 0.3 |
 | `REACH`: how far in front of a scoop it grabs a cart, in metres | `cart/cart_scoops.gd` | 0.7 |
 | `KICK`: how much of a scoop's push its own cart feels | `cart/cart_scoops.gd` | 0.35 |
-| `SPEED`: how fast a swivel platform turns, in radians per second | `cart/cart_swivel.gd` | 3.2 |
+| `SPEED`: how fast a swivel platform turns, in radians per second | `cart/cart_platform.gd` | 3.2 |
+| `LIGHT`: with more kilograms than this on it, a platform turns slower | `cart/cart_platform.gd` | 62 |
 | `WEIGHT`: how hard a swing hits, in kilograms behind it | `cart/cart_knocks.gd` | 130 |
 | `power`, `heft`, `recoil`: what a shot breaks, how hard it shoves, and how hard it kicks | `guns/data/*.tres` | cannon 1800, 10, 600 |
 | `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |

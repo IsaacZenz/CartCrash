@@ -93,7 +93,7 @@ it, and so do ordinary spikes that you stick on a wheel.
 A swivel platform turns with everything on it. Put one seat on it and stick on whatever you like, such as
 a pole for jousting or boards for a shield. During the ride, a friend sits there and swings it
 with A and D. Each platform holds only so much weight, people not counted: 30 kg for the wooden one,
-60 for iron, 120 for steel. Tougher ones also hit harder. Mind your own cart:
+60 for iron, 120 for steel. The more is on it, the slower it turns. Tougher ones also hit harder. Mind your own cart:
 what you swing hits your boards, your driver and your Little Guy just as hard. The top of the screen
 says what is in the way. Alone, a platform stands still.
 
