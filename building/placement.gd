@@ -17,6 +17,10 @@ static func work_out(
 	if snapping:
 		hit = _snap(hit, normal, onto.place())
 	var basis := resting(def, normal, onto, snapping) * Basis.from_euler(turn)
+	if def.role == PartDef.Role.WHEEL:
+		var hub := WheelSpot.hub(def, basis, hit, normal, onto)
+		if hub.is_finite():
+			return Transform3D(basis, hub)
 	return Transform3D(basis, hit - _foot(basis, def.size / 2.0, normal) - normal * SINK)
 
 
