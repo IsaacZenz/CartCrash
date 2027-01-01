@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, what hurts your own side, running around, odd carts, junk and every single part, crews of four,
+  saws, spikes, the scoop, swivel platforms, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
 ## Folders
@@ -35,6 +35,7 @@
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
 | `screens` | Words and boxes on the screen | `hud.gd` |
+| `hats` | Fortune teller, tokens, and everything you can wear for looks | `vanity.gd` |
 | `shared` | Shapes, materials and physics layers that everything uses | `finishes.gd` |
 | `tests` | Plays runs without a person | `test_runner.gd` |
 | `tools` | Checks, and the scripts that made the sounds, people and textures | `check.sh` |
@@ -143,6 +144,38 @@ wheels goes from 0 to 1, and `Handling` adds them up. `cart/cart_steering.gd` tu
 (`SLOP`), a late answer (`RESPONSE`) and a pull to the side (`PULL`). Each has a value for the
 loosest cart and one for the steadiest. Raise `PULL` in small steps: a little more makes the free
 wheels spin around on most rides. `-- --steering` shows how far each tier strays from the middle.
+
+**Add a vanity item.** Write a function that builds it in one of the files in `hats/looks`, and add a
+line with the same name to `FILES` in `hats/vanity.gd`. The booth, the mirror and online play do the
+rest. Zero is the middle of a hat's rim, between the eyes for the face, the middle of the collar for
+the neck, and between the shoulder blades for the back. `VanityLook` has helpers for bent shapes.
+
+**Add a person.** Besides the model, they need their measures in `hats/fit.gd`, or hats float.
+`tools/make_art/measure_fit.gd` prints them.
+
+## How the fortune teller and the wardrobe work
+
+Vanity items only change how someone looks. Nothing in a run may ask what anyone wears.
+
+`Earnings` gives you a token for a win, on each player's own computer. `Wardrobe.mine` has your
+tokens, what you own and what you wear, and `WardrobeFile` keeps it in `user://wardrobe.save`. That
+file is outside the saved games on purpose: items are yours forever, also after New Game, and also
+when someone else hosts. `Prize.draw()` decides what a token gives.
+
+`FortuneCorner` is the spot in the workshop with the `FortuneBooth`, the `LookingGlass` and the
+`Dresser`. Cash and materials go to the team through `Blueprint.earn()`, which undo leaves alone.
+
+`Outfits.of` has what every person wears. Each `PersonModel` of a player gets a `Clothes` node that
+follows it, so an item shows up on the cart, on foot and in the mirror by itself. Online,
+`OutfitLine` tells everyone else what you wear. The mirror is a second camera behind the glass. Your
+own body is on a layer that only this camera sees (`LookingGlass.LAYER`).
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `ITEM_ODDS`: how often a prize is a vanity item | `hats/prize.gd` | 0.4 |
+| `MOST_MISSES`: prizes in a row without a new item, before one is certain | `hats/prize.gd` | 3 |
+| `TICKETS`: how likely common, rare and legendary items are, compared to each other | `hats/prize.gd` | 6, 3, 1 |
+| `DOUBLE`: cash for an item you already have | `hats/prize.gd` | 25, 40, 80 |
 
 ## How choosing a person works
 
@@ -337,7 +370,9 @@ same run (`RunSetup`), then repeats what the host tells it.
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
-caged chicken. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people. `-- --parts` tries
+caged chicken. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
+start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
+`-- --levels` checks places, bosses and obstacles. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 

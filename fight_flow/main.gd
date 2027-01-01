@@ -43,7 +43,7 @@ func _ready() -> void:
 	_connect_online()
 	_test = AllTests.from_command_line(self)
 	if _test:
-		SaveSlot.folder = "user://test_saves/"
+		SaveSlot.use_test_files()
 		door.saves = false
 		add_child(_test)
 		start_over()

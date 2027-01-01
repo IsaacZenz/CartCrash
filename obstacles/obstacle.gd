@@ -65,8 +65,8 @@ func _rise(delta: float) -> void:
 	global_basis = Basis(global_basis.get_rotation_quaternion().slerp(upright.get_rotation_quaternion(), share))
 	global_position = global_position.lerp(ground + Vector3.UP * def.size.y / 2.0, share)
 	if global_basis.y.y > 0.995:
+		# It stays put until the next cart, or it would slide down the slope.
 		_is_rising = false
-		freeze = false
 		_since_hit = INF
 
 

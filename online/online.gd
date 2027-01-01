@@ -23,6 +23,8 @@ var connection := Connection.new()
 var show: FriendShow
 ## Who plays which person.
 var casting: Casting
+## What everyone wears.
+var outfits: OutfitLine
 var _line := GameLine.new()
 var _feed: HostFeed
 var _is_in := false
@@ -44,6 +46,9 @@ func _init(duel: Duel) -> void:
 	connection.friend_left.connect(_on_friend_left)
 	# After the line above, because a change starts a new run for whoever is left.
 	casting = Casting.new(connection, _line)
+	outfits = OutfitLine.new(connection, casting)
+	outfits.name = "Outfits"
+	add_child(outfits)
 	connection.joined.connect(_on_joined)
 	connection.lost.connect(_on_lost)
 	show.run_ready.connect(func(run: ReplayRun) -> void: run_ready.emit(run))

@@ -34,6 +34,8 @@ static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
 	var model := PersonModel.new(_model_name(team, def, is_little), def.body_scale)
 	if is_little:
 		model.add_to_head(Crown.new())
+	elif team == "blue":
+		model.add_child(Clothes.new(model, _model_name(team, def, is_little)))
 	return model
 
 

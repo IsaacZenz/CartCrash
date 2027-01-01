@@ -10,7 +10,7 @@ const NEXT := "Space: shop, rebuild and face a new rival     R: start over     E
 static func headline(run: CrashRun) -> String:
 	if run.is_won():
 		var what := "You beat the boss!" if Level.new(run.setup.beaten).is_boss else "You got their Little Guy!"
-		return "%s + $%d" % [what, run.setup.prize]
+		return "%s + $%d and a token" % [what, run.setup.prize]
 	if not run.rival.has_little_guy():
 		return "Both Little Guys are out"
 	return "Both Little Guys held on" if run.player.has_little_guy() else "They got your Little Guy"
