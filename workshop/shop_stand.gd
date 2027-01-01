@@ -15,18 +15,16 @@ const WARES := [
 	["little_wheel", Vector3(0.45, 1.13, 0.1), Vector3(0, 0.9, 0)],
 ]
 
-var _keeper: PersonModel
-var _pose := WalkPose.new()
-var _age := 0.0
+var keeper: Keeper
 
 
-func _init(title := "SCRAP SHOP", keeper := "shopkeeper", cloth := CLOTH) -> void:
+## `which` is the name of its shopkeeper in Keeper.KINDS.
+func _init(title := "SCRAP SHOP", which := "scrap", cloth := CLOTH) -> void:
 	_add_counter()
 	_add_roof(cloth)
 	_add_wares()
-	_keeper = PersonModel.new(keeper, 0.98)
-	_keeper.position = Vector3(-0.15, 0.14, 0.75)
-	add_child(_keeper)
+	keeper = Keeper.new(which, Vector3(-0.15, 0.14, 0.75))
+	add_child(keeper)
 	var sign_words := Label3D.new()
 	sign_words.text = title
 	sign_words.font_size = 72
@@ -44,14 +42,6 @@ func is_close(to: Vector3) -> bool:
 func is_looked_at(camera: Camera3D) -> bool:
 	var to := to_global(Vector3(0, 1.3, 0.3)) - camera.global_position
 	return is_close(camera.global_position) and to.normalized().dot(-camera.global_basis.z) > 0.8
-
-
-## He sways a little while he waits.
-func _process(delta: float) -> void:
-	_age += delta
-	_pose.step = _age * 1.6
-	_pose.effort = 0.06
-	_keeper.pose(_pose.places(BodyPlan.make(0.98)))
 
 
 func _add_wares() -> void:

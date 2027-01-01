@@ -6,8 +6,8 @@ const TURN_SPEED := 0.5
 ## Starts out looking a little to the side of the camera.
 const START_TURN := PI - 0.6
 const BODY_SCALE := 0.95
-const FLOOR := Color("59636e")
-const WALL := Color("2b3440")
+const FLOOR := Color("7a5a3c")
+const WALL := Color("3d2b1e")
 
 var _view := SubViewport.new()
 var _model: PersonModel

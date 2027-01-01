@@ -4,8 +4,9 @@ extends RefCounted
 ## people can build at once. Only the host has one of these.
 ##
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
-## ["remove", id], ["sell", id], ["unlock", type], ["buy_gear", gear, person], ["sell_gear", person]
-## and ["undo"]. EditCheck has their exact form.
+## ["remove", id], ["sell", id], ["unlock", type], ["buy_gear", gear, person], ["sell_gear", person],
+## ["take", type] and ["undo"]. EditCheck has their exact form.
+## Taking a part changes nothing yet, because you pay when it goes on. Only the shopkeeper reacts.
 ## Moving, removing or selling a part takes along what hangs from it. A steering wheel or a
 ## control panel only goes on a seat: see DriverSeat and ControlSeat. Those, a base and a seat on
 ## a seat take the place of what is there: see Swaps.
@@ -33,6 +34,9 @@ func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
 	for type in DriverSeat.settle(plan):
 		if _shop:
 			_shop.sell(type)
+	for type in PartLimit.settle(plan):
+		if _shop:
+			_shop.earn({}, type)
 	for part in plan:
 		part.id = _new_id()
 
@@ -42,6 +46,9 @@ func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
 func apply(edit: Array) -> bool:
 	if not EditCheck.makes_sense(edit):
 		return false
+	if edit[0] == "take":
+		Deals.note(_shop, edit)
+		return true
 	var before := {plan = PlannedPart.copy(plan), shop = _shop.pack() if _shop else {}}
 	var done := false
 	match edit[0]:
@@ -65,6 +72,7 @@ func apply(edit: Array) -> bool:
 		if SwivelPlatform.problem(before.plan, plan):
 			_go_back(before)
 			return false
+		Deals.note(_shop, edit)
 		_before.append(before)
 		if _before.size() > MOST_UNDO:
 			_before.pop_front()
@@ -119,7 +127,7 @@ func _is_allowed(type: String, onto: int) -> bool:
 		return false
 	if WheelMount.problem(plan, PartLibrary.find(type), onto):
 		return false
-	return WeightLimit.problem(plan, type, onto) == "" and Triggers.problem(plan, type) == ""
+	return not (WeightLimit.problem(plan, type, onto) + Triggers.problem(plan, type) + PartLimit.problem(plan, type))
 
 
 func _move(index: int, place: Transform3D, onto: int) -> bool:

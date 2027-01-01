@@ -11,7 +11,7 @@ const GEAR := [
 
 
 func _init() -> void:
-	super("GEAR SHOP", "gearkeeper", STRIPED)
+	super("GEAR SHOP", "gear", STRIPED)
 
 
 func _add_wares() -> void:

@@ -4,7 +4,7 @@ extends CanvasLayer
 ## when you are close to it. Every other key is in the list behind Tab.
 
 const KEYS: Array[String] = [
-	"W A S D: walk", "Shift: faster", "Space: jump", "C: crouch", "E: shop, at a stand", "Z: undo", "Esc: pause",
+	"W A S D: walk", "Shift: faster", "Space: jump", "C: crouch", "E: use what you stand at", "Z: undo", "Esc: pause",
 	"Right click: pick up, or put back", "Left click: stick it on", "Scroll: turn", "Shift + scroll: tip sideways",
 	"Ctrl + scroll: tip forwards", "T: straighten", "Q: snapping on or off", "X: throw away"]
 const POINTED := "Right click: pick up     X: throw away"
@@ -73,9 +73,9 @@ func tell(words: String) -> void:
 	_news.tell(words)
 
 
-## What E does where you stand, or "", and whether you are close to your cart.
-func show_place(hint: String, is_close: bool) -> void:
-	_place_hint = hint
+## What you can do where you stand (empty ones are left out), and whether you are close to your cart.
+func show_place(hints: Array[String], is_close: bool) -> void:
+	_place_hint = KeyHints.GAP.join(hints.filter(func(words: String) -> bool: return words != ""))
 	_is_close = is_close
 	_refresh()
 
@@ -106,8 +106,8 @@ func _say_problem(words: String) -> void:
 
 func _refresh() -> void:
 	_card.visible = _is_close or _is_holding
-	var can_do: Array[String] = [_hand_hint, "" if _is_holding else _place_hint]
-	_hints.say(KeyHints.GAP.join(can_do.filter(func(words: String) -> bool: return words != "")))
+	# What you hold or point at comes first, and the place you are at goes below it.
+	_hints.say(_hand_hint + "\n" + ("" if _is_holding else _place_hint))
 
 
 func _describe_pointed(part: PlannedPart) -> void:

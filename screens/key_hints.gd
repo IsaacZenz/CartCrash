@@ -18,6 +18,7 @@ func _init(is_wood := false) -> void:
 
 
 func say(words: String) -> void:
+	words = words.strip_edges()
 	visible = words != ""
 	if words == _shown:
 		return

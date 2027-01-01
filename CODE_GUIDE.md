@@ -55,6 +55,7 @@
 6. Set `unlock_price` and `comes_after`, which put it in a branch. See below.
 7. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
    harder it wears what it hits, `steering` for steering wheels,
+   `most_on_cart` when a cart may have only so many of it,
    and `turning` for how well a wheel follows them.
 
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
@@ -70,6 +71,11 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
 `sale_box.gd`, and one part is `part_button.gd`.
+
+**Change what a shopkeeper does when you buy or sell.** `KINDS` in `workshop/keeper.gd` says which act
+belongs to which deal, and the acts are in `workshop/keeper_acts.gd`. The shop counts its deals
+(`shop/deals.gd`), so friends see the same. The menu has a live window on the shopkeeper,
+`screens/keeper_window.gd`.
 
 **Add something to the gear shop.** Copy a file in `gear/data`. Its name is the gear's name, and the shop
 shows it by itself. `look` is a script in `gear/looks`, with `show()` for the shop and `wear()` for
@@ -91,13 +97,16 @@ swings or is a trap. Its model is a script in `obstacles/looks`. Then name it in
 in `places/patches.gd`, and go in a place's `patches`.
 
 **Put words on the screen.** Everything is a `SignBoard`, wood or paper, with letters from
-`screens/sign_look.gd`. `Spots.put()` gives it a corner. `KeyHints.say("E: shop     X: throw away")`
+`screens/sign_look.gd`. Menus use `ShopLook.theme()`. `Spots.put()` gives it a corner. `KeyHints.say("E: shop     X: throw away")`
 draws the keys by itself. Show only what someone can do right now, and add every key to the `KEYS` of
-that screen, which Tab lists. `-- --hud-pictures --shots=/tmp/pictures` takes a picture of each screen.
+that screen, which Tab lists. `-- --hud-pictures --shots=/tmp/pictures` takes a picture of each
+screen, and `--menu-pictures=front` or `=shops` of the menus. What E does at a spot on the hilltop is
+the `hint()` of that spot, and `workshop.gd` gathers them.
 
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
-`players/crew.gd`. The screen and the online game pick it up from there.
+`players/crew.gd`. The screen and the online game pick it up from there. Put their measures in
+`hats/fit.gd` too, or hats float.
 
 **Add a booster.** Give a part `push` (newtons), `burn` (seconds), `exhaust` and `trigger = "Boost"`.
 It pushes towards its own front, and the flame comes out of its back.
@@ -263,6 +272,9 @@ every computer builds the same hill.
 - Hitting an obstacle turns a cart off its course and takes a little speed, more for something
   heavy. The obstacle flies off and goes through the cart for a moment, because anything caught
   under the floor works like a brake. The numbers are at the top of `obstacles/obstacle.gd`.
+- Parked cars and light posts are solid. `obstacles/roadside.gd` says where they stand, and
+  `obstacles/smasher.gd` what hitting one does. They don't move until then, so only the hit is sent to friends.
+- On the rival's side everything stands beside the road, traps are off, and rivals can't touch any of it.
 - A rival cart slows down or speeds up a little, so that both sides reach the valley together even
   when you got stuck behind a cow.
 
@@ -312,6 +324,23 @@ locked or not, and then `Shop.sold` marks it as gone. Undo brings it back.
 
 A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
 holds up its share and rolls the way it faces.
+
+The rolling ladder is three files. `LadderShape` has its measures and its model, `RollingLadder` stands
+where it is told, and `LadderPusher` is you taking hold of it and walking. While you hold it, you and
+the ladder move as one, so what stops the ladder stops you. Anything solid on the `WALKERS` layer
+stops it. Online, `LadderLine` passes its place around, and the host says who holds it. E on the ladder
+comes before the other uses of E, or setting it down near the lever would pull that. To make it higher, change `TOP`.
+
+`LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
+everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
+After that, `SetOff` starts the ride by itself. `StartLever` is what the lever looks like, and
+`CountdownBox` the words.
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `COUNTDOWN`: seconds in which anyone can still stop it | `workshop/lever_corner.gd` | 3 |
+| `PLACE`: where the lever stands | `workshop/lever_corner.gd` | in front, on the right |
+| `MOMENT`: seconds on the hill before the cart leaves | `fight_flow/set_off.gd` | 2 |
 
 ## How scavenging works
 
@@ -420,6 +449,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | Who plays which person | On every change, always arrives | `casting.gd`, `roster.gd` |
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
+| Who holds the ladder, and where it goes | Always arrives, up to 20 times a second while it moves | `ladder_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
@@ -461,7 +491,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
-caged chicken. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
+caged chicken. `-- --ladder` rolls the ladder around and builds from on top of it. `-- --ladder-host=24660` and
+`-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
 does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
@@ -475,8 +506,8 @@ uses a direct line.
 
 ## Remaking the art
 
-The scripts in `tools/make_art` built the people and textures from free packages. `make_cow.py`
-shapes the cow out of round forms, and needs nothing but the Python packages named at its top. To change
+The scripts in `tools/make_art` built the people and textures from free packages. `make_animals.py`
+shapes the cow, camel and polar bear out of round forms, and needs nothing but the Python packages named at its top. To change
 someone's clothes, hair or face, edit `PEOPLE` in `make_people.py`. Unpack the npm packages
 `ara3d-data`, `aframe-enviropacks` and `@dgreenheck/ez-tree`, then run:
 

@@ -41,6 +41,21 @@ func strike(index: int, load: float, velocity: Vector3, violence: float) -> void
 		_cart.breakage.break_off.call_deferred(gone, velocity, violence)
 
 
+## Something solid that isn't a cart stopped it, by this much speed.
+func slam(at: Vector3, stop: float) -> void:
+	var touch := CartContacts.Touch.new()
+	touch.part = _cart.joins.nearest_part(at)
+	touch.push = 1.0
+	var contacts := CartContacts.new()
+	contacts.touches.append(touch)
+	contacts.total_push = 1.0
+	var worn_out: Array[int] = []
+	_wear_struck_parts(contacts, _cart.mass * stop, worn_out)
+	_tug_other_parts(contacts, stop, worn_out)
+	for index in worn_out:
+		_cart.breakage.break_off.call_deferred(index, _last_velocity, stop)
+
+
 func check(state: PhysicsDirectBodyState3D) -> void:
 	var change := state.linear_velocity - _last_velocity
 	if state.get_contact_count() > 0 and change.length() > MIN_HIT:

@@ -115,6 +115,7 @@ func hold(who: int, how: WalkPose.Hold) -> void:
 func carry(who: int, things: Array) -> void:
 	if loads[who] != things:
 		loads[who] = things
+		GearEvents.carry(walkers[who], things)
 		carried.emit(who, things)
 
 

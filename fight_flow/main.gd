@@ -154,6 +154,7 @@ func _show(next: CrashRun) -> void:
 func _on_built(plan: Array[PlannedPart]) -> void:
 	duel.player_plan = plan
 	begin_run()
+	run.add_child(SetOff.new(run))
 
 
 func _on_door_switched(is_open: bool) -> void:

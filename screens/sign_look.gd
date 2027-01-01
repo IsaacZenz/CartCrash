@@ -40,6 +40,14 @@ static func _label(font: Font, size: int, color: Color, text: String) -> Label:
 	return label
 
 
+static func title_font() -> Font:
+	return _title_font
+
+
+static func text_font() -> Font:
+	return _text_font
+
+
 static func _make_text_font() -> Font:
 	var bold := FontVariation.new()
 	bold.base_font = load("res://fonts/nunito.ttf")

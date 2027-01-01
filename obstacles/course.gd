@@ -3,7 +3,7 @@ extends Node3D
 ## Everything on the road during a run. What stands where follows from the level, so each run
 ## against the same rival has the same obstacles, and so does every computer.
 
-## `is_mine` when it was your cart. `number` counts in `things`.
+## `is_mine` when it was your cart. `number` is for obstacle().
 signal struck(number: int, at: Vector3, is_mine: bool)
 
 ## The last piece of the slope, where carts have just started, stays empty.
@@ -11,6 +11,8 @@ const AFTER_START := 30.0
 ## Below this there is room to pick up speed again before the carts meet.
 const LAST := 60.0
 const LANE := 5.5
+## On the rival's side everything stands this far from the middle, out of the way.
+const ASIDE := 6.4
 ## A pilot looks this far ahead, and steers for a gap this far beside what is there.
 const LOOK_AHEAD := 26.0
 const TIGHT := 2.4
@@ -19,6 +21,8 @@ const BESIDE := 3.6
 ## Everything that moves or can be hit.
 var things: Array[Obstacle] = []
 var traps: Array[Trap] = []
+## Parked cars and light posts.
+var roadside: Array[Smasher] = []
 ## Off when another computer decides.
 var decides := true
 ## Dollars your team paid in this run.
@@ -37,17 +41,28 @@ func _init(run: CrashRun, level: Level) -> void:
 			names.append(kind)
 	for side: float in [1.0, -1.0]:
 		_fill(names, side, level.length)
+	if level.place.has_parked_cars:
+		for thing in Roadside.make(level):
+			roadside.append(thing)
+			_connect(thing, things.size() + roadside.size() - 1)
 
 
 static func find(kind: String) -> ObstacleDef:
 	return load("res://obstacles/data/%s.tres" % kind)
 
 
+## What a number from `struck` means. First come the things that move, then those beside the road.
+func obstacle(number: int) -> Obstacle:
+	return things[number] if number < things.size() else roadside[number - things.size()]
+
+
 ## Something was hit. On a friend's computer Replay calls this.
 func strike(number: int, at: Vector3, is_mine: bool) -> void:
-	var bill := things[number].def.bill
+	var bill := obstacle(number).def.bill
 	if is_mine and bill:
 		paid += bill
+	if number >= things.size():
+		roadside[number - things.size()].smash(at)
 	struck.emit(number, at, is_mine)
 
 
@@ -78,11 +93,14 @@ func _fill(names: Array[String], side: float, length: float) -> void:
 		_put(find(order[i]), side * lerpf(LAST, length - AFTER_START, share))
 
 
+## On the rival's side it is only there to look at: rivals have no idea how to dodge.
 func _put(def: ObstacleDef, z: float) -> void:
 	var way := 1.0 if _rng.randf() < 0.5 else -1.0
+	var is_mine := z > 0.0
 	match def.moves:
 		ObstacleDef.Moves.TRAPS:
 			traps.append(Trap.new(def, z, way, _rng.randf() * def.period))
+			traps[-1].is_off = not is_mine
 			add_child(traps[-1])
 		ObstacleDef.Moves.CROSSES:
 			var runner := Crosser.new(def)
@@ -91,20 +109,21 @@ func _put(def: ObstacleDef, z: float) -> void:
 			if def.companion:
 				var shopper := Shopper.new(find(def.companion))
 				shopper.follow(runner)
-				shopper.carts = [_run.player, _run.rival]
+				shopper.carts = [_run.player]
 				_add(shopper)
 		ObstacleDef.Moves.ROLLS:
 			var roller := Roller.new(def)
 			roller.wait(z, way)
 			_add(roller)
 		ObstacleDef.Moves.SWINGS:
-			var swing := LogSwing.new(def)
-			swing.hang(z, _rng.randf() * TAU)
-			_add(swing)
 			add_child(LogFrame.new(z))
+			if is_mine:
+				var swing := LogSwing.new(def)
+				swing.hang(z, _rng.randf() * TAU)
+				_add(swing)
 		_:
 			var thing := Obstacle.new(def)
-			var x := _rng.randf_range(-LANE, LANE)
+			var x := _rng.randf_range(-LANE, LANE) if is_mine else way * ASIDE
 			thing.stand(Hill.road_x(z) + x, z, _rng.randf_range(-0.5, 0.5) + (PI / 2.0 * way if def.gets_up else 0.0))
 			_add(thing)
 
@@ -112,7 +131,13 @@ func _put(def: ObstacleDef, z: float) -> void:
 func _add(thing: Obstacle) -> void:
 	var number := things.size()
 	things.append(thing)
+	_connect(thing, number)
+
+
+func _connect(thing: Obstacle, number: int) -> void:
 	thing.struck.connect(func(at: Vector3, cart: Cart) -> void: strike(number, at, cart == _run.player))
+	if thing.position.z < 0.0:
+		thing.add_collision_exception_with(_run.rival)
 	add_child(thing)
 
 
@@ -122,10 +147,12 @@ func _physics_process(delta: float) -> void:
 	if not decides or _run.phase not in [CrashRun.Phase.RIDE, CrashRun.Phase.CRASH, CrashRun.Phase.SCAVENGE]:
 		return
 	var carts: Array[Cart] = [_run.player, _run.rival]
+	for thing in roadside:
+		thing.step(delta, 0.0)
 	for thing in things:
-		var gap := INF
-		for cart in carts:
-			gap = minf(gap, cart.global_position.distance_to(thing.global_position))
+		var gap := _run.player.global_position.distance_to(thing.global_position)
+		if thing.global_position.z > 0.0:
+			gap = minf(gap, _run.rival.global_position.distance_to(thing.global_position))
 		thing.step(delta, gap)
 	if _run.phase == CrashRun.Phase.RIDE:
 		for trap in traps:

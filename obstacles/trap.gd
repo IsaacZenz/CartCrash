@@ -10,6 +10,8 @@ const DEEP := 0.45
 const REST := 0.3
 
 var def: ObstacleDef
+## Never goes off.
+var is_off := false
 
 var _phase: float
 var _look: Node3D
@@ -27,7 +29,7 @@ func _init(kind: ObstacleDef, z: float, side: float, phase: float) -> void:
 
 
 func is_on(clock: float) -> bool:
-	return fposmod(clock + _phase, def.period) < def.period * def.share
+	return not is_off and fposmod(clock + _phase, def.period) < def.period * def.share
 
 
 ## `share` of the way out, from 0 to 1, for a look that moves.

@@ -12,6 +12,10 @@ signal build_told(plan: Array[PlannedPart], shop: Dictionary, customer: int)
 signal edit_asked(edit: Array)
 ## A friend steps up to the stand, or away from it.
 signal counter_asked(friend: int, wants_in: bool)
+## A friend pulls the start lever, or wants everyone to wait.
+signal lever_asked(person: String, is_go: bool)
+## You are in a friend's game, and the host says that the countdown starts or stops.
+signal lever_told(is_go: bool, person: String)
 ## A friend presses a number key at the control panel.
 signal fire_asked(seat: String, number: int)
 ## You were in a friend's game, and that is over.
@@ -25,6 +29,7 @@ var show: FriendShow
 var casting: Casting
 ## What everyone wears.
 var outfits: OutfitLine
+var ladder: LadderLine
 var _line := GameLine.new()
 var _feed: HostFeed
 var _is_in := false
@@ -41,6 +46,8 @@ func _init(duel: Duel) -> void:
 	_line.build_told.connect(func(rows: Array, shop: Dictionary, customer: int) -> void:
 		build_told.emit(PlannedPart.from_rows(rows), shop, customer))
 	_line.counter_asked.connect(_on_counter_asked)
+	_line.lever_asked.connect(_on_lever_asked)
+	_line.lever_told.connect(func(is_go: bool, person: String) -> void: lever_told.emit(is_go, person))
 	_line.edit_asked.connect(_on_edit_asked)
 	_line.fire_asked.connect(_on_fire_asked)
 	connection.friend_left.connect(_on_friend_left)
@@ -49,6 +56,9 @@ func _init(duel: Duel) -> void:
 	outfits = OutfitLine.new(connection, casting)
 	outfits.name = "Outfits"
 	add_child(outfits)
+	ladder = LadderLine.new(connection)
+	ladder.name = "Ladder"
+	add_child(ladder)
 	connection.joined.connect(_on_joined)
 	connection.lost.connect(_on_lost)
 	show.run_ready.connect(func(run: ReplayRun) -> void: run_ready.emit(run))
@@ -110,6 +120,15 @@ func ask_counter(wants_in: bool) -> void:
 	_line.ask_counter(wants_in)
 
 
+func ask_lever(is_go: bool) -> void:
+	_line.ask_lever(is_go)
+
+
+## Tells whoever has joined that someone started the countdown, or stopped it.
+func share_lever(is_go: bool, person: String) -> void:
+	_line.tell_lever(connection.friends(), is_go, person)
+
+
 ## Asks the host to fire something from the control panel.
 func ask_fire(number: int) -> void:
 	_line.ask_fire(number)
@@ -139,6 +158,11 @@ func _on_fire_asked(friend: int, number: int) -> void:
 func _on_counter_asked(friend: int, wants_in: bool) -> void:
 	if friend in connection.friends():
 		counter_asked.emit(friend, wants_in)
+
+
+func _on_lever_asked(friend: int, is_go: bool) -> void:
+	if friend in connection.friends():
+		lever_asked.emit(casting.roster.person_of(friend), is_go)
 
 
 func _on_joined() -> void:

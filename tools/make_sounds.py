@@ -144,7 +144,49 @@ late = np.clip(t - 0.09, 0, None)
 save("toast", lowpass(rng.normal(size=len(t)), 2500) * np.exp(-t * 55) * 1.6
      + (t > 0.09) * sum(np.sin(6.283 * hz * late) * np.exp(-late * fade) for hz, fade in [(1568, 5), (3140, 8), (4710, 14)]) * 0.5, 0.6)
 
+# The shops: a cash register, coins on the counter, and shopkeepers who are pleased or think about it.
+t = times(0.9)
+late = np.clip(t - 0.13, 0, None)
+save("register", lowpass(rng.normal(size=len(t)), 4000) * (np.exp(-t * 70) + (t > 0.09) * np.exp(-np.clip(t - 0.09, 0, None) * 60)) * 1.3
+     + (t > 0.13) * sum(np.sin(6.283 * hz * late) * np.exp(-late * fade) for hz, fade in [(2093, 5), (2640, 6), (5280, 11)]) * 0.6, 0.55)
+t = times(0.7)
+clinks = np.zeros(len(t))
+for start, hz in [(0, 3300), (0.09, 4100), (0.16, 3650), (0.3, 4400), (0.37, 3900)]:
+    late = np.clip(t - start, 0, None)
+    clinks += (t >= start) * (np.sin(6.283 * hz * late) + 0.6 * np.sin(6.283 * hz * 1.53 * late)) * np.exp(-late * 26)
+save("coins", clinks, 0.45)
+
+
+def say(name, seconds, pitch, loud, mouth, peak):
+    """A voice: a buzz, through a mouth that is open for the sounds at these heights."""
+    t = times(seconds)
+    turn = np.cumsum(pitch(t)) / RATE
+    buzz = sum(np.sin(6.283 * k * turn) / k * sum(np.exp(-((k * pitch(t) - f(t)) / w) ** 2) * g for f, w, g in mouth)
+               for k in range(1, 26))
+    save(name, (buzz + lowpass(rng.normal(size=len(t)), 2500) * 0.01) * loud(t), peak)
+
+
+def bump(t, start, end):
+    return np.clip((t - start) * 22, 0, 1) * np.clip((end - t) * 12, 0, 1)
+
+
+# "Hey-hey!", with the mouth closing from e to i, and "hmmm" with the mouth shut.
+say("hey", 0.75, lambda t: 165 + 75 * np.sin(np.pi * np.clip((t % 0.3) / 0.3, 0, 1)) + 50 * (t > 0.3),
+    lambda t: bump(t, 0.02, 0.26) + bump(t, 0.3, 0.72) * 1.2,
+    [(lambda t: 560 - 230 * np.clip((t % 0.3) / 0.25, 0, 1), 170, 1.0),
+     (lambda t: 1750 + 450 * np.clip((t % 0.3) / 0.25, 0, 1), 260, 1.3), (lambda t: 2700 + 0 * t, 350, 0.6)], 0.6)
+say("hmm", 0.8, lambda t: 135 - 25 * np.sin(np.minimum(t / 0.45, 1) * np.pi) + 45 * np.clip((t - 0.4) / 0.35, 0, 1),
+    lambda t: bump(t, 0.02, 0.78), [(lambda t: 260 + 0 * t, 150, 1.0), (lambda t: 1100 + 0 * t, 200, 0.12)], 0.6)
+
 # A cartoon laser: a buzzy tone that slides down.
 t = times(0.4)
 slide = 6.283 * np.cumsum(260 + 1500 * np.exp(-t * 9)) / RATE
 save("zap", (np.sin(slide) + 0.35 * np.sign(np.sin(slide))) * np.exp(-t * 8), 0.6)
+
+# A parked car: sheet metal, glass, and a hubcap that rolls away.
+t = times(1.5)
+metal = sum(np.sin(6.283 * hz * t + hz) * np.exp(-t * (5 + hz / 260)) for hz in [143, 231, 389, 617, 942, 1510])
+glass = sum(np.roll(rng.normal(size=len(t)) * np.exp(-t * 55), int(RATE * wait)) * loud
+            for wait, loud in [(0.05, 0.8), (0.14, 0.5), (0.22, 0.6), (0.37, 0.3)])
+hubcap = np.sin(6.283 * 1180 * t) * np.abs(np.sin(6.283 * (4 + 5 * t) * t)) ** 6 * np.clip(t - 0.3, 0, 1) * np.exp(-t * 2)
+save("smash", lowpass(rng.normal(size=len(t)), 900) * np.exp(-t * 11) * 9 + metal * 0.7 + glass * 0.6 + hubcap * 0.9, 0.9)

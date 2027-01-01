@@ -2,33 +2,25 @@ class_name SalePrompt
 extends CanvasLayer
 ## The shopkeeper's offer for the part you hold up to him.
 
-const BACK := Color(0.13, 0.15, 0.18, 0.93)
-
-var _question := Words.make(28)
-var _answers := Words.make(20)
+var _question := Words.on_paper(24)
+var _answers := KeyHints.new()
 
 
 func _ready() -> void:
 	visible = false
-	var middle := CenterContainer.new()
-	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# Above the middle, so what you look at stays visible.
-	middle.anchor_bottom = 0.6
-	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(middle)
-	var box := PanelContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = BACK
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(22)
-	box.add_theme_stylebox_override("panel", style)
-	middle.add_child(box)
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 10)
-	rows.add_child(_question)
-	rows.add_child(_answers)
-	box.add_child(rows)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.add_theme_constant_override("separation", 8)
+	var slip := SignBoard.new(false, 14)
+	slip.add_child(_question)
+	_question.autowrap_mode = TextServer.AUTOWRAP_OFF
+	for thing: Control in [slip, _answers]:
+		thing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		rows.add_child(thing)
+	var root := Words.layer()
+	add_child(root)
+	# Above the middle, so what you look at stays visible.
+	Spots.put(root, rows, Control.PRESET_CENTER, Vector2(0, -130))
 
 
 func offer(types: Array[String], worth: Dictionary) -> void:
@@ -37,12 +29,12 @@ func offer(types: Array[String], worth: Dictionary) -> void:
 		what += " and the %s on it" % ("part" if types.size() == 2 else "%d parts" % (types.size() - 1))
 	if worth.is_empty():
 		_question.text = "He gives nothing for %s, because it was free" % what
-		_answers.text = "E: leave it with him     Right click: put it back"
+		_answers.say("E: leave it with him     Right click: put it back")
 	else:
 		_question.text = "Sell %s for %s?" % [what, Materials.words(worth)]
-		_answers.text = "E: sell     Right click: put it back"
+		_answers.say("E: sell     Right click: put it back")
 
 
 func refuse(why: String) -> void:
 	_question.text = "Not for sale. " + why
-	_answers.text = "Right click: put it back"
+	_answers.say("Right click: put it back")

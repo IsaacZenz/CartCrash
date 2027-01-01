@@ -5,7 +5,6 @@ extends Node
 ## The host gets --online-host=24567 --runs=3 --friends=1, a friend gets
 ## --online-join=127.0.0.1:24567 --plays=dolores, and --quits-in=2 to leave during the second ride.
 
-const WAIT_BEFORE := 1.0
 const WAIT_AFTER := 1.5
 ## Both sides build something in the workshop before each run.
 const BUILD_TIME := 2.0
@@ -30,7 +29,7 @@ var _run: CrashRun
 var _watch := RideWatch.new()
 var _build_clock := 0.0
 var _to_build := 0
-var _is_built := false
+var _lever := OnlineLever.new()
 var _has_unlocked := false
 var _rng := RandomNumberGenerator.new()
 
@@ -138,6 +137,7 @@ func _build_something(delta: float) -> void:
 	if _build_clock == 0.0 and not _join_address:
 		OnlineCart.add_gadgets(_game.build.workshop, _done)
 	_build_clock += delta
+	_lever.look(_game.build.workshop, _done, _plays if _join_address else "", not _join_address, _build_clock > BUILD_TIME)
 	if _join_address and not _has_unlocked:
 		_unlock_something()
 	if _to_build and _build_clock > 0.3 * (PARTS_EACH + 1 - _to_build):
@@ -158,15 +158,10 @@ func _unlock_something() -> void:
 
 func _play() -> void:
 	if _game.build.is_open():
-		if _build_clock > BUILD_TIME:
-			_is_built = true
-			OnlineRivals.board(_game.duel)
-			_game.build.finish()
-	elif _run.phase == CrashRun.Phase.READY and not _is_built:
+		return
+	if _run.phase == CrashRun.Phase.READY and not SetOff.is_on(_run):
+		OnlineRivals.board(_game.duel)
 		_game.open_build()
-	elif _run.phase == CrashRun.Phase.READY and _run.clock > WAIT_BEFORE:
-		_is_built = false
-		_game.start_ride()
 	elif _run.phase == CrashRun.Phase.RESULT and _run.clock > WAIT_AFTER:
 		if _done >= _runs:
 			get_tree().quit()
@@ -194,7 +189,7 @@ func _print_platform(cart: Cart) -> void:
 
 func _on_finished(_crashed: bool) -> void:
 	_done += 1
-	print("RESULT %d %s scrap %d dropped $%d owns %s cast %s" % [_done, _run.outcome(), _run.cargo.spilled,
-		_run.purse.lost, Materials.words(_game.duel.shop.pile), ",".join(_run.setup.cast)])
+	print("RESULT %d %s scrap %d dropped $%d owns %s deals %s cast %s" % [_done, _run.outcome(), _run.cargo.spilled,
+		_run.purse.lost, Materials.words(_game.duel.shop.pile), _game.duel.shop.deals, ",".join(_run.setup.cast)])
 	if _join_address:
 		print("SMOOTH ", _watch.describe())

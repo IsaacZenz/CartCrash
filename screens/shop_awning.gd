@@ -13,11 +13,16 @@ func _init(title := "SCRAP SHOP", stripes := [ShopLook.RED, ShopLook.CREAM]) -> 
 	custom_minimum_size.y = HEIGHT
 	var board := PanelContainer.new()
 	board.add_theme_stylebox_override("panel", ShopLook.box(ShopLook.WOOD, 6, ShopLook.DARK, 3))
-	board.add_child(Words.make(26, "  %s  " % title))
+	board.add_child(Words.title(28, "  %s  " % title, ShopLook.CREAM))
 	board.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	board.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	board.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(board)
+
+
+## What your team owns goes at the right end, where it takes no room from the shelves.
+func hang(pile: PileRow) -> void:
+	Spots.put(self, pile, Control.PRESET_CENTER_RIGHT)
 
 
 func _draw() -> void:

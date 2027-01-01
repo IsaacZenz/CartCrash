@@ -24,11 +24,12 @@ func show_load(missing: Array[String], things: Array, tank := 0) -> void:
 	_shown = [missing.duplicate(), things.duplicate(), tank]
 	for child in get_children():
 		child.queue_free()
-	if tank and Limbs.arms(missing) == 2:
+	var has_big: bool = things and things[0][2]
+	if tank and Limbs.arms(missing) == 2 and not has_big:
 		add_child(_make_box("Tank", _all_of(things, tank)))
 		return
 	var grips := Limbs.grips(missing)
-	if things and things[0][2]:
+	if has_big:
 		add_child(_make_box("Both hands" if grips.size() > 1 else NAMES[grips[0]], things[0]))
 		return
 	# The left hand goes on the left, though the right hand is filled first.
