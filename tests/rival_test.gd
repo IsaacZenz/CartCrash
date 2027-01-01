@@ -41,6 +41,7 @@ func _ready() -> void:
 	_check_people()
 	await _check_habits()
 	await _check_helmet()
+	await SpoilsTries.new(self, _run).all()
 	_finish("RIVALS")
 
 

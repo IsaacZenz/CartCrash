@@ -9,4 +9,5 @@ title = "pitchfork"
 reach = 2.3
 power = 0.7
 push = 5.0
+can_be_taken = true
 look = ExtResource("2")

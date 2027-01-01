@@ -38,6 +38,7 @@ func start(seconds: float, feet: Dictionary) -> void:
 	crowd.assemble(crowd.starting_rows())
 	crowd.time_left = seconds
 	crowd.knocked.connect(func(_who: int, ragdoll: Ragdoll) -> void: loot.watch(ragdoll))
+	crowd.spoils.fell.connect(loot.add_spoils)
 	for who in crowd.walkers.size():
 		var walker := crowd.walkers[who]
 		if walker.is_mine() and feet.has(walker.type):

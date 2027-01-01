@@ -43,6 +43,16 @@ func nearest(to: Vector3, reach: float, suits: Callable) -> Loot:
 	return best
 
 
+## What a knocked-out rival lost. See Spoils.
+func add_spoils(_who: int, things: Array[LooseScrap]) -> void:
+	for thing in things:
+		if thing is DroppedWeapon:
+			all.append(Loot.new(Loot.Kind.WEAPON, [thing], {}, thing.title))
+			all[-1].weapon = thing.weapon
+		else:
+			_add_scrap(thing)
+
+
 func _add_scrap(piece: LooseScrap) -> void:
 	all.append(Loot.new(Loot.Kind.SMALL, [piece], piece.worth, piece.title))
 

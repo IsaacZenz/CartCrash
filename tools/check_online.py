@@ -52,12 +52,12 @@ def same_turns(mine, theirs):
 def compare(host_log, log, is_leaver):
     """What a friend saw differently from the host."""
     problems = []
-    for word in ("RESULT", "FIRED", "SAWED", "CREW", "SHOT", "HAT", "LEVER"):
+    for word in ("RESULT", "FIRED", "SAWED", "CREW", "SHOT", "HAT", "SPOILS", "LEVER"):
         ours, theirs = find(rf"^{word}.*", host_log), find(rf"^{word}.*", log)
         if is_leaver:
             ours = ours[:len(theirs)]
         # Carts that miss each other leave nobody on foot.
-        may_be_empty = word in ("CREW", "SHOT", "HAT")
+        may_be_empty = word in ("CREW", "SHOT", "HAT", "SPOILS")
         if ours != theirs or not (ours or may_be_empty):
             problems.append(f"{word} differs: host {ours}, friend {theirs}")
     ours, theirs = (find(r"^PLATFORM (\w+) (\S+)", text) for text in (host_log, log))
@@ -94,6 +94,7 @@ for number, (cart, line) in enumerate(LINES.items()):
 
 failed = False
 shots = 0
+spoils = 0
 for cart, line, people, host, friends, networks in groups:
     host_log = finish(*host)
     logs = [finish(*friend) for friend in friends]
@@ -101,6 +102,7 @@ for cart, line, people, host, friends, networks in groups:
         network.kill()
     results = find(r"^RESULT.*", host_log)
     shots += len(find(r"^SHOT", host_log))
+    spoils += len(find(r"^SPOILS", host_log))
     problems = find(r"^(?:SCRIPT ERROR|ERROR|DISAGREED).*", "\n".join([host_log, *logs]))
     # Quitting while a sound plays or a picture is made leaves a harmless note about it.
     problems = [problem for problem in problems if not re.search("(in use|leaked) at exit", problem)]
@@ -133,6 +135,8 @@ for cart, line, people, host, friends, networks in groups:
           f"worst step {' / '.join(step[-1] if step else '?' for step in steps)}")
     if problems:
         print("\n".join(problems[:12]))
+if not spoils:
+    print("The farmer and the banker never got on their feet, so what they lose wasn't checked")
 if not shots:
     print("No rival got on their feet in any run, so that part wasn't checked")
     failed = True

@@ -152,6 +152,10 @@ picks between its people and weapons. `Duel.rival_kinds` says which kinds may co
 in the middle and the business end up. `walker.arm("sword")` hands it out, to rivals and players alike.
 `limb_chance` is how often a limb comes off someone it knocks out.
 
+With `can_be_taken` it falls out of a rival's hand in a knockout, and your team can pick it up
+(`fighting/dropped_weapon.gd`). `wads` is the cash that bursts out of it, and then its look needs a
+`build_open()`. `fighting/spoils.gd` does both.
+
 **Add something that flies.** Copy a file in `fighting/shots`. `scavenge.shots.fire()` sends it off. It flies
 by plain sums, so every computer sees the same, and only the host decides whom it hits. With
 `hugs_ground` it follows the ground and can be jumped over.

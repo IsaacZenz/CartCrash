@@ -25,6 +25,8 @@ static func watch(run: CrashRun, is_host: bool) -> void:
 		print("SHOT %d %s" % [who, kind]))
 	crowd.shots.ended.connect(func(number: int, _at: Vector3) -> void: print("SHOT ENDED ", number))
 	crowd.hat_lost.connect(func(who: int) -> void: print("HAT ", who))
+	crowd.spoils.fell.connect(func(who: int, things: Array[LooseScrap]) -> void:
+		print("SPOILS %d %s" % [who, things.map(func(thing: LooseScrap) -> String: return thing.title)]))
 	if is_host:
 		crowd.assembled.connect(func(_rows: Array) -> void: _start_trouble.call_deferred(run))
 
@@ -36,3 +38,6 @@ static func _start_trouble(run: CrashRun) -> void:
 	run.scavenge.shots.fire(last, "purse", -0.3)
 	run.crowd.shots.end(0, last.walker.middle())
 	run.crowd.knock_hat_off(last.number)
+	for person in run.scavenge.people:
+		if person.walker.weapon in ["hoe", "briefcase"]:
+			person.go_down(Vector3.UP * 2.0, run.crowd)

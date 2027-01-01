@@ -1,7 +1,7 @@
 class_name LostHat
 extends RigidBody3D
-## A hat that flies off someone's head and rolls away. It is only for show, so every computer lets
-## it roll its own way.
+## A hat that flies off someone's head and rolls away, or an empty briefcase. It is only for show, so
+## every computer lets it roll its own way.
 
 const UP := 5.0
 const SPIN := 9.0
