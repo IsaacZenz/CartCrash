@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, tricks of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
 ## Folders
@@ -27,8 +27,8 @@
 | `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting, one for testing. And who you were | `progress.gd` |
-| `rivals` | Making up a rival cart, its trick and its crew, the kinds of rivals, and how they drive and think on foot | `rival_cast.gd` |
-| `computer` | The old computer in the workshop that shows the next rival's cart and warns about its trick | `computer_corner.gd` |
+| `rivals` | Every rival cart by place (`carts`), their crews, the kinds of rivals, and how they drive and think on foot | `rival_cast.gd` |
+| `computer` | The old computer in the workshop that shows the next rival's cart and warns about it | `computer_corner.gd` |
 | `lessons` | Teaching new players: what to learn, when, and who knows it already | `teacher.gd` |
 | `guns` | The big weapons on swivel platforms: `data` has the numbers of each shot. Shells, the rope and the crane's ball | `guns.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
@@ -164,11 +164,17 @@ is thrown or loses a limb. Someone in a crew is written as `granny/3`: the kind,
 picks between its people and weapons. `Duel.rival_kinds` says which kinds may come, and
 `RivalCast.crew_size()` how many.
 
-**Add a trick for rival carts, or change one.** They are in `rivals/rival_tricks.gd`: `FIRST` says from which rival
-on you meet it, and `PARTS` has the parts, as rows like in `StarterCarts`. A new one also needs a red picture, which is
-a function called `_draw_` and its name in `computer/danger_icon.gd`. Whatever has a trigger is fired by
-`rivals/rival_pilot.gd`, once a ride. Watch how hard it is with `-- --rounds=6 --trick=cannon --level=7`, next to
-`--trick=none`. `-- --computer` checks all of it.
+**Add a rival cart, or change one.** Each place has a file in `rivals/carts` with its four carts and its boss.
+A cart is a list of parts, written the short way that `rivals/cart_kit.gd` explains, plus `little` and `driver`:
+where their seats stand, when that isn't the usual spot. `trick` picks the red picture on the computer, which is a
+function called `_draw_` and its name in `computer/danger_icon.gd`. `hold` is how firmly the Little Guy sits, and a
+cart with a strong weapon needs a lower one. `CartBook.pick` decides who comes next: nobody twice before you met
+all four. Whatever has a trigger is fired by `rivals/rival_pilot.gd`, once a ride.
+
+Vary where the Little Guy sits. Something solid above their head (`CartCover`) takes most of the thump of a wooden
+arm, so at least two carts in each place are open from above, or the arm would be worth nothing. Watch how hard a cart is with
+`-- --rounds=6 --rival=Jail_Wagon --level=17 --front=wooden_arm`, next to another `--front`. `--rival=none` is a
+plain cart. `-- --computer` checks that all of them roll and that nobody sits inside a wall.
 
 **Add a weapon.** Copy a file in `fighting/weapons` and write its model in `fighting/looks`, with the grip
 in the middle and the business end up. `walker.arm("sword")` hands it out, to rivals and players alike.
@@ -204,6 +210,7 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `power`, `heft`, `recoil`: what a shot breaks, how hard it shoves, and how hard it kicks | `guns/data/*.tres` | cannon 1800, 10, 600 |
 | `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |
 | `HEFT`: how hard the crane's ball hits | `guns/crane_ball.gd` | 170 |
+| `COVERED`: the share of `SHAKE` that someone under a roof feels | `cart/cart_arms.gd` | 0.35 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |
 | `DIG`: how much a dragging part slows the cart | `cart/cart_dig.gd` | 0.7 |
