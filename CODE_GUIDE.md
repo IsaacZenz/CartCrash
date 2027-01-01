@@ -172,7 +172,8 @@ function called `_draw_` and its name in `computer/danger_icon.gd`. `hold` is ho
 cart with a strong weapon needs a lower one. `CartBook.pick` decides who comes next: nobody twice before you met
 all four. Whatever has a trigger is fired by `rivals/rival_pilot.gd`, once a ride.
 
-Vary where the Little Guy sits. Something solid above their head (`CartCover`) takes most of the thump of a wooden
+Vary where the Little Guy sits. Up high or right at the front they get a car seat and a firm join under it by
+themselves (`rivals/sturdy_seat.gd`), or every bump would launch them. Something solid above their head (`CartCover`) takes most of the thump of a wooden
 arm, so at least two carts in each place are open from above, or the arm would be worth nothing. Watch how hard a cart is with
 `-- --rounds=6 --rival=Jail_Wagon --level=17 --front=wooden_arm`, next to another `--front`. `--rival=none` is a
 plain cart. `-- --computer` checks that all of them roll and that nobody sits inside a wall.
@@ -212,6 +213,7 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |
 | `HEFT`: how hard the crane's ball hits | `guns/crane_ball.gd` | 170 |
 | `COVERED`: the share of `SHAKE` that someone under a roof feels | `cart/cart_arms.gd` | 0.1 |
+| `HOLD`: how firmly a Little Guy holds on at least, up high or right at the front | `rivals/sturdy_seat.gd` | 0.42 |
 | `USUAL_WEIGHT`: on a cart heavier than this, the Little Guy sits looser | `rivals/level_carts.gd` | 300 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |

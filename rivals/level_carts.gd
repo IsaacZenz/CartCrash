@@ -27,6 +27,8 @@ static func make(rng: RandomNumberGenerator, crew: int, level: Level, title: Str
 	var hold: float = cart.get("hold", BOSS_HOLD if is_boss else RivalCarts.LITTLE_GUY_HOLD)
 	hold *= clampf(USUAL_WEIGHT / CartCheck.of(plan).weight, LOOSEST, 1.0)
 	RivalCarts.man(plan, crew, level.number, hold, cart.get("seat", ""))
+	if SturdySeat.is_needed(plan):
+		SturdySeat.give(plan)
 	if rng.randi() % 2:
 		CartKit.mirror(plan)
 	return {name = level.place.boss if is_boss else title, plan = plan, trick = cart.get("trick", BOSS_TRICK)}
