@@ -6,7 +6,6 @@ extends Node3D
 
 ## See Blueprint for what an edit looks like.
 signal edit_wanted(edit: Array)
-signal done_pressed
 ## You step up to the stand, or away from it.
 signal counter_wanted(wants_in: bool)
 ## The fortune teller had something for the team.
@@ -22,6 +21,7 @@ const STAND := Vector3(5.0, 0, 3.2)
 var cart: Cart
 var plan: Array[PlannedPart] = []
 var shop: Shop
+var lever: LeverCorner
 
 var _builder := Builder.new()
 var _hands := Hands.new(self, _builder)
@@ -36,25 +36,23 @@ var _corner := FortuneCorner.new(_builder)
 var _is_busy := false
 ## Set from asking to be served until you leave, because the host's answer takes a moment.
 var _wants_in := false
-## Only the host decides when building is over, and which cart to start from.
-var _is_host: bool
 ## Something changed since the cart was last judged.
 var _is_stale := false
 
 
 ## `my_person` returns the name of who you play.
-func _init(is_host: bool, from: Shop, my_person: Callable) -> void:
-	_is_host = is_host
+func _init(from: Shop, my_person: Callable) -> void:
 	shop = from
 	_panel = ShopPanel.new(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
+	lever = LeverCorner.new(_builder)
 	position = Hill.on_ground(0, place_z())
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
 	_balance.position.y = DECK_HEIGHT
 	_builder.position = START
 	_stand.position = Hill.on_ground(STAND.x, place_z() + STAND.z) - position
 	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
-	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner]:
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, lever]:
 		add_child(node)
 
 
@@ -63,7 +61,6 @@ static func place_z() -> float:
 
 
 func _ready() -> void:
-	_hud.start(_is_host)
 	_hands.edit_wanted.connect(func(edit: Array) -> void: edit_wanted.emit(edit))
 	_hands.changed.connect(func() -> void: _is_stale = true)
 	_seller.sale_wanted.connect(func(id: int) -> void: edit_wanted.emit(["sell", id]))
@@ -141,7 +138,7 @@ func _leave_stand() -> void:
 
 
 func _visit_stand() -> void:
-	if _corner.use() or _gear_corner.use():
+	if lever.use() or _corner.use() or _gear_corner.use():
 		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
@@ -189,9 +186,7 @@ func _use_key(event: InputEvent) -> bool:
 		KEY_TAB, KEY_E:
 			_visit_stand()
 		KEY_ENTER, KEY_KP_ENTER:
-			if _is_host:
-				_builder.release_control()
-				done_pressed.emit()
+			_hud.tell("Pull the big lever in front of the cart to start")
 		_:
 			return false
 	return true
