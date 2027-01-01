@@ -7,12 +7,18 @@ const SHAPES := {
 	"move": [TYPE_STRING, TYPE_INT, TYPE_VECTOR3, TYPE_VECTOR3, TYPE_INT],
 	"remove": [TYPE_STRING, TYPE_INT],
 	"sell": [TYPE_STRING, TYPE_INT],
+	"sell_all": [TYPE_STRING, TYPE_STRING],
 	"unlock": [TYPE_STRING, TYPE_STRING],
 	"buy_gear": [TYPE_STRING, TYPE_STRING, TYPE_STRING],
 	"sell_gear": [TYPE_STRING, TYPE_STRING],
 	"take": [TYPE_STRING, TYPE_STRING],
 	"undo": [TYPE_STRING],
 }
+
+
+## Where an "add" or "move" wants the part.
+static func place(edit: Array) -> Transform3D:
+	return Transform3D(Basis.from_euler(edit[3]), edit[2])
 
 
 static func makes_sense(edit: Array) -> bool:
