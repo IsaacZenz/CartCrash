@@ -235,7 +235,7 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 ## Playing with friends
 
 Up to four people can play, each on their own computer. One picks "Host a game" in the menu. The others
-pick "Join a game" and type the address the host sees. During a game, O does the same. Friends can
+pick "Join a game" and paste the host's code. During a game, O does the same. Friends can
 join and leave at any time. Whoever joins during a ride gets on at the next one. Everyone can build
 at the same time, and the host says when it's done. You see your friends walk around the cart, with
 their names and what they hold. A part in someone's hands is theirs until they put it back.
@@ -247,12 +247,25 @@ The host drives. Each friend has a job:
 - On a swivel platform you swing it with A and D. Every platform with a seat is for another friend.
 - Anywhere else you lean with A and D, to keep the cart from tipping. The one at the panel can too.
 
-For now all computers have to be on the same home network, and need the same version of
-the game. Windows may ask the host to let the game through the firewall. Say yes for private
-networks. After each run, a friend's screen says whether it saw the same result as the host, and how
+It works between homes, without an account or anything else to install:
+
+1. The host clicks "Copy the code for your friends" and sends it to them, in a chat for example. The
+   code is long, so paste it. It is new every time you host, so an old one doesn't work.
+2. The friend copies it, opens "Join a game" and presses Join. The code is already filled in.
+
+Everyone needs the same version of the game and an internet connection. Keep `godot_iroh.dll` in the
+same folder as the game, also when you send the game to a friend. About one in ten connections can't
+go straight from home to home. Those go through a free public server of the makers of Iroh, and may be slower.
+
+Without internet, press O and pick "Only on my home network". Then friends at home type the address
+that the host sees. Windows may ask the host to let the game through the firewall. Say yes for private
+networks.
+
+After each run, a friend's screen says whether it saw the same result as the host, and how
 long the delay is.
 
-To try it on one computer, open the game twice and join `127.0.0.1`.
+To try it on one computer, open the game twice, pick "Only on my home network" in one and
+join `127.0.0.1` in the other.
 
 ## How a duel goes
 

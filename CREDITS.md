@@ -9,6 +9,7 @@ Everything here is free to share and change. The code was written for this proje
 | Wood, metal and fabric pictures | [ambientCG](https://ambientcg.com), through [aframe-enviropacks](https://www.npmjs.com/package/aframe-enviropacks) | CC0 (public domain) |
 | Pine and oak leaves, grass picture | [ez-tree](https://www.npmjs.com/package/@dgreenheck/ez-tree) by Daniel Greenheck | MIT, below |
 | Letters on the signs (`fonts/lilita_one.ttf`, `fonts/nunito.ttf`) | [Lilita One](https://fonts.google.com/specimen/Lilita+One) by Juan Montoreano and [Nunito](https://fonts.google.com/specimen/Nunito) by Vernon Adams and others | SIL Open Font License, in `fonts` |
+| Connecting between homes (`addons/godot_iroh`) | [Godot Iroh](https://github.com/tipragot/godot-iroh) 0.2.0 by Tipragot, with [Iroh](https://github.com/n0-computer/iroh) inside | MIT, in `addons/godot_iroh/LICENSE`. Iroh is MIT or Apache 2.0 |
 | Sounds, paint, grass blades, dust, part models | Made for this project | |
 
 The pictures were shrunk and recolored, and the people were dressed, posed and recolored

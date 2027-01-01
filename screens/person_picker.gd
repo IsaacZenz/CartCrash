@@ -5,6 +5,8 @@ extends CanvasLayer
 signal picked(person: String)
 signal back_pressed
 
+var invite := InviteButton.new()
+
 var _casting: Casting
 var _people := Crew.PLAYABLE.keys()
 var _number := 0
@@ -51,7 +53,7 @@ func _add_signs(root: Control) -> void:
 	_pick.custom_minimum_size.x = 300
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 10)
-	for thing: Control in [name_sign, slip, _pick, _news]:
+	for thing: Control in [name_sign, slip, _pick, invite, _news]:
 		thing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		rows.add_child(thing)
 	Spots.put(root, rows, Control.PRESET_CENTER_BOTTOM)
@@ -64,7 +66,7 @@ func open() -> void:
 	_show(_people.find(_casting.my_person()))
 
 
-## A line at the bottom, such as the address that friends have to type.
+## A line at the bottom, such as whether friends can join.
 func say(words: String) -> void:
 	_news.text = words
 

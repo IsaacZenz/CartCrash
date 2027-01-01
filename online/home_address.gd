@@ -10,6 +10,14 @@ static func list() -> Array[String]:
 	return found
 
 
+## What to tell the host about it.
+static func invitation() -> String:
+	var addresses := list()
+	if addresses:
+		return "Waiting for friends in your home. They type: " + "  or  ".join(addresses)
+	return "Waiting for friends, but this computer doesn't seem to be on a home network."
+
+
 static func _is_home(address: String) -> bool:
 	if address.begins_with("192.168.") or address.begins_with("10."):
 		return true
