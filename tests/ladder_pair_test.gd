@@ -31,7 +31,7 @@ func _ready() -> void:
 		await _be_friend()
 	else:
 		await _be_host()
-	_finish("LADDER PAIR")
+	_finish("LADDERS")
 
 
 func _be_host() -> void:
