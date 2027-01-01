@@ -28,12 +28,18 @@ signal person_asked(friend: int, person: String)
 
 ## Each friend's last lean, from -1 to 1. Only the host uses it.
 var _leans := {}
+## Who holds the brake. Only the host uses it.
+var _brakes := {}
 ## What each friend wants to do on foot. Only the host uses it.
 var _feet := {}
 
 
 func lean_of(friend: int) -> float:
 	return _leans.get(friend, 0.0)
+
+
+func is_braking(friend: int) -> bool:
+	return _brakes.get(friend, false)
 
 
 func feet_of(friend: int) -> FootInput:
@@ -47,6 +53,7 @@ func forget(friend: int) -> void:
 	feet_of(friend).move = Vector3.ZERO
 	_feet.erase(friend)
 	_leans.erase(friend)
+	_brakes.erase(friend)
 
 
 func tell_run(to: Array[int], run: Dictionary) -> void:
@@ -64,8 +71,9 @@ func tell_poses(to: Array[int], packet: PackedByteArray) -> void:
 		_hear_poses.rpc_id(id, packet)
 
 
-func tell_lean(lean: float) -> void:
-	_hear_lean.rpc_id(1, lean)
+## The driver's A and D arrive as a lean too.
+func tell_lean(lean: float, is_held: bool) -> void:
+	_hear_lean.rpc_id(1, lean, is_held)
 
 
 func tell_feet(feet: FootInput) -> void:
@@ -165,7 +173,8 @@ func _hear_poses(packet: PackedByteArray) -> void:
 
 
 @rpc("any_peer", "unreliable_ordered", "call_remote", 2)
-func _hear_lean(lean: float) -> void:
+func _hear_lean(lean: float, is_held: bool) -> void:
+	_brakes[multiplayer.get_remote_sender_id()] = is_held
 	if is_finite(lean):
 		_leans[multiplayer.get_remote_sender_id()] = clampf(lean, -1.0, 1.0)
 

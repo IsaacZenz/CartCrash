@@ -92,5 +92,5 @@ func _physics_process(delta: float) -> void:
 	_since += real
 	if _since > 1.0 / RATE and _connection.is_guest():
 		_since = 0.0
-		_line.tell_lean(KeyboardPilot.sideways())
+		_line.tell_lean(KeyboardPilot.sideways(), KeyboardPilot.is_braking())
 		_line.tell_feet(feet)

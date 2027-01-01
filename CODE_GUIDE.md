@@ -428,6 +428,12 @@ what they hold. Each computer says 20 times a second where its own player is (`B
 nobody else can take it, until they put it back or leave. The plan itself doesn't change while you hold
 something. You walk through each other, so nobody can block the way.
 
+`SeatNames` shows who sits where on the cart. Putting the steering wheel on a friend's seat makes them the
+driver. In the plan, the rows `driver` and `passenger` trade places, and `Blueprint.wheel_given` has the two
+people trade those seats in the `Roster`, so on screen everyone stays where they sat. Undo does the same
+trade again. `KeyboardPilot.act()` is what A, D and S do in each seat, for you and for friends. When the
+driver leaves the game, the host drives.
+
 `LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
 everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
 After that, `SetOff` starts the ride by itself. `StartLever` is what the lever looks like, and
@@ -564,7 +570,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | What everyone holds in the workshop | On every change, always arrives | `builders_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
 | How long a word to the host and back takes | Once a second, may get lost | `delay_meter.gd` |
-| The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
+| What a friend steers, brakes or leans, and their steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
 - The friend sees everything about a tenth of a second late, which hides lost packets.
 - **When something new can happen in a run,** add it to `happenings.gd`, and a function with

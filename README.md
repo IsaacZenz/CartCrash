@@ -260,7 +260,10 @@ join and leave at any time. Whoever joins during a ride gets on at the next one.
 at the same time, and the host says when it's done. You see your friends walk around the cart, with
 their names and what they hold. A part in someone's hands is theirs until they put it back.
 
-The host drives. Each friend has a job:
+Anyone can drive. While you build, each seat shows who sits there, and whoever has the steering wheel
+drives. Pick it up and stick it on someone else's seat to let them drive. The host starts with it. Whoever
+drives from another home feels a short delay. On a swivel platform it works too, but then nobody turns
+that platform. Everyone else has a job:
 
 - At the control panel you fire the boosters and the scoop with the number keys. Put the panel on
   someone's seat to choose who that is.

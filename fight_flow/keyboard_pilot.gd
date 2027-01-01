@@ -1,15 +1,34 @@
 class_name KeyboardPilot
 extends Pilot
-## Steers with A and D or the arrow keys, and brakes with S or down.
-
+## Steers with A and D or the arrow keys, and brakes with S or down. In another seat, A and D lean or
+## swing your platform.
 
 ## Set while a menu needs the keys.
 static var is_resting := false
 
+var _seat: String
+
+
+## `seat` is from Crew.SEATS.
+func _init(seat := Crew.DRIVER) -> void:
+	_seat = seat
+
 
 func drive(cart: Cart) -> void:
-	cart.steer = sideways()
-	cart.braking = _held(KEY_S, KEY_DOWN)
+	act(cart, _seat, sideways(), is_braking())
+
+
+## What these keys do in this seat, for you and for friends.
+static func act(cart: Cart, seat: String, way: float, is_held: bool) -> void:
+	if seat == Crew.DRIVER:
+		cart.steer = way
+		cart.braking = is_held
+	else:
+		cart.leans[seat] = way
+
+
+static func is_braking() -> bool:
+	return _held(KEY_S, KEY_DOWN)
 
 
 ## -1 is left, 1 is right.
