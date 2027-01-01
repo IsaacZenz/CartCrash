@@ -11,6 +11,7 @@ static func from_command_line(game: Node) -> MountTest:
 func _ready() -> void:
 	await _wait(5)
 	_check_rules()
+	_check_hubs()
 	await _check_workshop()
 	_finish("MOUNTS")
 
@@ -36,6 +37,33 @@ func _check_rules() -> void:
 	_expect(WheelMount.wheel_of(plan, plan.size() - 1) == plan[-1].parent, "pointing at spikes means their wheel")
 
 
+## Wheels touch the cart with their middle, also when they lean or the surface does.
+func _check_hubs() -> void:
+	var floor_piece := StarterCarts.plan("Box")[0]
+	var side := Vector3(0.8, 0, 0)
+	for type: String in ["little_wheel", "wood_wheel", "monster_tire"]:
+		var def := PartLibrary.find(type)
+		for lean: float in [0.0, 0.02, 0.06, 0.3]:
+			for snapping: bool in [true, false]:
+				var tilt := Vector3(0, 0, lean)
+				var leaning := Placement.work_out(def, side, Vector3.RIGHT, floor_piece, tilt, snapping)
+				_expect(_hub_gap(leaning, def, side) < 0.02, "a %s leaning %s joins at its hub" % [type, lean])
+				var slope := Vector3.RIGHT.rotated(Vector3.BACK, lean)
+				var sloped := Placement.work_out(def, side, slope, floor_piece, Vector3.ZERO, snapping)
+				_expect(_hub_gap(sloped, def, side) < 0.02, "a %s on a slope of %s too" % [type, lean])
+		var edge := Placement.work_out(def, Vector3(-0.7, 0.11, 0), Vector3.UP, floor_piece, Vector3.ZERO, true)
+		_expect(absf(edge.origin.y) < 0.02, "pointing at the edge of the floor puts a %s beside it" % type)
+		_expect(edge.origin.x < -0.8, "on the outside")
+	var wood := PartLibrary.find("wood_wheel")
+	var middle := Placement.work_out(wood, Vector3(0, 0.11, 0), Vector3.UP, floor_piece, Vector3.ZERO, true)
+	_expect(middle.origin.y > 0.4, "in the middle of the floor a wheel stands up")
+
+
+## How far the middle of a wheel's inner face is from a spot.
+func _hub_gap(place: Transform3D, def: PartDef, spot: Vector3) -> float:
+	return (place * Vector3(-def.size.x / 2.0, 0, 0)).distance_to(spot)
+
+
 func _check_workshop() -> void:
 	RichShop.fill(_game.duel.shop)
 	_game.duel.player_plan = StarterCarts.plan("Box")
@@ -53,8 +81,21 @@ func _check_workshop() -> void:
 		await _wait(4)
 		await _shoot("shop_%d" % family)
 		panel.close()
+	await _check_wheel_by_mouse()
 	await _check_wheel_and_front()
 	await _check_platform()
+
+
+func _check_wheel_by_mouse() -> void:
+	_shop()._on_part_picked("monster_tire")
+	var board := _plan()[PlanTree.find_type(_plan(), "low_board") + 1]
+	var top := board.at + Vector3(0, board.def().size.y / 2.0, 0.6)
+	await _look(Vector3(2.6, 0, board.at.z + 0.6), top)
+	await _shoot("holding_tire")
+	_expect(_hands().problem == "", "the biggest tire fits beside the top of a side board: " + _hands().problem)
+	var hub := _hands()._target.spot.origin
+	_expect(hub.x > top.x + 0.2 and hub.y < top.y, "with its middle against the board: %s" % hub)
+	_hands().put_back()
 
 
 func _check_wheel_and_front() -> void:

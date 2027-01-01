@@ -316,6 +316,8 @@ refuses a part the team can't pay for.
 
 `Placement` works out where a held part goes, `FitRules` says why it can't, and `CartCheck`
 gives the warnings. Those three are plain sums and know nothing about the screen.
+`WheelSpot` is the part of `Placement` for wheels: they join at the hub, also when they lean, and
+pointing at the top near an edge puts them beside it. Only far from any side does a wheel stand on its tread.
 
 `SeatSwap` puts a new seat in the place of an old one, with whoever sits there, because people
 can't be moved by themselves. `Swaps` has everything that takes the place of an old part like that,
