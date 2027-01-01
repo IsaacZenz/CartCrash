@@ -20,10 +20,10 @@ signal lever_told(is_go: bool, person: String)
 signal fire_asked(seat: String, number: int)
 ## You were in a friend's game, and that is over.
 signal went_home(reason: String)
-## News about connecting, for the player.
-signal said(words: String)
 
 var connection := Connection.new()
+## Hosting, joining, and the news about it.
+var meeting := Meeting.new(connection)
 var show: FriendShow
 ## Who plays which person.
 var casting: Casting
@@ -75,23 +75,11 @@ func is_guest() -> bool:
 
 
 func host() -> void:
-	if connection.is_hosting() or connection.host():
-		var addresses := HomeAddress.list()
-		if addresses:
-			said.emit("Waiting for friends. They type: " + "  or  ".join(addresses))
-		else:
-			said.emit("Waiting for friends, but this computer doesn't seem to be on a home network.")
-	else:
-		said.emit("Could not start. Is another game already hosting on this computer?")
+	meeting.host()
 
 
 func join(address: String) -> void:
-	if is_guest() or connection.friends():
-		said.emit("You are already playing together.")
-	elif connection.join(address):
-		said.emit("Looking for %s..." % address)
-	else:
-		said.emit("That doesn't look like an address.")
+	meeting.join(address)
 
 
 ## Shows a run to whoever has joined.
@@ -141,7 +129,7 @@ func ask_fire(number: int) -> void:
 
 func leave() -> void:
 	var was_guest := is_guest()
-	connection.close()
+	meeting.leave()
 	show.stop()
 	_feed.stop()
 	_is_in = false
@@ -190,4 +178,4 @@ func _on_lost(reason: String) -> void:
 	if was_in:
 		went_home.emit(reason)
 	else:
-		said.emit(reason)
+		meeting.said.emit(reason)

@@ -504,6 +504,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | Where everyone is in the workshop | 20 times a second, may get lost | `builders_line.gd`, `builder_pose.gd` |
 | What everyone holds in the workshop | On every change, always arrives | `builders_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
+| How long a word to the host and back takes | Once a second, may get lost | `delay_meter.gd` |
 | The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
 - The friend sees everything about a tenth of a second late, which hides lost packets.
@@ -513,7 +514,16 @@ same run (`RunSetup`), then repeats what the host tells it.
 - Both copies need the same version number, in `project.godot`. Raise it with every build.
 - Carts and shops are squeezed before they are sent (`squeeze.gd`). Big messages arrive late on a bad
   connection, and a run that arrives late starts with a jump.
-- `connection.gd` is the only file that knows how the computers reach each other.
+- `lines.gd` is the only file that knows how the computers reach each other. `connection.gd` lets
+  friends in, and `meeting.gd` tells the player how it goes.
+- Between homes the game uses [Godot Iroh](https://github.com/tipragot/godot-iroh), in
+  `addons/godot_iroh`. The host's code is the name of a random key. Iroh's free public servers help
+  both computers find each other, and pass everything on, unreadable to them, when there is no straight way.
+  They want recent versions of Iroh, so when codes stop working, first try a newer release of the add-on.
+- A packet that may get lost has to stay under 1024 bytes, and any other message under 64 kilobytes.
+- An exported game has `godot_iroh.dll` next to it. Without that file, only the home network works.
+- Tests give `connection.port`, which keeps the game on this computer. `python3 tools/check_online.py --far`
+  plays with codes instead. It needs internet, so `check.sh` leaves it out.
 
 ## Automatic test
 

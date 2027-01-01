@@ -2,7 +2,7 @@ class_name OnlineTest
 extends Node
 ## Plays runs between two to four copies of the game. tools/check_online.py starts them and
 ## compares what they print.
-## The host gets --online-host=24567 --runs=3 --friends=1, a friend gets
+## The host gets --online-host=24567 (or "far", for a code) --runs=3 --friends=1, a friend gets
 ## --online-join=127.0.0.1:24567 --plays=dolores, and --quits-in=2 to leave during the second ride.
 
 const WAIT_AFTER := 1.5
@@ -74,6 +74,7 @@ func _ready() -> void:
 		_game.online.show.disagreed.connect(func(host_says: String, i_say: String) -> void:
 			print("DISAGREED host=%s friend=%s" % [host_says, i_say]))
 	else:
+		_game.online.meeting.invited.connect(func(code: String) -> void: print("CODE ", code))
 		_game.online.host.call_deferred()
 		_game.online.edit_asked.connect(func(edit: Array) -> void: print("FRIEND ASKED ", edit[0]))
 

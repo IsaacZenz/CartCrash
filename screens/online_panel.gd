@@ -3,6 +3,8 @@ extends CanvasLayer
 ## The box for playing with friends. O opens and closes it.
 
 signal host_pressed
+## Host without internet, for people in the same home.
+signal home_pressed
 signal join_pressed(address: String)
 signal leave_pressed
 signal switched(is_open: bool)
@@ -11,6 +13,8 @@ var _box := SignBoard.new(false, 24).solid()
 var _news := Words.on_paper(18)
 var _address := AddressBox.new()
 var _host := Words.button("Host a game", func() -> void: host_pressed.emit())
+var _invite := InviteButton.new()
+var _home := Words.button("Only on my home network", func() -> void: home_pressed.emit(), 17)
 var _leave := Words.button("Stop playing together", func() -> void: leave_pressed.emit())
 
 
@@ -30,18 +34,27 @@ func _ready() -> void:
 	_address.join_pressed.connect(func(address: String) -> void: join_pressed.emit(address))
 	_news.visible = false
 	var title := Words.title(34, "Play with friends")
-	for row: Control in [title, _host, _address, _leave, _news, Words.on_paper(15, "O or Esc: close")]:
+	for row: Control in [
+			title, _host, _invite, _address, _home, _leave, _news, Words.on_paper(15, "O or Esc: close")]:
 		rows.add_child(row)
 
 
 func toggle() -> void:
 	_box.visible = not _box.visible
+	if _box.visible:
+		_address.look_for_code()
 	if _box.visible and _host.visible:
 		_host.grab_focus()
 
 
 func close() -> void:
 	_box.visible = false
+
+
+## Shows the button for your code, or hides it when there is none.
+func offer(code: String) -> void:
+	_invite.offer(code)
+	_host.visible = code == ""
 
 
 func say(words: String) -> void:
