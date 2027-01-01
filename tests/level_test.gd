@@ -38,6 +38,7 @@ func _ready() -> void:
 
 func _check_order() -> void:
 	_expect(not Level.new(0).is_boss and Level.new(4).is_boss, "the fifth rival is a boss")
+	_expect(Level.new(1).round_words() == "Round 2 of 5", "the sign counts the rounds of a place")
 	_expect(Level.new(5).place != Level.new(4).place, "and then comes another place")
 	var last := Level.ORDER.size() * Level.RIVALS_EACH - 1
 	_expect(Level.new(last).is_final() and not Level.new(4).is_final(), "one boss is the last")

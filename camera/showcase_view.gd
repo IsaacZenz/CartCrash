@@ -2,8 +2,6 @@ class_name ShowcaseView
 extends CameraView
 ## Before a run, circles your cart, then the rival's, so you can see what you're up against.
 
-signal showing(cart: Cart, is_mine: bool)
-
 ## Seconds spent on each cart.
 const LOOK_TIME := 3.5
 const BACK := 5.4
@@ -25,4 +23,3 @@ func move(camera: Camera3D, run: CrashRun, delta: float, _snap: bool) -> void:
 	camera.position = center + Vector3(sin(angle) * back, back * 0.35, cos(angle) * back)
 	keep_above_ground(camera, 0.8)
 	camera.look_at(center)
-	showing.emit(cart, is_mine)

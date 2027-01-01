@@ -40,7 +40,6 @@ func _ready() -> void:
 	pause.exit_pressed.connect(_on_exit)
 	pause.switched.connect(_on_pause_switched)
 	_controls.view_switched.connect(camera.switch_view)
-	camera.showing.connect(_hud.name_cart)
 	_connect_online()
 	_test = AllTests.from_command_line(self)
 	if _test:

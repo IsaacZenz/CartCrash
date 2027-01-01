@@ -20,8 +20,6 @@ var run_number := 1
 var rivals_beaten := 0
 var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
-## What was added to your cart since the last run.
-var note := ""
 ## Your team's materials, and what the stand sells.
 var shop := Shop.new()
 ## Gives both sides the same cart and start. Only the automatic test uses this.
@@ -44,7 +42,6 @@ var _new_rival_plan: Array[PlannedPart] = []
 func start_over() -> void:
 	player_plan = StarterCarts.plan(cart_name)
 	rivals_beaten = first_rival
-	note = ""
 	_open_stand()
 	_meet_rival()
 
@@ -52,7 +49,6 @@ func start_over() -> void:
 ## A clean cart, and back to the first rival of this place.
 func give_up() -> void:
 	player_plan = StarterCarts.plan(cart_name)
-	note = ""
 	go_to(level().first_here())
 
 
@@ -78,9 +74,7 @@ func _open_stand() -> void:
 ## Gets both carts ready for another run. Broken parts stay broken, so carts get
 ## stranger every time.
 func next_run(last: CrashRun) -> void:
-	var patch := PatchUp.of(last.player, rng)
-	player_plan = patch.plan
-	note = _describe(patch.added)
+	player_plan = PatchUp.of(last.player, rng).plan
 	shop.restock(rng)
 	if last.is_won():
 		rivals_beaten += 1
@@ -117,17 +111,6 @@ func _make_setup() -> RunSetup:
 	setup.at_stake = Purse.at_stake(shop.pile.get("cash", 0))
 	setup.electrical = RivalCarts.electrical_share(rivals_beaten)
 	return setup
-
-
-func _describe(added: Array[String]) -> String:
-	if added.is_empty():
-		return "Nothing needed replacing"
-	var counts := {}
-	for type in added:
-		var title := PartLibrary.find(type).name_shown()
-		counts[title] = counts.get(title, 0) + 1
-	var words := counts.keys().map(func(title: String) -> String: return "%d %s" % [counts[title], title])
-	return "Free replacements: " + ", ".join(words)
 
 
 ## The first crash against a rival pays best, so nobody keeps an easy one around.

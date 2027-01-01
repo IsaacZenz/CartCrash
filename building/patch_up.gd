@@ -7,8 +7,6 @@ const REPAIR := 0.3
 const MOST_CROOKED := 0.06
 
 var plan: Array[PlannedPart] = []
-## Names of the parts that were added.
-var added: Array[String] = []
 
 var _cart: Cart
 var _rng: RandomNumberGenerator
@@ -64,7 +62,6 @@ func _next_version(old: CartPart) -> PlannedPart:
 		part.type = old.def.basic_version
 		# A wheel only leans. If it also pointed sideways, the cart would never go straight.
 		part.tilt += _crooked() * (Vector3.BACK if old.is_wheel() else Vector3.ONE)
-		added.append(old.def.basic_version)
 	return part
 
 

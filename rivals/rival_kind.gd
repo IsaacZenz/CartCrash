@@ -10,10 +10,10 @@ const FOLDER := "res://rivals/kinds/%s.tres"
 
 static var _loaded := {}
 
-## What to call one, and more of them.
+## What to call one, and more of them. Not on the screen now either.
 @export var title := ""
 @export var plural := ""
-## What players should know, shown when this kind is new.
+## What players should know about them. Not on the screen now, because the sign before a run stays short.
 @export var about := ""
 ## Models in players/people.
 @export var people: Array[String] = []

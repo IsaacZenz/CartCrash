@@ -60,7 +60,6 @@ func _check_crews() -> void:
 			var model := RivalKind.model_of("%s/%d" % [kind, number], 0.95)
 			model.free()
 	_expect(Level.new(4).kinds().all(func(kind: String) -> bool: return kind in RivalCast.ORDER), "levels know the kinds")
-	_expect(RivalCast.describe(CREW.slice(0, 2)) == "a police officer and a granny", "the screen says who comes")
 
 
 func _check_people() -> void:
