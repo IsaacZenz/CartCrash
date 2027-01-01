@@ -52,11 +52,13 @@ def same_turns(mine, theirs):
 def compare(host_log, log, is_leaver):
     """What a friend saw differently from the host."""
     problems = []
-    for word in ("RESULT", "FIRED", "SAWED"):
+    for word in ("RESULT", "FIRED", "SAWED", "CREW", "SHOT", "HAT"):
         ours, theirs = find(rf"^{word}.*", host_log), find(rf"^{word}.*", log)
         if is_leaver:
             ours = ours[:len(theirs)]
-        if ours != theirs or not ours:
+        # Carts that miss each other leave nobody on foot.
+        may_be_empty = word in ("CREW", "SHOT", "HAT")
+        if ours != theirs or not (ours or may_be_empty):
             problems.append(f"{word} differs: host {ours}, friend {theirs}")
     ours, theirs = (find(r"^PLATFORM (\w+) (\S+)", text) for text in (host_log, log))
     if is_leaver:
@@ -91,12 +93,14 @@ for number, (cart, line) in enumerate(LINES.items()):
     groups.append((cart, line, people, host, friends, networks))
 
 failed = False
+shots = 0
 for cart, line, people, host, friends, networks in groups:
     host_log = finish(*host)
     logs = [finish(*friend) for friend in friends]
     for network in networks:
         network.kill()
     results = find(r"^RESULT.*", host_log)
+    shots += len(find(r"^SHOT", host_log))
     problems = find(r"^(?:SCRIPT ERROR|ERROR|DISAGREED).*", "\n".join([host_log, *logs]))
     # Quitting while a sound plays leaves a harmless note about resources.
     problems = [problem for problem in problems if "in use at exit" not in problem]
@@ -123,4 +127,7 @@ for cart, line, people, host, friends, networks in groups:
           f"worst step {' / '.join(step[-1] if step else '?' for step in steps)}")
     if problems:
         print("\n".join(problems[:12]))
+if not shots:
+    print("No rival got on their feet in any run, so that part wasn't checked")
+    failed = True
 sys.exit(failed)

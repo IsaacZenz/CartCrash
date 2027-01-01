@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Weapon" format=3]
+
+[ext_resource type="Script" path="res://fighting/weapon.gd" id="1"]
+[ext_resource type="Script" path="res://fighting/looks/baton.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "baton"
+reach = 1.6
+power = 0.75
+push = 4.5
+is_overhead = true
+look = ExtResource("2")

@@ -34,7 +34,8 @@ func line(crashed: bool) -> String:
 	return " ".join([
 		"ROUND run=%d arms/legs lost=%s" % [_duel.run_number, _limbs_lost()],
 		"cond=%.2f/%.2f" % [mine.condition(), theirs.condition()],
-		"%s vs %s crash=%s top=%.1f" % [_duel.cart_name, _duel.rival_name, crashed, _top_speed],
+		"%s vs %s with %s" % [_duel.cart_name, _duel.rival_name, "+".join(_duel.rivals)],
+		"crash=%s top=%.1f" % [crashed, _top_speed],
 		"hit=%.1f/%.1f" % [mine.hardest_hit, theirs.hardest_hit],
 		"lost=%d/%d %d/%d" % [_lost(mine), mine.parts.size(), _lost(theirs), theirs.parts.size()],
 		"little=%s/%s" % [mine.has_little_guy(), theirs.has_little_guy()],

@@ -18,6 +18,7 @@ func all() -> void:
 	_me().walker.lose([] as Array[String])
 	_foe().brain = null
 	_foe().walker.input = FootInput.new()
+	_foe().brawler.toughness = 1.0
 	_test._expect(_me().walker.weapon == "bat", "you have your bat on foot")
 	await _try_bat()
 	await _try_shoes()
@@ -69,7 +70,7 @@ func _try_pads() -> void:
 func _try_horn() -> void:
 	await _equip("air_horn")
 	await _face_off(3.0)
-	_foe().brain = ScavengerBrain.new(_foe(), _run.scavenge)
+	_foe().brain = ScavengerBrain.new(_foe(), _run.scavenge, RivalKind.find("townsfolk"))
 	_foe().carrying.pick_up(_scrap()[0])
 	_foe().carrying.pick_up(_scrap()[0])
 	await _test._shoot("horn")
@@ -116,13 +117,14 @@ func _try_vacuum() -> void:
 
 func _try_crossbow() -> void:
 	await _equip("crossbow")
+	_foe().brawler.toughness = 1.6
 	await _face_off(9.0)
 	await _test._shoot("crossbow")
 	await _test._key(KEY_F)
 	await _test._shoot("crossbow_shot")
 	await _test._wait(40)
 	var bolt := _run.crowd.bolts[0]
-	_test._expect(_foe().walker.is_down, "a bolt is a knockout")
+	_test._expect(_foe().walker.is_down, "a bolt is a knockout, helmet or not")
 	await _test._wait(60)
 	_test._expect(bolt.state == Bolt.State.LYING and bolt.visible, "then it lies there")
 	await _test._shoot("crossbow_bolt")

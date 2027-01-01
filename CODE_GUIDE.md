@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  saws, spikes, the scoop, swivel platforms, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
 ## Folders
@@ -25,9 +25,9 @@
 | `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
-| `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
+| `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting. And who you were | `progress.gd` |
-| `rivals` | Making up a rival cart, and how rivals think on foot | `rival_carts.gd` |
+| `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
@@ -123,6 +123,21 @@ whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node 
 **Add a swivel platform.** Copy `parts/data/iron_swivel.tres`. `swivel_holds` is how many kilograms
 may stand on it, without people and the control panel. A stronger one (`strength`) also hits harder,
 because a knock is never harder than the weakest join behind it can hold.
+
+**Add or tune a kind of rival.** Each is a file in `rivals/kinds` (`RivalKind`): its people, weapons,
+speed and habits, all numbers. Add a new one to `ORDER` in `rivals/rival_cast.gd`, and to a place, which brings it in. Its hat and other
+things come from a script in `rivals/looks`, which hangs them on the model, so they come along when someone
+is thrown or loses a limb. Someone in a crew is written as `granny/3`: the kind, and a number that
+picks between its people and weapons. `Duel.rival_kinds` says which kinds may come, and
+`RivalCast.crew_size()` how many.
+
+**Add a weapon.** Copy a file in `fighting/weapons` and write its model in `fighting/looks`, with the grip
+in the middle and the business end up. `walker.arm("sword")` hands it out, to rivals and players alike.
+`limb_chance` is how often a limb comes off someone it knocks out.
+
+**Add something that flies.** Copy a file in `fighting/shots`. `scavenge.shots.fire()` sends it off. It flies
+by plain sums, so every computer sees the same, and only the host decides whom it hits. With
+`hugs_ground` it follows the ground and can be jumped over.
 
 **Make crashes gentler or wilder.**
 
@@ -306,7 +321,9 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | --- | --- | --- |
 | `SCAVENGE_TIME`: seconds to grab scrap | `fight_flow/crash_run.gd` | 60 |
 | `OUT_TIME`: seconds a knockout lasts | `scavenging/scavenger.gd` | 5 |
-| `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
+| `power`: how much of a knockout one hit is | `fighting/weapons/*.tres` | fist 0.6, club 1.0 |
+| `RIVAL_POWER`: how hard rivals hit compared to you | `fighting/brawler.gd` | 0.7 |
+| `MERCY`: seconds rivals leave you alone after you get up | `scavenging/scavenger.gd` | 3 |
 | `fury`: seconds a loose chicken chases rivals | `chickens/chicken.gd` | 12 |
 | `PANIC`: seconds a pecked rival runs around | `rivals/scavenger_brain.gd` | 2.5 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
@@ -423,6 +440,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--turret=iron_swivel` | Rides with a friend on this platform, who swings a pole once the carts meet. `--still` stops the swinging, to compare |
 | `--level=12` | Starts as if you beat this many rivals. 4, 9, 14 and so on are bosses |
 | `--wheel=race_wheel` | Puts another steering wheel on your cart. Later hills need one |
+| `--kinds=pirate,granny` | Only these kinds of rivals |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |
@@ -431,7 +449,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
-caged chicken. `-- --gear` buys gear and tries all of it. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
+caged chicken. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
+does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its

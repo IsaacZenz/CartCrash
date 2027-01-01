@@ -28,6 +28,11 @@ var shop := Shop.new()
 var is_mirrored := false
 ## Who plays on your cart. See Crew.cast.
 var cast: Array[String] = [Crew.PLAYABLE.keys()[0]]
+## The kinds of rivals that may be on the next cart, by name from rivals/kinds, the newest one last.
+## Empty means whoever the level has, see Level.kinds().
+var rival_kinds: Array[String] = []
+## Who rides on the rival's cart now. See RunSetup.rivals.
+var rivals: Array[String] = []
 ## Rivals beaten when a new game starts. Only tests change this.
 var first_rival := 0
 var rng := RandomNumberGenerator.new()
@@ -102,6 +107,7 @@ func _make_setup() -> RunSetup:
 	setup.beaten = rivals_beaten
 	setup.player_plan = player_plan
 	setup.rival_plan = rival_plan
+	setup.rivals = rivals.duplicate()
 	setup.rival_x = 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
 	setup.cargo_size = _cargo_size()
 	setup.cargo_seed = rng.randi()
@@ -129,13 +135,10 @@ func _cargo_size() -> int:
 	return maxi(MOST_CARGO - (run_number - 1) * 2, LEAST_CARGO)
 
 
-## The first rival rides alone. After that they bring a friend.
-func _rival_crew() -> int:
-	return 1 if rivals_beaten == 0 else 2
-
-
 func _meet_rival() -> void:
-	var rival := LevelCarts.make(rng, _rival_crew(), level())
+	var size := RivalCast.crew_size(rivals_beaten, Crew.seats_of(cast).size())
+	rivals = RivalCast.make(rng, size, rival_kinds if rival_kinds else level().kinds())
+	var rival := LevelCarts.make(rng, size, level())
 	rival_name = rival.name
 	_new_rival_plan = rival.plan
 	if is_mirrored:

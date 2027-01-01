@@ -27,7 +27,6 @@ static func follow(run: CrashRun) -> void:
 		await run.get_tree().create_timer(PATIENCE).timeout
 		if is_instance_valid(run) and run.scavenge and run.phase == CrashRun.Phase.RIDE:
 			run.start_scavenge())
-	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	run.crowd.geared.connect(func(who: int, what: String) -> void: print("GEARED %d %s" % [who, what]))
 	run.crowd.carried.connect(func(who: int, things: Array) -> void:
 		if who == 0 and things.size() > 2:

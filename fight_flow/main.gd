@@ -26,6 +26,7 @@ var _test: Node
 
 
 func _ready() -> void:
+	PeopleShelf.fill()
 	duel.rng.randomize()
 	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, door, pause]
 	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build]:

@@ -67,6 +67,7 @@ func _init(from: RunSetup) -> void:
 	process_physics_priority = -2
 	Crew.cast = setup.cast
 	Crew.gear = setup.gear.duplicate(true)
+	Crew.rivals = setup.rivals
 	# Everything below needs the ground to stand on.
 	Hill.use(Level.new(setup.beaten))
 	player = Cart.new(setup.player_plan, "blue", PLAYER_TRIM)

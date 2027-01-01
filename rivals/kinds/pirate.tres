@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RivalKind" format=3]
+
+[ext_resource type="Script" path="res://rivals/rival_kind.gd" id="1"]
+[ext_resource type="Script" path="res://rivals/looks/pirate.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "pirate"
+plural = "pirates"
+about = "Pirates' swords can take an arm or a leg. Some hobble on a peg leg."
+people = Array[String](["pirate_1", "pirate_2", "pirate_1", "pirate_2"])
+weapons = Array[String](["sword"])
+pace = Array[float]([0.6, 1.0, 1.0, 0.6])
+temper = 2.6
+look = ExtResource("2")

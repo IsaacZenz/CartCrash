@@ -92,6 +92,7 @@ func follow(run: CrashRun) -> void:
 	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
 	run.rival.sawed.connect(func(at: Vector3) -> void: print("SAWED ", at.snapped(Vector3.ONE * 0.1)))
 	run.finished.connect(func(_crashed: bool) -> void: _print_platform(run.player))
+	OnlineRivals.watch(run, not _join_address)
 	if not _join_address:
 		# Not every run ends with a saw in someone's cart, or with cash on the road.
 		run.started.connect(func() -> void:
@@ -159,6 +160,7 @@ func _play() -> void:
 	if _game.build.is_open():
 		if _build_clock > BUILD_TIME:
 			_is_built = true
+			OnlineRivals.board(_game.duel)
 			_game.build.finish()
 	elif _run.phase == CrashRun.Phase.READY and not _is_built:
 		_game.open_build()

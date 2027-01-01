@@ -111,11 +111,6 @@ save("twang", np.sin(6.283 * np.cumsum(150 + 60 * np.exp(-t * 20) + 9 * np.sin(t
 t = times(0.12)
 save("click", lowpass(rng.normal(size=len(t)), 6000) * np.exp(-t * 130) + np.sin(6.283 * 1900 * t) * np.exp(-t * 90), 0.6)
 
-# A cartoon laser: a buzzy tone that slides down.
-t = times(0.4)
-slide = 6.283 * np.cumsum(260 + 1500 * np.exp(-t * 9)) / RATE
-save("zap", (np.sin(slide) + 0.35 * np.sign(np.sin(slide))) * np.exp(-t * 8), 0.6)
-
 t = times(1.3)
 voice = 6.283 * np.cumsum(128 + 34 * np.sin(np.minimum(t * 3.2, 2.6)) + 3 * np.sin(t * 40)) / RATE
 save("moo", lowpass(sum(np.sin(voice * k) / k ** 0.8 for k in range(1, 9)), 620) * np.minimum(t * 9, 1) * np.clip((1.3 - t) * 4, 0, 1), 0.6)
@@ -148,3 +143,8 @@ t = times(1.2)
 late = np.clip(t - 0.09, 0, None)
 save("toast", lowpass(rng.normal(size=len(t)), 2500) * np.exp(-t * 55) * 1.6
      + (t > 0.09) * sum(np.sin(6.283 * hz * late) * np.exp(-late * fade) for hz, fade in [(1568, 5), (3140, 8), (4710, 14)]) * 0.5, 0.6)
+
+# A cartoon laser: a buzzy tone that slides down.
+t = times(0.4)
+slide = 6.283 * np.cumsum(260 + 1500 * np.exp(-t * 9)) / RATE
+save("zap", (np.sin(slide) + 0.35 * np.sign(np.sin(slide))) * np.exp(-t * 8), 0.6)

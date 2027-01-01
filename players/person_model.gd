@@ -3,7 +3,6 @@ extends Node3D
 ## Someone's skin, hair and clothes on a skeleton, with one bone for each piece in BodyPlan.
 ## Starts out seated. Call pose() to move it, and take_off() to hide pieces.
 
-const FILE := "res://players/people/%s.glb"
 ## Hidden pieces shrink to this size. Zero would break the math.
 const GONE := 0.0001
 
@@ -11,6 +10,9 @@ var _plan: Dictionary
 var _scale: float
 var _bones: Skeleton3D
 var _hidden: Array[String] = []
+## Pieces that something else took the place of, such as a wooden leg.
+var _replaced: Array[String] = []
+var _hat: Node3D
 var _weapon := ""
 var _held: HeldWeapon
 
@@ -19,7 +21,7 @@ var _held: HeldWeapon
 func _init(person: String, body_scale: float) -> void:
 	_plan = BodyPlan.make(body_scale)
 	_scale = body_scale
-	var scene: Node3D = load(FILE % person).instantiate()
+	var scene: Node3D = PeopleShelf.find(person).instantiate()
 	scene.scale = Vector3.ONE * body_scale
 	scene.position = BodyPlan.PELVIS * body_scale
 	add_child(scene)
@@ -28,6 +30,29 @@ func _init(person: String, body_scale: float) -> void:
 
 func add_to_head(thing: Node3D) -> void:
 	attach("head", thing)
+
+
+func put_on_hat(hat: Node3D) -> void:
+	_hat = attach("head", hat)
+
+
+func lose_hat() -> void:
+	if _hat:
+		_hat.visible = false
+
+
+## Null when they have none.
+func copy_hat() -> Node3D:
+	return _hat.get_child(0).duplicate() if _hat else null
+
+
+## Puts something else where a foot was. It hangs from the knee.
+func replace_foot(foot: String, thing: Node3D) -> void:
+	var leg: String = _plan[foot].to
+	thing.position = (_plan[foot].pin - _joint(leg)) / _scale
+	attach(leg, thing)
+	_replaced.append(foot)
+	take_off([foot])
 
 
 ## Puts a weapon in their hand, by its name in fighting/weapons, or takes it away with "".
@@ -76,7 +101,7 @@ func put_back(piece: String) -> void:
 
 
 func put_all_back() -> void:
-	_hidden.clear()
+	_hidden = _replaced.duplicate()
 
 
 ## True when no piece is showing.
