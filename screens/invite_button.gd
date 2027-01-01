@@ -13,7 +13,6 @@ var _code := ""
 func _init() -> void:
 	text = TEXT
 	visible = false
-	focus_mode = Control.FOCUS_NONE
 	add_theme_font_size_override("font_size", 22)
 	pressed.connect(_copy)
 

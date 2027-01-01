@@ -575,6 +575,8 @@ same run (`RunSetup`), then repeats what the host tells it.
   connection, and a run that arrives late starts with a jump.
 - `lines.gd` is the only file that knows how the computers reach each other. `connection.gd` lets
   friends in, and `meeting.gd` tells the player how it goes.
+- `Lines.find_code()` finds a code in a whole message, and what is neither a code nor an address is refused
+  at once. `InviteSlip` in the workshop tells the host where the code is, until the first friend is in.
 - Between homes the game uses [Godot Iroh](https://github.com/tipragot/godot-iroh), in
   `addons/godot_iroh`. The host's code is the name of a random key. Iroh's free public servers help
   both computers find each other, and pass everything on, unreadable to them, when there is no straight way.

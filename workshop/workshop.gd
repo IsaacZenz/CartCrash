@@ -1,6 +1,6 @@
 class_name Workshop
 extends Node3D
-## The spot on the hilltop where a cart is built. It shows the cart and passes on what the builder
+## The spot on the hilltop where a cart is built. It shows the cart and asks for what the builder
 ## wants changed. It never changes the plan itself, because in an online game the host does that.
 
 ## See Blueprint for what an edit looks like.
@@ -10,8 +10,7 @@ signal counter_wanted(wants_in: bool)
 ## The fortune teller had something for the team.
 signal prize_won(amount: Dictionary)
 
-## How far behind the top of the slope it is.
-const BEHIND := 12.0
+const BEHIND := 12.0  ## How far behind the top of the slope it is.
 ## How high the deck stands, so you can reach under it.
 const DECK_HEIGHT := 1.0
 const START := Vector3(2.4, 0, 3.6)
@@ -24,11 +23,12 @@ var ladder: LadderPusher
 var lever: LeverCorner
 var computer: ComputerCorner
 var fellows: FellowBuilders
+var invite := InviteSlip.new()
 
 var _builder := Builder.new()
 var _hands := Hands.new(self, _builder)
 var _balance := BalanceMarker.new()
-var _hud := WorkshopHud.new()
+var _hud := WorkshopHud.new(invite)
 var _stand := ShopStand.new()
 var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
