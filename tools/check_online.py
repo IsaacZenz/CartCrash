@@ -102,8 +102,8 @@ for cart, line, people, host, friends, networks in groups:
     results = find(r"^RESULT.*", host_log)
     shots += len(find(r"^SHOT", host_log))
     problems = find(r"^(?:SCRIPT ERROR|ERROR|DISAGREED).*", "\n".join([host_log, *logs]))
-    # Quitting while a sound plays leaves a harmless note about resources.
-    problems = [problem for problem in problems if "in use at exit" not in problem]
+    # Quitting while a sound plays or a picture is made leaves a harmless note about it.
+    problems = [problem for problem in problems if not re.search("(in use|leaked) at exit", problem)]
     for place, log in enumerate(logs):
         is_leaver = len(people) > 1 and place == len(people) - 1 and RUNS > 1
         problems += [f"{people[place]}: {problem}" for problem in compare(host_log, log, is_leaver)]

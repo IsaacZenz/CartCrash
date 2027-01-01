@@ -6,8 +6,7 @@ extends RefCounted
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
 ## ["remove", id], ["sell", id], ["unlock", type], ["buy_gear", gear, person], ["sell_gear", person],
 ## ["take", type] and ["undo"]. EditCheck has their exact form.
-## Taking a part from the stand changes nothing, because you pay when it goes on. It is only for the
-## shopkeeper to react to.
+## Taking a part changes nothing yet, because you pay when it goes on. Only the shopkeeper reacts.
 ## Moving, removing or selling a part takes along what hangs from it. A steering wheel or a
 ## control panel only goes on a seat: see DriverSeat and ControlSeat. Those, a base and a seat on
 ## a seat take the place of what is there: see Swaps.
