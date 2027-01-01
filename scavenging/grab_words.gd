@@ -7,9 +7,13 @@ static func describe(person: Scavenger) -> String:
 	if person.walker.is_down:
 		return "You're seeing birds..."
 	var lines: Array[String] = []
+	if person.gear.words():
+		lines.append(person.gear.words())
 	var wanted := person.carrying.target()
 	if wanted:
 		lines.append("Right click: " + _picking_up(wanted, missing))
+	elif person.carrying.tank:
+		pass
 	elif person.carrying.loot.size() > 1:
 		lines.append("Take them to your bin     Right click: put one down")
 	elif person.carrying.loot:

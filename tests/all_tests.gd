@@ -4,7 +4,7 @@ class_name AllTests
 static var kinds: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, HarmTest, UnlockTest,
 	SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest, BoosterTest, TriggerTest,
-	SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, CrewTest, LevelTest, WeaponTest, RivalTest,
+	SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, CrewTest, WeaponTest, GearTest, RivalTest, LevelTest,
 	LevelPictures, VanityTest, OutfitTest,
 ]
 

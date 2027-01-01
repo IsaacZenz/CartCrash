@@ -65,6 +65,12 @@ def compare(host_log, log, is_leaver):
         ours = ours[:len(theirs)]
     if not same_turns(ours, theirs) or not ours:
         problems.append(f"The platform differs: host {ours}, friend {theirs}")
+    gear = r"^(?:GEAR|GEARED|TANK) .*"
+    ours, theirs = find(gear, host_log), find(gear, log)
+    if is_leaver:
+        ours = ours[:len(theirs)]
+    if ours != theirs or not ours:
+        problems.append(f"The gear differs: host {ours}, friend {theirs}")
     if "UNLOCKED" not in log:
         problems.append("Unlocking a part didn't reach this friend")
     return problems
@@ -105,6 +111,11 @@ for cart, line, people, host, friends, networks in groups:
     asked = host_log.count("FRIEND ASKED add")
     if asked < RUNS * 2 * len(people):
         problems.append(f"Friends only built {asked} times")
+    bought = find(r"^GEAR .*", host_log)
+    if not bought or '"driver": "vacuum"' not in bought[0] or bought[0].count("crossbow") != len(people):
+        problems.append(f"Not everyone got the gear they bought: {bought[:1]}")
+    if not find(r"^GEARED .*shoot", host_log):
+        problems.append("No friend's crossbow fired")
     if len(results) != RUNS:
         problems.append(f"{len(results)} of {RUNS} runs finished")
     elif sorted(results[0].split("cast ")[1].split(",")) != sorted(["hank", *people]):

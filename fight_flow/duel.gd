@@ -103,6 +103,7 @@ func _make_setup() -> RunSetup:
 	CrewSeats.fit_seats(player_plan, Crew.seats_of(cast))
 	var setup := RunSetup.new()
 	setup.cast = cast.duplicate()
+	setup.gear = {"blue": GearTrade.by_seat(shop, cast)}
 	setup.beaten = rivals_beaten
 	setup.player_plan = player_plan
 	setup.rival_plan = rival_plan

@@ -30,6 +30,7 @@ var _hud := WorkshopHud.new()
 var _stand := ShopStand.new()
 var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
+var _gear_corner: GearCorner
 var _corner := FortuneCorner.new(_builder)
 ## Someone else is being served.
 var _is_busy := false
@@ -41,17 +42,19 @@ var _is_host: bool
 var _is_stale := false
 
 
-func _init(is_host: bool, from: Shop) -> void:
+## `my_person` returns the name of who you play.
+func _init(is_host: bool, from: Shop, my_person: Callable) -> void:
 	_is_host = is_host
 	shop = from
 	_panel = ShopPanel.new(shop)
+	_gear_corner = GearCorner.new(self, _builder, my_person)
 	position = Hill.on_ground(0, place_z())
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
 	_balance.position.y = DECK_HEIGHT
 	_builder.position = START
 	_stand.position = Hill.on_ground(STAND.x, place_z() + STAND.z) - position
 	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
-	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _corner]:
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner]:
 		add_child(node)
 
 
@@ -77,6 +80,7 @@ func _ready() -> void:
 ## Shows the plan as it is now. Called after every change, by whoever made it.
 func show_plan(new_plan: Array[PlannedPart]) -> void:
 	plan = PlannedPart.copy(new_plan)
+	_gear_corner.dress_crew()
 	if cart:
 		cart.queue_free()
 	cart = DisplayCart.make(plan, DECK_HEIGHT)
@@ -88,7 +92,7 @@ func show_plan(new_plan: Array[PlannedPart]) -> void:
 
 ## False when the cart has to be drawn again.
 func shows(other: Array[PlannedPart]) -> bool:
-	return cart != null and PlannedPart.to_rows(plan) == PlannedPart.to_rows(other)
+	return cart != null and not _gear_corner.is_new() and PlannedPart.to_rows(plan) == PlannedPart.to_rows(other)
 
 
 ## The host says whose turn it is at the stand. `me` is this computer's number.
@@ -110,7 +114,7 @@ func let_go() -> void:
 
 ## Uses the mouse again after let_go().
 func take_back() -> void:
-	if not _panel.is_open() and not _corner.is_open():
+	if not _is_menu_open():
 		_builder.take_control()
 
 
@@ -137,7 +141,7 @@ func _leave_stand() -> void:
 
 
 func _visit_stand() -> void:
-	if _corner.use():
+	if _gear_corner.use() or _corner.use():
 		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
@@ -159,10 +163,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	# The shop needs the pointer, also when you scroll past the end of its list.
-	if event is not InputEventMouse or _panel.is_open() or _corner.is_open():
+	if event is not InputEventMouse or _is_menu_open():
 		return
 	if _builder.has_control:
-		if not _builder.look(event) and not _is_for_keeper(event):
+		if _seller.is_called_by(event):
+			_visit_stand()
+		elif not _builder.look(event):
 			_hands.use(event)
 	elif event is InputEventMouseButton and event.pressed:
 		# Scrolling counts as pressing a button too, but only a real click takes the mouse back.
@@ -170,14 +176,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_builder.take_control()
 
 
-## A right click on the stand means the shopkeeper, unless you point at the cart.
-func _is_for_keeper(event: InputEvent) -> bool:
-	if event is not InputEventMouseButton or event.button_index != MOUSE_BUTTON_RIGHT or not event.pressed:
-		return false
-	if _hands.pointed_part() or not _hands.held.is_empty() or not _stand.is_looked_at(_builder.camera):
-		return false
-	_visit_stand()
-	return true
+func _is_menu_open() -> bool:
+	return _panel.is_open() or _corner.is_open() or _gear_corner.panel.is_open()
 
 
 func _use_key(event: InputEvent) -> bool:

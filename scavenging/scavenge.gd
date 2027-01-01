@@ -68,6 +68,7 @@ func _exit_tree() -> void:
 	# These point at each other, so they would never be cleaned up by themselves.
 	for person in people:
 		person.brawler = null
+		person.gear = null
 		person.brain = null
 
 

@@ -127,7 +127,7 @@ func leave() -> void:
 
 
 func _on_edit_asked(friend: int, edit: Array) -> void:
-	if friend in connection.friends():
+	if friend in connection.friends() and not GearTrade.is_for_someone_else(edit, casting.roster.person_of(friend)):
 		edit_asked.emit(edit)
 
 

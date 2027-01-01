@@ -17,12 +17,16 @@ func _init() -> void:
 
 
 ## `things` is what Crowd.loads has for this person.
-func show_load(missing: Array[String], things: Array) -> void:
-	if _shown == [missing, things]:
+## `tank` is how many a vacuum cleaner holds instead of their hands, or 0.
+func show_load(missing: Array[String], things: Array, tank := 0) -> void:
+	if _shown == [missing, things, tank]:
 		return
-	_shown = [missing.duplicate(), things.duplicate()]
+	_shown = [missing.duplicate(), things.duplicate(), tank]
 	for child in get_children():
 		child.queue_free()
+	if tank and Limbs.arms(missing) == 2:
+		add_child(_make_box("Tank", _all_of(things, tank)))
+		return
 	var grips := Limbs.grips(missing)
 	if things and things[0][2]:
 		add_child(_make_box("Both hands" if grips.size() > 1 else NAMES[grips[0]], things[0]))
@@ -30,6 +34,14 @@ func show_load(missing: Array[String], things: Array) -> void:
 	# The left hand goes on the left, though the right hand is filled first.
 	for i in range(grips.size() - 1, -1, -1):
 		add_child(_make_box(NAMES[grips[i]], things[i] if i < things.size() else []))
+
+
+## The whole tank in one box, or a full one would cover the materials in the middle.
+func _all_of(things: Array, tank: int) -> Array:
+	var kinds := []
+	for thing: Array in things:
+		kinds.append_array(thing[1])
+	return ["%d of %d" % [things.size(), tank], kinds] if things else []
 
 
 ## `thing` is what Loot.label() says about it, or empty.

@@ -9,7 +9,7 @@
 - Folders tell each other about events with signals. `fight_flow/main.gd` connects them.
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
-  24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
+  24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
   saws, spikes, the scoop, swivel platforms, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
@@ -24,6 +24,7 @@
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
 | `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
+| `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting. And who you were | `progress.gd` |
 | `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
@@ -69,6 +70,14 @@ needs a name in `FAMILIES` in `screens/shop_panel.gd`, which gives it a tab.
 
 **Change how the shop looks.** The colors and boxes are in `screens/shop_look.gd`. The sale box is
 `sale_box.gd`, and one part is `part_button.gd`.
+
+**Add something to the gear shop.** Copy a file in `gear/data`. Its name is the gear's name, and the shop
+shows it by itself. `look` is a script in `gear/looks`, with `show()` for the shop and `wear()` for
+hanging it on someone. `use` is a script in `gear/uses`, for what it does on foot. A plain weapon
+needs neither: set `weapon` to a file in `fighting/weapons`. Nothing goes on the head, because hats are
+only for looks. When it does something others should see or hear, call `crowd.use_gear()`, and add the word to
+`gear/gear_events.gd` for the picture and `effects/gear_effects.gd` for the sound. That also
+sends it to friends.
 
 **Change a place, or add one.** Each place is a file in `places/data`: how long and steep the hill
 is, how the road winds, its light, sky, ground and scenery, what stands on the road, who is new
@@ -335,6 +344,28 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 `Coop` opens the cages in a crash and picks whom each chicken chases. A pecked rival drops
 everything and runs: `get_pecked()` in `scavenger_brain.gd`.
 
+## How gear works
+
+Everyone has one slot. `Shop.gear` remembers it by person, as `{"hank": "bat"}`, so friends can join in
+another order. `GearTrade` has the rules for buying and selling, and goes through `Blueprint` as
+`["buy_gear", gear, person]` and `["sell_gear", person]`. That gives it undo, saving and friends for free.
+
+For a run, `RunSetup.gear` has it by team and seat, and `Crew.gear` is the copy that `GearLook.dress()`
+uses for every model it makes: on the cart, on foot and as a floppy body. A rival can have gear too, by
+filling in `"red"`. The air horn and the crossbow would also need a brain that presses `gadgets`.
+
+On the host each `Scavenger` has a `GearUse`. A crossbow's `Bolt` is made along with the walkers, so
+that `Movers` gives it the same number on every computer.
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `price` | `gear/data` | $35 to $150 |
+| `BACK`: the share you get for selling | `shop/gear_trade.gd` | 0.5 |
+| `FASTER`: what running shoes add | `gear/uses/shoes_use.gd` | 0.2 |
+| `holds`: pieces in the vacuum cleaner | `gear/data/vacuum.tres` | 4 |
+| `WIND_UP`: seconds before the crossbow shoots again | `gear/uses/crossbow_use.gd` | 25 |
+| `REACH`: of the air horn, the magnet and the vacuum cleaner, in metres | `gear/uses` | 9, 5.5, 3.6 |
+
 ## How a hit works
 
 A cart is one physics object plus a list of what is attached to what. In a hit, both carts
@@ -418,7 +449,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
-caged chicken. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
+caged chicken. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
 does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries

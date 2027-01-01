@@ -12,6 +12,7 @@ var number: int
 var walker: Walker
 var carrying: Carrying
 var brawler: Brawler
+var gear: GearUse
 ## Null for people who play on a computer.
 var brain: ScavengerBrain
 var _down_for := 0.0
@@ -23,6 +24,7 @@ func _init(who: int, scavenge: Scavenge) -> void:
 	walker = scavenge.crowd.walkers[who]
 	carrying = Carrying.new(walker, scavenge.loot, scavenge.crowd)
 	brawler = Brawler.new(self, scavenge)
+	gear = GearUse.of(self, scavenge)
 
 
 func update(delta: float, crowd: Crowd) -> void:
@@ -34,6 +36,7 @@ func update(delta: float, crowd: Crowd) -> void:
 		brain.think(delta)
 	walker.walk(delta)
 	carrying.update()
+	gear.update(delta)
 	brawler.update(delta)
 
 
@@ -50,6 +53,7 @@ func go_down(velocity: Vector3, crowd: Crowd) -> Ragdoll:
 
 func _lie_there(delta: float, crowd: Crowd) -> void:
 	_down_for += delta
+	gear.lie_still()
 	var body := crowd.fallen[number]
 	if _down_for < OUT_TIME:
 		walker.missing = body.missing.duplicate()

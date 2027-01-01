@@ -11,16 +11,19 @@ const SPARK := Color("ffb347")
 var _run: CrashRun
 var _sounds := Sounds.new()
 var _slow_motion := SlowMotion.new()
+var _gear := GearEffects.new(_sounds)
 
 
 func _ready() -> void:
 	add_child(_slow_motion)
 	add_child(_sounds)
+	add_child(_gear)
 
 
 func follow(run: CrashRun) -> void:
 	_run = run
 	_slow_motion.stop()
+	_gear.follow(run)
 	run.crash_started.connect(_on_crash_started)
 	run.decided.connect(_on_decided)
 	run.crowd.swung.connect(func(_who: int, _club: bool) -> void: _sounds.play("swish", -8.0))

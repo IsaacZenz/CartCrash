@@ -10,6 +10,8 @@ const LUNGE := 2.6
 const RIVAL_POWER := 0.7
 const RECOVERY := 0.08
 const STUMBLE := 0.45
+## The wits you have left when something took a knockout for you.
+const SOFTENED := 0.5
 
 ## 1 is wide awake, and 0 is a knockout.
 var wits := 1.0
@@ -72,6 +74,8 @@ func take_hit(power: float, push: Vector3, by: Scavenger, limbs: Array[String] =
 	_scavenge.crowd.bonk(_me.walker.middle(), power)
 	if _me.brain:
 		_me.brain.get_angry(by)
+	if wits <= 0.0 and _me.gear.softens_knockout():
+		wits = SOFTENED
 	if wits > 0.0:
 		_me.walker.velocity += push * 0.8
 		_me.walker.stumble = STUMBLE

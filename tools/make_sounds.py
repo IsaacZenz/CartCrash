@@ -99,6 +99,18 @@ t = times(0.22)
 buzz = sum(np.sin(6.283 * hz * t + 2 * np.sin(6.283 * 70 * t)) / n for n, hz in enumerate([940, 1870, 2830, 4100], 1))
 save("saw", (buzz + lowpass(rng.normal(size=len(t)), 6000) * 0.8) * np.minimum(t * 80, 1) * np.exp(-t * 11), 0.6)
 
+# An air horn: two buzzing notes that don't quite agree.
+t = times(1.0)
+horn = sum(np.tanh(3 * np.sin(6.283 * hz * t * (1 + 0.004 * np.sin(t * 40)))) for hz in [415, 523, 527])
+save("honk", lowpass(horn, 3200) * np.minimum(t * 60, 1) * np.clip((0.95 - t) * 9, 0, 1), 0.8)
+
+# A crossbow string, and the click of it being ready.
+t = times(0.4)
+save("twang", np.sin(6.283 * np.cumsum(150 + 60 * np.exp(-t * 20) + 9 * np.sin(t * 190)) / RATE) * np.exp(-t * 14)
+     + lowpass(rng.normal(size=len(t)), 5000) * np.exp(-t * 90) * 1.6, 0.8)
+t = times(0.12)
+save("click", lowpass(rng.normal(size=len(t)), 6000) * np.exp(-t * 130) + np.sin(6.283 * 1900 * t) * np.exp(-t * 90), 0.6)
+
 t = times(1.3)
 voice = 6.283 * np.cumsum(128 + 34 * np.sin(np.minimum(t * 3.2, 2.6)) + 3 * np.sin(t * 40)) / RATE
 save("moo", lowpass(sum(np.sin(voice * k) / k ** 0.8 for k in range(1, 9)), 620) * np.minimum(t * 9, 1) * np.clip((1.3 - t) * 4, 0, 1), 0.6)

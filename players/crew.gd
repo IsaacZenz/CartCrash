@@ -15,6 +15,8 @@ const SEATS: Array[String] = ["driver", "passenger", "passenger_2", "passenger_3
 ## Who plays each seat on your cart, in the order of SEATS, or "" for a seat that nobody has.
 ## A new run sets it.
 static var cast: Array[String] = []
+## Who has what in their gear slot, as {team: {seat: gear}}. A new run sets it.
+static var gear := {}
 ## Who is on the rival's cart, in the order of SEATS, such as "granny/3". See RivalKind. A new run sets it.
 static var rivals: Array[String] = []
 
@@ -36,8 +38,10 @@ static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
 	var model := PersonModel.new(_model_name(team, def, is_little), def.body_scale)
 	if is_little:
 		model.add_to_head(Crown.new())
-	elif team == "blue":
-		model.add_child(Clothes.new(model, _model_name(team, def, is_little)))
+	else:
+		GearLook.dress(model, team, def.resource_path.get_file().get_basename())
+		if team == "blue":
+			model.add_child(Clothes.new(model, _model_name(team, def, is_little)))
 	return model
 
 

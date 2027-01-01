@@ -32,6 +32,8 @@ PEOPLE={
     hair='short03',outfit='male_casualsuit02',shoes='shoes01',cloth=RED,jeans=(0,.4,.77,1),logo=(.48,.08,.64,.25)),
  'shopkeeper':dict(shape=macro('male','old','caucasian'),height=1.74,skin='old_caucasian_male',eyes='brown',brow='eyebrow008',
     hair='short04',outfit='male_worksuit01',shoes='shoes02',cloth=OWN,whole=True),
+ 'gearkeeper':dict(shape=macro('female','old','african','averagemuscle-averageweight'),height=1.72,skin='middleage_african_female',eyes='brown',brow='eyebrow001',
+    hair='braid01',outfit='female_sportsuit01',shoes='shoes05',cloth=OWN,whole=True),
  'little_blue':dict(shape=macro('male','old','caucasian'),height=1.70,skin='old_caucasian_male',eyes='blue',brow='eyebrow008',
     hair='short04',outfit='toigo_suit_with_dinner_jacket',shoes='shoes02',cloth=BLUE,whole=True),
  'little_red':dict(shape=macro('male','old','asian'),height=1.70,skin='old_asian_male',eyes='darkbrown',brow='eyebrow006',

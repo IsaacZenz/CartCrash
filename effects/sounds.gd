@@ -31,7 +31,7 @@ func set_rumble(speed: float) -> void:
 
 func _load_sounds() -> void:
 	for sound in ["crack1", "crack2", "crack3", "boom", "yelp", "pop", "win", "lose", "swish", "bonk", "grab", "bank",
-			"whoosh", "cluck", "shatter", "saw", "zap", "moo", "growl", "thud", "beep"]:
+			"whoosh", "cluck", "shatter", "saw", "honk", "twang", "click", "zap", "moo", "growl", "thud", "beep"]:
 		_streams[sound] = load("res://sounds/%s.wav" % sound)
 	for i in 14:
 		var player := AudioStreamPlayer.new()

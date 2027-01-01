@@ -25,7 +25,7 @@ var _shooter: Shooter
 var _wanted: Loot
 var _enemy: Scavenger
 var _angry_for := 0.0
-var _chicken: Node3D
+var _scary: Node3D
 var _panic_for := 0.0
 var _rest := 0.0
 var _stuck_for := 0.0
@@ -45,9 +45,13 @@ func get_angry(at: Scavenger) -> void:
 	_angry_for = _kind.grudge
 
 
-## Drops everything and runs.
 func get_pecked(by: Node3D) -> void:
-	_chicken = by
+	get_scared(by)
+
+
+## Drops everything and runs.
+func get_scared(by: Node3D) -> void:
+	_scary = by
 	_panic_for = PANIC
 	_wanted = null
 	_me.carrying.drop_all()
@@ -101,7 +105,7 @@ func _attack(foe: Scavenger) -> void:
 
 func _run_away() -> void:
 	var swerve := SWERVE.x * sin(_panic_for * SWERVE.y)
-	var way := -_gap(_chicken.global_position).normalized().rotated(Vector3.UP, swerve)
+	var way := -_gap(_scary.global_position).normalized().rotated(Vector3.UP, swerve)
 	_face(way)
 	_me.walker.input.move = way
 

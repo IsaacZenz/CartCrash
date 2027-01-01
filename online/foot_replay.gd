@@ -5,6 +5,7 @@ extends RefCounted
 var doers := {
 	"assemble": _assemble, "knock": _knock, "rise": _rise, "swing": _swing, "bonk": _bonk, "grab": _grab,
 	"hold": _hold, "carry": _carry, "hint": _hint, "bank": _bank, "perfect": _perfect, "clock": _clock, "popped": _popped,
+	"gear": _gear,
 	"shoot": _shoot, "end_shot": _end_shot, "hat": _hat,
 }
 
@@ -31,6 +32,7 @@ func _assemble(rows: Array) -> void:
 	_run.crowd.assemble(rows)
 	_run.start_scavenge()
 	_movers.add(_run.crowd.walkers)
+	_movers.add(_run.crowd.bolts.filter(func(bolt: Bolt) -> bool: return bolt != null))
 
 
 func _knock(who: int) -> void:
@@ -63,6 +65,10 @@ func _carry(who: int, things: Array) -> void:
 
 func _hint(who: int, words: String) -> void:
 	_run.crowd.hint(who, words)
+
+
+func _gear(who: int, what: String) -> void:
+	_run.crowd.use_gear(who, what)
 
 
 func _bank(team: String, numbers: Array, amount: Dictionary, perfect: String) -> void:

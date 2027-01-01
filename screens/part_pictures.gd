@@ -32,7 +32,7 @@ func _init() -> void:
 
 
 ## Puts the part's picture on the button as soon as there is one.
-func want(type: String, button: Button) -> void:
+func want(type: String, button: Control) -> void:
 	if _taken.has(type):
 		_show_on(button, _taken[type])
 	else:
@@ -82,7 +82,7 @@ func _box_of(type: String) -> AABB:
 	return AABB(-size / 2.0, size)
 
 
-func _show_on(button: Button, pictures: Array) -> void:
+func _show_on(button: Control, pictures: Array) -> void:
 	button.set_pictures.callv(pictures)
 
 

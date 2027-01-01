@@ -185,10 +185,3 @@ func _face_off() -> void:
 	_me().walker.position = Hill.on_ground(spot.x, spot.z)
 	_me().walker.velocity = Vector3.ZERO
 	await _wait(6)
-
-
-func _hold_key(key: Key, is_down: bool) -> void:
-	var event := InputEventKey.new()
-	event.physical_keycode = key
-	event.pressed = is_down
-	Input.parse_input_event(event)

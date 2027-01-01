@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Who plays each seat on your cart. See Crew.cast.
 var cast: Array[String] = []
+## What everyone has in their gear slot. See Crew.gear.
+var gear := {}
 ## Who is on the rival's cart, in the order of Crew.SEATS, such as "granny/3". See RivalKind.
 var rivals: Array[String] = []
 ## Rivals beaten before this one. It decides which hill this is, see Level.

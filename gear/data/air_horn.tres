@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GearDef" format=3]
+
+[ext_resource type="Script" path="res://gear/gear_def.gd" id="1"]
+[ext_resource type="Script" path="res://gear/looks/horn_look.gd" id="2"]
+[ext_resource type="Script" path="res://gear/uses/horn_use.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+title = "air horn"
+about = "Press F: rivals close to you drop what they hold and run. Works once a run."
+price = 35
+look = ExtResource("2")
+use = ExtResource("3")

@@ -25,6 +25,7 @@ func _init(run: CrashRun, movers: Movers, note: Callable) -> void:
 	crowd.held.connect(func(who: int, how: WalkPose.Hold) -> void: _note.call("hold", [who, how]))
 	crowd.carried.connect(func(who: int, things: Array) -> void: _note.call("carry", [who, things]))
 	crowd.hinted.connect(func(who: int, words: String) -> void: _note.call("hint", [who, words]))
+	crowd.geared.connect(func(who: int, what: String) -> void: _note.call("gear", [who, what]))
 	crowd.banked.connect(_on_banked)
 	crowd.shots.shot.connect(func(who: int, kind: String, at: Vector3, velocity: Vector3) -> void:
 		_note.call("shoot", [who, kind, at, velocity]))
@@ -49,6 +50,7 @@ func note_clock() -> void:
 func _on_assembled(rows: Array) -> void:
 	_note.call("assemble", [rows])
 	_movers.add(_run.crowd.walkers)
+	_movers.add(_run.crowd.bolts.filter(func(bolt: Bolt) -> bool: return bolt != null))
 
 
 func _on_knocked(who: int, ragdoll: Ragdoll) -> void:

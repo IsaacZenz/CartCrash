@@ -20,6 +20,7 @@ static func watch(run: CrashRun, is_host: bool) -> void:
 	crowd.assembled.connect(func(_rows: Array) -> void:
 		var who := crowd.walkers.map(func(walker: Walker) -> String: return walker.member + ":" + walker.weapon)
 		print("CREW ", " ".join(who)))
+	crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	crowd.shots.shot.connect(func(who: int, kind: String, _at: Vector3, _velocity: Vector3) -> void:
 		print("SHOT %d %s" % [who, kind]))
 	crowd.shots.ended.connect(func(number: int, _at: Vector3) -> void: print("SHOT ENDED ", number))

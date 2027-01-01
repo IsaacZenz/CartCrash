@@ -18,5 +18,5 @@ func _box_of(_type: String) -> AABB:
 	return AABB()
 
 
-func _show_on(button: Button, pictures: Array) -> void:
+func _show_on(button: Control, pictures: Array) -> void:
 	button.icon = pictures[0]
