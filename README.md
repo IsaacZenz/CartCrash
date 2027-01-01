@@ -98,14 +98,14 @@ tip over. A red part carries more than its join can hold in a crash.
 ## The fortune teller
 
 Knock out a rival's Little Guy and keep yours, and every player gets a token. The booth on the
-hilltop belongs to Professor Probably, who knows all. Probably. Press E there to pay with a token.
+hilltop belongs to Professor Probably, a puppet and a stage magician who knows all. Probably. Press E there to pay with a token.
 You get advice you can't use, and a prize:
 
 - something to wear: one of 66 hats, glasses, ties, capes and worse. They are only for looks and
   protect you from nothing. After three prizes without a new one, the next is always new.
 - or cash or materials for the team. An item you already have turns into cash too.
 
-Press E at the mirror next to it to get dressed: one thing each for your head, face, neck and back.
+Press E at the mirror next to the gear shop to get dressed: one thing each for your head, face, neck and back.
 Everyone in the game sees what you wear. Your items and tokens belong to you, not to a saved game.
 They stay on your computer when you start a new game or play at a friend's.
 

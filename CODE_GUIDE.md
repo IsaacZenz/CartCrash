@@ -203,8 +203,12 @@ when someone else hosts. `Prize.draw()` decides what a token gives.
 
 `Outfits.of` has what every person wears. Each `PersonModel` of a player gets a `Clothes` node that
 follows it, so an item shows up on the cart, on foot and in the mirror by itself. Online,
-`OutfitLine` tells everyone else what you wear. The mirror is a second camera behind the glass. Your
-own body is on a layer that only this camera sees (`LookingGlass.LAYER`).
+`OutfitLine` tells everyone else what you wear. The mirror is plain silver until you press E. Then a
+second camera behind the glass shows you. Your own body is on a layer that only this camera sees
+(`LookingGlass.LAYER`).
+
+`PuppetTeller` is the professor. `PuppetShape` is the carved shape of the head, and `PuppetHead` cuts
+the hair, the eyebrows and the jaw out of it. To change the face, change `BUMPS`.
 
 | Constant | File | Now |
 | --- | --- | --- |

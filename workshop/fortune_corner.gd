@@ -1,7 +1,7 @@
 class_name FortuneCorner
 extends Node3D
-## The front right of the hilltop: the fortune teller, and the mirror with your dresser. It knows
-## what E does there.
+## The fortune teller at the front right of the hilltop, and the mirror with your dresser next to the
+## gear shop at the back left. It knows what E does there.
 
 ## Cash or materials for the team came out of the booth.
 signal prize_won(amount: Dictionary)
@@ -9,10 +9,10 @@ signal prize_won(amount: Dictionary)
 signal shown(is_shown: bool)
 
 const BOOTH := Vector3(5.6, 0, -5.2)
-const MIRROR := Vector3(2.6, 0, -7.2)
-const DRESSER := Vector3(1.2, 0, -7.0)
+const MIRROR := Vector3(-2.3, 0, 7.9)
+const DRESSER := Vector3(-0.95, 0, 8.1)
 ## How close to the mirror you have to be.
-const REACH := 2.4
+const REACH := 2.0
 ## Where you stand to change clothes, how far you zoom in, and how far aside you look, so that the
 ## mirror is next to the list.
 const STAND := 1.75
@@ -48,7 +48,7 @@ func _init(builder: Builder) -> void:
 	# The booth looks out of its front, and the mirror out of its back.
 	_booth.rotation.y = atan2(BOOTH.x, BOOTH.z)
 	_mirror.rotation.y = atan2(-MIRROR.x, -MIRROR.z)
-	_dresser.rotation.y = _mirror.rotation.y + 0.12
+	_dresser.rotation.y = _mirror.rotation.y - 0.12
 	for node: Node in [_body, _card, _panel, _noise]:
 		add_child(node)
 
@@ -94,7 +94,7 @@ func _on_revealed() -> void:
 	_hand_over()
 
 
-## Cash and materials wait for the toast, or you would see them at the top of the screen first.
+## Cash and materials wait for the rabbit, or you would see them at the top of the screen first.
 func _hand_over() -> void:
 	var prize := _coming
 	_coming = null
@@ -140,7 +140,7 @@ func _process(delta: float) -> void:
 		_turn = lerpf(_turn, _wanted_turn, 1.0 - exp(-delta * 5.0))
 		yaw = _mirror.global_rotation.y + _turn
 	_body.stand(_builder.get_global_transform_interpolated().origin, yaw, delta)
-	_mirror.reflect(camera.global_position)
+	_mirror.reflect(camera.global_position, _panel.is_open(), delta)
 	_booth.watch(camera.global_position)
 	_card.hint(_hint())
 

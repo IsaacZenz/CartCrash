@@ -51,7 +51,7 @@ const ALL: Array[String] = [
 	"Fortune favors the bold. Physics does not.",
 	"A bath will solve more problems than you think.",
 	"Keep your friends close and your Little Guy closer.",
-	"I was going to say something wise, but the toast is ready.",
+	"I was going to say something wise, but the rabbit ate my notes.",
 	"Good things come to those who steer.",
 	"You will be remembered. Mostly by the insurance company.",
 	"Do not look behind you. It's nothing, but don't.",

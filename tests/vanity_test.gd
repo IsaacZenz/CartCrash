@@ -144,8 +144,9 @@ func _check_mirror() -> void:
 	for item: String in ["top_hat", "viking_helmet", "wizard_hat", "star_shades", "long_beard", "flower_lei",
 		"angel_wings", "burger", "halo"]:
 		mine.owned[item] = true
-	await _stand_at(corner._mirror, Vector3(0.3, 0, 2.0))
+	await _stand_at(corner._mirror, Vector3(0.3, 0, 1.8))
 	await _shoot("mirror")
+	_expect(corner._mirror._view.render_target_update_mode == SubViewport.UPDATE_DISABLED, "until then it only shines")
 	await _key(KEY_E)
 	_expect(corner.is_open() and not _shop()._builder.has_control, "E at the mirror opens your wardrobe")
 	var helmet: Button = corner._panel._buttons.viking_helmet

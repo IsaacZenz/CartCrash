@@ -1,15 +1,17 @@
 class_name LookingGlass
 extends Node3D
-## A real mirror: a second camera looks at the world from behind the glass. It faces +Z here.
+## A mirror. Until someone uses it, the glass is only shiny, because a picture that moves along with
+## every step is distracting. It faces +Z here.
 ##
-## It draws everything once more, so it only does that while someone stands close and in front.
+## While it is used, a second camera looks at the world from behind the glass. That draws everything
+## once more.
 
 const WIDE := 0.96
 const TALL := 1.9
 const MIDDLE := 1.12
 const PICTURE := Vector2i(512, 1013)
-## How far away it still works, in metres.
-const REACH := 4.5
+## How fast the picture appears and fades, per second.
+const FADE := 4.0
 const FAR := 160.0
 ## What only shows in mirrors, such as yourself. See MirrorBody.
 const LAYER := 20
@@ -17,6 +19,8 @@ const FRAME := Color("8a5a2c")
 
 var _view := SubViewport.new()
 var _camera := Camera3D.new()
+var _paint := ShaderMaterial.new()
+var _clear := 0.0
 
 
 func _init() -> void:
@@ -32,10 +36,12 @@ func _init() -> void:
 	_add_frame()
 
 
-## Call this every frame with the eyes that look into it.
-func reflect(eyes: Vector3) -> void:
+## Call this every frame with the eyes that look into it, and whether they want to see themselves.
+func reflect(eyes: Vector3, is_used: bool, delta: float) -> void:
 	var from := to_local(eyes)
-	if from.z < 0.1 or from.length() > REACH:
+	_clear = move_toward(_clear, float(is_used), delta * FADE)
+	_paint.set_shader_parameter("clear", _clear)
+	if _clear == 0.0 or from.z < 0.1:
 		_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
 	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -51,10 +57,9 @@ func _add_glass() -> void:
 	glass.mesh = QuadMesh.new()
 	glass.mesh.size = Vector2(WIDE, TALL)
 	glass.position.y = MIDDLE
-	var paint := ShaderMaterial.new()
-	paint.shader = load("res://hats/mirror.gdshader")
-	paint.set_shader_parameter("picture", _view.get_texture())
-	glass.material_override = paint
+	_paint.shader = load("res://hats/mirror.gdshader")
+	_paint.set_shader_parameter("picture", _view.get_texture())
+	glass.material_override = _paint
 	add_child(glass)
 
 
