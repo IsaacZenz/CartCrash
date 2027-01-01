@@ -52,7 +52,7 @@ var scavenge_time := SCAVENGE_TIME
 ## What this run was built from.
 var setup: RunSetup
 var player_pilot: Pilot
-## Everyone who sits beside the driver. Null when nobody does.
+## Your friends, also when one of them drives. Null when you have none.
 var passenger_pilot: Pilot
 var rival_pilot: Pilot
 ## The seat this computer plays. See Crew.SEATS.

@@ -16,7 +16,7 @@ var looks: Array
 var held: Array[PlannedPart] = []
 
 var _body: WalkerBody
-var _name := Label3D.new()
+var _name := name_label()
 var _ghost := GhostPart.new()
 var _wanted := BuilderPose.new()
 var _ghost_now := Transform3D.IDENTITY
@@ -29,13 +29,19 @@ func _init(of: Array) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_body = WalkerBody.new(PartLibrary.find(of[1]), "blue", [] as Array[String])
 	_name.text = of[0].capitalize()
-	_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_name.pixel_size = 0.004
-	_name.font = SignLook.title_font()
-	_name.font_size = 48
-	_name.outline_size = 14
 	for node: Node in [_body, _name, _ghost]:
 		add_child(node)
+
+
+## Also for the names over the seats.
+static func name_label() -> Label3D:
+	var label := Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.pixel_size = 0.004
+	label.font = SignLook.title_font()
+	label.font_size = 48
+	label.outline_size = 14
+	return label
 
 
 func go(to: BuilderPose) -> void:

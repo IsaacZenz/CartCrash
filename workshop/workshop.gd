@@ -3,8 +3,7 @@ extends Node3D
 ## The spot on the hilltop where a cart is built. It shows the cart and asks for what the builder
 ## wants changed. It never changes the plan itself, because in an online game the host does that.
 
-## See Blueprint for what an edit looks like.
-signal edit_wanted(edit: Array)
+signal edit_wanted(edit: Array)  ## See Blueprint for what an edit looks like.
 ## You step up to the stand, or away from it.
 signal counter_wanted(wants_in: bool)
 ## The fortune teller had something for the team.
@@ -46,6 +45,7 @@ func _init(from: Shop, my_person: Callable) -> void:
 	_panel = ShopPanel.new(shop)
 	ladder = LadderPusher.new(_builder, _hands)
 	fellows = FellowBuilders.new(self, _builder, _hands)
+	fellows.add_child(SeatNames.new(self, my_person, _hud.tell))
 	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	lever = LeverCorner.new(_builder)

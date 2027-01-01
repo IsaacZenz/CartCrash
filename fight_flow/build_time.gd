@@ -41,6 +41,7 @@ func open(plan: Array[PlannedPart]) -> void:
 	close()
 	_counter = Counter.new()
 	_blueprint = Blueprint.new(plan, _shop)
+	_blueprint.wheel_given.connect(_online.casting.give_wheel)
 	_blueprint.changed.connect(_on_changed)
 	_open_workshop(true)
 	workshop.edit_wanted.connect(func(edit: Array) -> void: _blueprint.apply(edit))

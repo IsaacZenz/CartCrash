@@ -11,7 +11,10 @@ const PLAYABLE := {
 	"gus": "Left a toga party in 2009. Still looking for his car.",
 	"mabel": "Her last three carts are still in the lake.",
 }
-## The seats people play: the host's first. Each is also the name of a part in parts/data.
+## The seat with the steering wheel.
+const DRIVER := "driver"
+## The seats people play. The host starts in the first, and Roster.take_seat() changes that.
+## Each is also the name of a part in parts/data.
 const SEATS: Array[String] = ["driver", "passenger", "passenger_2", "passenger_3"]
 
 ## Who plays each seat on your cart, in the order of SEATS, or "" for a seat that nobody has.
@@ -32,6 +35,12 @@ static func is_passenger(type: String) -> bool:
 static func seats_of(people: Array[String]) -> Array[String]:
 	return SEATS.filter(func(seat: String) -> bool:
 		return SEATS.find(seat) < people.size() and people[SEATS.find(seat)] != "")
+
+
+## The name of whoever plays this seat on your cart, for showing.
+static func name_in(seat: String) -> String:
+	var number := SEATS.find(seat)
+	return cast[number].capitalize() if number >= 0 and number < cast.size() else ""
 
 
 static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:

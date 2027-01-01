@@ -137,8 +137,8 @@ func _describe_pointed(part: PlannedPart) -> void:
 	if not part:
 		return
 	if part.def().role == PartDef.Role.RIDER:
-		_name.text = "Little Guy" if part.type == "little_guy" else "Your seat" if part.type == "driver" else "Friend"
-		_about.text = ""
+		_name.text = "Little Guy" if part.type == "little_guy" else Crew.name_in(part.type)
+		_about.text = "drives" if part.type == Crew.DRIVER else ""
 		return
 	_describe_part(part.def(), "%d%% left" % roundi(part.health * 100.0))
 	_hand_hint = "" if part.def().is_base() else POINTED

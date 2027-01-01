@@ -36,6 +36,12 @@ func pick(person: String) -> void:
 		_share()
 
 
+## Whoever has this seat drives from now on, and whoever drove gets this seat. Only the host calls this.
+func give_wheel(seat: String) -> void:
+	roster.take_seat(roster.sitter_of(seat), Crew.DRIVER)
+	_share()
+
+
 ## The person this computer plays now.
 func my_person() -> String:
 	return roster.person_of(_my_number())

@@ -111,13 +111,22 @@ func _show_ready() -> void:
 	# Only these three, because the carts are what to look at now.
 	_say(level.title(), "%s     Prize $%d" % [level.round_words(), _run.setup.prize], "")
 	if _is_guest:
-		var is_gunner := _run.player.swivel.is_manned_by(_run.my_seat)
-		var guns := "     Space: fire" if _run.player.triggers.loaded_gun(_run.my_seat) else ""
-		_hints.say("Your friend drives     A and D: " + ("swing your platform" if is_gunner else "lean") + guns)
+		_hints.say(_job())
 		_keys.fill(KEYS)
 		return
-	_hints.say("Space: go     B: back to building")
+	var job := "" if _run.my_seat == Crew.DRIVER else "     " + _job()
+	_hints.say("Space: go     B: back to building" + job)
 	show_rival_rule(_duel.rival_keeps_damage)
+
+
+## What you do on the cart, and with which keys.
+func _job() -> String:
+	if _run.my_seat == Crew.DRIVER:
+		return "You drive     A and D: steer     S: brake"
+	var is_gunner := _run.player.swivel.is_manned_by(_run.my_seat)
+	var guns := "     Space: fire" if _run.player.triggers.loaded_gun(_run.my_seat) else ""
+	var job := "swing your platform" if is_gunner else "lean"
+	return "%s drives     A and D: %s%s" % [Crew.name_in(Crew.DRIVER), job, guns]
 
 
 ## The only words during a crash, because this is what decides it.

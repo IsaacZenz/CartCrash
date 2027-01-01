@@ -12,19 +12,19 @@ extends RefCounted
 ## a seat take the place of what is there: see Swaps.
 
 signal changed
+## The friend in this seat got the steering wheel. It comes just before `changed`.
+signal wheel_given(seat: String)
 
 ## The first rows of a plan. They stay put, because everything else hangs from them.
 const DECK_PIECES := 3
 const MOST_PARTS := 70
-## How far from the middle of the deck a part may be.
-const REACH := Vector3(3.5, 4.0, 5.0)
+const REACH := Vector3(3.5, 4.0, 5.0)  ## How far from the middle of the deck a part may be.
 const MOST_UNDO := 40
 
 var plan: Array[PlannedPart]
-## Every part has to be paid here. Null makes everything free.
-var _shop: Shop
+var _shop: Shop  ## Every part has to be paid here. Null makes everything free.
 var _next_id := 1
-## What undo goes back to: each is {plan, shop}.
+## What undo goes back to: each is {plan, shop, seat}. `seat` is who got the steering wheel after it, or "".
 var _before: Array[Dictionary] = []
 
 
@@ -50,6 +50,34 @@ func apply(edit: Array) -> bool:
 		Deals.note(_shop, edit)
 		return true
 	var before := {plan = PlannedPart.copy(plan), shop = _shop.pack() if _shop else {}}
+	# Undoing it is the same trade once more.
+	before.seat = _before.back().seat if edit[0] == "undo" and _before else DriverSeat.friend_taking_over(plan, edit)
+	var done := _do(edit)
+	if done and edit[0] != "undo":
+		if SwivelPlatform.problem(before.plan, plan):
+			_go_back(before)
+			return false
+		Deals.note(_shop, edit)
+		_before.append(before)
+		if _before.size() > MOST_UNDO:
+			_before.pop_front()
+	if done:
+		_number_new_parts()
+		if before.seat:
+			wheel_given.emit(before.seat)
+		changed.emit()
+	return done
+
+
+## Someone joined or left, and these seats are taken now. Undo can't go back to before that.
+func change_crew(seats: Array[String]) -> void:
+	CrewSeats.fit_seats(plan, seats)
+	_before.clear()
+	_number_new_parts()
+	changed.emit()
+
+
+func _do(edit: Array) -> bool:
 	var done := false
 	match edit[0]:
 		"add":
@@ -67,27 +95,10 @@ func apply(edit: Array) -> bool:
 		"sell_gear":
 			done = _shop != null and GearTrade.sell(_shop, edit[1])
 		"undo":
-			done = _undo()
-	if done and edit[0] != "undo":
-		if SwivelPlatform.problem(before.plan, plan):
-			_go_back(before)
-			return false
-		Deals.note(_shop, edit)
-		_before.append(before)
-		if _before.size() > MOST_UNDO:
-			_before.pop_front()
-	if done:
-		_number_new_parts()
-		changed.emit()
+			done = not _before.is_empty()
+			if done:
+				_go_back(_before.pop_back())
 	return done
-
-
-## Someone joined or left, and these seats are taken now. Undo can't go back to before that.
-func change_crew(seats: Array[String]) -> void:
-	CrewSeats.fit_seats(plan, seats)
-	_before.clear()
-	_number_new_parts()
-	changed.emit()
 
 
 static func is_in_reach(at: Vector3) -> bool:
@@ -169,13 +180,6 @@ func _unlock(type: String) -> bool:
 	if not _shop or not PartLibrary.has(type) or not _shop.can_unlock(type):
 		return false
 	_shop.unlock(type)
-	return true
-
-
-func _undo() -> bool:
-	if _before.is_empty():
-		return false
-	_go_back(_before.pop_back())
 	return true
 
 

@@ -36,8 +36,23 @@ func join(id: int) -> void:
 	_players[id] = player
 
 
+## Someone always has to drive, so the host takes over from a driver who leaves.
 func leave(id: int) -> void:
+	var was_driver := seat_of(id) == Crew.DRIVER
 	_players.erase(id)
+	if was_driver and _players.has(HOST):
+		take_seat(HOST, Crew.DRIVER)
+
+
+## Gives someone this seat. Whoever had it gets theirs.
+func take_seat(id: int, seat: String) -> void:
+	var wanted := Crew.SEATS.find(seat)
+	if not _players.has(id) or wanted < 0:
+		return
+	for other: Player in _players.values():
+		if other.seat == wanted:
+			other.seat = _players[id].seat
+	_players[id].seat = wanted
 
 
 ## Back to playing alone, as this person.
@@ -93,6 +108,14 @@ func has_chosen(id: int) -> bool:
 ## A name from Crew.SEATS, or "".
 func seat_of(id: int) -> String:
 	return Crew.SEATS[_players[id].seat] if _players.has(id) else ""
+
+
+## The number of the computer that has this seat, or 0.
+func sitter_of(seat: String) -> int:
+	for id: int in _players:
+		if seat_of(id) == seat:
+			return id
+	return 0
 
 
 ## Who plays each seat. See Crew.cast.

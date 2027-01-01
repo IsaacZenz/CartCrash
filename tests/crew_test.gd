@@ -17,6 +17,7 @@ func _ready() -> void:
 	_check_roster()
 	_check_seats()
 	_check_leaving()
+	_check_wheel_edit()
 	_check_jobs()
 	_check_undo()
 	await _check_run()
@@ -39,6 +40,17 @@ func _check_roster() -> void:
 	_expect(copy.cast() == roster.cast() and copy.seat_of(40) == "passenger_3", "friends see the same")
 	roster.join(50)
 	_expect(roster.seat_of(50) == "passenger", "until someone else joins")
+	_check_wheel(roster)
+
+
+func _check_wheel(roster: Roster) -> void:
+	roster.take_seat(40, Crew.DRIVER)
+	_expect(roster.seat_of(40) == "driver" and roster.seat_of(Roster.HOST) == "passenger_3", "a friend can drive")
+	_expect(roster.seat_of(30) == "passenger_2" and roster.seat_of(50) == "passenger", "and only those two swap seats")
+	roster.leave(30)
+	_expect(roster.seat_of(40) == "driver", "the driver stays when another friend leaves")
+	roster.leave(40)
+	_expect(roster.seat_of(Roster.HOST) == "driver", "and when the driver leaves, the host drives")
 
 
 func _check_seats() -> void:
@@ -73,6 +85,25 @@ func _check_leaving() -> void:
 	DriverSeat.attach(plan, _seat(plan, "passenger"))
 	_expect(_seat(plan, "control_panel") == _seat(plan, "passenger"), "and keeps it after swapping with the driver")
 	_expect(PlanTree.is_sound(plan), "the cart can be built")
+
+
+## The steering wheel makes a friend the driver, also on a platform, which then stands still.
+func _check_wheel_edit() -> void:
+	var blueprint := Blueprint.new(StarterCarts.plan("Box"))
+	var plan := blueprint.plan
+	blueprint.change_crew(["driver", "passenger"] as Array[String])
+	var given: Array[String] = []
+	blueprint.wheel_given.connect(func(seat: String) -> void: given.append(seat))
+	var wheel := plan[DriverSeat.find_wheel(plan)].id
+	var seat := plan[_seat(plan, "passenger")]
+	_expect(blueprint.apply(["move", wheel, seat.at, Vector3.ZERO, seat.id]), "a friend's seat can have the wheel")
+	_expect(blueprint.apply(["undo"]) and given == ["passenger", "passenger"], "and undo trades back")
+	blueprint.apply(["add", "iron_swivel", SECOND, Vector3.ZERO, plan[0].id])
+	blueprint.apply(["add", "bucket", SECOND + Vector3(0, 0.25, 0), Vector3.ZERO, plan[-1].id])
+	seat = plan[_seat(plan, "passenger")]
+	_expect(SwivelPlatform.under(plan, plan.find(seat)) >= 0, "the friend sits on a platform")
+	_expect(blueprint.apply(["move", wheel, seat.at, Vector3.ZERO, seat.id]), "which can have the wheel too")
+	_expect(SwivelPlatform.warnings(plan).size() > 0, "with a warning that it won't turn")
 
 
 ## One at the panel, two on platforms.

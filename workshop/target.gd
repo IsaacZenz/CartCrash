@@ -85,7 +85,7 @@ func _pick_seat(plan: Array[PlannedPart], held: HeldPart) -> void:
 	onto = DriverSeat.seat_of(plan, onto)
 	if not DriverSeat.can_hold(plan, onto):
 		onto = -1
-		problem = "Point at the seat you want to drive from"
+		problem = "Point at the seat of whoever should drive"
 		return
 	spot = DriverSeat.mount(plan[onto], held.def())
 	var others := plan.filter(func(part: PlannedPart) -> bool:
