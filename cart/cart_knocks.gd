@@ -43,18 +43,40 @@ func _knock_thrown(state: PhysicsDirectBodyState3D, contact: int) -> void:
 
 
 func _take(other: Cart, theirs: int, ours: int, at: Vector3, speed: Vector3) -> void:
+	_cart.crashed.emit(at, speed.length())
+	if _chop(other.parts[theirs], _cart, ours, speed):
+		other.swivel.go_through(other.parts[theirs])
+		return
 	var load := _hurt(other, theirs, _cart, ours, speed.length())
 	other.swivel.bounce(other.parts[theirs])
 	var push := speed.normalized() * load * SHOVE
 	shove.call_deferred(_cart, push, at)
 	shove.call_deferred(other, -push, at)
-	_cart.crashed.emit(at, speed.length())
 
 
-## The same within one cart, which doesn't move it. It isn't the crash either.
-static func bump(cart: Cart, swung: int, struck: int, at: Vector3, speed: float) -> void:
-	_hurt(cart, swung, cart, struck, speed)
-	cart.bumped.emit(at, speed)
+## The same within one cart, which doesn't move it. It isn't the crash either. True when the swing
+## goes on.
+static func bump(cart: Cart, swung: int, struck: int, at: Vector3, speed: Vector3) -> bool:
+	cart.bumped.emit(at, speed.length())
+	if _chop(cart.parts[swung], cart, struck, speed):
+		return true
+	_hurt(cart, swung, cart, struck, speed.length())
+	return false
+
+
+## An axe takes off what it hits, if that isn't too strong. What holds is hurt like by any other swing.
+static func _chop(with: CartPart, to: Cart, index: int, speed: Vector3) -> bool:
+	var struck := to.parts[index]
+	if with.def.chops <= 0.0 or struck.parent < 0:
+		return false
+	# A good seat helps against this too.
+	var power := with.def.chops * speed.length() / (struck.seat.keeps_in if struck.seat else 1.0)
+	if power < struck.health * struck.strength * struck.toughness:
+		return false
+	to.riders.check_arm(index, power, to.linear_velocity)
+	struck.cut(power)
+	to.breakage.break_off.call_deferred(index, to.linear_velocity + speed, speed.length())
+	return true
 
 
 ## Both sides feel the same knock, and neither can push harder than its weakest join holds.

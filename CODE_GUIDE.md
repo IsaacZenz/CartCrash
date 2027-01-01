@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
 ## Folders
@@ -138,9 +138,17 @@ what counts in a hit. In the model, put what spins in a `Spinner`.
 whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node called `Arms`, which
 `effects/scoop_swing.gd` swings.
 
+**Add something that swings down by itself.** Give a part `arm_length` (metres) and `arm_power` (what it can
+break, next to the `strength` of parts). `cart/cart_arms.gd` sets it off when the cart crashes into the other one,
+so it needs no key and no panel. The model needs a node called `Arm`, and `cart/arm_path.gd` says where it turns.
+`ArmReach` warns in the workshop about what it will hit on your own cart.
+
 **Add a swivel platform.** Copy `parts/data/iron_swivel.tres`. `swivel_holds` is how many kilograms
 may stand on it, without people and the control panel. A stronger one (`strength`) also hits harder,
 because a knock is never harder than the weakest join behind it can hold.
+
+**Add something to chop with.** Give a part `chops`, which is how much it can break for each m/s of a swing. On a
+swivel platform it takes off what isn't too strong and goes on, instead of bouncing off (`CartKnocks`).
 
 **Add a big weapon.** Copy `parts/data/pirate_cannon.tres`. `shot` names a file in `guns/data` (`ShellKind`),
 which says how fast, heavy and hard the shot is, and how much it kicks back. `muzzle` is where it
@@ -181,6 +189,10 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `SPEED`: how fast a swivel platform turns, in radians per second | `cart/cart_platform.gd` | 3.2 |
 | `LIGHT`: with more kilograms than this on it, a platform turns slower | `cart/cart_platform.gd` | 62 |
 | `WEIGHT`: how hard a swing hits, in kilograms behind it | `cart/cart_knocks.gd` | 130 |
+| `chops`: how much the battle axe chops through, for each m/s | `parts/data/battle_axe.tres` | 150 |
+| `THROUGH`: how much of its speed a platform keeps after a chop | `cart/cart_platform.gd` | 0.75 |
+| `arm_power`: how much the wooden arm breaks | `parts/data/wooden_arm.tres` | 600 |
+| `SHAKE`: how hard its thump shakes the people on the cart it lands on | `cart/cart_arms.gd` | 160 |
 | `power`, `heft`, `recoil`: what a shot breaks, how hard it shoves, and how hard it kicks | `guns/data/*.tres` | cannon 1800, 10, 600 |
 | `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |
 | `HEFT`: how hard the crane's ball hits | `guns/crane_ball.gd` | 170 |
@@ -537,7 +549,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--people=4` | How many people ride on your cart, 1 if left out |
 | `--build=8` | Sticks this many random parts on before each run |
 | `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
-| `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet |
+| `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet. With a wooden arm, `--still` takes the blow out of it, to compare |
 | `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |
@@ -554,7 +566,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 `-- --workshop` builds with a pretend mouse and keyboard, and `-- --rides` rolls odd carts down
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
-cart. `-- --guns` fires every big weapon at both carts. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
+cart. `-- --guns` fires every big weapon at both carts. `-- --arms` sets off the wooden arm, and `-- --axe` swings the battle axe. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
 caged chicken. `-- --ladder` rolls the ladder around and builds from on top of it. `-- --ladder-host=24660` and
 `-- --ladder-join=127.0.0.1:24660`, started together, check that two players see it alike.
 `-- --builders-host=24670`, `-- --builders-join=127.0.0.1:24670` and the same again with `--late`, started

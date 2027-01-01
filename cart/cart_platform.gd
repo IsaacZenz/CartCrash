@@ -13,6 +13,8 @@ const PICK_UP := 14.0
 const HARMLESS := 1.5
 ## How much of its speed is left, the other way, after it hit something.
 const BOUNCE := 0.4
+## How much is left after something on it chopped right through.
+const THROUGH := 0.75
 
 var _cart: Cart
 var _platform: CartPart
@@ -94,13 +96,20 @@ func bounce() -> void:
 	_rate = clampf(-_rate * BOUNCE, -HARMLESS * 0.9, HARMLESS * 0.9)
 
 
+## It chopped something off and goes on.
+func go_through() -> void:
+	_rate *= THROUGH
+
+
 ## Your own cart and people take a knock like anyone else's.
 func _hit_ourselves(part: CartPart, other: CartPart) -> void:
 	var at := _cart.to_global(part.at.lerp(other.at, 0.5))
 	var speed := speed_at(part, at)
 	if speed:
-		CartKnocks.bump(_cart, _cart.parts.find(part), _cart.parts.find(other), at, speed.length())
-		bounce()
+		if CartKnocks.bump(_cart, _cart.parts.find(part), _cart.parts.find(other), at, speed):
+			go_through()
+		else:
+			bounce()
 	else:
 		_rate = 0.0
 
