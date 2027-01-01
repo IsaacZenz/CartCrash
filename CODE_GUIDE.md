@@ -22,7 +22,7 @@
 | `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
 | `building` | The rules of building: changing a plan, where parts go, what fits, balance, patching up | `blueprint.gd` |
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
-| `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
+| `shop` | Cash, materials, prices, unlocking, special buys and who came too late | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
@@ -371,7 +371,9 @@ place in the list, because that changes. Use its `id`.
 Nothing changes a plan directly. The workshop asks for one small edit, such as "move part 12
 here", and `Blueprint` on the host checks it and does it. Then everyone is shown the new plan.
 That is why two people can build at once. `Blueprint` also takes the payment from `Shop`, and
-refuses a part the team can't pay for.
+refuses a part the team can't pay for. The shop needs no turns either: each purchase is an edit, and the
+host does them in order, so the same cash is never spent twice. A friend whose edit came too late hears why
+(`TooLate`).
 
 `Placement` works out where a held part goes, `FitRules` says why it can't, and `CartCheck`
 gives the warnings. Those three are plain sums and know nothing about the screen.

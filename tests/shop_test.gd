@@ -20,7 +20,7 @@ func _ready() -> void:
 	_check_steering()
 	_check_old_cart()
 	_check_saving()
-	_check_counter()
+	_check_too_late()
 	_check_every_part()
 	print("SHOP " + ("%d checks failed" % _failed if _failed else "all good"))
 	get_tree().quit(mini(_failed, 1))
@@ -131,10 +131,15 @@ func _check_saving() -> void:
 	_expect(copy.pack() == shop.pack(), "a damaged save changes nothing")
 
 
-func _check_counter() -> void:
-	var counter := Counter.new()
-	_expect(counter.ask(1, true) and not counter.ask(7, true), "one customer at a time")
-	_expect(not counter.ask(7, false) and counter.ask(1, false) and counter.ask(7, true), "then the next one")
+func _check_too_late() -> void:
+	var shop := Shop.new()
+	var unlock := ["unlock", "bicycle_wheel"]
+	shop.pile = shop.unlock_price(unlock[1])
+	var blueprint := Blueprint.new(StarterCarts.plan("Box"), shop)
+	_expect(blueprint.apply(unlock) and not blueprint.apply(unlock), "two people can't both pay for the same unlock")
+	_expect(shop.pile.cash == 0 and TooLate.words(shop, unlock) == "", "and that is fine with both")
+	_expect(TooLate.words(shop, ["unlock", "spike"]) == TooLate.PAID, "but one who came too late for the cash hears it")
+	_expect(TooLate.words(shop, ["sell", 9999]) == TooLate.GONE, "and so does one who sells what is gone")
 
 
 func _check_every_part() -> void:

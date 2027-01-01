@@ -76,7 +76,7 @@ func _ready() -> void:
 	else:
 		_game.online.meeting.invited.connect(func(code: String) -> void: print("CODE ", code))
 		_game.online.host.call_deferred()
-		_game.online.edit_asked.connect(func(edit: Array) -> void: print("FRIEND ASKED ", edit[0]))
+		_game.online.edit_asked.connect(func(_friend: int, edit: Array) -> void: print("FRIEND ASKED ", edit[0]))
 
 
 func follow(run: CrashRun) -> void:
