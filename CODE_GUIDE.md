@@ -318,6 +318,17 @@ locked or not, and then `Shop.sold` marks it as gone. Undo brings it back.
 A wheel works wherever it is. In `cart_wheels.gd` each one finds the ground below its own rim,
 holds up its share and rolls the way it faces.
 
+`LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
+everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
+After that, `SetOff` starts the ride by itself. `StartLever` is what the lever looks like, and
+`CountdownBox` the words.
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `COUNTDOWN`: seconds in which anyone can still stop it | `workshop/lever_corner.gd` | 3 |
+| `PLACE`: where the lever stands | `workshop/lever_corner.gd` | in front, on the right |
+| `MOMENT`: seconds on the hill before the cart leaves | `fight_flow/set_off.gd` | 2 |
+
 ## How scavenging works
 
 `Scavenge` runs on the host and makes every decision. It has one `Scavenger` for each person on

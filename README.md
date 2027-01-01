@@ -47,7 +47,7 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | Key | Does |
 | --- | --- |
 | WASD, mouse | Walk and look. Shift is faster, Space jumps, C crouches |
-| E or Tab | Shop, when you are at the stand. A right click on it works too. E also works at the fortune teller and the mirror |
+| E or Tab | Shop, when you are at the stand. A right click on it works too. E also works at the fortune teller, the mirror and the start lever |
 | Right click | Pick up a part with everything on it, or put it back |
 | Left click | Stick on the part you hold |
 | Mouse wheel | Turn it. With Shift it tips forward, and with Ctrl sideways |
@@ -55,8 +55,12 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | Q | Switch snapping on or off. Off also turns in smaller steps |
 | X | Throw the part away |
 | Z | Undo |
-| Enter | Done building |
 | Esc | Pause menu |
+
+When the cart is ready, pull the big lever in front of it, under the START sign. Anyone in the team
+can. After three seconds building is over, and two seconds later the cart leaves by itself. Someone who
+isn't ready presses E during the countdown, from anywhere. On the hill, Space leaves right away and
+B goes back to building.
 
 A cart has exactly one steering wheel, and whoever drives sits behind it. To drive from another
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.

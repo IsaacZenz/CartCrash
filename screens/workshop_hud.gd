@@ -18,7 +18,7 @@ var _problem := Words.make(20)
 var _keys := Words.make(18)
 var _walk := Words.make(16, "WASD: walk     Shift: faster     Space: jump     C: crouch     Esc: pause")
 var _dot := Words.make(26, "+")
-var _done := ""
+var _done := "Ready? Pull the big lever"
 
 
 func _ready() -> void:
@@ -35,10 +35,6 @@ func _ready() -> void:
 	root.add_child(_pile)
 	Words.put(root, _news, 0.5, 40, 74)
 	_problem.modulate = WARNING
-
-
-func start(is_host: bool) -> void:
-	_done = "Enter: done building" if is_host else "The host says when it's done"
 
 
 ## Shows a line for a moment.
