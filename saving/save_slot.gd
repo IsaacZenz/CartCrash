@@ -25,6 +25,7 @@ func _init(which: String) -> void:
 static func use_test_files() -> void:
 	folder = "user://test_saves/"
 	WardrobeFile.use_test_file()
+	LessonBook.is_on = false
 
 
 ## Starts both games off with the save from before there were two. Only does something the

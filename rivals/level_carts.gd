@@ -11,6 +11,8 @@ const NOSE := -1.83
 
 ## Returns {name, plan}, like RivalCarts.
 static func make(rng: RandomNumberGenerator, crew: int, level: Level) -> Dictionary:
+	if PracticeCart.is_for(level):
+		return PracticeCart.make(crew)
 	if not level.is_boss:
 		var rival := RivalCarts.make(rng, crew, level.number)
 		_put_on(rival.plan, level.place.rival_base)

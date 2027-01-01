@@ -9,6 +9,7 @@ const SHADE := Color(0.07, 0.09, 0.12, 0.45)
 
 var _about := Words.on_paper(18)
 var _size := Words.button("", SignRoot.choose_next, 26)
+var _tips := Words.button("", LessonBook.switch, 26)
 var _resume := Words.button("Resume", func() -> void: resume_pressed.emit(), 26)
 
 
@@ -27,9 +28,10 @@ func _init() -> void:
 	board.add_child(rows)
 	var leave := Words.button("Exit to menu", func() -> void: exit_pressed.emit(), 26)
 	_size.pressed.connect(_name_size)
+	_tips.pressed.connect(_name_tips)
 	_name_size()
 	var tip := Words.on_paper(15, "Hold Tab during the game to see all keys")
-	for row: Control in [Words.title(46, "Pause"), _resume, _size, leave, _about, tip]:
+	for row: Control in [Words.title(46, "Pause"), _resume, _size, _tips, leave, _about, tip]:
 		rows.add_child(row)
 	var root := Words.layer()
 	add_child(root)
@@ -38,11 +40,16 @@ func _init() -> void:
 
 func open() -> void:
 	visible = true
+	_name_tips()
 	_resume.grab_focus()
 
 
 func _name_size() -> void:
 	_size.text = "Text size: " + SignRoot.chosen
+
+
+func _name_tips() -> void:
+	_tips.text = "Tips: " + ("Off" if LessonBook.is_finished() else "On")
 
 
 ## A line about what happens to the game meanwhile.

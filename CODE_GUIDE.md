@@ -28,6 +28,7 @@
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting, one for testing. And who you were | `progress.gd` |
 | `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
+| `lessons` | Teaching new players: what to learn, when, and who knows it already | `teacher.gd` |
 | `guns` | The big weapons on swivel platforms: `data` has the numbers of each shot. Shells, the rope and the crane's ball | `guns.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
@@ -231,6 +232,23 @@ the neck, and between the shoulder blades for the back. `VanityLook` has helpers
 
 **Add a person.** Besides the model, they need their measures in `hats/fit.gd`, or hats float.
 `tools/make_art/measure_fit.gd` prints them.
+
+## How the lessons work
+
+A new player sees one thing to do at a time, with an arrow that shows where. `Teacher` picks it, and
+`LessonSlip` and `PointerArrow` in `screens` show it. Each part of the game has a `LessonSet`: building, the
+ride and grabbing scrap. So a friend who joins in round ten gets the same lessons as someone in round one.
+Each computer remembers in `LessonBook` what its own player learned.
+
+- You learn something by doing it, also before you are told. Nothing waits for a lesson.
+- Who ignores a lesson `TIMES` times (3) isn't told again. The "Tips" button in the pause menu turns all of
+  them off, or starts them again.
+- Say only what to do. Which key does it is up to the `KeyHints` at the bottom.
+- To add one, put a `Lesson` in a set, and its name in `LessonBook.ALL`. It may only look at things that a
+  friend's computer has too.
+
+The very first rival is a `PracticeCart` (`rivals/practice_cart.gd`): bare, with a Little Guy who hardly holds on.
+The starter cart wins about 8 of 10 crashes against it, and 1 of 4 against the other early rivals.
 
 ## How the test game works
 
@@ -574,7 +592,8 @@ together, check that three players see each other build. `-- --gear` buys gear a
 does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. `-- --visit-host=24680` and
 `-- --visit-join=127.0.0.1:24680`, started together, check that a friend wins nothing real in a test game.
 For hats online,
-start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
+start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --lessons` plays the first round as
+a beginner, and `-- --lessons-host=24690` with `-- --lessons-join=127.0.0.1:24690` checks a friend who joins later. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
 `-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
