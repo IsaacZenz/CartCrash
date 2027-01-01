@@ -12,6 +12,7 @@ func _init(from: RunSetup) -> void:
 	course.decides = false
 	course.things.map(Puppet.make)
 	for cart: Cart in [player, rival]:
+		cart.arms.decides = false
 		Puppet.make(cart)
 
 
@@ -38,4 +39,5 @@ func _physics_process(delta: float) -> void:
 	for cart: Cart in [player, rival]:
 		cart.swivel.follow()
 		CartHubs.turn(cart)
+		cart.arms.swing(delta)
 	crowd.time_left = maxf(crowd.time_left - delta, 0.0)

@@ -1,6 +1,6 @@
 class_name OnlineCart
 ## Puts things on the host's cart that OnlineTest wants to see happen on both computers: two for the
-## friend to fire, a saw, a platform for the friend, and junk that does something.
+## friend to fire, a saw, a wooden arm, a platform for the friend, and junk that does something.
 
 const PLATFORM_AT := Vector3(0, 1.4, 1.2)
 ## By cart: the platform for the friend, and the big weapon on it with its place from there.
@@ -14,6 +14,7 @@ const PARTS := {
 	"chicken_cage": [JunkTest.CAGE, 0],
 	"garden_gnome": [JunkTest.FRONT, 0],
 	"digger_scoop": [Vector3(0, 0.02, -2.05), 1],
+	"wooden_arm": [Vector3(0.5, 0.51, -1.1), 1],
 	"saw_blade": [Vector3(0, 0.6, -2.7), 1],
 }
 
@@ -42,6 +43,13 @@ static func watch_for_tipping(run: CrashRun, after: float) -> void:
 		await run.get_tree().create_timer(after).timeout
 		if not run.player.parts.any(func(p: CartPart) -> bool: return p.attached and Crew.is_passenger(p.type)):
 			print("TIPPED"))
+
+
+## Says whether the wooden arm went off. Both computers have to agree.
+static func print_arm(cart: Cart) -> void:
+	for part in cart.parts:
+		if part.type == ArmTest.KIND:
+			print("ARM %s" % ["down" if cart.arms.is_used(part) else "up"])
 
 
 static func _add(workshop: Workshop, type: String, at: Vector3, onto: int) -> void:

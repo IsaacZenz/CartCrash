@@ -86,6 +86,11 @@ goes on the front: fire it right as you crash, and it throws up the rival's cart
 ride. Nothing fires without a control panel, which is free and goes on a seat. Alone, any seat but
 the Little Guy's will do. With friends aboard, one of them sits at it.
 
+The wooden arm is the simplest gadget. It stands on your cart and swings down by itself when you crash, onto
+whatever is in front of it. The thump can shake people off their seats. It needs no key and no
+control panel, and stands up again for the next ride. The top of the screen warns you when it would land on
+your own people.
+
 Saws never stop spinning, and cut whatever they lean against, people included, yours or theirs. They point away from what you stick them
 to, so they work on the front and on the sides. Wheel spikes go on the outside of a wheel and turn with
 it, and so do ordinary spikes that you stick on a wheel.
@@ -106,6 +111,9 @@ high to aim is done for you. Each fires once a ride, and is ready again for the 
 | Pirate cannon | Steel swivel | One heavy ball, through whatever is in its way |
 | Wrecking ball crane | Steel swivel | Swing the arm to get the ball going. It never runs out |
 | Tank turret | Tank hull as your base | A platform, a seat and the biggest gun in one. It shoves your own cart too |
+
+The battle axe isn't fired. Stick it on the front of the seat on an iron swivel or better, and swing it
+with A and D. It chops off what a pole would only bounce off, and keeps going.
 
 All of them hurt your own cart and your own people just as much. Alone, the weapon points straight
 ahead, and its number key fires it if you have a control panel.

@@ -60,6 +60,9 @@ enum Family {
 ## How fast it wears down what it leans against, in kg*m/s per second. For saws and other things
 ## that keep turning.
 @export var cuts := 0.0
+## Swung on a swivel platform, it chops through what it can break and goes on. This is how much it can
+## break for each m/s of the swing, compared to the `strength` of parts.
+@export var chops := 0.0
 ## Stuck on a wheel, it goes around with it.
 @export var turns_with_wheel := false
 ## Only goes on the outside of a wheel.
@@ -118,6 +121,12 @@ enum Family {
 @export var lift := 0.0
 ## How many seconds that takes.
 @export var lift_time := 0.0
+
+@export_group("Wooden arms")
+## How long an arm is that swings down by itself in a crash, in metres.
+@export var arm_length := 0.0
+## How much it can break on the way, compared to the `strength` of parts.
+@export var arm_power := 0.0
 
 @export_group("Riders")
 @export var body_scale := 1.0

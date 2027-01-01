@@ -17,7 +17,7 @@ static func in_the_way(plan: Array[PlannedPart], platform: int) -> Array[String]
 	for i in plan.size():
 		if i in on_it:
 			continue
-		var title := _title(plan[i])
+		var title := title_of(plan[i])
 		if title not in names and swinging.any(_hits.bind(plan[i], plan[platform].place())):
 			if FitRules.is_person(plan[i]):
 				names.push_front(title)
@@ -26,7 +26,7 @@ static func in_the_way(plan: Array[PlannedPart], platform: int) -> Array[String]
 	return names
 
 
-static func _title(part: PlannedPart) -> String:
+static func title_of(part: PlannedPart) -> String:
 	if Crew.is_passenger(part.type):
 		return "your friend"
 	return {"little_guy": "your Little Guy", "driver": "the driver"}.get(

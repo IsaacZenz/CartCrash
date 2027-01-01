@@ -20,4 +20,4 @@ lift = 9000.0
 lift_time = 0.35
 cost = Dictionary[String, int]({"metal": 18, "electrical": 4})
 unlock_price = 60
-comes_after = "control_panel"
+comes_after = "wooden_arm"

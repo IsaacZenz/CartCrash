@@ -46,6 +46,9 @@ static func add_front(from: Array[PlannedPart], kind: String) -> Array[PlannedPa
 				var place := WheelMount.mount(plan[i], def)
 				blueprint.apply(["add", kind, place.origin, place.basis.get_euler(), plan[i].id])
 		return plan
+	if def.arm_length > 0.0:
+		blueprint.apply(["add", kind, Vector3(0, 0.11 + def.size.y / 2.0, -1.2), Vector3.ZERO, plan[FRONT_DECK].id])
+		return plan
 	# Big ones sit higher, or they would drag along the road.
 	var ahead := Vector3(0, maxf(def.size.y / 2.0 - CLEAR, 0.0), -def.size.z / 2.0)
 	blueprint.apply(["add", kind, NOSE + ahead, Vector3.ZERO, plan[FRONT_DECK].id])

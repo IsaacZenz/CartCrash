@@ -20,7 +20,7 @@ for test in rides foot menu steering boosters triggers seats junk parts gadgets 
 done
 # In batches, because each one takes half a gigabyte.
 wait
-for test in purse swivel harm weapons gear rivals crew vanity bumps levels ladder signs guns; do
+for test in purse swivel harm weapons gear rivals crew vanity bumps levels ladder signs guns arms axe; do
 	godot --headless --fixed-fps 60 -- --$test >"$logs/$test" 2>&1 &
 done
 wait
@@ -51,7 +51,7 @@ for log in Box Soapbox Brick Lancer random1 random2 level7 level12 level17 level
 	echo "$log: $runs of 4 runs finished"
 	[ "$runs" = 4 ] || status=1
 done
-for log in workshop shop unlock special bases clear saves rides foot menu steering boosters triggers seats junk parts gadgets mounts purse swivel harm weapons gear rivals crew vanity bumps levels ladder signs guns outfits_host outfits_friend ladder_host ladder_friend builders_host builders_friend builders_late visit_host visit_friend; do
+for log in workshop shop unlock special bases clear saves rides foot menu steering boosters triggers seats junk parts gadgets mounts purse swivel harm weapons gear rivals crew vanity bumps levels ladder signs guns arms axe outfits_host outfits_friend ladder_host ladder_friend builders_host builders_friend builders_late visit_host visit_friend; do
 	grep -E "^(FAILED|[A-Z]+ (all good|[0-9]+ checks))" "$logs/$log" || echo "The $log test stopped halfway."
 	grep -q "all good" "$logs/$log" || status=1
 done

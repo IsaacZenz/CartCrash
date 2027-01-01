@@ -48,7 +48,10 @@ func _check_model(type: String) -> void:
 	var out := maxf(below[below.max_axis_index()], maxf(above.x, above.z))
 	# A barrel or a crane arm may reach past it. What it meets is up to CartSweep.
 	var reach := maxf(def.muzzle.length() - def.size.z / 2.0, 0.0)
-	_expect(out < STICKS_OUT + reach and above.y < FREE_ABOVE, "%s fits its box: %.2f m out" % [type, out])
+	# The same goes for a wooden arm that leans back.
+	reach = maxf(reach, def.arm_length * 0.3)
+	var is_low := above.y < FREE_ABOVE + def.arm_length
+	_expect(out < STICKS_OUT + reach and is_low, "%s fits its box: %.2f m out" % [type, out])
 	look.free()
 
 
