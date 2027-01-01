@@ -7,16 +7,21 @@ const CREWS := {
 	"Brick": ["pirate/0", "builder/1", "farmer/2", "businessman/3"],
 	"Lancer": ["trooper/0", "granny/1", "builder/2"],
 }
+## What their cart has up its sleeve. All of these are fired.
+const TRICKS := {"Soapbox": "cannon", "Brick": "rocket", "Lancer": "harpoon"}
 
 
 ## Puts the crew for this cart on the next rival's.
 static func board(duel: Duel) -> void:
 	duel.rivals.assign(CREWS[duel.cart_name])
-	duel.rival_plan = RivalCarts.make(duel.rng, duel.rivals.size(), 10).plan
+	duel.rival_plan = RivalCarts.make(duel.rng, duel.rivals.size(), 10, "", TRICKS[duel.cart_name]).plan
+	duel.trick = TRICKS[duel.cart_name]
 
 
 static func watch(run: CrashRun, is_host: bool) -> void:
 	var crowd := run.crowd
+	run.started.connect(func() -> void: print("TRICK ", run.setup.trick))
+	run.rival.fired.connect(func(_number: int, part: CartPart) -> void: print("FIRED rival ", part.type))
 	crowd.assembled.connect(func(_rows: Array) -> void:
 		var who := crowd.walkers.map(func(walker: Walker) -> String: return walker.member + ":" + walker.weapon)
 		print("CREW ", " ".join(who)))

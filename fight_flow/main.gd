@@ -1,6 +1,5 @@
 extends Node3D
-## Starts the game and connects its pieces. It should stay short: anything with rules of
-## its own belongs in another file.
+## Starts the game and connects its pieces. Anything with rules of its own belongs in another file.
 
 var duel := Duel.new()
 var progress := Progress.new(duel)
@@ -36,6 +35,7 @@ func _ready() -> void:
 	build.finished.connect(_on_built)
 	build.opened.connect(func() -> void:
 		run.player.visible = false
+		build.workshop.computer.show_rival(run.setup)
 		_hud.visible = false)
 	_controls.pause_pressed.connect(pause.open)
 	pause.exit_pressed.connect(_on_exit)

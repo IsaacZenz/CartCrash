@@ -64,6 +64,7 @@ func _init(game: Node, options: Dictionary) -> void:
 	_gun = options.get("gun", "")
 	game.duel.rival_kinds.assign(options.get("kinds", "").split(",", false))
 	game.duel.cast.assign(Crew.PLAYABLE.keys().slice(0, int(options.get("people", "2" if _swivel or _gun else "1"))))
+	game.duel.only_trick = options.get("trick", "")
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")

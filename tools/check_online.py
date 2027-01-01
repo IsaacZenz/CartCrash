@@ -78,7 +78,7 @@ def always_tipped(log):
 def compare(host_log, log, is_leaver):
     """What a friend saw differently from the host."""
     problems = []
-    for word in ("RESULT", "FIRED", "SAWED", "CREW", "SHOT", "HAT", "SPOILS", "LEVER", "ARM"):
+    for word in ("RESULT", "TRICK", "FIRED", "SAWED", "CREW", "SHOT", "HAT", "SPOILS", "LEVER", "ARM"):
         ours, theirs = find(rf"^{word}.*", host_log), find(rf"^{word}.*", log)
         if is_leaver:
             ours = ours[:len(theirs)]

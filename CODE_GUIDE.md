@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, what hurts your own side, tricks of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
 
 ## Folders
@@ -27,7 +27,8 @@
 | `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting, one for testing. And who you were | `progress.gd` |
-| `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
+| `rivals` | Making up a rival cart, its trick and its crew, the kinds of rivals, and how they drive and think on foot | `rival_cast.gd` |
+| `computer` | The old computer in the workshop that shows the next rival's cart and warns about its trick | `computer_corner.gd` |
 | `lessons` | Teaching new players: what to learn, when, and who knows it already | `teacher.gd` |
 | `guns` | The big weapons on swivel platforms: `data` has the numbers of each shot. Shells, the rope and the crane's ball | `guns.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
@@ -162,6 +163,12 @@ things come from a script in `rivals/looks`, which hangs them on the model, so t
 is thrown or loses a limb. Someone in a crew is written as `granny/3`: the kind, and a number that
 picks between its people and weapons. `Duel.rival_kinds` says which kinds may come, and
 `RivalCast.crew_size()` how many.
+
+**Add a trick for rival carts, or change one.** They are in `rivals/rival_tricks.gd`: `FIRST` says from which rival
+on you meet it, and `PARTS` has the parts, as rows like in `StarterCarts`. A new one also needs a red picture, which is
+a function called `_draw_` and its name in `computer/danger_icon.gd`. Whatever has a trigger is fired by
+`rivals/rival_pilot.gd`, once a ride. Watch how hard it is with `-- --rounds=6 --trick=cannon --level=7`, next to
+`--trick=none`. `-- --computer` checks all of it.
 
 **Add a weapon.** Copy a file in `fighting/weapons` and write its model in `fighting/looks`, with the grip
 in the middle and the business end up. `walker.arm("sword")` hands it out, to rivals and players alike.

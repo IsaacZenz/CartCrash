@@ -1,8 +1,7 @@
 class_name Workshop
 extends Node3D
-## The spot on the hilltop where a cart is built. It shows the cart and passes on what the
-## builder wants changed. It never changes the plan itself, because in an online game the
-## host does that.
+## The spot on the hilltop where a cart is built. It shows the cart and passes on what the builder
+## wants changed. It never changes the plan itself, because in an online game the host does that.
 
 ## See Blueprint for what an edit looks like.
 signal edit_wanted(edit: Array)
@@ -23,6 +22,7 @@ var plan: Array[PlannedPart] = []
 var shop: Shop
 var ladder: LadderPusher
 var lever: LeverCorner
+var computer: ComputerCorner
 var fellows: FellowBuilders
 
 var _builder := Builder.new()
@@ -49,13 +49,14 @@ func _init(from: Shop, my_person: Callable) -> void:
 	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	lever = LeverCorner.new(_builder)
+	computer = ComputerCorner.new(_builder)
 	_seller.add_child(ClearOut.new(self, _panel, my_person, _hud.tell))
 	position = Hill.on_ground(0, place_z())
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
 	_builder.position = START
 	_stand.face_cart(Hill.on_ground(STAND.x, place_z() + STAND.z) - position)
-	for node: Node in [
-			_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, lever, ladder, fellows]:
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, computer, lever,
+			ladder, fellows]:
 		add_child(node)
 
 
@@ -69,7 +70,7 @@ func _ready() -> void:
 	_panel.part_picked.connect(_on_part_picked)
 	_panel.unlock_wanted.connect(func(type: String) -> void: edit_wanted.emit(["unlock", type]))
 	_corner.prize_won.connect(func(amount: Dictionary) -> void: prize_won.emit(amount))
-	for box: Node in [_panel, _corner]:
+	for box: Node in [_panel, _corner, computer]:
 		box.shown.connect(func(is_shown: bool) -> void: _hud.visible = not is_shown)
 	_panel.closed.connect(_leave_stand)
 	_builder.control_changed.connect(_hud.show_control)
@@ -122,7 +123,7 @@ func take_back() -> void:
 
 ## What the plan would be with the held part in it, for judging balance.
 func _process(_delta: float) -> void:
-	_hud.show_place([lever.hint(), ladder.hint(), _corner.hint(), _gear_corner.hint(_stand)])
+	_hud.show_place([lever.hint(), ladder.hint(), _corner.hint(), _gear_corner.hint(_stand), computer.hint()])
 	if not cart or not _is_stale:
 		return
 	_is_stale = false
@@ -145,7 +146,7 @@ func _leave_stand() -> void:
 
 
 func _visit_stand() -> void:
-	if ladder.use() or lever.use() or _corner.use() or _gear_corner.use():
+	if ladder.use() or lever.use() or _corner.use() or _gear_corner.use() or computer.use():
 		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
@@ -158,8 +159,7 @@ func _visit_stand() -> void:
 		counter_wanted.emit(true)
 
 
-## Building keys come here first, because this is the newest part of the game's tree. Those
-## that mean something else during a run do nothing here.
+## These come here first, as the newest part of the tree. Keys with a meaning in a run do nothing here.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if _use_key(event) or event.physical_keycode not in [KEY_O, KEY_F11, KEY_ESCAPE]:
 		get_viewport().set_input_as_handled()
@@ -180,7 +180,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _is_menu_open() -> bool:
-	return _panel.is_open() or _corner.is_open() or _gear_corner.panel.is_open()
+	return _panel.is_open() or _corner.is_open() or _gear_corner.panel.is_open() or computer.is_open()
 
 
 func _use_key(event: InputEvent) -> bool:
