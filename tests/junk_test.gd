@@ -27,6 +27,8 @@ func _ready() -> void:
 	RenderingServer.render_loop_enabled = false
 	_check_gnome()
 	_check_only_one()
+	# The very first rival has nothing in front that reaches the gnome.
+	_game.duel.rival_plan = StarterCarts.plan("Brick")
 	_game.build.finished.emit(_make_plan())
 	var lost: Array[String] = []
 	_run.player.shattered.connect(func(index: int) -> void: lost.append(_run.player.parts[index].type))

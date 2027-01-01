@@ -1,6 +1,5 @@
 extends Node3D
-## Starts the game and connects its pieces. It should stay short: anything with rules of
-## its own belongs in another file.
+## Starts the game and connects its pieces. Anything with rules of its own belongs in another file.
 
 var duel := Duel.new()
 var progress := Progress.new(duel)
@@ -20,6 +19,7 @@ var _feet := LocalFeet.new(camera)
 var _triggers := TriggerKeys.new(online)
 var _keys := HostKeys.new(self, _controls)
 var _crew := CrewChanges.new(self, _hud)
+var _teacher := Teacher.new(build)
 var _earnings: Earnings
 ## Only set when a test plays the game.
 var _test: Node
@@ -28,7 +28,7 @@ var _test: Node
 func _ready() -> void:
 	PeopleShelf.fill()
 	duel.rng.randomize()
-	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, door, pause]
+	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, _teacher, door, pause]
 	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build]:
 		add_child(node)
 	build.changed.connect(progress.save)
@@ -146,6 +146,7 @@ func _show(next: CrashRun) -> void:
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	_effects.follow(run)
 	_triggers.follow(run)
+	_teacher.follow(run)
 	camera.follow(run)
 	camera.take_over()
 	_hud.follow(run, duel, online.is_guest())

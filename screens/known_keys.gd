@@ -27,6 +27,13 @@ static func load_file() -> void:
 				_used[action] = int(saved[action])
 
 
+## Every hint comes back.
+static func forget() -> void:
+	_used = {}
+	if is_on and FileAccess.file_exists(PATH):
+		DirAccess.remove_absolute(PATH)
+
+
 static func is_known(action: String) -> bool:
 	var kind := _kind(action)
 	return is_on and kind != "" and _used.get(kind, 0) >= TIMES[kind]

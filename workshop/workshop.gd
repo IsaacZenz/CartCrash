@@ -34,12 +34,10 @@ var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
 var _gear_corner: GearCorner
 var _corner := FortuneCorner.new(_builder)
-## Someone else is being served.
-var _is_busy := false
+var _is_busy := false  ## Someone else is being served.
 ## Set from asking to be served until you leave, because the host's answer takes a moment.
 var _wants_in := false
-## Something changed since the cart was last judged.
-var _is_stale := false
+var _is_stale := false  ## Something changed since the cart was last judged.
 
 
 ## `my_person` returns the name of who you play.
@@ -95,6 +93,10 @@ func show_plan(new_plan: Array[PlannedPart]) -> void:
 ## False when the cart has to be drawn again.
 func shows(other: Array[PlannedPart]) -> bool:
 	return cart != null and not _gear_corner.is_new() and PlannedPart.to_rows(plan) == PlannedPart.to_rows(other)
+
+
+func make_lessons() -> BuildingLessons:
+	return BuildingLessons.new(self, _builder, _hands, _stand)
 
 
 ## The host says whose turn it is at the stand. `me` is this computer's number.
@@ -157,8 +159,7 @@ func _visit_stand() -> void:
 		counter_wanted.emit(true)
 
 
-## Building keys come here first, because this is the newest part of the game's tree. Those
-## that mean something else during a run do nothing here.
+## These come here first, as the newest part of the tree. Keys with a meaning in a run do nothing here.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if _use_key(event) or event.physical_keycode not in [KEY_O, KEY_F11, KEY_ESCAPE]:
 		get_viewport().set_input_as_handled()
@@ -173,10 +174,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_visit_stand()
 		elif not _builder.look(event):
 			_hands.use(event)
-	elif event is InputEventMouseButton and event.pressed:
+	elif event is InputEventMouseButton and event.pressed and event.button_index <= MOUSE_BUTTON_RIGHT:
 		# Scrolling counts as pressing a button too, but only a real click takes the mouse back.
-		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-			_builder.take_control()
+		_builder.take_control()
 
 
 func _is_menu_open() -> bool:

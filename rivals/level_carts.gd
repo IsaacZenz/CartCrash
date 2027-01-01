@@ -11,6 +11,8 @@ const NOSE := -1.83
 
 ## Returns {name, plan}, like RivalCarts. `trick` is from RivalTricks, and a boss doesn't need one.
 static func make(rng: RandomNumberGenerator, crew: int, level: Level, trick := "") -> Dictionary:
+	if PracticeCart.is_for(level) and not trick:
+		return PracticeCart.make(crew)
 	if not level.is_boss:
 		var rival := RivalCarts.make(rng, crew, level.number, "", trick)
 		_put_on(rival.plan, level.place.rival_base)
