@@ -114,7 +114,7 @@ func _check_everywhere() -> void:
 	for spot: Vector3 in [Workshop.STAND, GearCorner.PLACE, FortuneCorner.BOOTH, Vector3(4.9, 0, -2.4), Vector3.ZERO]:
 		_expect(not _ladder().fits(Vector3(spot.x, 0, spot.z), _me()), "no room at %s" % spot)
 	_expect(not _ladder().fits(Vector3(0, 0, -RollingLadder.ROOM - 1.0), _me()), "it stays near the cart")
-	_ladder().put(Vector3(1.0, 0, -7.2))
+	_ladder().put(Vector3(0.0, PI / 2.0, -7.2))
 	await _stand(Vector3(0, 0, 1.6), Vector3(0, 0.6, 0))
 	await _key(KEY_E)
 	_expect(_shop().lever.lever.is_close(_me().global_position) and _pusher().is_holding(), "you hold it at the lever")

@@ -4,7 +4,9 @@ extends CanvasLayer
 
 const MPH := 2.237
 ## Seconds that news stays up.
-const NEWS_TIME := 5.0
+const NEWS_TIME := 3.5
+## Seconds to read about the rival before the sign gets smaller.
+const READ_TIME := 12.0
 
 const KEYS: Array[String] = [
 	"V: first or third person", "Mouse: look around", "Wheel: zoom", "O: play with friends", "Esc: pause"]
@@ -17,8 +19,7 @@ var _big := SignLook.title(40, SignLook.INK)
 var _top := SignLook.text(19, SignLook.FAINT)
 var _detail := SignLook.text(20)
 var _hints := KeyHints.new()
-var _tag := SignBoard.new(true, 5)
-var _cart_name := SignLook.title(22)
+var _cart_name := SignLook.text(18)
 var _speed_sign := SignBoard.new(true, 2, -0.02)
 var _speed := SignLook.title(42)
 var _keys := KeyList.new()
@@ -33,14 +34,15 @@ func _ready() -> void:
 	add_child(_root)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 2)
-	for label: Label in [_big, _top, _detail]:
+	for label: Label in [_big, _top, _detail, _cart_name]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		rows.add_child(label)
 	_sign.add_child(rows)
+	# The sign keeps the height it starts with, so it has to start small.
+	_clear()
+	_cart_name.visible = false
 	Spots.put(_root, _sign, Control.PRESET_CENTER_TOP)
 	Spots.put(_root, _news, Control.PRESET_CENTER_TOP)
-	_tag.add_child(_cart_name)
-	Spots.put(_root, _tag, Control.PRESET_CENTER_BOTTOM, Vector2(0, -66))
 	Spots.put(_root, _hints, Control.PRESET_CENTER_BOTTOM)
 	var speed := HBoxContainer.new()
 	speed.add_child(_speed)
@@ -58,13 +60,12 @@ func follow(run: CrashRun, duel: Duel, is_guest: bool) -> void:
 	run.finished.connect(_on_finished)
 	for cart: Cart in [run.player, run.rival]:
 		cart.rider_lost.connect(_on_rider_lost)
-		cart.limb_lost.connect(_on_limb_lost)
 	_show_ready()
 
 
 func name_cart(cart: Cart, is_mine: bool) -> void:
 	var title := "Your cart" if is_mine else "Their cart"
-	_cart_name.text = "%s   %d%%" % [title, roundi(cart.condition() * 100.0)]
+	_cart_name.text = "%s: %d%%" % [title, roundi(cart.condition() * 100.0)]
 
 
 ## Shows a line for a few seconds, whatever else is going on.
@@ -94,9 +95,13 @@ func _process(_delta: float) -> void:
 	if is_riding and _hints.visible:
 		_clear()
 	_speed_sign.visible = is_riding
+	if _run.phase == CrashRun.Phase.READY and _run.clock > READ_TIME:
+		_detail.visible = false
 	_keys.reminds = _run.phase in [CrashRun.Phase.READY, CrashRun.Phase.RESULT]
 	_speed.text = str(roundi(Motion.speed(_run.player) * MPH))
-	_tag.visible = _run.phase == CrashRun.Phase.READY and _cart_name.text != ""
+	_cart_name.visible = _run.phase == CrashRun.Phase.READY and _cart_name.text != ""
+	# They share a place, and news goes away by itself.
+	_sign.visible = not _news.visible and [_big, _top, _detail].any(func(label: Label) -> bool: return label.visible)
 
 
 func _clear() -> void:
@@ -111,7 +116,6 @@ func _say(big: String, small: String, detail: String) -> void:
 	_detail.text = detail.strip_edges()
 	for label: Label in [_big, _top, _detail]:
 		label.visible = label.text != ""
-	_sign.visible = _big.visible or _top.visible or _detail.visible
 
 
 func _show_ready() -> void:
@@ -130,17 +134,10 @@ func _show_ready() -> void:
 	show_rival_rule(_duel.rival_keeps_damage)
 
 
+## The only words during a crash, because this is what decides it.
 func _on_rider_lost(cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:
-	if not is_little_guy:
-		return
-	if cart == _run.player:
-		_say("Your Little Guy!", _top.text, _detail.text)
-	else:
-		_say(_big.text, _top.text, "Their Little Guy is down!")
-
-
-func _on_limb_lost(_at: Vector3, limb: String) -> void:
-	_say(_big.text, "There goes %s!" % ("an arm" if limb.begins_with("arm") else "a leg"), _detail.text)
+	if is_little_guy:
+		tell_news("Your Little Guy!" if cart == _run.player else "Their Little Guy is down!")
 
 
 func _on_finished(crashed: bool) -> void:

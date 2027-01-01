@@ -1,11 +1,17 @@
 class_name SignBoard
 extends PanelContainer
-## A sign on the screen. A wooden one has seams and nails, a paper one is plain.
+## A sign on the screen. A wooden one has seams and nails, a paper one is plain. The world shows
+## through it, but not through the words. Menus are solid().
 
+## How much of the sign you see, from 0 to 1.
+const WOOD_SHOWS := 0.5
+const PAPER_SHOWS := 0.6
+const FIRM_SHOWS := 0.85
 const SEAM := 30.0
 const GRAIN := preload("res://textures/wood.jpg")
 
 var _is_wood: bool
+var _style := StyleBoxFlat.new()
 
 
 func _init(is_wood: bool, margin := 10, tilt := 0.0) -> void:
@@ -13,19 +19,39 @@ func _init(is_wood: bool, margin := 10, tilt := 0.0) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pivot_offset_ratio = Vector2(0.5, 0.5)
 	rotation = tilt
-	var style := StyleBoxFlat.new()
-	style.bg_color = SignLook.WOOD if is_wood else SignLook.PAPER
-	style.border_color = SignLook.DARK if is_wood else SignLook.PAPER.darkened(0.3)
-	style.set_border_width_all(3 if is_wood else 2)
-	style.set_corner_radius_all(7 if is_wood else 5)
-	style.content_margin_left = margin + (12 if is_wood else 4)
-	style.content_margin_right = style.content_margin_left
-	style.content_margin_top = margin
-	style.content_margin_bottom = margin
-	style.shadow_color = Color(0, 0, 0, 0.35)
-	style.shadow_size = 5
-	style.shadow_offset = Vector2(0, 3)
-	add_theme_stylebox_override("panel", style)
+	_color_in(WOOD_SHOWS if is_wood else PAPER_SHOWS)
+	_style.set_border_width_all(2)
+	_style.set_corner_radius_all(7 if is_wood else 5)
+	_style.content_margin_left = margin + (12 if is_wood else 4)
+	_style.content_margin_right = _style.content_margin_left
+	_style.content_margin_top = margin
+	_style.content_margin_bottom = margin
+	add_theme_stylebox_override("panel", _style)
+
+
+## For menus, where nothing behind it matters.
+func solid() -> SignBoard:
+	_color_in(1.0)
+	_style.shadow_color = Color(0, 0, 0, 0.35)
+	_style.shadow_size = 5
+	_style.shadow_offset = Vector2(0, 3)
+	return self
+
+
+## For a short message that has to win from whatever is behind it.
+func firm() -> SignBoard:
+	_color_in(FIRM_SHOWS)
+	return self
+
+
+## Another color, for when it has to stand out.
+func paint(color: Color) -> void:
+	_style.bg_color = Color(color, _style.bg_color.a)
+
+
+func _color_in(shows: float) -> void:
+	_style.bg_color = Color(SignLook.WOOD if _is_wood else SignLook.PAPER, shows)
+	_style.border_color = Color(SignLook.DARK if _is_wood else SignLook.PAPER.darkened(0.3), shows)
 
 
 func _draw() -> void:

@@ -4,7 +4,8 @@ extends CanvasLayer
 
 const KEYS: Array[String] = [
 	"W A S D: move", "Space: jump", "Mouse: look", "V: first or third person", "Esc: pause",
-	"Right click: pick up or put down", "Left click: swing"]
+	"Right click: pick up or put down", "Left click: punch or swing"]
+const BARE: Array[String] = ["Left click: punch", "Left click: headbutt"]
 const HURRY := 10.0
 
 var _clock := SignLook.title(46)
@@ -37,6 +38,7 @@ func _ready() -> void:
 func follow(run: CrashRun, shop: Shop, is_guest: bool) -> void:
 	_run = run
 	_shop = shop
+	_pile.start_at(shop.pile)
 	_keys.fill(KEYS if is_guest else KEYS + (["Enter: head back early"] as Array[String]))
 	run.decided.connect(_on_decided)
 	run.crowd.banked.connect(_on_banked)
@@ -53,14 +55,22 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var left := _run.crowd.time_left
+	var was := _clock.text
 	_clock.text = str(ceili(left))
+	if left < HURRY and _clock.text != was:
+		Pop.jump(_clock)
 	_clock.add_theme_color_override("font_color", SignLook.MIDDLING if left < HURRY else SignLook.PAPER)
 	_pile.show_pile(_shop.pile)
 	var me := _run.crowd.find("blue", _run.my_seat)
-	_hint.say(_run.crowd.hints[_run.crowd.walkers.find(me)].replace("\n", KeyHints.GAP) if me else "")
+	_hint.say(_useful(_run.crowd.hints[_run.crowd.walkers.find(me)]) if me else "")
 	_hands.visible = me != null and not me.is_down
 	if _hands.visible:
 		_show_hands(me)
+
+
+## That you can punch is always true, so it only shows next to something else.
+func _useful(hint: String) -> String:
+	return "" if hint in BARE else hint.replace("\n", KeyHints.GAP)
 
 
 func _show_hands(me: Walker) -> void:
@@ -74,13 +84,10 @@ func _on_decided(crashed: bool) -> void:
 		tell(news + "Grab what you can and take it to your bin!", 5.0)
 
 
-func _on_banked(team: String, _bodies: Array, amount: Dictionary, perfect: String) -> void:
-	if team == "red":
-		return
-	if perfect:
+func _on_banked(team: String, _bodies: Array, _amount: Dictionary, perfect: String) -> void:
+	# What it is worth shows at the numbers themselves.
+	if team == "blue" and perfect:
 		tell("A perfect %s! It's yours to use again." % PartLibrary.find(perfect).name_shown())
-	else:
-		tell("+ " + Materials.words(amount), 2.0)
 
 
 func _on_knocked(_who: int, _ragdoll: Ragdoll) -> void:

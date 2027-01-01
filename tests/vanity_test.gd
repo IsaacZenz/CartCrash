@@ -12,6 +12,7 @@ static func from_command_line(game: Node) -> VanityTest:
 
 
 func _ready() -> void:
+	WardrobeFile.use_test_file("user://test_wardrobe_vanity.save")
 	await _wait(5)
 	_rng.seed = 4
 	_check_items()

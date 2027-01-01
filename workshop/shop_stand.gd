@@ -27,6 +27,7 @@ func _init(title := "SCRAP SHOP", which := "scrap", cloth := CLOTH) -> void:
 	add_child(keeper)
 	var sign_words := Label3D.new()
 	sign_words.text = title
+	sign_words.font = SignLook.title_font()
 	sign_words.font_size = 72
 	sign_words.pixel_size = 0.0042
 	sign_words.outline_size = 16

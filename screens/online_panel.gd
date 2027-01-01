@@ -7,7 +7,7 @@ signal join_pressed(address: String)
 signal leave_pressed
 signal switched(is_open: bool)
 
-var _box := SignBoard.new(false, 24)
+var _box := SignBoard.new(false, 24).solid()
 var _news := Words.on_paper(18)
 var _address := AddressBox.new()
 var _host := Words.button("Host a game", func() -> void: host_pressed.emit())
@@ -36,8 +36,16 @@ func _ready() -> void:
 
 func toggle() -> void:
 	_box.visible = not _box.visible
-	if _box.visible:
+	if _box.visible and _host.visible:
 		_host.grab_focus()
+
+
+## A test game is for one, because friends would win real tokens in it.
+func allow_friends(is_allowed: bool) -> void:
+	for row: Control in [_host, _address, _leave]:
+		row.visible = is_allowed
+	_news.text = "" if is_allowed else "A test game is only for you"
+	_news.visible = not is_allowed
 
 
 func close() -> void:

@@ -59,6 +59,7 @@ func _add_sign() -> void:
 	words.text = "YOUR BIN" if team == "blue" else "THEIR BIN"
 	words.modulate = COLORS[team].lightened(0.45)
 	words.outline_size = 14
+	words.font = SignLook.title_font()
 	words.font_size = 44
 	words.fixed_size = true
 	words.pixel_size = 0.0009

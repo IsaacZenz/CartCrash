@@ -58,6 +58,7 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	_pile.start_at(_shop.pile)
 	_refresh()
 	visible = true
 

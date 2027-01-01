@@ -8,6 +8,7 @@ signal exit_pressed
 const SHADE := Color(0.07, 0.09, 0.12, 0.45)
 
 var _about := Words.on_paper(18)
+var _size := Words.button("", SignRoot.choose_next, 26)
 var _resume := Words.button("Resume", func() -> void: resume_pressed.emit(), 26)
 
 
@@ -18,14 +19,17 @@ func _init() -> void:
 	shade.color = SHADE
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var board := SignBoard.new(false, 26)
+	var board := SignBoard.new(false, 26).solid()
 	board.custom_minimum_size.x = 440
 	board.theme = ShopLook.theme()
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 14)
 	board.add_child(rows)
 	var leave := Words.button("Exit to menu", func() -> void: exit_pressed.emit(), 26)
-	for row: Control in [Words.title(46, "Pause"), _resume, leave, _about]:
+	_size.pressed.connect(_name_size)
+	_name_size()
+	var tip := Words.on_paper(15, "Hold Tab during the game to see all keys")
+	for row: Control in [Words.title(46, "Pause"), _resume, _size, leave, _about, tip]:
 		rows.add_child(row)
 	var root := Words.layer()
 	add_child(root)
@@ -35,6 +39,10 @@ func _init() -> void:
 func open() -> void:
 	visible = true
 	_resume.grab_focus()
+
+
+func _name_size() -> void:
+	_size.text = "Text size: " + SignRoot.chosen
 
 
 ## A line about what happens to the game meanwhile.

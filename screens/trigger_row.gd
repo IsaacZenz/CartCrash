@@ -2,8 +2,8 @@ class_name TriggerRow
 extends PanelContainer
 ## One thing you can fire: its key, what it does, and whether it still can.
 
-const BACK := SignLook.WOOD
-const LIT := Color(0.72, 0.36, 0.08, 0.9)
+const BACK := Color(SignLook.WOOD, SignBoard.WOOD_SHOWS)
+const LIT := Color(0.72, 0.36, 0.08, 0.8)
 const SPENT := Color(1, 1, 1, 0.4)
 const KEY_CAP := Color("f2ead6")
 const INK := Color("26303d")
@@ -18,8 +18,8 @@ func _init(number: int, def: PartDef) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_back.set_corner_radius_all(8)
 	_back.set_content_margin_all(8)
-	_back.border_color = SignLook.DARK
-	_back.set_border_width_all(3)
+	_back.border_color = Color(SignLook.DARK, SignBoard.WOOD_SHOWS)
+	_back.set_border_width_all(2)
 	add_theme_stylebox_override("panel", _back)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)

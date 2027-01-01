@@ -4,10 +4,12 @@ extends CanvasLayer
 
 const NEWS_TIME := 3.0
 
-var _number_sign := SignBoard.new(true, 4, -0.02)
-var _number := Words.title(96, "", SignLook.PAPER)
-var _who := NewsSlip.new()
-var _stop := KeyHints.new()
+var _board := SignBoard.new(true, 8).firm()
+var _who := Words.make(20)
+var _number := Words.title(84, "", SignLook.PAPER)
+var _stop := KeyHints.make_hint("E: wait, not yet!", SignLook.PAPER)
+## Seconds until it goes away after someone stopped it.
+var _left := 0.0
 
 
 func _ready() -> void:
@@ -16,30 +18,41 @@ func _ready() -> void:
 	var root := Words.layer()
 	add_child(root)
 	var rows := VBoxContainer.new()
-	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rows.add_theme_constant_override("separation", 10)
-	_number_sign.custom_minimum_size.x = 150
-	_number_sign.visible = false
-	_number_sign.add_child(_number)
-	_stop.say("E: wait, not yet!")
-	_stop.visible = false
-	for thing: Control in [_who, _number_sign, _stop]:
-		thing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_stop.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for thing: Control in [_who, _number, _stop]:
 		rows.add_child(thing)
-	Spots.put(root, rows, Control.PRESET_CENTER_TOP, Vector2(0, 100))
+	_board.add_child(rows)
+	_board.visible = false
+	Spots.put(root, _board, Control.PRESET_CENTER_TOP, Vector2(0, 70))
 
 
 func start(person: String) -> void:
-	_who.tell("%s pulled the lever!" % person.capitalize(), NEWS_TIME)
-	_stop.visible = true
+	_show("%s pulled the lever!" % person.capitalize(), true)
+	_left = 0.0
 
 
 func stop(person: String) -> void:
-	_who.tell("%s isn't ready yet" % person.capitalize(), NEWS_TIME)
-	_number_sign.visible = false
-	_stop.visible = false
+	_show("%s isn't ready yet" % person.capitalize(), false)
+	_left = NEWS_TIME
 
 
 func show_number(number: int) -> void:
+	var was := _number.text
 	_number.text = str(number) if number else "Go!"
-	_number_sign.visible = true
+	if _number.text != was:
+		Pop.jump(_number)
+
+
+func _show(words: String, is_counting: bool) -> void:
+	_who.text = words
+	_number.text = ""
+	_number.visible = is_counting
+	_stop.visible = is_counting
+	PopUps.open(_board, is_counting)
+
+
+func _process(delta: float) -> void:
+	if _left > 0.0:
+		_left -= delta
+		if _left <= 0.0:
+			_board.visible = false

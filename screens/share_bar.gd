@@ -27,7 +27,7 @@ func show_share(share: float, color: Color, number: String) -> void:
 
 func _draw() -> void:
 	var back := StyleBoxFlat.new()
-	back.bg_color = SignLook.PAPER.darkened(0.2)
+	back.bg_color = Color(SignLook.DARK, 0.3)
 	back.set_corner_radius_all(6)
 	draw_style_box(back, Rect2(0, size.y - THICK, size.x, THICK))
 	if _share > 0.0:
