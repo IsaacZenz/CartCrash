@@ -21,8 +21,9 @@ func hang(z: float, phase: float) -> void:
 	lock_rotation = true
 
 
-func step(delta: float, _gap: float) -> void:
+func step(delta: float, gap: float) -> void:
 	_since_hit += delta
+	_block_again(gap)
 	if _is_loose:
 		return
 	freeze = false

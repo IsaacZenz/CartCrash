@@ -251,6 +251,9 @@ every computer builds the same hill.
   carts need it to line up again, or they often miss each other.
 - The host moves the obstacles, and sends where they are after the carts. Hitting one is a
   happening called `struck`, because it makes a sound and can cost money.
+- Hitting an obstacle turns a cart off its course and takes a little speed, more for something
+  heavy. The obstacle flies off and goes through the cart for a moment, because anything caught
+  under the floor works like a brake. The numbers are at the top of `obstacles/obstacle.gd`.
 - A rival cart slows down or speeds up a little, so that both sides reach the valley together even
   when you got stuck behind a cow.
 
@@ -452,7 +455,7 @@ cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes w
 caged chicken. `-- --gear` buys gear and tries all of it. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
 does. `-- --vanity` tries the fortune teller, the wardrobe and the mirror. For hats online,
 start `-- --outfits-host=24650` and `-- --outfits-join=127.0.0.1:24650` together. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people.
-`-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
+`-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 
@@ -463,7 +466,8 @@ uses a direct line.
 
 ## Remaking the art
 
-The scripts in `tools/make_art` built the people and textures from free packages. To change
+The scripts in `tools/make_art` built the people and textures from free packages. `make_cow.py`
+shapes the cow out of round forms, and needs nothing but the Python packages named at its top. To change
 someone's clothes, hair or face, edit `PEOPLE` in `make_people.py`. Unpack the npm packages
 `ara3d-data`, `aframe-enviropacks` and `@dgreenheck/ez-tree`, then run:
 

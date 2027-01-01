@@ -23,10 +23,13 @@ func wait(z: float, to: float) -> void:
 
 func step(delta: float, gap: float) -> void:
 	_since_hit += delta
+	_block_again(gap)
+	if _is_done or _is_rising:
+		_wake(gap)
 	if _is_crossing:
 		_cross()
 	elif _since_hit < INF:
-		if def.gets_up and _since_hit > def.gets_up:
+		if def.gets_up and _since_hit > def.gets_up and gap > WAKE:
 			_rise(delta)
 	elif not _is_done and gap < def.notices:
 		_set_off()

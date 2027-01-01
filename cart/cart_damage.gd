@@ -26,6 +26,11 @@ func expect(velocity: Vector3) -> void:
 	_last_velocity = velocity
 
 
+## How fast the cart went before whatever it just touched slowed it.
+func speed_before() -> Vector3:
+	return _last_velocity
+
+
 ## A blow to one part that the cart's own speed has nothing to do with. `violence` is how fast it
 ## came in, in m/s.
 func strike(index: int, load: float, velocity: Vector3, violence: float) -> void:

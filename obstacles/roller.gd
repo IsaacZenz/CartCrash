@@ -16,6 +16,7 @@ func wait(z: float, to: float) -> void:
 
 func step(delta: float, gap: float) -> void:
 	_since_hit += delta
+	_block_again(gap)
 	if not _is_loose and gap < def.notices:
 		_is_loose = true
 		freeze = false
