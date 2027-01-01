@@ -36,5 +36,13 @@ static func add_gadgets(workshop: Workshop, runs: int, cart_name: String) -> voi
 			_add(workshop, type, PARTS[type][0], PARTS[type][1])
 
 
+## A careless part can tip the cart over at the start. Then no friend is left on it to fire anything.
+static func watch_for_tipping(run: CrashRun, after: float) -> void:
+	run.started.connect(func() -> void:
+		await run.get_tree().create_timer(after).timeout
+		if not run.player.parts.any(func(p: CartPart) -> bool: return p.attached and Crew.is_passenger(p.type)):
+			print("TIPPED"))
+
+
 static func _add(workshop: Workshop, type: String, at: Vector3, onto: int) -> void:
 	workshop.edit_wanted.emit(["add", type, at, Vector3.ZERO, workshop.plan[onto].id])
