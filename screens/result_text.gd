@@ -3,6 +3,7 @@ class_name ResultText
 
 const AGAIN := "Space: shop and rebuild     R: give up and start over     Esc: pause"
 const BOSS := "Space: shop, rebuild and move on to %s     R: start over     Esc: pause"
+const PARTY := "Space: go to the award ceremony!     Esc: pause"
 const NEXT := "Space: shop, rebuild and face a new rival     R: start over     Esc: pause"
 
 
@@ -38,6 +39,8 @@ static func describe(run: CrashRun, crashed: bool, run_number: int) -> Array[Str
 		var level := Level.new(run.setup.beaten)
 		var runs := "run" if run_number == 1 else "runs"
 		var after := NEXT if not level.is_boss else BOSS % Level.new(level.number + 1).place.title
+		if level.is_final():
+			after = PARTY
 		return [headline(run), _praise(level) + "It took %d %s." % [run_number, runs], after]
 	if not run.rival.has_little_guy():
 		return [headline(run), "Nobody wins that one. Run it again.", AGAIN]
@@ -48,5 +51,5 @@ static func describe(run: CrashRun, crashed: bool, run_number: int) -> Array[Str
 
 static func _praise(level: Level) -> String:
 	if level.is_final():
-		return "That was the last boss. You beat the game! Now see how long you last. "
+		return "That was the last boss. You beat the game! "
 	return "%s is yours! " % level.place.title if level.is_boss else ""

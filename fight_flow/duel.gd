@@ -37,6 +37,8 @@ var trick := ""
 var only_trick := ""
 ## Rivals beaten when a new game starts. Only tests change this.
 var first_rival := 0
+## Your team just beat the game. Over as soon as you build again.
+var is_party := false
 var rng := RandomNumberGenerator.new()
 
 var _new_rival_plan: Array[PlannedPart] = []
@@ -47,6 +49,7 @@ var _last_trick := ""
 func start_over() -> void:
 	player_plan = StarterCarts.plan(cart_name)
 	rivals_beaten = first_rival
+	is_party = false
 	_open_stand()
 	_meet_rival()
 
@@ -57,12 +60,16 @@ func give_up() -> void:
 	go_to(level().first_here())
 
 
-func skip_place() -> void:
+## `may_win` is for a test game, where skipping the last place shows how winning looks.
+func skip_place(may_win := false) -> void:
+	var is_last := level().is_last_place()
 	go_to(level().first_here() + Level.RIVALS_EACH)
+	is_party = may_win and is_last
 
 
 ## A new rival, as if you beat this many.
 func go_to(beaten: int) -> void:
+	is_party = false
 	rivals_beaten = beaten
 	_meet_rival()
 
@@ -82,6 +89,7 @@ func next_run(last: CrashRun) -> void:
 	player_plan = PatchUp.of(last.player, rng).plan
 	shop.restock(rng)
 	if last.is_won():
+		is_party = Ceremony.is_earned(last)
 		rivals_beaten += 1
 		_meet_rival()
 		return
@@ -104,6 +112,7 @@ func _make_setup() -> RunSetup:
 	setup.cast = cast.duplicate()
 	setup.gear = {"blue": GearTrade.by_seat(shop, cast)}
 	setup.beaten = rivals_beaten
+	setup.is_party = is_party
 	setup.player_plan = player_plan
 	setup.rival_plan = rival_plan
 	setup.rivals = rivals.duplicate()

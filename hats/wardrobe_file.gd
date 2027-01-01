@@ -36,6 +36,10 @@ static func use_spare(is_spare: bool) -> void:
 	Wardrobe.mine.changed.emit()
 
 
+static func is_spare() -> bool:
+	return _is_spare
+
+
 ## From here on nothing touches your real wardrobe. Starts with an empty one.
 ## Tests run side by side, so one that reads it back needs a file of its own.
 static func use_test_file(path := TEST) -> void:

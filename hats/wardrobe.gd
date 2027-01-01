@@ -38,6 +38,21 @@ func play(rng: RandomNumberGenerator) -> Prize:
 	return prize
 
 
+## For beating the game.
+func earn_trophies() -> void:
+	for item: String in Vanity.trophies():
+		owned[item] = true
+	_save()
+
+
+## Puts on all your trophies. What you wear in another place stays.
+func wear_trophies() -> void:
+	for item: String in Vanity.trophies():
+		if owned.has(item):
+			wearing[Vanity.slot(item)] = item
+	_save()
+
+
 ## Puts it on, or takes it off when you already wear it.
 func toggle(item: String) -> void:
 	if not owned.has(item):
@@ -50,8 +65,9 @@ func toggle(item: String) -> void:
 	_save()
 
 
+## What the fortune teller still has for you.
 func missing() -> Array:
-	return Vanity.all().filter(func(item: String) -> bool: return not owned.has(item))
+	return Vanity.prizes().filter(func(item: String) -> bool: return not owned.has(item))
 
 
 func pack() -> Dictionary:
