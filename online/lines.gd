@@ -3,14 +3,14 @@ class_name Lines
 ## Far: between homes, through the add-on in addons/godot_iroh. The host gets a code, and friends need nothing else.
 ## Home: on one home network, without internet. Friends type the host's address.
 
-const HOST := &"IrohServer"
+const HOST := LineLibrary.MAIN_CLASS
 const FRIEND := &"IrohClient"
 const CODE_LENGTH := 43
 
 
-## False when the add-on's file isn't next to the game.
+## False when the add-on is missing and the copy inside the game doesn't work either.
 static func can_go_far() -> bool:
-	return ClassDB.class_exists(HOST)
+	return LineLibrary.is_ready()
 
 
 ## Returns null when it doesn't work.
