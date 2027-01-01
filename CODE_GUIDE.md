@@ -10,8 +10,8 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, what hurts your own side, running around, odd carts, junk and every single part, and plays 6
-  runs between pairs of copies.
+  saws, spikes, the scoop, swivel platforms, weapons, kinds of rivals, what hurts your own side, running around, odd carts, junk and every single part, crews of four,
+  and plays 6 runs between two to four copies of the game.
 
 ## Folders
 
@@ -24,9 +24,9 @@
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
 | `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
-| `fighting` | Swings, hits and thrown limbs | `brawler.gd` |
+| `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
 | `saving` | Saved games: one for playing alone, one for hosting. And who you were | `progress.gd` |
-| `rivals` | Making up a rival cart, and how rivals think on foot | `rival_carts.gd` |
+| `rivals` | Making up a rival cart and its crew, the kinds of rivals, and how they think on foot | `rival_cast.gd` |
 | `chickens` | Chickens that got out of their cage | `coop.gd` |
 | `cargo` | Loose scrap that bursts out of the rival's cart, and your cash when it falls out | `cargo_load.gd` |
 | `players` | People: models, floppy bodies, walking, limbs coming off | `body_plan.gd` |
@@ -102,6 +102,21 @@ whatever cart is in front of it (`cart/cart_scoops.gd`). The model needs a node 
 may stand on it, without people and the control panel. A stronger one (`strength`) also hits harder,
 because a knock is never harder than the weakest join behind it can hold.
 
+**Add or tune a kind of rival.** Each is a file in `rivals/kinds` (`RivalKind`): its people, weapons,
+speed and habits, all numbers. Add a new one to `SHOWS_UP_AT` in `rivals/rival_cast.gd`. Its hat and other
+things come from a script in `rivals/looks`, which hangs them on the model, so they come along when someone
+is thrown or loses a limb. Someone in a crew is written as `granny/3`: the kind, and a number that
+picks between its people and weapons. `Duel.rival_kinds` says which kinds may come, and
+`RivalCast.crew_size()` how many.
+
+**Add a weapon.** Copy a file in `fighting/weapons` and write its model in `fighting/looks`, with the grip
+in the middle and the business end up. `walker.arm("sword")` hands it out, to rivals and players alike.
+`limb_chance` is how often a limb comes off someone it knocks out.
+
+**Add something that flies.** Copy a file in `fighting/shots`. `scavenge.shots.fire()` sends it off. It flies
+by plain sums, so every computer sees the same, and only the host decides whom it hits. With
+`hugs_ground` it follows the ground and can be jumped over.
+
 **Make crashes gentler or wilder.**
 
 | Constant | File | Now |
@@ -160,9 +175,14 @@ do that. A node that has to work during a pause needs `PROCESS_MODE_ALWAYS`. Wit
 tree keeps going, so anything that reads held keys must listen to `KeyboardPilot.is_resting`,
 `MouseLook.is_on()` or `Builder.has_control`.
 
-Each run has a `cast` in its `RunSetup`: one person for each seat in `Crew.SEATS`, host first. For
-more than two players, add their seats there and raise `MOST_FRIENDS` in `connection.gd`. The
-seats on the cart (`CrewSeats`) and what friends send (`GameLine`) still know one friend only.
+Each run has a `cast` in its `RunSetup`: one person for each seat in `Crew.SEATS`, host first, or ""
+for a seat that nobody has. You keep your seat when someone else leaves, and the next one to join
+gets the free one. Until a newcomer has chosen, others can still take their person.
+
+`Crew.SEATS` has four names, and each is also a part in `parts/data`. `Crew.is_passenger()` is true
+for everyone but the driver. `online.casting.my_seat()` says which seat this computer has, and during a
+run `run.my_seat` does. For a fifth player, add a seat and a person, and raise `MOST_FRIENDS` in
+`connection.gd`. `CrewChanges` handles joining and leaving.
 
 ## How building works
 
@@ -195,7 +215,7 @@ Selling is the edit `["sell", id]`. `Sale` works out what goes along and what it
 Throwing a part away gives nothing. A replaced base or steering wheel is sold by itself.
 
 `ControlSeat` does the same for the control panel, which is optional. Without one nothing fires.
-A friend always sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
+With friends aboard, one of them sits at it. `CartTriggers.operator()` says who fires during a ride: whoever sits
 at the panel, or else the driver. `TriggerKeys` reads the keys, and `TriggerList` shows them.
 
 Unlocking goes through `Blueprint` too, as `["unlock", type]`, though it doesn't change the cart.
@@ -231,7 +251,9 @@ is knocked out, a `Ragdoll` takes over from the same pose, and hands back when t
 | --- | --- | --- |
 | `SCAVENGE_TIME`: seconds to grab scrap | `fight_flow/crash_run.gd` | 60 |
 | `OUT_TIME`: seconds a knockout lasts | `scavenging/scavenger.gd` | 5 |
-| `FIST`, `CLUB`: how much of a knockout one hit is | `fighting/brawler.gd` | 0.6, 1.0 |
+| `power`: how much of a knockout one hit is | `fighting/weapons/*.tres` | fist 0.6, club 1.0 |
+| `RIVAL_POWER`: how hard rivals hit compared to you | `fighting/brawler.gd` | 0.7 |
+| `MERCY`: seconds rivals leave you alone after you get up | `scavenging/scavenger.gd` | 3 |
 | `fury`: seconds a loose chicken chases rivals | `chickens/chicken.gd` | 12 |
 | `PANIC`: seconds a pecked rival runs around | `rivals/scavenger_brain.gd` | 2.5 |
 | `PACE`: how fast rivals walk compared to you | `rivals/scavenger_brain.gd` | 0.62 |
@@ -266,10 +288,11 @@ one cart takes about twice the damage of the other.
 
 `building/swivel_platform.gd` has the rules: one seat, a weight limit, and no platform on a platform.
 `Blueprint` compares the plan before and after each edit with them, and takes the edit back when
-one is broken. Whoever sits there needs no special seat: `CrewSeats` and `welcome()` put the friend
-on the platform's seat.
+one is broken. Whoever sits there needs no special seat: `CrewSeats` and `welcome()` put a friend
+on the platform's seat, first of all one who isn't at the control panel.
 
-During a ride, `CartSwivel` turns the platform with the friend's A and D (`cart.lean`). Each `CartPart` on it
+During a ride, `CartSwivel` has a `CartPlatform` for each platform with a friend on it, which turns
+with that friend's A and D (`cart.leans`). Each `CartPart` on it
 knows where it started (`rest_at`, `rest_tilt`) and where it is now (`at`, `tilt`), so balance, boosters
 and breaking off need no extra code. The next run starts from where it started. `CartKnocks` works
 out a hit, because physics doesn't know how fast something swings. A friend's computer is only told
@@ -282,7 +305,7 @@ Only a friend can turn one. Playing alone, it stands still.
 
 ## How online play works
 
-The host's computer runs all the physics. A friend's computer decides nothing: it builds the
+One host and up to three friends play together. The host's computer runs all the physics. A friend's computer decides nothing: it builds the
 same run (`RunSetup`), then repeats what the host tells it.
 
 | What is sent | How | Files |
@@ -314,6 +337,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--rounds=20` | How many runs to play |
 | `--cart=Brick` | Box, Soapbox, Brick or Lancer |
 | `--scavenge=60` | Seconds of grabbing scrap after each crash, 6 if left out. A brain plays your side |
+| `--people=4` | How many people ride on your cart, 1 if left out |
 | `--build=8` | Sticks this many random parts on before each run |
 | `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
 | `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet |
@@ -322,6 +346,8 @@ same run (`RunSetup`), then repeats what the host tells it.
 | `--base=junker_base` | Puts another base under your cart |
 | `--seat=chair` | Puts your people on another seat, again after each run |
 | `--turret=iron_swivel` | Rides with a friend on this platform, who swings a pole once the carts meet. `--still` stops the swinging, to compare |
+| `--beaten=12` | Starts as if you beat this many rivals, for bigger crews |
+| `--kinds=pirate,granny` | Only these kinds of rivals |
 | `--mirror` | Both sides get the same cart, to check neither has an edge |
 | `--worn-rival` | The rival keeps its damage |
 | `--first-person` | Uses the first-person view |
@@ -330,12 +356,14 @@ same run (`RunSetup`), then repeats what the host tells it.
 the hill, such as one with 24 wheels. `-- --menu` goes
 through the start menu and the choice of person. `-- --swivel` turns platforms and swings a pole at a
 cart. `-- --harm` checks that your own side gets hurt too. `-- --junk` crashes with a gnome and a
-caged chicken. `-- --purse` checks electrical scrap and the cash that falls out. `-- --parts` tries
+caged chicken. `-- --weapons` checks swords, purses and lasers, and `-- --rivals` what each kind of rival
+does. `-- --purse` checks electrical scrap and the cash that falls out. `-- --crew` checks carts with four people. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
 
-`python3 tools/check_online.py` plays runs between pairs of game copies, through a pretend
-slow connection, and fails if they disagree on a result. `--runs 4` plays more, and `--good`
+`python3 tools/check_online.py` plays runs between two pairs and a group of four game copies, through
+pretend slow connections, and fails if they disagree on a result. In the group, everyone joins while
+the host is building, and one friend leaves during a ride. `--runs 4` plays more, and `--good`
 uses a direct line.
 
 ## Remaking the art

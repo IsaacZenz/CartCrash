@@ -1,0 +1,37 @@
+class_name OnlineRivals
+## The part of the online test about rivals: a full crew of every kind, and what they fire. Prints
+## what each computer saw, for tools/check_online.py.
+
+const CREWS := {
+	"Soapbox": ["granny/0", "police/1", "prisoner/2"],
+	"Brick": ["pirate/0", "builder/1", "farmer/2", "businessman/3"],
+	"Lancer": ["trooper/0", "granny/1", "builder/2"],
+}
+
+
+## Puts the crew for this cart on the next rival's.
+static func board(duel: Duel) -> void:
+	duel.rivals.assign(CREWS[duel.cart_name])
+	duel.rival_plan = RivalCarts.make(duel.rng, duel.rivals.size(), 10).plan
+
+
+static func watch(run: CrashRun, is_host: bool) -> void:
+	var crowd := run.crowd
+	crowd.assembled.connect(func(_rows: Array) -> void:
+		var who := crowd.walkers.map(func(walker: Walker) -> String: return walker.member + ":" + walker.weapon)
+		print("CREW ", " ".join(who)))
+	crowd.shots.shot.connect(func(who: int, kind: String, _at: Vector3, _velocity: Vector3) -> void:
+		print("SHOT %d %s" % [who, kind]))
+	crowd.shots.ended.connect(func(number: int, _at: Vector3) -> void: print("SHOT ENDED ", number))
+	crowd.hat_lost.connect(func(who: int) -> void: print("HAT ", who))
+	if is_host:
+		crowd.assembled.connect(func(_rows: Array) -> void: _start_trouble.call_deferred(run))
+
+
+## Not every run has someone who fires, or loses their helmet, in the few seconds of the test.
+static func _start_trouble(run: CrashRun) -> void:
+	var last: Scavenger = run.scavenge.people[-1]
+	run.scavenge.shots.fire(last, "laser", 0.3)
+	run.scavenge.shots.fire(last, "purse", -0.3)
+	run.crowd.shots.end(0, last.walker.middle())
+	run.crowd.knock_hat_off(last.number)

@@ -3,7 +3,6 @@ extends Node3D
 ## Someone's skin, hair and clothes on a skeleton, with one bone for each piece in BodyPlan.
 ## Starts out seated. Call pose() to move it, and take_off() to hide pieces.
 
-const FILE := "res://players/people/%s.glb"
 ## Hidden pieces shrink to this size. Zero would break the math.
 const GONE := 0.0001
 
@@ -22,7 +21,7 @@ var _held: HeldWeapon
 func _init(person: String, body_scale: float) -> void:
 	_plan = BodyPlan.make(body_scale)
 	_scale = body_scale
-	var scene: Node3D = load(FILE % person).instantiate()
+	var scene: Node3D = PeopleShelf.find(person).instantiate()
 	scene.scale = Vector3.ONE * body_scale
 	scene.position = BodyPlan.PELVIS * body_scale
 	add_child(scene)

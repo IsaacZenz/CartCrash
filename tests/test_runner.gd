@@ -53,10 +53,9 @@ func _init(game: Node, options: Dictionary) -> void:
 	_boost = options.get("boost", "")
 	_front = options.get("front", "")
 	_swivel = options.get("turret", "")
-	if _swivel:
-		game.duel.cast.assign(Crew.PLAYABLE.keys().slice(0, 2))
 	game.duel.starts_at = int(options.get("beaten", "0"))
 	game.duel.rival_kinds.assign(options.get("kinds", "").split(",", false))
+	game.duel.cast.assign(Crew.PLAYABLE.keys().slice(0, int(options.get("people", "2" if _swivel else "1"))))
 	_build = int(options.get("build", "0"))
 	_scavenge = float(options.get("scavenge", "6"))
 	game.duel.cart_name = options.get("cart", "Soapbox")
@@ -76,7 +75,7 @@ func follow(run: CrashRun) -> void:
 	if _swivel:
 		run.passenger_pilot = SwingPilot.new(run)
 	run.scavenge_time = _scavenge
-	run.scavenge.bots = ["driver"]
+	run.scavenge.bots = Crew.SEATS
 	run.finished.connect(_on_finished)
 
 
