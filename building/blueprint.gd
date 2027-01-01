@@ -33,6 +33,9 @@ func _init(from: Array[PlannedPart], shop: Shop = null) -> void:
 	for type in DriverSeat.settle(plan):
 		if _shop:
 			_shop.sell(type)
+	for type in PartLimit.settle(plan):
+		if _shop:
+			_shop.earn({}, type)
 	for part in plan:
 		part.id = _new_id()
 
@@ -119,7 +122,7 @@ func _is_allowed(type: String, onto: int) -> bool:
 		return false
 	if WheelMount.problem(plan, PartLibrary.find(type), onto):
 		return false
-	return WeightLimit.problem(plan, type, onto) == "" and Triggers.problem(plan, type) == ""
+	return not (WeightLimit.problem(plan, type, onto) + Triggers.problem(plan, type) + PartLimit.problem(plan, type))
 
 
 func _move(index: int, place: Transform3D, onto: int) -> bool:

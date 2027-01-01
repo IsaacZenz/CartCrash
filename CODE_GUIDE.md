@@ -55,6 +55,7 @@
 6. Set `unlock_price` and `comes_after`, which put it in a branch. See below.
 7. Optional: `points_out` for things that stick out like a spike, `sharpness` for how much
    harder it wears what it hits, `steering` for steering wheels,
+   `most_on_cart` when a cart may have only so many of it,
    and `turning` for how well a wheel follows them.
 
 **Add a step to a branch, or start a new branch.** In the part's data file, set `unlock_price` to
@@ -92,7 +93,8 @@ in `places/patches.gd`, and go in a place's `patches`.
 
 **Add a person to choose from.** Describe them in `tools/make_art/make_people.py`, make the model
 (see the end of this guide), and add their name and a line about them to `PLAYABLE` in
-`players/crew.gd`. The screen and the online game pick it up from there.
+`players/crew.gd`. The screen and the online game pick it up from there. Put their measures in
+`hats/fit.gd` too, or hats float.
 
 **Add a booster.** Give a part `push` (newtons), `burn` (seconds), `exhaust` and `trigger = "Boost"`.
 It pushes towards its own front, and the flame comes out of its back.
@@ -258,6 +260,9 @@ every computer builds the same hill.
 - Hitting an obstacle turns a cart off its course and takes a little speed, more for something
   heavy. The obstacle flies off and goes through the cart for a moment, because anything caught
   under the floor works like a brake. The numbers are at the top of `obstacles/obstacle.gd`.
+- Parked cars and light posts are solid. `obstacles/roadside.gd` says where they stand, and
+  `obstacles/smasher.gd` what hitting one does. They don't move until then, so only the hit is sent to friends.
+- On the rival's side everything stands beside the road, traps are off, and rivals can't touch any of it.
 - A rival cart slows down or speeds up a little, so that both sides reach the valley together even
   when you got stuck behind a cow.
 
@@ -312,7 +317,18 @@ The rolling ladder is three files. `LadderShape` has its measures and its model,
 where it is told, and `LadderPusher` is you taking hold of it and walking. While you hold it, you and
 the ladder move as one, so what stops the ladder stops you. Anything solid on the `WALKERS` layer
 stops it. Online, `LadderLine` passes its place around, and the host says who holds it. E on the ladder
-comes before the other uses of E, because you have to look straight at it. To make it higher, change `TOP`.
+comes before the other uses of E, or setting it down near the lever would pull that. To make it higher, change `TOP`.
+
+`LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
+everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
+After that, `SetOff` starts the ride by itself. `StartLever` is what the lever looks like, and
+`CountdownBox` the words.
+
+| Constant | File | Now |
+| --- | --- | --- |
+| `COUNTDOWN`: seconds in which anyone can still stop it | `workshop/lever_corner.gd` | 3 |
+| `PLACE`: where the lever stands | `workshop/lever_corner.gd` | in front, on the right |
+| `MOMENT`: seconds on the hill before the cart leaves | `fight_flow/set_off.gd` | 2 |
 
 ## How scavenging works
 
@@ -478,8 +494,8 @@ uses a direct line.
 
 ## Remaking the art
 
-The scripts in `tools/make_art` built the people and textures from free packages. `make_cow.py`
-shapes the cow out of round forms, and needs nothing but the Python packages named at its top. To change
+The scripts in `tools/make_art` built the people and textures from free packages. `make_animals.py`
+shapes the cow, camel and polar bear out of round forms, and needs nothing but the Python packages named at its top. To change
 someone's clothes, hair or face, edit `PEOPLE` in `make_people.py`. Unpack the npm packages
 `ara3d-data`, `aframe-enviropacks` and `@dgreenheck/ez-tree`, then run:
 

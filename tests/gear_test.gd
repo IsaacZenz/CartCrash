@@ -26,7 +26,8 @@ func _ready() -> void:
 	await _wait(60 if _shots else 10)
 	RenderingServer.render_loop_enabled = false
 	await _check_shop()
-	await _key(KEY_ENTER)
+	_game.build.finish()
+	await _wait(2)
 	_expect(_run.setup.gear == {"blue": {"driver": "bat"}}, "you take it along: %s" % _run.setup.gear)
 	_game.start_ride()
 	await _wait(20)

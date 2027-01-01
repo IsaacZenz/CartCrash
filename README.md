@@ -12,7 +12,7 @@ free models and textures it uses.
 
 The game opens on a menu: play alone, host a game, join a game, or quit. Playing alone and hosting
 each have their own saved game, with Continue and New Game. New Game asks before it erases
-anything. When you join a friend, the game is saved on their computer. Then you choose who to be: Hank, June, Otis or Dolores. Go through them with the arrows, or with A and D. In an online
+anything. When you join a friend, the game is saved on their computer. Then you choose who to be: Hank, June, Otis, Dolores, Gus or Mabel. Go through them with the arrows, or with A and D. In an online
 game everyone is someone else, so a person who is taken can't be picked. The game remembers
 who you were.
 
@@ -47,7 +47,7 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | Key | Does |
 | --- | --- |
 | WASD, mouse | Walk and look. Shift is faster, Space jumps, C crouches |
-| E or Tab | Shop, when you are at the stand. A right click on it works too. E also works at the fortune teller and the mirror |
+| E or Tab | Shop, when you are at the stand. A right click on it works too. E also works at the fortune teller, the mirror and the start lever |
 | Right click | Pick up a part with everything on it, or put it back |
 | Left click | Stick on the part you hold |
 | Mouse wheel | Turn it. With Shift it tips forward, and with Ctrl sideways |
@@ -55,8 +55,12 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | Q | Switch snapping on or off. Off also turns in smaller steps |
 | X | Throw the part away |
 | Z | Undo |
-| Enter | Done building |
 | Esc | Pause menu |
+
+When the cart is ready, pull the big lever in front of it, under the START sign. Anyone in the team
+can. After three seconds building is over, and two seconds later the cart leaves by itself. Someone who
+isn't ready presses E during the countdown, from anywhere. On the hill, Space leaves right away and
+B goes back to building.
 
 A cart has exactly one steering wheel, and whoever drives sits behind it. To drive from another
 seat, put the steering wheel there, and whoever sat there swaps with you. A pot lid is free.
@@ -89,7 +93,7 @@ what you swing hits your boards, your driver and your Little Guy just as hard. T
 says what is in the way. Alone, a platform stands still.
 
 Most junk is only heavy, but two kinds do something. A garden gnome shatters at a touch, and pays your
-team $15 if it comes through a crash whole. Only one gnome a run pays. A caged chicken gets out in
+team $15 if it comes through a crash whole. A cart holds only one gnome. A caged chicken gets out in
 the crash and chases the rivals for a while. Whoever it pecks drops everything and runs.
 
 The ball with a line under it is your cart's balance point. It turns red when the cart will
@@ -152,7 +156,7 @@ who pays double. Beat the boss and you move on to the next one.
 | --- | --- | --- |
 | Green Valley | Nothing, so you can get used to steering | The Neighborhood Watch |
 | Farmland | Cows, hay bales, picket fences. The farmer charges $15 for a cow | The County Fair |
-| Downtown | Trash cans, cones, strollers, a hydrant | The Board of Directors |
+| Downtown | Trash cans, cones, strollers, a hydrant. Parked cars and light posts stop you hard | The Board of Directors |
 | Sahara Desert | Soft sand, boulders, cactuses, tumbleweeds, camels | The Chain Gang |
 | Winter Mountain | Ice, polar bears, snowmen, rolling snowballs | Scotland Yard On Ice |
 | Jungle Ruins | Swinging logs, spike traps, pillars, boulders, mud | The Cursed Galleon |

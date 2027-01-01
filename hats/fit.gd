@@ -8,13 +8,15 @@ class_name Fit
 const EYES := {
 	"hank": Vector3(0, 0.11, -0.13), "june": Vector3(0, 0.109, -0.115),
 	"otis": Vector3(0, 0.122, -0.134), "dolores": Vector3(0, 0.1, -0.103),
+	"gus": Vector3(0, 0.094, -0.15), "mabel": Vector3(0, 0.111, -0.107),
 }
 const EYES_FROM_CHEST := {
 	"hank": Vector3(0, 0.535, -0.165), "june": Vector3(0, 0.549, -0.138),
 	"otis": Vector3(0, 0.58, -0.167), "dolores": Vector3(0, 0.519, -0.157),
+	"gus": Vector3(0, 0.555, -0.174), "mabel": Vector3(0, 0.576, -0.128),
 }
 ## How far back their clothes go from the chest bone.
-const BACK := {"hank": 0.151, "june": 0.063, "otis": 0.106, "dolores": 0.051}
+const BACK := {"hank": 0.151, "june": 0.063, "otis": 0.106, "dolores": 0.051, "gus": 0.117, "mabel": 0.076}
 ## From the eyes to the middle of a hat's rim, and to the middle of a collar.
 const RIM := Vector3(0, 0.055, 0.098)
 const COLLAR := Vector3(0, -0.135, 0.085)

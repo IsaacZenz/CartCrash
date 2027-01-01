@@ -52,7 +52,7 @@ def same_turns(mine, theirs):
 def compare(host_log, log, is_leaver):
     """What a friend saw differently from the host."""
     problems = []
-    for word in ("RESULT", "FIRED", "SAWED", "CREW", "SHOT", "HAT"):
+    for word in ("RESULT", "FIRED", "SAWED", "CREW", "SHOT", "HAT", "LEVER"):
         ours, theirs = find(rf"^{word}.*", host_log), find(rf"^{word}.*", log)
         if is_leaver:
             ours = ours[:len(theirs)]
@@ -116,6 +116,11 @@ for cart, line, people, host, friends, networks in groups:
         problems.append(f"Not everyone got the gear they bought: {bought[:1]}")
     if not find(r"^GEARED .*shoot", host_log):
         problems.append("No friend's crossbow fired")
+    pulls = find(r"^LEVER (\w+) (\w+)", host_log)
+    if ("hank", "true") not in pulls or "false" not in [pull[1] for pull in pulls]:
+        problems.append(f"Nobody stopped the lever: {pulls}")
+    if RUNS > 1 and ("dolores", "true") not in pulls:
+        problems.append("The friend couldn't pull the lever")
     if len(results) != RUNS:
         problems.append(f"{len(results)} of {RUNS} runs finished")
     elif sorted(results[0].split("cast ")[1].split(",")) != sorted(["hank", *people]):

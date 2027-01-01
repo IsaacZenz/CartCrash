@@ -8,6 +8,8 @@ const PLAYABLE := {
 	"june": "Has never once used the brake.",
 	"otis": "Overdressed. Wants it to look like an accident.",
 	"dolores": "Told her grandkids she's at bingo.",
+	"gus": "Left a toga party in 2009. Still looking for his car.",
+	"mabel": "Her last three carts are still in the lake.",
 }
 ## The seats people play: the host's first. Each is also the name of a part in parts/data.
 const SEATS: Array[String] = ["driver", "passenger", "passenger_2", "passenger_3"]
