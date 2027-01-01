@@ -25,6 +25,13 @@ func is_asking() -> bool:
 	return _builder.has_control and _hands.is_carrying_off() and _stand.is_looked_at(_builder.camera)
 
 
+## A right click on the stand means the shopkeeper, unless you point at the cart.
+func is_called_by(event: InputEvent) -> bool:
+	if event is not InputEventMouseButton or event.button_index != MOUSE_BUTTON_RIGHT or not event.pressed:
+		return false
+	return not _hands.pointed_part() and _hands.held.is_empty() and _stand.is_looked_at(_builder.camera)
+
+
 ## Returns what to tell the player.
 func accept() -> String:
 	var index := _index()

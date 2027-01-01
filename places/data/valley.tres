@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Place" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://places/place.gd" id="1"]
+[ext_resource type="Shader" path="res://places/shaders/country.gdshader" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Green Valley"
+about = "Where it all starts. No traffic."
+length = 94.0
+top = 31.0
+scenery = Array[String](["trees", "grass", "rocks"])
+new_kinds = Array[String](["townsfolk"])
+boss = "The Neighborhood Watch"
+boss_base = "aluminum_base"
+boss_weapon = "log_ram"
+ground = ExtResource("2")

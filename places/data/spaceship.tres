@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="Place" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://places/place.gd" id="1"]
+[ext_resource type="Shader" path="res://places/shaders/deck.gdshader" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "The Mothership"
+about = "No idea how you got the cart up here."
+length = 180.0
+top = 46.0
+bank = 0.03
+rolling = 0.0
+walls = 15.0
+scenery = Array[String](["hull"])
+sunlight = Color(0.788, 0.863, 1.000, 1)
+sun_energy = 0.75
+haze = Color(0.078, 0.106, 0.169, 1)
+haze_density = 0.003
+sky = Array[Color]([Color(0.016, 0.024, 0.051, 1), Color(0.043, 0.063, 0.125, 1)])
+has_stars = true
+obstacles = {"space_crate": 3, "robot": 3, "laser_gate": 3}
+patches = {"slick": 3}
+new_kinds = Array[String](["trooper"])
+rival_base = "banana_base"
+boss = "The Admiral"
+boss_base = "banana_base"
+boss_weapon = "big_saw"
+ground = ExtResource("2")

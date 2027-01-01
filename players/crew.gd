@@ -38,6 +38,8 @@ static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
 		model.add_to_head(Crown.new())
 	else:
 		GearLook.dress(model, team, def.resource_path.get_file().get_basename())
+		if team == "blue":
+			model.add_child(Clothes.new(model, _model_name(team, def, is_little)))
 	return model
 
 

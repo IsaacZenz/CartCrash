@@ -70,7 +70,7 @@ func wait_for_host() -> void:
 
 
 func show_rival_rule(keeps_damage: bool) -> void:
-	_rule.text = "K: rival keeps its damage (%s)" % ("on" if keeps_damage else "off")
+	_rule.text = "N: skip to the next place     K: rival keeps its damage (%s)" % ("on" if keeps_damage else "off")
 
 
 func _process(_delta: float) -> void:
@@ -87,8 +87,10 @@ func _clear() -> void:
 
 
 func _show_ready() -> void:
-	_top.text = "Run %d against this rival     Rivals beaten: %d     Prize: $%d" % [
-		_duel.run_number, _duel.rivals_beaten, _run.setup.prize]
+	var level := _duel.level()
+	_top.text = "%s     Run %d     Prize: $%d" % [level.words(), _duel.run_number, _run.setup.prize]
+	if level.step == 0 and _duel.run_number == 1:
+		tell_news("%s. %s" % [level.place.title, level.place.about])
 	_big.text = ""
 	_rule.text = ""
 	_detail.text = _duel.note

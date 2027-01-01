@@ -30,5 +30,5 @@ func _init(deck_height: float) -> void:
 
 ## The ground isn't quite flat.
 func _on_grass(spot: Vector3) -> Vector3:
-	var middle := Hill.height(Workshop.PLACE.x, Workshop.PLACE.y)
-	return spot + Vector3.UP * (Hill.height(Workshop.PLACE.x + spot.x, Workshop.PLACE.y + spot.z) - middle)
+	var middle := Hill.height(0, Workshop.place_z())
+	return spot + Vector3.UP * (Hill.height(spot.x, Workshop.place_z() + spot.z) - middle)

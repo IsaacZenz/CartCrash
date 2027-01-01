@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="Place" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://places/place.gd" id="1"]
+[ext_resource type="Shader" path="res://places/shaders/country.gdshader" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Sahara Desert"
+about = "Soft sand slows you down. So do the camels."
+length = 136.0
+top = 38.0
+winding = 3.5
+bank = 0.07
+rolling = 1.3
+ground_look = {"cover": Color(0.72, 0.55, 0.34, 1), "covered": 1.0, "road_covered": 0.45, "dirt_tint": Vector3(1.35, 1.1, 0.8), "ripples": 1.0}
+scenery = Array[String](["dunes", "rocks", "saguaros"])
+scenery_look = {"rocks": {"tint": Color(0.847, 0.659, 0.471, 1), "most": 1.6}}
+sunlight = Color(1.000, 0.925, 0.796, 1)
+sun_energy = 1.35
+haze = Color(0.902, 0.804, 0.627, 1)
+haze_density = 0.003
+sky = Array[Color]([Color(0.247, 0.498, 0.769, 1), Color(0.918, 0.851, 0.690, 1)])
+obstacles = {"boulder": 2, "saguaro": 3, "tumbleweed": 3, "camel": 1}
+patches = {"sand": 2}
+new_kinds = Array[String](["prisoner"])
+rival_base = "aluminum_base"
+boss = "The Chain Gang"
+boss_base = "junker_base"
+boss_weapon = "ram_skull"
+ground = ExtResource("2")

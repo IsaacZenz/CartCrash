@@ -1,7 +1,9 @@
-"""Plays runs between pairs of game copies and checks that both saw the same results.
+"""Plays runs between copies of the game and checks that all of them saw the same results.
 
 python3 tools/check_online.py [--runs 3] [--good]
-Three pairs play at once, each through a pretend connection (see bad_network.py).
+Two pairs and a group of four play at once, each friend through a pretend connection (see
+bad_network.py). In the group, everyone joins while the host is building, and one friend leaves
+during the last ride.
 --good uses a direct line instead. Needs Godot as "godot".
 """
 import math
@@ -32,57 +34,93 @@ def finish(game, log):
     return log.read()
 
 
-pairs = []
+FULL = "Brick"
+PEOPLE = {FULL: ["june", "dolores", "otis"]}
+
+
+def find(pattern, log):
+    return re.findall(pattern, log, re.M)
+
+
+def same_turns(mine, theirs):
+    """Both say the platform is on or off, and turned about the same way."""
+    return len(mine) == len(theirs) and all(
+        a[0] == b[0] and (a[0] == "off" or abs(math.remainder(float(a[1]) - float(b[1]), math.tau)) < 0.15)
+        for a, b in zip(mine, theirs))
+
+
+def compare(host_log, log, is_leaver):
+    """What a friend saw differently from the host."""
+    problems = []
+    for word in ("RESULT", "FIRED", "SAWED"):
+        ours, theirs = find(rf"^{word}.*", host_log), find(rf"^{word}.*", log)
+        if is_leaver:
+            ours = ours[:len(theirs)]
+        if ours != theirs or not ours:
+            problems.append(f"{word} differs: host {ours}, friend {theirs}")
+    ours, theirs = (find(r"^PLATFORM (\w+) (\S+)", text) for text in (host_log, log))
+    if is_leaver:
+        ours = ours[:len(theirs)]
+    if not same_turns(ours, theirs) or not ours:
+        problems.append(f"The platform differs: host {ours}, friend {theirs}")
+    gear = r"^(?:GEAR|GEARED|TANK) .*"
+    ours, theirs = find(gear, host_log), find(gear, log)
+    if is_leaver:
+        ours = ours[:len(theirs)]
+    if ours != theirs or not ours:
+        problems.append(f"The gear differs: host {ours}, friend {theirs}")
+    if "UNLOCKED" not in log:
+        problems.append("Unlocking a part didn't reach this friend")
+    return problems
+
+
+groups = []
 for number, (cart, line) in enumerate(LINES.items()):
-    port = 24600 + number * 2
-    network = None
-    if not GOOD:
-        flags = [str(value) for value in (port + 1, port, *line)]
-        network = subprocess.Popen([sys.executable, "tools/bad_network.py", *flags])
-    host = start(f"--online-host={port}", f"--runs={RUNS}", f"--cart={cart}", f"--seed={number + 1}")
-    friend = start(f"--online-join=127.0.0.1:{port if GOOD else port + 1}")
-    pairs.append((cart, line, host, friend, network))
+    port = 24600 + number * 10
+    people = PEOPLE.get(cart, ["dolores"])
+    host = start(f"--online-host={port}", f"--runs={RUNS}", f"--cart={cart}", f"--seed={number + 1}",
+                 f"--friends={len(people)}")
+    friends, networks = [], []
+    for place, person in enumerate(people):
+        address = port if GOOD else port + 1 + place
+        if not GOOD:
+            flags = [str(value) for value in (address, port, *line)]
+            networks.append(subprocess.Popen([sys.executable, "tools/bad_network.py", *flags]))
+        quits = [f"--quits-in={RUNS}"] if len(people) > 1 and place == len(people) - 1 and RUNS > 1 else []
+        friends.append(start(f"--online-join=127.0.0.1:{address}", f"--plays={person}", *quits))
+    groups.append((cart, line, people, host, friends, networks))
 
 failed = False
-for cart, line, host, friend, network in pairs:
-    host_log, friend_log = finish(*host), finish(*friend)
-    if network:
+for cart, line, people, host, friends, networks in groups:
+    host_log = finish(*host)
+    logs = [finish(*friend) for friend in friends]
+    for network in networks:
         network.kill()
-    host_results = re.findall(r"^RESULT.*", host_log, re.M)
-    friend_results = re.findall(r"^RESULT.*", friend_log, re.M)
-    problems = re.findall(r"^(?:SCRIPT ERROR|ERROR|DISAGREED).*", host_log + friend_log, re.M)
+    results = find(r"^RESULT.*", host_log)
+    problems = find(r"^(?:SCRIPT ERROR|ERROR|DISAGREED).*", "\n".join([host_log, *logs]))
     # Quitting while a sound plays leaves a harmless note about resources.
-    problems = [line for line in problems if "in use at exit" not in line]
-    # Before each run both sides stick three parts on the cart.
+    problems = [problem for problem in problems if "in use at exit" not in problem]
+    for place, log in enumerate(logs):
+        is_leaver = len(people) > 1 and place == len(people) - 1 and RUNS > 1
+        problems += [f"{people[place]}: {problem}" for problem in compare(host_log, log, is_leaver)]
+    # Before each run everyone sticks three parts on the cart.
     asked = host_log.count("FRIEND ASKED add")
-    if asked < RUNS * 2:
-        problems.append(f"The friend only built {asked} times")
-    fired = [re.findall(r"^FIRED.*", log, re.M) for log in (host_log, friend_log)]
-    if fired[0] != fired[1] or not fired[0]:
-        problems.append(f"What was fired differs: host {fired[0]}, friend {fired[1]}")
-    sawed = [re.findall(r"^SAWED.*", log, re.M) for log in (host_log, friend_log)]
-    if sawed[0] != sawed[1] or not sawed[0]:
-        problems.append(f"The sawing differs: {len(sawed[0])} on the host, {len(sawed[1])} for the friend")
-    turned = [re.findall(r"^PLATFORM (\w+) (\S+)", log, re.M) for log in (host_log, friend_log)]
-    agree = len(turned[0]) == len(turned[1]) and all(
-        a[0] == b[0] and (a[0] == "off" or abs(math.remainder(float(a[1]) - float(b[1]), math.tau)) < 0.15)
-        for a, b in zip(*turned))
-    if not agree or not turned[0]:
-        problems.append(f"The platform differs: host {turned[0]}, friend {turned[1]}")
-    gear = [re.findall(r"^(?:GEAR|GEARED|TANK) .*", log, re.M) for log in (host_log, friend_log)]
-    if gear[0] != gear[1] or not any("shoot" in line for line in gear[0]):
-        problems.append(f"The gear differs: host {gear[0]}, friend {gear[1]}")
-    if not all('"driver": "vacuum", "passenger": "crossbow"' in line for line in gear[0] if line.startswith("GEAR ")):
-        problems.append("Not everyone got the gear they bought")
-    if "UNLOCKED" not in friend_log:
-        problems.append("The friend couldn't unlock a part")
-    if not all("cast hank,dolores" in result for result in friend_results):
-        problems.append("The friend didn't get to play who they picked")
-    good = host_results == friend_results and len(host_results) == RUNS and not problems
-    failed = failed or not good
-    steps = re.findall(r"^SMOOTH worst step (.*)", friend_log, re.M)
-    print(f"{cart} {'direct' if GOOD else line}: {'same results' if good else 'PROBLEM'}, "
-          f"{len(host_results)} runs, sawed {len(sawed[0])} times, worst step {steps[-1] if steps else '?'}")
-    if not good:
-        print("\n".join(["host:", *host_results, "friend:", *friend_results, *problems[:12]]))
+    if asked < RUNS * 2 * len(people):
+        problems.append(f"Friends only built {asked} times")
+    bought = find(r"^GEAR .*", host_log)
+    if not bought or '"driver": "vacuum"' not in bought[0] or bought[0].count("crossbow") != len(people):
+        problems.append(f"Not everyone got the gear they bought: {bought[:1]}")
+    if not find(r"^GEARED .*shoot", host_log):
+        problems.append("No friend's crossbow fired")
+    if len(results) != RUNS:
+        problems.append(f"{len(results)} of {RUNS} runs finished")
+    elif sorted(results[0].split("cast ")[1].split(",")) != sorted(["hank", *people]):
+        problems.append("Not everyone plays who they picked: " + results[0])
+    failed = failed or bool(problems)
+    steps = [find(r"^SMOOTH worst step (.*)", log) for log in logs]
+    print(f"{cart}, {len(people) + 1} players, {'direct' if GOOD else line}: "
+          f"{'PROBLEM' if problems else 'same results'}, {len(results)} runs, "
+          f"worst step {' / '.join(step[-1] if step else '?' for step in steps)}")
+    if problems:
+        print("\n".join(problems[:12]))
 sys.exit(failed)

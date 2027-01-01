@@ -25,6 +25,22 @@ static func pick(number: int, electrical: float) -> Dictionary:
 	return makers[rng.randi() % makers.size()].call(rng)
 
 
+## A model of one piece of this material. Bones never lie around loose, but they are here too.
+static func piece_of(material: String, number: int) -> Node3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = number
+	match material:
+		"cash":
+			return cash().model
+		"wood":
+			return _plank(rng).model
+		"metal":
+			return [_pipe, _gear][number % 2].call(rng).model
+		"electrical":
+			return [_battery, _coil][number % 2].call(rng).model
+	return BoneEnd.make(0.13)
+
+
 static func cash() -> Dictionary:
 	var size := Vector3(0.3, 0.08, 0.15)
 	var wad := Meshes.box(size, MONEY, Vector3.ZERO, "plain", 0.006)

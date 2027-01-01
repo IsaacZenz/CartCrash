@@ -119,6 +119,7 @@ func _check_run() -> void:
 	run.player_pilot = AimingPilot.new(run.rival, 0.0)
 	run.scavenge_time = 8.0
 	run.scavenge.bots = Crew.SEATS
+	await _shoot("ready")
 	_game.start_ride()
 	while run.phase != CrashRun.Phase.SCAVENGE:
 		await _wait(1)
@@ -128,6 +129,8 @@ func _check_run() -> void:
 		for other: Walker in mine:
 			var gap := walker.position.distance_to(other.position)
 			_expect(walker == other or gap > 0.5, "not on top of each other: %.1f m" % gap)
+	await _wait(30)
+	await _shoot("on_foot")
 	while run.phase != CrashRun.Phase.RESULT:
 		await _wait(1)
 	_game.next_run()

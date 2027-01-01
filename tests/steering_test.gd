@@ -81,7 +81,7 @@ func _roll(parts: Array) -> Cart:
 	var cart := Cart.new(plan, "blue", CrashRun.PLAYER_TRIM)
 	cart.collision_layer = 0
 	cart.collision_mask = Layers.GROUND
-	var z := CrashRun.START_Z
+	var z := Hill.start_z()
 	cart.position = Vector3(0, Hill.height(0, z) + CrashRun.DROP - CartCheck.of(plan).lowest, z)
 	cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, z))
 	add_child(cart)

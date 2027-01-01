@@ -16,7 +16,7 @@ anything. When you join a friend, the game is saved on their computer. Then you 
 game everyone is someone else, so a person who is taken can't be picked. The game remembers
 who you were.
 
-Esc opens the pause menu. Alone, the game stops until you go on. With a friend it keeps going, but
+Esc opens the pause menu. Alone, the game stops until you go on. With friends it keeps going, but
 your keys and mouse do nothing until you close the menu. From there you can exit to the start
 menu. Your cart, materials and unlocked parts are kept, dents included. The rival isn't.
 
@@ -47,7 +47,7 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
 | Key | Does |
 | --- | --- |
 | WASD, mouse | Walk and look. Shift is faster, Space jumps, C crouches |
-| E or Tab | Shop, when you are at the stand. A right click on it works too |
+| E or Tab | Shop, when you are at the stand. A right click on it works too. E also works at the fortune teller and the mirror |
 | Right click | Pick up a part with everything on it, or put it back |
 | Left click | Stick on the part you hold |
 | Mouse wheel | Turn it. With Shift it tips forward, and with Ctrl sideways |
@@ -75,14 +75,14 @@ Boosters go on the rear and push the cart the way they point: from a shaken bott
 cola to a rocket engine. Some push hard and briefly, others softly and for long. The digger scoop
 goes on the front: fire it right as you crash, and it throws up the rival's cart. Each works once a
 ride. Nothing fires without a control panel, which is free and goes on a seat. Alone, any seat but
-the Little Guy's will do. With a friend aboard, they sit at it.
+the Little Guy's will do. With friends aboard, one of them sits at it.
 
 Saws never stop spinning, and cut whatever they lean against, people included, yours or theirs. They point away from what you stick them
 to, so they work on the front and on the sides. Wheel spikes go on the outside of a wheel and turn with
 it, and so do ordinary spikes that you stick on a wheel.
 
 A swivel platform turns with everything on it. Put one seat on it and stick on whatever you like, such as
-a pole for jousting or boards for a shield. During the ride, the second player sits there and swings it
+a pole for jousting or boards for a shield. During the ride, a friend sits there and swings it
 with A and D. Each platform holds only so much weight, people not counted: 30 kg for the wooden one,
 60 for iron, 120 for steel. Tougher ones also hit harder. Mind your own cart:
 what you swing hits your boards, your driver and your Little Guy just as hard. The top of the screen
@@ -94,6 +94,20 @@ the crash and chases the rivals for a while. Whoever it pecks drops everything a
 
 The ball with a line under it is your cart's balance point. It turns red when the cart will
 tip over. A red part carries more than its join can hold in a crash.
+
+## The fortune teller
+
+Knock out a rival's Little Guy and keep yours, and every player gets a token. The booth on the
+hilltop belongs to Professor Probably, who knows all. Probably. Press E there to pay with a token.
+You get advice you can't use, and a prize:
+
+- something to wear: one of 66 hats, glasses, ties, capes and worse. They are only for looks and
+  protect you from nothing. After three prizes without a new one, the next is always new.
+- or cash or materials for the team. An item you already have turns into cash too.
+
+Press E at the mirror next to it to get dressed: one thing each for your head, face, neck and back.
+Everyone in the game sees what you wear. Your items and tokens belong to you, not to a saved game.
+They stay on your computer when you start a new game or play at a friend's.
 
 ## Riding
 
@@ -107,10 +121,29 @@ tip over. A red part carries more than its join can hold in a crash.
 | Mouse | Look around, in third person during the ride and the crash |
 | Mouse wheel | Zoom in and out, in third person |
 | B | Go back to building before a run |
-| O | Play with a friend |
-| R | Give up and start over with a clean cart and a new rival |
+| O | Play with friends |
+| R | Give up: a clean cart, and back to the first rival of this place |
+| N | Skip to the next place. Only for trying things out, and only for the host |
 | K | Switch whether the rival keeps its damage between runs (starts off) |
 | F11 / Esc | Full screen / pause menu |
+
+## Places
+
+There are seven, and each hill is longer than the last. Every place has four rivals and then a boss,
+who pays double. Beat the boss and you move on to the next one.
+
+| Place | On the road | Boss |
+| --- | --- | --- |
+| Green Valley | Nothing, so you can get used to steering | The Neighborhood Watch |
+| Farmland | Cows, hay bales, picket fences. The farmer charges $15 for a cow | The County Fair |
+| Downtown | Trash cans, cones, strollers, a hydrant | The Board of Directors |
+| Sahara Desert | Soft sand, boulders, cactuses, tumbleweeds, camels | The Chain Gang |
+| Winter Mountain | Ice, polar bears, snowmen, rolling snowballs | Scotland Yard On Ice |
+| Jungle Ruins | Swinging logs, spike traps, pillars, boulders, mud | The Cursed Galleon |
+| The Mothership | Laser gates, robots, crates, slick spots | The Admiral |
+
+After the Mothership it starts over with tougher rivals. If you give up with R, you go back to the
+first rival of the place you are in.
 
 ## Grabbing scrap
 
@@ -142,16 +175,24 @@ After the crash you have 60 seconds. Pick things up and carry them to your blue 
 - Beating a rival pays a prize: $50 for the first, $8 more for each one after that, up to $120.
   Cash belongs to the whole team.
 
-## Playing with a friend
+## Playing with friends
 
-One person picks "Host a game" in the menu. The other picks "Join a game" and types the address
-the host sees. During a game, O does the same. Both can build at the same time, and the host says when it's done.
-The host drives. The friend sits beside them, leans with A and D to keep the cart from tipping (or swings
-their swivel platform), and fires the boosters if there is a control panel.
+Up to four people can play, each on their own computer. One picks "Host a game" in the menu. The others
+pick "Join a game" and type the address the host sees. During a game, O does the same. Friends can
+join and leave at any time. Whoever joins during a ride gets on at the next one. Everyone can build
+at the same time, and the host says when it's done.
 
-For now both computers have to be on the same home network, and need the same version of
+The host drives. Each friend has a job:
+
+- At the control panel you fire the boosters and the scoop with the number keys. Put the panel on
+  someone's seat to choose who that is.
+- On a swivel platform you swing it with A and D. Every platform with a seat is for another friend.
+- Anywhere else you lean with A and D, to keep the cart from tipping. The one at the panel can too.
+
+For now all computers have to be on the same home network, and need the same version of
 the game. Windows may ask the host to let the game through the firewall. Say yes for private
-networks.
+networks. After each run, a friend's screen says whether it saw the same result as the host, and how
+long the delay is.
 
 To try it on one computer, open the game twice and join `127.0.0.1`.
 

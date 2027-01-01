@@ -18,8 +18,8 @@ func _init(workshop: Workshop, builder: Builder, my_person: Callable) -> void:
 	_workshop = workshop
 	_builder = builder
 	panel = GearPanel.new(workshop.shop, my_person)
-	var on_grass := Hill.on_ground(Workshop.PLACE.x + PLACE.x, Workshop.PLACE.y + PLACE.z)
-	stand.position = on_grass - Hill.on_ground(Workshop.PLACE.x, Workshop.PLACE.y)
+	var here := Workshop.place_z()
+	stand.position = Hill.on_ground(PLACE.x, here + PLACE.z) - Hill.on_ground(0, here)
 	stand.rotation.y = atan2(-PLACE.x, -PLACE.z) + PI
 	add_child(stand)
 	add_child(panel)

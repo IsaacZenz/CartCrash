@@ -6,6 +6,8 @@ extends RefCounted
 var cast: Array[String] = []
 ## What everyone has in their gear slot. See Crew.gear.
 var gear := {}
+## Rivals beaten before this one. It decides which hill this is, see Level.
+var beaten := 0
 var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## How far to the side the rival starts, in metres.

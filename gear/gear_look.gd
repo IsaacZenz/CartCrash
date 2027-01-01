@@ -16,7 +16,7 @@ static func wear(_model: PersonModel) -> void:
 
 ## Hangs something on one piece of a person.
 static func put(model: PersonModel, piece: String, thing: Node3D) -> void:
-	model.add_to(piece, thing).set_meta("gear", true)
+	model.attach(piece, thing).set_meta("gear", true)
 
 
 ## Takes everything off again.

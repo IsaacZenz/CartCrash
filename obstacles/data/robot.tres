@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ObstacleDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://obstacles/obstacle_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "cleaning robot"
+moves = 1
+size = Vector3(0.8, 1.25, 0.8)
+mass = 34.0
+speed = 2.4
+notices = 38.0
+gets_up = 5.0
+sound = "beep"
+look = "robot"

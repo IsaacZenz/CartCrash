@@ -5,6 +5,8 @@ extends RefCounted
 var _duel: Duel
 ## Null until you choose a game, and in most tests. Then nothing is saved.
 var _slot: SaveSlot
+## A new game still has to forget how far the old one got.
+var _is_new := false
 
 
 func _init(duel: Duel) -> void:
@@ -15,12 +17,14 @@ func _init(duel: Duel) -> void:
 ## once something is saved, which is when the workshop opens.
 func begin(slot: SaveSlot, is_new: bool) -> void:
 	_slot = slot
+	_is_new = is_new
 	_duel.shop.unpack(Shop.new().pack())
 	if slot and not is_new:
 		slot.load_shop(_duel.shop)
 	_duel.start_over()
 	if slot and not is_new:
 		_duel.player_plan = slot.load_cart_or(_duel.player_plan)
+		_duel.go_to(_after_a_break(slot.load_beaten()))
 
 
 ## Back to how it was last saved.
@@ -32,12 +36,27 @@ func save(plan: Array[PlannedPart]) -> void:
 	if _slot:
 		_slot.save_cart(plan)
 		_slot.save_shop(_duel.shop)
+		if _is_new:
+			save_journey()
+
+
+## Only after a run, so opening and closing the game doesn't cost you anything.
+func save_journey() -> void:
+	if _slot:
+		_slot.save_beaten(_duel.rivals_beaten)
+		_is_new = false
+
+
+## Quitting drops you to an easier rival, but never out of the place you reached.
+func _after_a_break(beaten: int) -> int:
+	return maxi(beaten - 1, Level.new(beaten).first_here())
 
 
 ## For leaving halfway. After a crash you keep the battered cart, or leaving would repair it.
 func save_after(run: CrashRun) -> void:
 	if run.phase in [CrashRun.Phase.CRASH, CrashRun.Phase.SCAVENGE, CrashRun.Phase.RESULT]:
 		_duel.next_run(run)
+		save_journey()
 		save(_duel.player_plan)
 
 

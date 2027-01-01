@@ -115,3 +115,36 @@ save("click", lowpass(rng.normal(size=len(t)), 6000) * np.exp(-t * 130) + np.sin
 t = times(0.4)
 slide = 6.283 * np.cumsum(260 + 1500 * np.exp(-t * 9)) / RATE
 save("zap", (np.sin(slide) + 0.35 * np.sign(np.sin(slide))) * np.exp(-t * 8), 0.6)
+
+t = times(1.3)
+voice = 6.283 * np.cumsum(128 + 34 * np.sin(np.minimum(t * 3.2, 2.6)) + 3 * np.sin(t * 40)) / RATE
+save("moo", lowpass(sum(np.sin(voice * k) / k ** 0.8 for k in range(1, 9)), 620) * np.minimum(t * 9, 1) * np.clip((1.3 - t) * 4, 0, 1), 0.6)
+
+t = times(0.9)
+voice = 6.283 * np.cumsum(82 + 26 * np.sin(t * 3.5)) / RATE
+save("growl", lowpass(np.sign(np.sin(voice)) * (1 + 0.8 * np.sin(t * 6.283 * 27)) + rng.normal(size=len(t)) * 0.8, 900)
+     * np.minimum(t * 12, 1) * np.clip((0.9 - t) * 4, 0, 1), 0.7)
+
+t = times(0.4)
+save("thud", np.sin(6.283 * np.cumsum(70 + 90 * np.exp(-t * 30)) / RATE) * np.exp(-t * 14)
+     + lowpass(rng.normal(size=len(t)), 700) * np.exp(-t * 25) * 2, 0.9)
+
+t = times(0.45)
+save("beep", np.sin(6.283 * np.cumsum(np.where(t < 0.12, 880, np.where(t < 0.22, 1320, 700 - 900 * (t - 0.22)))) / RATE)
+     * np.exp(-t * 4), 0.4)
+
+# The fortune teller: a robot mumbling to itself over a wobbly hum.
+t = times(2.5)
+mumble = np.zeros(len(t))
+for i, start in enumerate(np.arange(0.1, 2.3, 0.155)):
+    late = np.clip(t - start, 0, None)
+    hz = [180, 240, 205, 300, 160, 270, 220][i % 7]
+    mumble += (t > start) * (late < 0.12) * np.sin(np.pi * np.clip(late / 0.12, 0, 1)) * np.sign(np.sin(late * 6.283 * hz)) * 0.5
+hum = np.sin(6.283 * np.cumsum(330 + 60 * np.sin(t * 7) + t * 110) / RATE) * 0.45
+save("fortune", lowpass(mumble, 1500) + hum * np.minimum(t * 4, 1) * np.minimum((2.5 - t) * 6, 1), 0.45)
+
+# A toaster: the spring, and then its bell.
+t = times(1.2)
+late = np.clip(t - 0.09, 0, None)
+save("toast", lowpass(rng.normal(size=len(t)), 2500) * np.exp(-t * 55) * 1.6
+     + (t > 0.09) * sum(np.sin(6.283 * hz * late) * np.exp(-late * fade) for hz, fade in [(1568, 5), (3140, 8), (4710, 14)]) * 0.5, 0.6)
