@@ -58,6 +58,7 @@ func _init(from: RunSetup) -> void:
 	# Steering has to be decided before the carts move in the same step.
 	process_physics_priority = -2
 	Crew.cast = setup.cast
+	Crew.gear = setup.gear.duplicate(true)
 	player = Cart.new(setup.player_plan, "blue", PLAYER_TRIM)
 	rival = Cart.new(setup.rival_plan, "red", RIVAL_TRIM)
 	rival.driver_skill = RivalCarts.DRIVER_SKILL

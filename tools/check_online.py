@@ -69,6 +69,11 @@ for cart, line, host, friend, network in pairs:
         for a, b in zip(*turned))
     if not agree or not turned[0]:
         problems.append(f"The platform differs: host {turned[0]}, friend {turned[1]}")
+    gear = [re.findall(r"^(?:GEAR|GEARED|TANK) .*", log, re.M) for log in (host_log, friend_log)]
+    if gear[0] != gear[1] or not any("shoot" in line for line in gear[0]):
+        problems.append(f"The gear differs: host {gear[0]}, friend {gear[1]}")
+    if not all('"driver": "vacuum", "passenger": "crossbow"' in line for line in gear[0] if line.startswith("GEAR ")):
+        problems.append("Not everyone got the gear they bought")
     if "UNLOCKED" not in friend_log:
         problems.append("The friend couldn't unlock a part")
     if not all("cast hank,dolores" in result for result in friend_results):

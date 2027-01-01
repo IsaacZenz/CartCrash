@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ShotKind" format=3]
+
+[ext_resource type="Script" path="res://fighting/shot_kind.gd" id="1"]
+[ext_resource type="Script" path="res://fighting/looks/purse.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "purse"
+speed = 8.5
+gravity = 9.8
+girth = 0.45
+power = 0.6
+push = 3.5
+stays = true
+look = ExtResource("2")

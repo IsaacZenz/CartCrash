@@ -27,6 +27,7 @@ var _hud := WorkshopHud.new()
 var _stand := ShopStand.new()
 var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
+var _gear_corner: GearCorner
 ## Someone else is being served.
 var _is_busy := false
 ## Set from asking to be served until you leave, because the host's answer takes a moment.
@@ -37,17 +38,19 @@ var _is_host: bool
 var _is_stale := false
 
 
-func _init(is_host: bool, from: Shop) -> void:
+## `my_person` returns the name of who you play.
+func _init(is_host: bool, from: Shop, my_person: Callable) -> void:
 	_is_host = is_host
 	shop = from
 	_panel = ShopPanel.new(shop)
+	_gear_corner = GearCorner.new(self, _builder, my_person)
 	position = Hill.on_ground(PLACE.x, PLACE.y)
 	add_child(WorkshopScenery.new(DECK_HEIGHT))
 	_balance.position.y = DECK_HEIGHT
 	_builder.position = START
 	_stand.position = Hill.on_ground(PLACE.x + STAND.x, PLACE.y + STAND.z) - position
 	_stand.rotation.y = atan2(-STAND.x, -STAND.z) + PI
-	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller]:
+	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner]:
 		add_child(node)
 
 
@@ -67,6 +70,7 @@ func _ready() -> void:
 ## Shows the plan as it is now. Called after every change, by whoever made it.
 func show_plan(new_plan: Array[PlannedPart]) -> void:
 	plan = PlannedPart.copy(new_plan)
+	_gear_corner.dress_crew()
 	if cart:
 		cart.queue_free()
 	cart = Cart.new(plan, "blue", CrashRun.PLAYER_TRIM)
@@ -85,7 +89,7 @@ func show_plan(new_plan: Array[PlannedPart]) -> void:
 
 ## False when the cart has to be drawn again.
 func shows(other: Array[PlannedPart]) -> bool:
-	return cart != null and PlannedPart.to_rows(plan) == PlannedPart.to_rows(other)
+	return cart != null and not _gear_corner.is_new() and PlannedPart.to_rows(plan) == PlannedPart.to_rows(other)
 
 
 ## The host says whose turn it is at the stand. `me` is this computer's number.
@@ -134,6 +138,8 @@ func _leave_stand() -> void:
 
 
 func _visit_stand() -> void:
+	if _gear_corner.use():
+		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
 	elif _is_busy:

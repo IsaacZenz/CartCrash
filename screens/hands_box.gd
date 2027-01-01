@@ -17,12 +17,17 @@ func _init() -> void:
 
 
 ## `things` is what Crowd.loads has for this person.
-func show_load(missing: Array[String], things: Array) -> void:
-	if _shown == [missing, things]:
+## `tank` is how many a vacuum cleaner holds instead of their hands, or 0.
+func show_load(missing: Array[String], things: Array, tank := 0) -> void:
+	if _shown == [missing, things, tank]:
 		return
-	_shown = [missing.duplicate(), things.duplicate()]
+	_shown = [missing.duplicate(), things.duplicate(), tank]
 	for child in get_children():
 		child.queue_free()
+	if tank and Limbs.arms(missing) == 2:
+		for i in tank:
+			add_child(_make_box("Tank", things[i] if i < things.size() else []))
+		return
 	var grips := Limbs.grips(missing)
 	if things and things[0][2]:
 		add_child(_make_box("Both hands" if grips.size() > 1 else NAMES[grips[0]], things[0]))

@@ -4,7 +4,8 @@ extends RefCounted
 ## people can build at once. Only the host has one of these.
 ##
 ## Edits: ["add", type, at, tilt, onto id], ["move", id, at, tilt, onto id],
-## ["remove", id], ["sell", id], ["unlock", type] and ["undo"]. EditCheck has their exact form.
+## ["remove", id], ["sell", id], ["unlock", type], ["buy_gear", gear, person], ["sell_gear", person]
+## and ["undo"]. EditCheck has their exact form.
 ## Moving, removing or selling a part takes along what hangs from it. A steering wheel or a
 ## control panel only goes on a seat: see DriverSeat and ControlSeat. Those, a base and a seat on
 ## a seat take the place of what is there: see Swaps.
@@ -54,6 +55,10 @@ func apply(edit: Array) -> bool:
 			done = _take_off(PlanTree.find_id(plan, edit[1]), true)
 		"unlock":
 			done = _unlock(edit[1])
+		"buy_gear":
+			done = _shop != null and GearTrade.buy(_shop, edit[1], edit[2])
+		"sell_gear":
+			done = _shop != null and GearTrade.sell(_shop, edit[1])
 		"undo":
 			done = _undo()
 	if done and edit[0] != "undo":

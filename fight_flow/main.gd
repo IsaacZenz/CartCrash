@@ -16,6 +16,7 @@ var _tests: Array[Script] = [
 	TestRunner, OnlineTest, WorkshopTest, RideTest, ShopTest, SwivelTest, HarmTest,
 	UnlockTest, SpecialTest, BaseTest, PurseTest, FootTest, MenuTest, SteeringTest,
 	BoosterTest, TriggerTest, SeatTest, SaveTest, JunkTest, PartTest, GadgetTest, MountTest, CrewTest,
+	WeaponTest, GearTest,
 ]
 var _controls := Controls.new()
 var _effects := CrashEffects.new()

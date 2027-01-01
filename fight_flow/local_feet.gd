@@ -31,6 +31,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.physical_keycode == KEY_SPACE:
 		input.jumps += 1
+	elif event is InputEventKey and event.physical_keycode == KEY_F:
+		input.gadgets += 1
 	elif event is InputEventMouseButton and _camera.look.is_on():
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			input.uses += 1

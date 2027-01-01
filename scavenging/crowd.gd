@@ -16,6 +16,8 @@ signal held(who: int, how: WalkPose.Hold)
 signal carried(who: int, things: Array)
 ## `amount` went into a team's bin. `perfect` is a part to use again, or "".
 signal banked(team: String, bodies: Array, amount: Dictionary, perfect: String)
+## Someone's gear did something, such as "honk". GearEvents shows it.
+signal geared(who: int, what: String)
 signal hinted(who: int, words: String)
 
 ## People get up at least this far from each other, in metres.
@@ -28,7 +30,11 @@ var fallen: Array[Ragdoll] = []
 var hints: Array[String] = []
 ## What each walker carries. See `carried`.
 var loads: Array[Array] = []
+## The crossbow bolt of each walker, or null.
+var bolts: Array[Bolt] = []
 var bins := {}
+## What flies through the air.
+var shots := ShotField.new()
 ## Seconds until everyone goes back up the hill.
 var time_left := 0.0
 ## What your team collected in this run.
@@ -41,6 +47,7 @@ var _thrown := {}
 
 func _init(run: CrashRun) -> void:
 	_run = run
+	add_child(shots)
 	for team in ["blue", "red"]:
 		bins[team] = ScrapBin.new(team)
 		add_child(bins[team])
@@ -62,6 +69,7 @@ func assemble(rows: Array) -> void:
 		fallen.append(_thrown.get(part))
 		hints.append("")
 		loads.append([])
+		bolts.append(GearEvents.equip(walker, self))
 		walker.position = row[2]
 		walker.rotation.y = row[3]
 		_leave_wreck(walker, part)
@@ -109,6 +117,11 @@ func grab(at: Vector3) -> void:
 	grabbed.emit(at)
 
 
+func use_gear(who: int, what: String) -> void:
+	GearEvents.show(walkers[who], bolts[who], what)
+	geared.emit(who, what)
+
+
 func hold(who: int, how: WalkPose.Hold) -> void:
 	var pose := walkers[who].body.pose
 	if pose.hold != how:
@@ -132,6 +145,7 @@ func knock(who: int, velocity: Vector3) -> Ragdoll:
 	for piece: String in places:
 		places[piece] = walker.global_transform * places[piece]
 	ragdoll.take_pose(places)
+	ragdoll.arm(walker.weapon)
 	walker.go_down()
 	fallen[who] = ragdoll
 	knocked.emit(who, ragdoll)

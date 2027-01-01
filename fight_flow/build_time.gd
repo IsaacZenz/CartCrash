@@ -89,7 +89,7 @@ func hold_back(is_held: bool) -> void:
 
 
 func _open_workshop(is_host: bool) -> void:
-	workshop = Workshop.new(is_host, _shop)
+	workshop = Workshop.new(is_host, _shop, _online.casting.my_person)
 	add_child(workshop)
 	if _is_held_back:
 		workshop.let_go()

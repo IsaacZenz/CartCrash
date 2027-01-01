@@ -80,6 +80,7 @@ func follow(run: CrashRun) -> void:
 	_run = run
 	_last_place = Vector3.ZERO
 	run.finished.connect(_on_finished)
+	OnlineGear.follow(run)
 	# With a friend, the pause menu may not stop anything.
 	run.started.connect(_game.pause.open)
 	run.decided.connect(func(_crashed: bool) -> void:
@@ -89,7 +90,6 @@ func follow(run: CrashRun) -> void:
 	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
 	run.rival.sawed.connect(func(at: Vector3) -> void: print("SAWED ", at.snapped(Vector3.ONE * 0.1)))
 	run.finished.connect(func(_crashed: bool) -> void: _print_platform(run.player))
-	run.crowd.knocked.connect(func(who: int, _ragdoll: Ragdoll) -> void: print("KNOCKED ", who))
 	if not _join_address:
 		# Not every run ends with a saw in someone's cart, or with cash on the road.
 		run.started.connect(func() -> void:
@@ -122,6 +122,8 @@ func _build_something(delta: float) -> void:
 		_build_clock = 0.0
 		_to_build = PARTS_EACH
 		return
+	if Engine.get_physics_frames() % 30 == 0:
+		OnlineGear.shop(_game)
 	if _build_clock == 0.0 and not _join_address:
 		OnlineCart.add_gadgets(_game.build.workshop, _done)
 	_build_clock += delta
@@ -167,6 +169,7 @@ func _run_around() -> void:
 	feet.move = Vector3.FORWARD.rotated(Vector3.UP, feet.yaw)
 	if Engine.get_physics_frames() % 90 == 0:
 		feet.uses += 1
+		feet.gadgets += 1
 		feet.grabs += 1
 
 

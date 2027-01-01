@@ -4,6 +4,8 @@ extends RefCounted
 
 ## Who plays each seat on your cart. See Crew.cast.
 var cast: Array[String] = []
+## What everyone has in their gear slot. See Crew.gear.
+var gear := {}
 var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## How far to the side the rival starts, in metres.

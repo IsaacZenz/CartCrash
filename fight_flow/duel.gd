@@ -67,6 +67,7 @@ func _make_setup() -> RunSetup:
 	CrewSeats.fit_seats(player_plan, Crew.seats_of(cast))
 	var setup := RunSetup.new()
 	setup.cast = cast.duplicate()
+	setup.gear = {"blue": GearTrade.by_seat(shop, cast)}
 	setup.player_plan = player_plan
 	setup.rival_plan = rival_plan
 	setup.rival_x = 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)

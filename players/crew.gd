@@ -17,6 +17,8 @@ const RIVALS: Array[String] = ["driver_red", "passenger_red", "driver_red", "pas
 ## Who plays each seat on your cart, in the order of SEATS, or "" for a seat that nobody has.
 ## A new run sets it.
 static var cast: Array[String] = []
+## Who has what in their gear slot, as {team: {seat: gear}}. A new run sets it.
+static var gear := {}
 
 
 ## Everyone on a cart but the driver and the Little Guy.
@@ -34,6 +36,8 @@ static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
 	var model := PersonModel.new(_model_name(team, def, is_little), def.body_scale)
 	if is_little:
 		model.add_to_head(Crown.new())
+	else:
+		GearLook.dress(model, team, def.resource_path.get_file().get_basename())
 	return model
 
 

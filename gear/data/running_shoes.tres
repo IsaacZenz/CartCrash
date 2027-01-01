@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GearDef" format=3]
+
+[ext_resource type="Script" path="res://gear/gear_def.gd" id="1"]
+[ext_resource type="Script" path="res://gear/looks/shoes_look.gd" id="2"]
+[ext_resource type="Script" path="res://gear/uses/shoes_use.gd" id="3"]
+
+[resource]
+script = ExtResource("1")
+about = "You run a fifth faster, as long as you still have feet."
+price = 50
+look = ExtResource("2")
+use = ExtResource("3")

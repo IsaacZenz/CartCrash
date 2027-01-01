@@ -11,22 +11,29 @@ const SPARK := Color("ffb347")
 var _run: CrashRun
 var _sounds := Sounds.new()
 var _slow_motion := SlowMotion.new()
+var _gear := GearEffects.new(_sounds)
 
 
 func _ready() -> void:
 	add_child(_slow_motion)
 	add_child(_sounds)
+	add_child(_gear)
 
 
 func follow(run: CrashRun) -> void:
 	_run = run
 	_slow_motion.stop()
+	_gear.follow(run)
 	run.crash_started.connect(_on_crash_started)
 	run.decided.connect(_on_decided)
 	run.crowd.swung.connect(func(_who: int, _club: bool) -> void: _sounds.play("swish", -8.0))
 	run.crowd.bonked.connect(_on_bonked)
 	run.crowd.grabbed.connect(func(_at: Vector3) -> void: _sounds.play("grab", -10.0))
 	run.crowd.banked.connect(_on_banked)
+	run.crowd.shots.shot.connect(func(_who: int, kind: String, _at: Vector3, _velocity: Vector3) -> void:
+		_sounds.play(ShotKind.find(kind).sound, -6.0))
+	run.crowd.shots.ended.connect(func(_number: int, at: Vector3) -> void:
+		_run.add_child(Burst.new(at, SPARK, 8, 3.0, 0.04)))
 	run.cargo.burst.connect(_on_cargo_burst)
 	run.purse.spilled.connect(_on_cash_spilled)
 	run.coop.let_out.connect(func(_cart: Cart, _index: int, bird: Chicken) -> void: _ruffle(bird.position))

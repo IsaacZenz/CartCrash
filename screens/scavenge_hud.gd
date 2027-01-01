@@ -22,7 +22,8 @@ func _ready() -> void:
 	add_child(root)
 	Words.put(root, _clock, 0.0, 14, 84)
 	Words.put(root, _news, 0.0, 128, 210)
-	Words.put(root, _hint, 1.0, -140, -60)
+	Words.put(root, _hint, 1.0, -190, -54)
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	Words.put(root, _keys, 1.0, -44, -18)
 	_pile.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE, Control.PRESET_MODE_MINSIZE, 90)
 	root.add_child(_pile)
@@ -66,7 +67,8 @@ func _process(delta: float) -> void:
 
 
 func _show_hands(me: Walker) -> void:
-	_hands.show_load(me.missing, _run.crowd.loads[_run.crowd.walkers.find(me)])
+	var tank := GearLibrary.find(me.gear).holds if me.gear else 0
+	_hands.show_load(me.missing, _run.crowd.loads[_run.crowd.walkers.find(me)], tank)
 
 
 func _on_decided(crashed: bool) -> void:

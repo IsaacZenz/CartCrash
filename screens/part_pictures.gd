@@ -32,7 +32,7 @@ func _init() -> void:
 
 
 ## Puts the part's picture on the button as soon as there is one.
-func want(type: String, button: PartButton) -> void:
+func want(type: String, button: Control) -> void:
 	if _taken.has(type):
 		button.set_pictures.callv(_taken[type])
 	else:
@@ -64,13 +64,22 @@ func _develop(photo: Image) -> Array[Texture2D]:
 func _pose(type: String) -> void:
 	if _model:
 		_model.free()
-	var def := PartLibrary.find(type)
-	_model = def.look.build(def.size, def.color, def.finish)
+	_model = _build(type)
 	add_child(_model)
-	var around := _bounds(AABB(-def.size / 2.0, def.size))
+	var around := _bounds(_box(type))
 	_camera.size = around.size.length() * 0.95
 	var from := Vector3(1.0, 0.75, -1.3).normalized() * 5.0
 	_camera.look_at_from_position(around.get_center() + from, around.get_center())
+
+
+func _build(type: String) -> Node3D:
+	var def := PartLibrary.find(type)
+	return def.look.build(def.size, def.color, def.finish)
+
+
+func _box(type: String) -> AABB:
+	var size := PartLibrary.find(type).size
+	return AABB(-size / 2.0, size)
 
 
 ## Models can stick out of the part's box, such as the back of a chair.
