@@ -345,6 +345,18 @@ for everyone but the driver. `online.casting.my_seat()` says which seat this com
 run `run.my_seat` does. For a fifth player, add a seat and a person, and raise `MOST_FRIENDS` in
 `connection.gd`. `CrewChanges` handles joining and leaving.
 
+## What belongs to a run
+
+Each run makes a `RunContext` from its `RunSetup`, and only that run uses it: the `Ground`, the `Patches` on the road,
+and the `Crew`, which is who plays, their gear and who the rivals are. So two runs can exist at once, and the one that
+was just replaced doesn't see the hill of the next. `-- --two-runs` plays two levels side by side to check it.
+
+- A cart has it as `cart.context`, and so do `run`, `crowd` and `workshop`. Small things get only the piece they
+  need when they are made, such as `Chicken.new(ground)`.
+- The workshop uses the one of the run that waits behind it, so building changes that run's `crew`.
+- Don't keep anything about a run in a `static var`. Static is for what is the same for the whole game, such as
+  loaded files and `Teams.mine`.
+
 ## How places and levels work
 
 The level is how many rivals you beat, and nothing else. `places/level.gd` turns that number into
@@ -353,7 +365,8 @@ patches and scenery are laid out from the same number, so the host only sends th
 every computer builds the same hill.
 
 - Each place has five rivals, and the fifth is the boss. After the last place it starts over.
-- `Hill` is the ground of the level you are on. `Surroundings` puts a new one there after a win.
+- `Ground` has the shape of a run's hill in plain sums, and `Hill` is that shape as something to stand on.
+  `Surroundings` puts a new one there after a win.
 - The stretch around the valley, `Course.LAST` metres on both sides, has nothing on the road. The
   carts need it to line up again, or they often miss each other.
 - The host moves the obstacles, and sends where they are after the carts. Hitting one is a
@@ -501,8 +514,8 @@ Everyone has one slot. `Shop.gear` remembers it by person, as `{"hank": "bat"}`,
 another order. `GearTrade` has the rules for buying and selling, and goes through `Blueprint` as
 `["buy_gear", gear, person]` and `["sell_gear", person]`. That gives it undo, saving and friends for free.
 
-For a run, `RunSetup.gear` has it by team and seat, and `Crew.gear` is the copy that `GearLook.dress()`
-uses for every model it makes: on the cart, on foot and as a floppy body. A rival can have gear too, by
+For a run, `RunSetup.gear` has it by team and seat, and `run.context.crew.gear` is the copy that `Crew.person()`
+puts on every model it makes: on the cart, on foot and as a floppy body. A rival can have gear too, by
 filling in `"red"`. The air horn and the crossbow would also need a brain that presses `gadgets`.
 
 On the host each `Scavenger` has a `GearUse`. A crossbow's `Bolt` is made along with the walkers, so
@@ -562,11 +575,11 @@ Only the host decides what gets hit. A friend's computer draws the shots, the ro
 ## The two teams
 
 Every run has a `blue` and a `red` cart, and the same rules for both. `Teams` has the names. What belongs to a
-side is a dictionary by team, such as `run.pilots`, `run.helpers`, `run.feet` and `Crew.casts`.
+side is a dictionary by team, such as `run.pilots`, `run.helpers`, `run.feet` and `run.context.crew.casts`.
 `run.cart_of(team)` finds a cart.
 
-- In the normal game blue is the players and red is the computer. Ask `Crew.is_computer(team)` rather than
-  assuming that red is.
+- In the normal game blue is the players and red is the computer. Ask `run.context.crew.is_computer(team)`
+  rather than assuming that red is.
 - `Teams.mine` is the side that this computer plays, and `run.mine()` and `run.theirs()` are its carts. Use them only
   for what someone sees or hears. Whoever decides something uses the team, because the host decides for both.
 - Only for blue, and only against the computer: the purse that falls out. Obstacles on red's side keep out of the
@@ -594,10 +607,10 @@ side is a dictionary by team, such as `run.pilots`, `run.helpers`, `run.feet` an
   then makes the real one.
 - Two carts often throw both Little Guys at once, and then nobody wins. So `Bout.grip()` only loosens the seats while
   both keep holding on. When it also did that after both fell, they fell every time and a match never ended.
-- **Both sides of the hill have to be exactly the same.** `Hill.is_mirrored` turns red's side into blue's, down to the
+- **Both sides of the hill have to be exactly the same.** `Ground.is_mirrored` turns red's side into blue's, down to the
   bumps and the triangles, and `Course` and `Patches` do that too. Before that, blue met red 16 cm higher up and
   won 124 of 152 rounds with the same cart.
-- Nothing is saved to your own game, and nobody earns tokens. `Crew.is_battle()` is true when there are players on both
+- Nothing is saved to your own game, and nobody earns tokens. `crew.is_battle()` is true when there are players on both
   carts.
 
 `-- --versus-matches=3 --teams=1v2 --drivers=good,beginner` plays whole matches between pretend people, who shop, ride and
