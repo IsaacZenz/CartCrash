@@ -57,6 +57,8 @@ func _check_cart(place: String, title: String) -> void:
 			_expect(can_roll, "%s, %s rolls: %s" % [place, title, check.warnings])
 			_expect(PlanTree.passengers(plan).size() == crew - 1, title + " has room for everyone")
 			_expect(DangerIcon.has_picture(rival.trick), "and there is a picture of " + rival.trick)
+			var seat := plan[plan[PlanTree.find_type(plan, "little_guy")].parent]
+			_expect(seat.def().has_belt or seat.at.y < 0.5 and seat.at.z > -0.7, title + ": no loose seat in front or up high")
 			_expect(_crowding(plan) == "", "%s, %s with %d: %s" % [place, title, crew, _crowding(plan)])
 
 

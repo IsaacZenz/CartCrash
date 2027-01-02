@@ -1,6 +1,7 @@
 class_name DriverSeat
 ## The steering wheel and the seat it is on. A cart always has exactly one steering wheel, and
-## whoever drives sits behind it. That is why putting it on another seat moves the driver too.
+## whoever drives sits behind it. That is why putting it on another seat moves the driver too, or makes
+## the friend who sits there the driver.
 
 ## The free one. A cart gets it when it has no other.
 const FREE := "pot_lid_wheel"
@@ -31,7 +32,26 @@ static func mount(seat: PlannedPart, def: PartDef) -> Transform3D:
 	return seat.place() * Transform3D(Basis.IDENTITY, Vector3(0, up, -AHEAD))
 
 
-## Puts the cart's steering wheel on a seat. Whoever sat there trades places with the driver.
+## The friend on this seat, such as "passenger_2", or "". They drive once the steering wheel is there.
+static func friend_on(plan: Array[PlannedPart], seat: int) -> String:
+	for part in plan:
+		if seat >= 0 and part.parent == seat and Crew.is_passenger(part.type):
+			return part.type
+	return ""
+
+
+## The friend who drives after this edit, if it puts the steering wheel on their seat. See Blueprint.
+static func friend_taking_over(plan: Array[PlannedPart], edit: Array) -> String:
+	var is_wheel := false
+	if edit[0] == "add":
+		is_wheel = PartLibrary.has(edit[1]) and PartLibrary.find(edit[1]).is_steering()
+	elif edit[0] == "move":
+		is_wheel = PlanTree.find_id(plan, edit[1]) == find_wheel(plan)
+	return friend_on(plan, PlanTree.find_id(plan, edit[4])) if is_wheel else ""
+
+
+## Puts the cart's steering wheel on a seat. Whoever sat there trades places with the driver. When that
+## is a friend, Blueprint.wheel_given makes the two people trade those places, so both stay in their chair.
 static func attach(plan: Array[PlannedPart], seat: int) -> void:
 	var wheel := find_wheel(plan)
 	PlanTree.move(plan, wheel, mount(plan[seat], plan[wheel].def()), seat)

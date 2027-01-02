@@ -44,6 +44,8 @@ func _init(casting: Casting) -> void:
 
 
 func _add_signs(root: Control) -> void:
+	# Enter is for picking someone.
+	invite.focus_mode = Control.FOCUS_NONE
 	Words.put(root, Words.title(38, "Who are you?", SignLook.PAPER), 0.0, 20, 74)
 	var name_sign := SignBoard.new(true, 4, -0.015).solid()
 	name_sign.add_child(_name)

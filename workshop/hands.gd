@@ -55,9 +55,6 @@ func on_new_cart() -> void:
 	_paint.forget()
 	if held.id and PlanTree.find_id(_workshop.plan, held.id) < 0:
 		put_back()
-	if held.is_new() and not _workshop.shop.can_take(held.parts[0].type):
-		# That was the last one you could pay for.
-		put_back()
 	_hide_held()
 
 

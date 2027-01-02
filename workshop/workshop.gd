@@ -1,17 +1,13 @@
 class_name Workshop
 extends Node3D
-## The spot on the hilltop where a cart is built. It shows the cart and passes on what the builder
+## The spot on the hilltop where a cart is built. It shows the cart and asks for what the builder
 ## wants changed. It never changes the plan itself, because in an online game the host does that.
 
-## See Blueprint for what an edit looks like.
-signal edit_wanted(edit: Array)
-## You step up to the stand, or away from it.
-signal counter_wanted(wants_in: bool)
+signal edit_wanted(edit: Array)  ## See Blueprint for what an edit looks like.
 ## The fortune teller had something for the team.
 signal prize_won(amount: Dictionary)
 
-## How far behind the top of the slope it is.
-const BEHIND := 12.0
+const BEHIND := 12.0  ## How far behind the top of the slope it is.
 ## How high the deck stands, so you can reach under it.
 const DECK_HEIGHT := 1.0
 const START := Vector3(2.4, 0, 3.6)
@@ -24,19 +20,17 @@ var ladder: LadderPusher
 var lever: LeverCorner
 var computer: ComputerCorner
 var fellows: FellowBuilders
+var invite := InviteSlip.new()
 
 var _builder := Builder.new()
 var _hands := Hands.new(self, _builder)
 var _balance := BalanceMarker.new()
-var _hud := WorkshopHud.new()
+var _hud := WorkshopHud.new(invite)
 var _stand := ShopStand.new()
 var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
 var _gear_corner: GearCorner
 var _corner := FortuneCorner.new(_builder)
-var _is_busy := false  ## Someone else is being served.
-## Set from asking to be served until you leave, because the host's answer takes a moment.
-var _wants_in := false
 var _is_stale := false  ## Something changed since the cart was last judged.
 
 
@@ -46,6 +40,7 @@ func _init(from: Shop, my_person: Callable) -> void:
 	_panel = ShopPanel.new(shop)
 	ladder = LadderPusher.new(_builder, _hands)
 	fellows = FellowBuilders.new(self, _builder, _hands)
+	fellows.add_child(SeatNames.new(self, my_person, _hud.tell))
 	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
 	lever = LeverCorner.new(_builder)
@@ -99,15 +94,21 @@ func make_lessons() -> BuildingLessons:
 	return BuildingLessons.new(self, _builder, _hands, _stand)
 
 
-## The host says whose turn it is at the stand. `me` is this computer's number.
-func serve(customer: int, me: int) -> void:
-	_is_stale = true  # What the team owns may have changed.
-	_is_busy = customer not in [Counter.NOBODY, me]
-	if customer == me and _wants_in and not _panel.is_open():
-		_builder.release_control()
-		_panel.open()
-	elif _panel.is_open():
+## Shows what the team owns now. You or a friend may just have bought or sold something.
+func show_shop() -> void:
+	_is_stale = true
+	var held := _hands.held
+	if held.is_new() and not shop.can_take(held.parts[0].type):
+		tell("There isn't enough left for another " + held.def().name_shown())
+		_hands.put_back()
+	if _panel.is_open():
 		_panel.refresh()
+
+
+## Shows a line for a moment, also while the shop is open.
+func tell(words: String) -> void:
+	_hud.tell(words)
+	_panel.say(words)
 
 
 ## Lets go of the mouse, for example while another box is open.
@@ -140,9 +141,7 @@ func _on_part_picked(type: String) -> void:
 
 
 func _leave_stand() -> void:
-	_wants_in = false
 	_builder.take_control()
-	counter_wanted.emit(false)
 
 
 func _visit_stand() -> void:
@@ -150,13 +149,11 @@ func _visit_stand() -> void:
 		return
 	if not _stand.is_close(_builder.global_position):
 		_hud.tell("The scrap shop is over there, under the striped roof")
-	elif _is_busy:
-		_hud.tell("Someone else is being served. Wait your turn")
 	elif _seller.is_asking():
 		_hud.tell(_seller.accept())
 	else:
-		_wants_in = true
-		counter_wanted.emit(true)
+		_builder.release_control()
+		_panel.open()
 
 
 ## These come here first, as the newest part of the tree. Keys with a meaning in a run do nothing here.

@@ -57,6 +57,13 @@ func _show_front() -> void:
 	door.panel.offer("code")
 	door.panel.say("Waiting for friends. Send them the code.")
 	await _shoot("online_hosting")
+	_game.online.meeting.host_at_home()
+	await _shoot("online_home")
+	door.panel.close()
+	_game.online.host()
+	_game.open_build()
+	await _wait(10)
+	await _shoot("hosting_workshop")
 
 
 func _show_shops() -> void:

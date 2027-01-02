@@ -14,8 +14,8 @@ static func list() -> Array[String]:
 static func invitation() -> String:
 	var addresses := list()
 	if addresses:
-		return "Waiting for friends in your home. They type: " + "  or  ".join(addresses)
-	return "Waiting for friends, but this computer doesn't seem to be on a home network."
+		return "Only for friends in your home, on the same network. They type: " + "  or  ".join(addresses)
+	return "Only for friends in your home, but this computer doesn't seem to be on a home network."
 
 
 static func _is_home(address: String) -> bool:

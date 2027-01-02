@@ -51,7 +51,8 @@ a part on, so changing your mind is free. Your cart and materials are saved as y
   that kind either. Cart bases are never on sale.
 - To sell a part for half its price, pick it up from the cart, carry it to the shopkeeper and
   press E. Throwing it away with X gives nothing. Undo gives back everything.
-- The shopkeeper serves one person at a time.
+- Everyone can be in the shop at the same time, to buy and to sell. The team shares its cash and
+  materials, so when a friend spends the last of them you hear that it is gone.
 
 | Key | Does |
 | --- | --- |
@@ -260,7 +261,10 @@ join and leave at any time. Whoever joins during a ride gets on at the next one.
 at the same time, and the host says when it's done. You see your friends walk around the cart, with
 their names and what they hold. A part in someone's hands is theirs until they put it back.
 
-The host drives. Each friend has a job:
+Anyone can drive. While you build, each seat shows who sits there, and whoever has the steering wheel
+drives. Pick it up and stick it on someone else's seat to let them drive. The host starts with it. Whoever
+drives from another home feels a short delay. On a swivel platform it works too, but then nobody turns
+that platform. Everyone else has a job:
 
 - At the control panel you fire the boosters and the scoop with the number keys. Put the panel on
   someone's seat to choose who that is.
@@ -269,22 +273,22 @@ The host drives. Each friend has a job:
 
 It works between homes, without an account or anything else to install:
 
-1. The host clicks "Copy the code for your friends" and sends it to them, in a chat for example. The
+1. The host clicks "Copy the code for your friends", while choosing a person or later behind O, and sends it to them, in a chat for example. The
    code is long, so paste it. It is new every time you host, so an old one doesn't work.
 2. The friend copies it, opens "Join a game" and presses Join. The code is already filled in.
 
-Everyone needs the same version of the game and an internet connection. Keep `godot_iroh.dll` in the
-same folder as the game, also when you send the game to a friend. About one in ten connections can't
+Everyone needs the same version of the game and an internet connection. The `.exe` is all
+a friend needs. About one in ten connections can't
 go straight from home to home. Those go through a free public server of the makers of Iroh, and may be slower.
 
-Without internet, press O and pick "Only on my home network". Then friends at home type the address
+Without internet, press O and pick "No internet? Host for your home only". "Host a game" switches back to a code. Then friends at home type the address
 that the host sees. Windows may ask the host to let the game through the firewall. Say yes for private
 networks.
 
 After each run, a friend's screen says whether it saw the same result as the host, and how
 long the delay is.
 
-To try it on one computer, open the game twice, pick "Only on my home network" in one and
+To try it on one computer, open the game twice, pick "No internet? Host for your home only" in one and
 join `127.0.0.1` in the other.
 
 ## How a duel goes

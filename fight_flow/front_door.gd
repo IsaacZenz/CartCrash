@@ -63,11 +63,13 @@ func pick(person: String) -> void:
 
 ## Shows news about connecting on whichever screen is open.
 func _say(words: String) -> void:
+	# The box behind O keeps the last news, so you can still read it later.
+	panel.say(words)
 	if is_open():
 		menu.say(words)
 		picker.say(words)
-	else:
-		panel.say(words)
+	elif words:
+		panel.open()
 
 
 func _choose() -> void:

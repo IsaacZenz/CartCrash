@@ -14,7 +14,7 @@ var _news := Words.on_paper(18)
 var _address := AddressBox.new()
 var _host := Words.button("Host a game", func() -> void: host_pressed.emit())
 var _invite := InviteButton.new()
-var _home := Words.button("Only on my home network", func() -> void: home_pressed.emit(), 17)
+var _home := Words.button("No internet? Host for your home only", func() -> void: home_pressed.emit(), 17)
 var _leave := Words.button("Stop playing together", func() -> void: leave_pressed.emit())
 
 
@@ -35,16 +35,22 @@ func _ready() -> void:
 	_news.visible = false
 	var title := Words.title(34, "Play with friends")
 	for row: Control in [
-			title, _host, _invite, _address, _home, _leave, _news, Words.on_paper(15, "O or Esc: close")]:
+			title, _host, _invite, _news, _address, _leave, _home, Words.on_paper(15, "O or Esc: close")]:
 		rows.add_child(row)
 
 
 func toggle() -> void:
-	_box.visible = not _box.visible
 	if _box.visible:
-		_address.look_for_code()
-	if _box.visible and _host.visible:
-		_host.grab_focus()
+		close()
+		return
+	_address.look_for_code()
+	open()
+	var first: Button = _host if _host.visible else _invite
+	first.grab_focus()
+
+
+func open() -> void:
+	_box.visible = true
 
 
 func close() -> void:
@@ -55,12 +61,12 @@ func close() -> void:
 func offer(code: String) -> void:
 	_invite.offer(code)
 	_host.visible = code == ""
+	_home.visible = code == ""
 
 
 func say(words: String) -> void:
 	_news.text = words
 	_news.visible = words != ""
-	_box.visible = true
 
 
 ## While the box is open, keys are for it and not for the game.

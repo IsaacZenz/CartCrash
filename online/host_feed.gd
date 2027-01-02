@@ -40,6 +40,9 @@ func follow(run: CrashRun, duel: Duel, roster: Roster) -> void:
 	for friend in _connection.friends():
 		seats[roster.seat_of(friend)] = friend
 		run.feet[roster.seat_of(friend)] = _line.feet_of(friend)
+	if run.my_seat != Crew.DRIVER:
+		# A friend has the wheel, so your keys do what they do in your seat.
+		run.player_pilot = KeyboardPilot.new(run.my_seat)
 	run.passenger_pilot = FriendPilot.new(_line, seats)
 	_told.clear()
 	set_process(true)

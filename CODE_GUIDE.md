@@ -22,7 +22,7 @@
 | `parts` | Every part: `data` has the numbers, `looks` has the models | `part_def.gd` |
 | `building` | The rules of building: changing a plan, where parts go, what fits, balance, patching up | `blueprint.gd` |
 | `workshop` | The hilltop where you build: walking, holding, pointing | `workshop.gd` |
-| `shop` | Cash, materials, prices, unlocking, special buys and whose turn it is | `shop.gd` |
+| `shop` | Cash, materials, prices, unlocking, special buys and who came too late | `shop.gd` |
 | `scavenging` | The 60 seconds after a crash: what lies around, carrying it, the bins | `scavenge.gd` |
 | `gear` | The one thing in everyone's gear slot: `data` has the prices, `looks` the models, `uses` what each does on foot | `gear_use.gd` |
 | `fighting` | Swings, hits, weapons, thrown limbs, and things that fly: purses and lasers | `brawler.gd` |
@@ -172,7 +172,8 @@ function called `_draw_` and its name in `computer/danger_icon.gd`. `hold` is ho
 cart with a strong weapon needs a lower one. `CartBook.pick` decides who comes next: nobody twice before you met
 all four. Whatever has a trigger is fired by `rivals/rival_pilot.gd`, once a ride.
 
-Vary where the Little Guy sits. Something solid above their head (`CartCover`) takes most of the thump of a wooden
+Vary where the Little Guy sits. Up high or right at the front they get a car seat and a firm join under it by
+themselves (`rivals/sturdy_seat.gd`), or every bump would launch them. Something solid above their head (`CartCover`) takes most of the thump of a wooden
 arm, so at least two carts in each place are open from above, or the arm would be worth nothing. Watch how hard a cart is with
 `-- --rounds=6 --rival=Jail_Wagon --level=17 --front=wooden_arm`, next to another `--front`. `--rival=none` is a
 plain cart. `-- --computer` checks that all of them roll and that nobody sits inside a wall.
@@ -212,6 +213,7 @@ by plain sums, so every computer sees the same, and only the host decides whom i
 | `TEAR`, `STRONGEST`: when the harpoon's rope tears a part off, and how hard it pulls | `guns/rope_pull.gd` | 0.3, 14000 |
 | `HEFT`: how hard the crane's ball hits | `guns/crane_ball.gd` | 170 |
 | `COVERED`: the share of `SHAKE` that someone under a roof feels | `cart/cart_arms.gd` | 0.1 |
+| `HOLD`: how firmly a Little Guy holds on at least, up high or right at the front | `rivals/sturdy_seat.gd` | 0.42 |
 | `USUAL_WEIGHT`: on a cart heavier than this, the Little Guy sits looser | `rivals/level_carts.gd` | 300 |
 | `LITTLE_GUY_HOLD`: how firmly the rival's Little Guy sits | `rivals/rival_carts.gd` | 0.5 |
 | `RIVALS_PER_SEAT`: rivals beaten before they get better seats | `rivals/rival_carts.gd` | 2 |
@@ -371,7 +373,9 @@ place in the list, because that changes. Use its `id`.
 Nothing changes a plan directly. The workshop asks for one small edit, such as "move part 12
 here", and `Blueprint` on the host checks it and does it. Then everyone is shown the new plan.
 That is why two people can build at once. `Blueprint` also takes the payment from `Shop`, and
-refuses a part the team can't pay for.
+refuses a part the team can't pay for. The shop needs no turns either: each purchase is an edit, and the
+host does them in order, so the same cash is never spent twice. A friend whose edit came too late hears why
+(`TooLate`).
 
 `Placement` works out where a held part goes, `FitRules` says why it can't, and `CartCheck`
 gives the warnings. Those three are plain sums and know nothing about the screen.
@@ -427,6 +431,12 @@ what they hold. Each computer says 20 times a second where its own player is (`B
 `BuildersLine` passes it on. A part that someone took off the cart is hidden on everyone else's cart, and
 nobody else can take it, until they put it back or leave. The plan itself doesn't change while you hold
 something. You walk through each other, so nobody can block the way.
+
+`SeatNames` shows who sits where on the cart. Putting the steering wheel on a friend's seat makes them the
+driver. In the plan, the rows `driver` and `passenger` trade places, and `Blueprint.wheel_given` has the two
+people trade those seats in the `Roster`, so on screen everyone stays where they sat. Undo does the same
+trade again. `KeyboardPilot.act()` is what A, D and S do in each seat, for you and for friends. When the
+driver leaves the game, the host drives.
 
 `LeverCorner` ends building. Pulling the lever asks the host, like an edit does, and the host tells
 everyone that the countdown starts or stops. Only the host's countdown ends building (`BuildTime.finish()`).
@@ -564,7 +574,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | What everyone holds in the workshop | On every change, always arrives | `builders_line.gd` |
 | What a friend fires | Always arrives | `game_line.gd` |
 | How long a word to the host and back takes | Once a second, may get lost | `delay_meter.gd` |
-| The friend's lean, steps and clicks | 30 times a second, may get lost | `game_line.gd` |
+| What a friend steers, brakes or leans, and their steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
 - The friend sees everything about a tenth of a second late, which hides lost packets.
 - **When something new can happen in a run,** add it to `happenings.gd`, and a function with
@@ -575,12 +585,17 @@ same run (`RunSetup`), then repeats what the host tells it.
   connection, and a run that arrives late starts with a jump.
 - `lines.gd` is the only file that knows how the computers reach each other. `connection.gd` lets
   friends in, and `meeting.gd` tells the player how it goes.
+- `Lines.find_code()` finds a code in a whole message, and what is neither a code nor an address is refused
+  at once. `InviteSlip` in the workshop tells the host where the code is, until the first friend is in.
 - Between homes the game uses [Godot Iroh](https://github.com/tipragot/godot-iroh), in
   `addons/godot_iroh`. The host's code is the name of a random key. Iroh's free public servers help
   both computers find each other, and pass everything on, unreadable to them, when there is no straight way.
   They want recent versions of Iroh, so when codes stop working, first try a newer release of the add-on.
 - A packet that may get lost has to stay under 1024 bytes, and any other message under 64 kilobytes.
-- An exported game has `godot_iroh.dll` next to it. Without that file, only the home network works.
+- An exported game is one `.exe`, and only that has to be sent. `line_library.gd` has a copy of `godot_iroh.dll`
+  inside, and always loads it from `user://godot_iroh`. Godot also exports the file next to the `.exe`, but that one
+  isn't used. At startup Godot logs "Can't open dynamic library" (error 126), because Windows can't load the copy
+  from inside the `.exe`. That is expected.
 - Tests give `connection.port`, which keeps the game on this computer. `python3 tools/check_online.py --far`
   plays with codes instead. It needs internet, so `check.sh` leaves it out.
 

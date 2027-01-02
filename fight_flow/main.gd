@@ -141,7 +141,7 @@ func _show(next: CrashRun) -> void:
 	add_child(run)
 	run.started.connect(camera.snap)
 	run.my_seat = online.casting.my_seat()
-	run.feet.driver = _feet.input
+	run.feet[run.my_seat] = _feet.input
 	_earnings = Earnings.new(run, duel.shop, null if online.is_guest() else progress)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	for each: Node in [_feet, _effects, _triggers, _teacher, camera]:

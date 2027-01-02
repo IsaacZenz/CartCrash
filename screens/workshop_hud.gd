@@ -5,12 +5,13 @@ extends CanvasLayer
 
 const KEYS: Array[String] = [
 	"W A S D: walk", "Shift: faster", "Space: jump", "C: crouch", "E: use what you stand at", "Z: undo",
-	"F: how your cart is doing", "Esc: pause",
+	"F: how your cart is doing", "O: play with friends", "Esc: pause",
 	"Right click: pick up, or put back", "Left click: stick it on", "Scroll: turn", "Shift + scroll: tip sideways",
 	"Ctrl + scroll: tip forwards", "T: straighten", "Q: snapping on or off", "X: throw away"]
 const POINTED := "Right click: pick up     X: throw away"
 const HOLDING := "Left click: stick it on     Scroll: turn     Right click: %s"
 
+var _invite: InviteSlip
 var _pile := PileRow.new()
 var _card := CartCard.new()
 var _news := NewsSlip.new()
@@ -27,11 +28,16 @@ var _is_holding := false
 var _is_pointing := false
 
 
+func _init(invite: InviteSlip) -> void:
+	_invite = invite
+
+
 func _ready() -> void:
 	var root := Words.layer()
 	add_child(root)
 	Spots.put(root, _pile, Control.PRESET_TOP_LEFT)
 	Spots.put(root, _card, Control.PRESET_BOTTOM_LEFT)
+	Spots.put(root, _invite, Control.PRESET_TOP_RIGHT)
 	Spots.put(root, _news, Control.PRESET_CENTER_TOP, Vector2(0, 62))
 	_add_dot(root)
 	_add_middle(root)
@@ -131,8 +137,8 @@ func _describe_pointed(part: PlannedPart) -> void:
 	if not part:
 		return
 	if part.def().role == PartDef.Role.RIDER:
-		_name.text = "Little Guy" if part.type == "little_guy" else "Your seat" if part.type == "driver" else "Friend"
-		_about.text = ""
+		_name.text = "Little Guy" if part.type == "little_guy" else Crew.name_in(part.type)
+		_about.text = "drives" if part.type == Crew.DRIVER else ""
 		return
 	_describe_part(part.def(), "%d%% left" % roundi(part.health * 100.0))
 	_hand_hint = "" if part.def().is_base() else POINTED

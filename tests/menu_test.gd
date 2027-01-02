@@ -25,11 +25,13 @@ func follow(_run: CrashRun) -> void:
 func _ready() -> void:
 	SaveSlot.folder = "user://test_saves/menu/"
 	_check_roster()
+	_check_codes()
 	# Lets the game finish starting.
 	await get_tree().process_frame
 	await _check_menu()
 	await _check_pause()
 	await _check_going_back()
+	await _check_hosting()
 	print("MENU " + ("%d checks failed" % _failed if _failed else "all good"))
 	get_tree().quit(mini(_failed, 1))
 
@@ -47,6 +49,38 @@ func _check_roster() -> void:
 	roster.leave(40)
 	_expect(roster.pick(20, people[3]) and roster.is_free(people[1]), "someone who left is free again")
 	_expect(roster.cast() == [people[0], people[3], people[2]], "seats keep the order of joining")
+
+
+func _check_codes() -> void:
+	var code := "aB3-_".repeat(8) + "xyz"
+	for text: String in [code, " %s\n" % code, "here it is:\n%s\nhurry up!" % code, code.insert(20, "\n"), "`%s`" % code]:
+		_expect(Lines.find_code(text) == code, "the code is found in: " + text.c_escape())
+	for text: String in [code.left(40), code + "z", "192.168.1.20", "see you at eight", ""]:
+		_expect(Lines.find_code(text) == "", "no code in: " + text)
+	_expect(Lines.is_address("192.168.1.20") and Lines.is_address("127.0.0.1:24567"), "addresses still work")
+	for text: String in [code.left(40), "hank", "192.168.1", "1.2.3.4:x"]:
+		_expect(not Lines.is_address(text), "no address: " + text)
+	_expect("40 characters" in Lines.what_is_wrong(code.left(40)), "half a code says so")
+
+
+func _check_hosting() -> void:
+	var door: FrontDoor = _game.door
+	var line: Connection = _game.online.connection
+	door.menu.join_pressed.emit("hank")
+	_expect("isn't a code" in door.menu._news.text and not line.is_processing(), "nonsense is refused at once")
+	_game.online.meeting.host_at_home()
+	_expect(line.is_hosting() and line.code() == "", "you can host for your home only")
+	_expect("Only for friends in your home" in door.panel._news.text, "and it says so")
+	_game.online.host()
+	_expect(line.code().length() == Lines.CODE_LENGTH, "Host a game then still gives a code")
+	_expect(door.panel._invite.visible and not door.panel._home.visible, "with a button to copy it")
+	_game.open_build()
+	await _wait(3)
+	var slip: InviteSlip = _game.build.workshop.invite
+	_expect(slip.visible and slip._shown == InviteSlip.CODE, "the workshop says where the code is")
+	_game.online.leave()
+	await _wait(3)
+	_expect(not slip.visible and door.panel._host.visible, "until you stop hosting")
 
 
 func _check_menu() -> void:

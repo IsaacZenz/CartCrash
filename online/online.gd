@@ -7,11 +7,11 @@ signal joined
 ## You joined a friend, and this is what to show now.
 signal run_ready(run: ReplayRun)
 ## You are in a friend's game, and this is the cart being built.
-signal build_told(plan: Array[PlannedPart], shop: Dictionary, customer: int)
+signal build_told(plan: Array[PlannedPart], shop: Dictionary)
 ## A friend in your game wants to change the cart. See Blueprint.
-signal edit_asked(edit: Array)
-## A friend steps up to the stand, or away from it.
-signal counter_asked(friend: int, wants_in: bool)
+signal edit_asked(friend: int, edit: Array)
+## You are in a friend's game, and the host couldn't do what you asked.
+signal edit_refused(why: String)
 ## A friend pulls the start lever, or wants everyone to wait.
 signal lever_asked(person: String, is_go: bool)
 ## You are in a friend's game, and the host says that the countdown starts or stops.
@@ -44,9 +44,9 @@ func _init(duel: Duel) -> void:
 	_feed = HostFeed.new(connection, _line)
 	for node: Node in [connection, _line, show, _feed]:
 		add_child(node)
-	_line.build_told.connect(func(rows: Array, shop: Dictionary, customer: int) -> void:
-		build_told.emit(PlannedPart.from_rows(rows), shop, customer))
-	_line.counter_asked.connect(_on_counter_asked)
+	_line.build_told.connect(func(rows: Array, shop: Dictionary) -> void:
+		build_told.emit(PlannedPart.from_rows(rows), shop))
+	_line.edit_refused.connect(func(why: String) -> void: edit_refused.emit(why))
 	_line.lever_asked.connect(_on_lever_asked)
 	_line.lever_told.connect(func(is_go: bool, person: String) -> void: lever_told.emit(is_go, person))
 	_line.edit_asked.connect(_on_edit_asked)
@@ -100,8 +100,8 @@ func catch_up(run: CrashRun, duel: Duel) -> void:
 
 
 ## Shows the cart being built to whoever has joined.
-func share_build(plan: Array[PlannedPart], shop: Shop, customer: int) -> void:
-	_line.tell_build(connection.friends(), PlannedPart.to_rows(plan), shop.pack(), customer)
+func share_build(plan: Array[PlannedPart], shop: Shop) -> void:
+	_line.tell_build(connection.friends(), PlannedPart.to_rows(plan), shop.pack())
 
 
 ## Asks the host for a change to the cart.
@@ -109,8 +109,10 @@ func ask_edit(edit: Array) -> void:
 	_line.ask_edit(edit)
 
 
-func ask_counter(wants_in: bool) -> void:
-	_line.ask_counter(wants_in)
+## Tells a friend why the cart didn't change. "" says nothing.
+func refuse_edit(friend: int, why: String) -> void:
+	if why:
+		_line.tell_refused(friend, why)
 
 
 func ask_lever(is_go: bool) -> void:
@@ -140,17 +142,12 @@ func leave() -> void:
 
 func _on_edit_asked(friend: int, edit: Array) -> void:
 	if friend in connection.friends() and not GearTrade.is_for_someone_else(edit, casting.roster.person_of(friend)):
-		edit_asked.emit(edit)
+		edit_asked.emit(friend, edit)
 
 
 func _on_fire_asked(friend: int, number: int) -> void:
 	if friend in connection.friends():
 		fire_asked.emit(casting.roster.seat_of(friend), number)
-
-
-func _on_counter_asked(friend: int, wants_in: bool) -> void:
-	if friend in connection.friends():
-		counter_asked.emit(friend, wants_in)
 
 
 func _on_lever_asked(friend: int, is_go: bool) -> void:

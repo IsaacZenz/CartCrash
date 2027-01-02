@@ -82,7 +82,7 @@ func join(address: String) -> bool:
 		return false
 	_patience = FAR_PATIENCE if is_far else PATIENCE
 	_nobody = "Nobody answered. Ask for a new code, because it changes every time your friend hosts." if is_far \
-			else "Nobody answered at that address."
+			else "Nobody answered. An address only works in the same home. For other homes, ask for the long code."
 	multiplayer.multiplayer_peer = line
 	_waited = 0.0
 	set_process(true)
