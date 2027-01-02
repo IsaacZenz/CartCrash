@@ -81,7 +81,7 @@ func _on_chicken_out(cart: Cart, index: int, chicken: Chicken) -> void:
 
 func _on_rider_lost(cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll, number: int) -> void:
 	var first := _movers.add(ragdoll.pieces.values())
-	_note("thrown", [number, cart.parts.find(ragdoll.part), ragdoll.thrown_from, _run.fell.get(ragdoll.part.team, 0.0)])
+	_note("thrown", [number, cart.parts.find(ragdoll.part), ragdoll.thrown_from])
 	_foot.watch_limbs(ragdoll, first)
 
 

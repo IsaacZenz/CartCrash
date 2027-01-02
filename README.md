@@ -301,8 +301,9 @@ code. They pick "Join a game" as usual. Up to four can play: 1v1, 2v2, 1v2 or 1v
 - **Building.** Each team has its own workshop and its own shop, and nobody sees what the other team builds. The old
   computer shows their cart as it was after the last crash. You have 5 minutes in the first round and 3 after that.
   Pull the lever when you are ready. Once both teams have, it starts.
-- **The round.** You win it by knocking out their Little Guy and keeping yours. If both come off, the one that
-  fell last wins. Otherwise it is a draw. After two draws in a row both Little Guys sit looser each round.
+- **The round.** You win it by knocking out their Little Guy and keeping yours. If both come off, or
+  neither does, nobody gets the win, and it goes on with the scrap and the next round as always. When nobody fell for
+  two rounds in a row, both Little Guys sit looser each round until someone does.
 - **Scrap.** Boxes beside the road burst in the crash, and both teams grab what they can and bring it to their own bin.
   Someone who just got up has a bubble around them for 3 seconds, and nothing hurts them until they swing.
 - **Money.** Both teams get the same cash every round, won or lost. Other cash only lies on the ground. A

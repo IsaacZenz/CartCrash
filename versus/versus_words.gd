@@ -6,7 +6,7 @@ class_name VersusWords
 static func before(run: CrashRun) -> Array[String]:
 	var news := ""
 	if run.setup.versus.draws >= Bout.DRAWS:
-		news = "%d draws in a row, so both Little Guys sit looser now." % run.setup.versus.draws
+		news = "Nobody fell for %d rounds, so both Little Guys sit looser now." % run.setup.versus.draws
 	return [score_line(run.setup.versus.score), "Round %d     First to %d" % [run.setup.versus.round, Bout.WINS], news]
 
 
@@ -24,13 +24,12 @@ static func after(run: CrashRun, crashed: bool) -> Array[String]:
 
 
 static func headline(run: CrashRun) -> String:
-	var are_both_out := not run.blue.has_little_guy() and not run.red.has_little_guy()
 	match Standings.winner(run):
 		"":
-			return "Both Little Guys fell at once" if are_both_out else "Both Little Guys held on"
+			return "Both Little Guys held on" if run.blue.has_little_guy() else "Both Little Guys fell, so nobody wins"
 		Teams.mine:
-			return "Yours fell last, so you win the round!" if are_both_out else "You got their Little Guy!"
-	return "Theirs fell last, so they win the round" if are_both_out else "They got your Little Guy"
+			return "You got their Little Guy!"
+	return "They got your Little Guy"
 
 
 static func score_line(score: Dictionary) -> String:

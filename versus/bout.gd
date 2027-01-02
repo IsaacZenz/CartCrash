@@ -9,7 +9,8 @@ const WINS := 3
 const START := {"cash": 60, "wood": 24, "metal": 16}
 const PAY := 60
 const CART := "Box"
-## After this many draws in a row both Little Guys hold on less well, by this much more each time.
+## After this many rounds in a row in which nobody fell, both Little Guys hold on less well, by this much more
+## each time.
 const DRAWS := 2
 const LOOSER := 0.6
 ## Instead of a place from Level.ORDER: another one each round.
@@ -24,7 +25,8 @@ var is_playing := false
 var round_number := 1
 ## Round wins by team.
 var score := {Teams.BLUE: 0, Teams.RED: 0}
-## Draws in a row.
+## Draws in a row in which both Little Guys held on. When both fell, looser seats would only make both fall
+## again, and the match would never end.
 var draws := 0
 ## The host's choice: a number in Level.ORDER, or ANYWHERE. And where this round is.
 var place := 0
@@ -75,7 +77,7 @@ func has_both() -> bool:
 
 ## After a crash: counts it, patches up what is left of both carts, and pays both teams the same.
 func next_round(last: CrashRun) -> void:
-	draws = 0 if Standings.winner(last) else draws + 1
+	draws = draws + 1 if last.blue.has_little_guy() and last.red.has_little_guy() else 0
 	score = score_after(last)
 	round_number += 1
 	for team: String in Teams.BOTH:

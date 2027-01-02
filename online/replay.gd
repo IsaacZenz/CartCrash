@@ -97,13 +97,11 @@ func _peck(at: Vector3) -> void:
 	_run.coop.pecked.emit(at)
 
 
-func _throw(number: int, index: int, from: Transform3D, when: float) -> void:
+func _throw(number: int, index: int, from: Transform3D) -> void:
 	var cart := _carts[number]
 	cart.parts[index].detach()
 	cart.rider_lost.connect(_on_rider_lost, CONNECT_ONE_SHOT)
 	cart.riders.release(cart.parts[index], from, Vector3.ZERO)
-	if cart.parts[index].is_little_guy():
-		_run.fell[cart.parts[index].team] = when
 
 
 func _on_rider_lost(_cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll) -> void:

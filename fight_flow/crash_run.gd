@@ -58,9 +58,6 @@ var my_seat := "driver"
 ## The FootInput of everyone a person plays, by team and then by seat.
 var feet := {Teams.BLUE: {}, Teams.RED: {}}
 
-## When each team's Little Guy came off, by team. See CartRiders.when_off().
-var fell := {}
-
 var _still_for := 0.0
 
 
@@ -131,9 +128,6 @@ func _place(cart: Cart, plan: Array[PlannedPart], x: float, z: float, facing: fl
 	cart.basis = Basis(Vector3.RIGHT, Hill.slope(x, z)) * Basis(Vector3.UP, facing)
 	cart.freeze = true
 	cart.crashed.connect(_on_hit)
-	cart.rider_lost.connect(func(_cart: Cart, is_little_guy: bool, ragdoll: Ragdoll) -> void:
-		if is_little_guy:
-			fell[ragdoll.part.team] = cart.riders.when_off(ragdoll.part))
 	add_child(cart)
 
 

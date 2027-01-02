@@ -146,7 +146,7 @@ func _build_something(delta: float) -> void:
 		_unlock_something()
 	if _to_build and _build_clock > 0.3 * (PARTS_EACH + 1 - _to_build):
 		var edit := RandomBuilder.random_edit(_game.build.workshop.plan, _rng)
-		if edit:
+		if edit and not PartLibrary.find(edit[1]).is_steering():  # The host has to stay the driver.
 			_to_build -= 1
 			_game.build.workshop.edit_wanted.emit(edit)
 

@@ -590,8 +590,8 @@ side is a dictionary by team, such as `run.pilots`, `run.helpers`, `run.feet` an
 - `VersusLine` carries the lobby and the clock to friends, and what friends want to the host.
 - Each round starts with a run that nobody rides, so that there is a hill behind the workshop. `BuildTime.finished`
   then makes the real one.
-- Two carts often throw their Little Guys in the same step of the physics. `CartRiders.when_off()` says whose came
-  off first: the one who was pushed furthest past what held them.
+- Two carts often throw both Little Guys at once, and then nobody wins. So `Bout.grip()` only loosens the seats while
+  both keep holding on. When it also did that after both fell, they fell every time and a match never ended.
 - **Both sides of the hill have to be exactly the same.** `Hill.is_mirrored` turns red's side into blue's, down to the
   bumps and the triangles, and `Course` and `Patches` do that too. Before that, blue met red 16 cm higher up and
   won 124 of 152 rounds with the same cart.

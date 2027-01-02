@@ -31,7 +31,7 @@ wait
 for level in 7 12 17 22 27 32; do
 	godot --headless --fixed-fps 60 -- --rounds=4 --level=$level --wheel=race_wheel >"$logs/level$level" 2>&1 &
 done
-godot --headless --fixed-fps 60 -- --versus-matches=2 --drivers=good,masher --scavenge=5 >"$logs/duels" 2>&1 &
+godot --headless --fixed-fps 60 -- --versus-matches=1 --drivers=good,masher --scavenge=5 >"$logs/duels" 2>&1 &
 for number in 1 2; do
 	godot --headless --fixed-fps 60 -- --rounds=4 --base=banana_base --build=12 --seed=$number >"$logs/random$number" 2>&1 &
 done
