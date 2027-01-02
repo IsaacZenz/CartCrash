@@ -11,8 +11,8 @@
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
   saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, the award ceremony, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
-  and plays 6 runs between two to four copies of the game.
-- GitHub runs the quick part on every pull request: sizes, style and one short game. Every night it
+  checks that a seed repeats, and plays 6 runs between two to four copies of the game.
+- GitHub runs the quick part on every pull request: sizes, style, whether every test is listed, and one short game. Every night it
   runs all of `tools/check.sh` on `main`. Both are in `.github/workflows`.
 
 ## Folders
@@ -669,7 +669,8 @@ when a class is missing from it. `bash tools/play_tests.sh gear` plays only the 
 | `--build=8` | Sticks this many random parts on before each run |
 | `--boost=fireworks` | Puts this booster on before each run and fires it. Use a base that can carry it: `--base=banana_base` |
 | `--front=big_saw` | Puts this part on the front before each run, or wheel spikes on the wheels. A scoop fires when the carts meet. With a wooden arm, `--still` takes the blow out of it, to compare |
-| `--seed=1` | Same number, nearly the same runs. The physics engine isn't fully repeatable |
+| `--seed=1` | Same number, same rides and crashes, to the last digit. See "Does a seed repeat?" |
+| `--track=/tmp/track` | Writes where everything is at every physics tick into this file |
 | `--aim=0.5` | Shifts the hit sideways, in metres |
 | `--base=junker_base` | Puts another base under your cart |
 | `--seat=chair` | Puts your people on another seat, again after each run |
@@ -705,6 +706,27 @@ box, and carts with it have to roll. These replace the flags above.
 pretend slow connections, and fails if they disagree on a result. In the group, everyone joins while
 the host is building, and one friend leaves during a ride. `--runs 4` plays more, and `--good`
 uses a direct line.
+
+## Does a seed repeat?
+
+Yes, with `--fixed-fps`: both carts are in exactly the same place at every tick, until the last run.
+`python3 tools/check_repeats.py` plays games twice and prints the first tick where they aren't. So after a
+change that shouldn't change the game, compare the `ROUND` lines one by one. After one that should, or that rolls
+the dice in another order, compare averages over a few dozen runs. To keep it that way:
+
+- Whatever changes how a run goes rolls `run.luck` (`shared/luck.gd`, also `cart.luck` and `crowd.luck`), which
+  starts from `RunSetup.luck_seed`. Only sounds, looks and the camera use `randf()`.
+- Moves that count happen in `_physics_process()`. `_process()` is for what you see.
+- Go through the contacts of a cart in the order of `CartContacts.in_order()`. Godot lists them in the order that
+  its processor threads finish, which is different each time.
+
+What still differs:
+
+- Two frame rates of which one is below 120. Godot only looks at `Engine.time_scale` once a frame, so when slow
+  motion starts, the ticks left in that frame still go at full speed. A person's game has no steady
+  frame rate, so don't count on repeating a real ride exactly. That hasn't been tried.
+- On foot after the crash, at two frame rates. What someone holds follows their hand, which moves in `_process()`.
+- Another kind of processor, or Windows next to Linux, hasn't been tried.
 
 ## Remaking the art
 

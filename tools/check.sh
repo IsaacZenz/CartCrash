@@ -8,6 +8,7 @@ python3 tools/check_sizes.py || status=1
 gdlint . || status=1
 python3 tools/check_test_list.py || status=1
 bash tools/play_tests.sh || status=1
+python3 tools/check_repeats.py || status=1
 python3 tools/check_online.py --runs 2 || status=1
 [ $status = 0 ] && echo "All checks passed." || echo "Something needs fixing."
 exit $status

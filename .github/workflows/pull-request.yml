@@ -19,6 +19,9 @@ jobs:
       - name: Style
         if: ${{ !cancelled() }}
         run: gdlint .
+      - name: Every test is listed
+        if: ${{ !cancelled() }}
+        run: python3 tools/check_test_list.py
       # Box is --rounds=4 --cart=Box --seed=1 in tests/test_list.txt.
       - name: One short game
         if: ${{ !cancelled() }}
