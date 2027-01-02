@@ -37,7 +37,7 @@ func take_new(type: String) -> void:
 	put_back()
 	held.take_new(type)
 	_forget_aim()
-	ghost.show_parts(held.parts)
+	ghost.show_parts(held.parts, _workshop.context.crew)
 	changed.emit()
 
 
@@ -147,7 +147,7 @@ func _pick_up() -> void:
 	var group := _group_pointed_at()
 	if group:
 		held.take_from(_workshop.plan, group, snapping)
-		ghost.show_parts(held.parts)
+		ghost.show_parts(held.parts, _workshop.context.crew)
 		_hide_held()
 		_forget_aim()
 		changed.emit()

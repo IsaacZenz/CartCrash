@@ -83,7 +83,7 @@ func _init(plan: Array[PlannedPart], team: String, trim: Color, of: RunContext, 
 	physics_material_override.friction = 0.35
 	physics_material_override.bounce = 0.1
 	for planned in plan:
-		var part := CartPart.new(planned, team, trim)
+		var part := CartPart.new(planned, team, trim, context.crew)
 		part.luck = luck
 		part.toughness = CartBase.def_of(plan).toughness
 		if part.is_rider() and plan[planned.parent].def().is_seat:

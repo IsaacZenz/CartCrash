@@ -86,7 +86,7 @@ func _be_late() -> void:
 func _get_in(person: String) -> void:
 	_game.online.joined.connect(func() -> void: _game.door.pick(person))
 	_game.online.join(_address)
-	await _until(func() -> bool: return _game.build.is_open() and person in Crew.cast, person + " gets in")
+	await _until(func() -> bool: return _game.build.is_open() and person in _cast(), person + " gets in")
 
 
 func _take_off(type: String) -> void:
@@ -94,7 +94,7 @@ func _take_off(type: String) -> void:
 	hands.put_back()
 	var group := PlanTree.hanging_from(_shop().plan, PlanTree.find_type(_shop().plan, type))
 	hands.held.take_from(_shop().plan, group, true)
-	hands.ghost.show_parts(hands.held.parts)
+	hands.ghost.show_parts(hands.held.parts, _game.run.context.crew)
 	hands._hide_held()
 
 

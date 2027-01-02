@@ -118,7 +118,7 @@ func _give_wheel_to(who: String) -> void:
 
 func _chair_of(person: String) -> Vector3:
 	var plan: Array[PlannedPart] = _game.build.workshop.plan
-	return plan[PlanTree.find_type(plan, Crew.SEATS[Crew.cast.find(person)])].at
+	return plan[PlanTree.find_type(plan, Crew.SEATS[_cast().find(person)])].at
 
 
 ## What hangs over the seats, in the order of the alphabet.
@@ -134,7 +134,7 @@ func _me() -> String:
 
 
 func _drives(person: String) -> bool:
-	return Crew.cast[0] == person
+	return _cast()[0] == person
 
 
 func _is_in(phase: CrashRun.Phase) -> bool:

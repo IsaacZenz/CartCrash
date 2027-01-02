@@ -5,8 +5,10 @@ extends RefCounted
 
 var ground: Ground
 var patches: Patches
+var crew: Crew
 
 
 func _init(setup: RunSetup) -> void:
 	ground = Ground.new(Level.new(setup.beaten), not setup.versus.is_empty())
 	patches = Patches.new(ground)
+	crew = Crew.new(setup)

@@ -23,6 +23,7 @@ const TURNS := {Vanity.Slot.HAT: 0.35, Vanity.Slot.FACE: 0.25, Vanity.Slot.NECK:
 const HELLO_TIME := 6.0
 
 var _builder: Builder
+var _crew: Crew
 var _booth := FortuneBooth.new()
 var _mirror := LookingGlass.new()
 var _dresser := Dresser.new()
@@ -40,6 +41,7 @@ var _age := 0.0
 
 func _init(builder: Builder, context: RunContext) -> void:
 	_builder = builder
+	_crew = context.crew
 	_builder.camera.set_cull_mask_value(LookingGlass.LAYER, false)
 	for thing: Array in [[_booth, BOOTH], [_mirror, MIRROR], [_dresser, DRESSER]]:
 		var node: Node3D = thing[0]
@@ -78,7 +80,7 @@ func is_open() -> bool:
 
 func _ask() -> void:
 	# Prizes from earlier games would give one team a head start.
-	if _booth.is_busy() or Crew.is_battle():
+	if _booth.is_busy() or _crew.is_battle():
 		return
 	_coming = Wardrobe.mine.play(_rng)
 	if not _coming:
@@ -154,13 +156,13 @@ func hint() -> String:
 		return _booth_hint(tokens)
 	if _is_at_mirror():
 		return "E: change clothes"
-	if tokens and _age < HELLO_TIME and not Crew.is_battle():
+	if tokens and _age < HELLO_TIME and not _crew.is_battle():
 		return "You have %s for Professor Probably, over at the booth" % _count(tokens)
 	return ""
 
 
 func _booth_hint(tokens: int) -> String:
-	if Crew.is_battle():
+	if _crew.is_battle():
 		return "The professor doesn't pick sides. Come back after the match"
 	if tokens:
 		return "E: ask Professor Probably (%s)" % _count(tokens)

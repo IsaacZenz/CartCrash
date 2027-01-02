@@ -14,12 +14,14 @@ var luck := Luck.new()
 var _def: PartDef
 var _team: String
 var _is_little: bool
+var _crew: Crew
 var _models: Array[PersonModel] = []
 var _plan: Dictionary
 var _age := 0.0
 
 
-func _init(def: PartDef, team: String, is_little: bool) -> void:
+func _init(def: PartDef, team: String, is_little: bool, crew: Crew) -> void:
+	_crew = crew
 	_def = def
 	_team = team
 	_is_little = is_little
@@ -46,7 +48,7 @@ func add_piece(piece: String, from: Transform3D, velocity: Vector3) -> void:
 
 ## Dresses these pieces. Anything not in the list stays hidden.
 func add_model(shown: Array) -> PersonModel:
-	var model := Crew.person(_team, _def, _is_little)
+	var model := _crew.person(_team, _def, _is_little)
 	model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	model.take_off(_plan.keys().filter(func(piece: String) -> bool: return piece not in shown))
 	model.set_meta("lead", shown[0])

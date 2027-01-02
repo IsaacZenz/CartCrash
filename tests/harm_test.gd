@@ -66,7 +66,7 @@ func _check_thrown() -> void:
 	var plan := StarterCarts.plan("Box")
 	plan.append_array(PlannedPart.from_rows([["big_saw", Vector3(0, 0.5, -2.4), 1]]))
 	var cart := _put(plan, Vector3.ZERO)
-	var ragdoll := Ragdoll.new(PartLibrary.find("driver"), "blue", false)
+	var ragdoll := Ragdoll.new(PartLibrary.find("driver"), "blue", false, _game.run.context.crew)
 	_game.add_child(ragdoll)
 	ragdoll.throw(cart.global_transform.translated_local(Vector3(0, 2.0, -2.4)), Vector3.ZERO)
 	await _wait(120)

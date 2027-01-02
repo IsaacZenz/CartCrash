@@ -5,7 +5,7 @@ class_name GearEvents
 
 ## Gives a new walker what is in their slot. Returns their crossbow bolt, or null.
 static func equip(walker: Walker, crowd: Crowd) -> Bolt:
-	walker.gear = Crew.gear.get(walker.team, {}).get(walker.type, "")
+	walker.gear = crowd.context.crew.gear_of(walker.team, walker.type)
 	if not walker.gear:
 		return null
 	if GearLibrary.find(walker.gear).weapon:
@@ -17,11 +17,11 @@ static func equip(walker: Walker, crowd: Crowd) -> Bolt:
 	return bolt
 
 
-static func show(walker: Walker, bolt: Bolt, what: String) -> void:
+static func show(walker: Walker, bolt: Bolt, what: String, crew: Crew) -> void:
 	match what:
 		"break":
 			# So the floppy body they turn into later has none either.
-			Crew.gear[walker.team].erase(walker.type)
+			crew.gear[walker.team].erase(walker.type)
 			GearLook.undress(walker.body.model)
 		"shoot":
 			walker.body.swing(false)

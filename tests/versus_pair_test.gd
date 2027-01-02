@@ -54,7 +54,7 @@ func _play() -> void:
 	_game.go_home()
 	await _wait(5)
 	_expect(not _game.versus.is_on() and not _lobby().visible, "the normal game is back")
-	_expect(Crew.is_computer(Teams.RED), "with the computer's rivals")
+	_expect(_game.run.context.crew.is_computer(Teams.RED), "with the computer's rivals")
 	_expect(_game.duel.shop.pile.cash == Shop.START.cash, "and your own cash")
 
 

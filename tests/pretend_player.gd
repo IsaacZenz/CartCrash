@@ -19,6 +19,11 @@ func follow(_run: CrashRun) -> void:
 	pass
 
 
+## Who is on your cart.
+func _cast() -> Array[String]:
+	return _game.run.context.crew.cast
+
+
 ## Of the run that is on now.
 func _ground() -> Ground:
 	return _game.run.context.ground

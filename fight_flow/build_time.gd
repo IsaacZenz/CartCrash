@@ -85,14 +85,14 @@ func change_crew(cast: Array[String]) -> void:
 	if _blueprints:
 		change_team(Teams.mine, cast)
 	else:
-		Crew.cast = cast
+		context.crew.cast = cast
 		workshop.show_plan(workshop.plan)
 
 
 ## On the host, for either team.
 func change_team(team: String, cast: Array[String]) -> void:
-	var is_same := Crew.seats_of(cast) == Crew.seats_of(Crew.casts[team])
-	Crew.casts[team] = cast
+	var is_same := Crew.seats_of(cast) == Crew.seats_of(context.crew.casts[team])
+	context.crew.casts[team] = cast
 	if is_same:
 		_on_changed(team)
 	else:

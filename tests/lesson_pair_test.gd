@@ -42,7 +42,7 @@ func _ready() -> void:
 func _be_host() -> void:
 	_game.online.host()
 	_game.open_build()
-	await _until(func() -> bool: return FRIEND_PLAYS in Crew.cast, "a friend joins in a later round")
+	await _until(func() -> bool: return FRIEND_PLAYS in _cast(), "a friend joins in a later round")
 	await _until(func() -> bool: return _game.run.phase == CrashRun.Phase.RIDE, "and pulls the lever")
 	await _until(func() -> bool: return _game.run.phase == CrashRun.Phase.SCAVENGE, "the carts crash")
 	_expect(_says() == "", "nobody tells the host what to do")

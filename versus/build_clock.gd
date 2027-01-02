@@ -84,7 +84,7 @@ func _show() -> void:
 func _who_waits() -> String:
 	for team: String in Teams.BOTH:
 		if not ready_teams.has(team):
-			return Crew.casts[team][0]
+			return _build.context.crew.casts[team][0]
 	return ""
 
 

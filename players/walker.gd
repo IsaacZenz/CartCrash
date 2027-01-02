@@ -52,11 +52,11 @@ func _init(team_name: String, seat: String, lost: Array[String], context: RunCon
 	floor_snap_length = 0.4
 	_shape.shape = CapsuleShape3D.new()
 	add_child(_shape)
-	body = WalkerBody.new(def, team, lost)
+	body = WalkerBody.new(def, team, lost, context.crew)
 	add_child(body)
 	lose(lost)
-	if Crew.is_computer(team):
-		member = Crew.rival_in(seat)
+	if context.crew.is_computer(team):
+		member = context.crew.rival_in(seat)
 		arm(RivalKind.of(member).weapon_of(RivalKind.number_of(member)))
 
 
@@ -131,6 +131,14 @@ func walk(delta: float) -> void:
 	position.z = clampf(position.z, -ROOM.y, ROOM.y)
 	# A safety net, in case someone gets squeezed through the ground.
 	position.y = maxf(position.y, _ground.height(position.x, position.z) - 0.3)
+
+
+## Where each piece of their body is in the world.
+func standing() -> Dictionary:
+	var places := body.places()
+	for piece: String in places:
+		places[piece] = global_transform * places[piece]
+	return places
 
 
 func facing() -> Vector3:

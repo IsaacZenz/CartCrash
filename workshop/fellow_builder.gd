@@ -15,6 +15,7 @@ var looks: Array
 ## What they hold. The ids are those of parts that are still on the cart, or 0 for new ones.
 var held: Array[PlannedPart] = []
 
+var _crew: Crew
 var _body: WalkerBody
 var _name := name_label()
 var _ghost := GhostPart.new()
@@ -23,11 +24,12 @@ var _ghost_now := Transform3D.IDENTITY
 var _is_new := true
 
 
-func _init(of: Array) -> void:
+func _init(of: Array, crew: Crew) -> void:
+	_crew = crew
 	looks = of
 	# It moves with every picture, and not with physics.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_body = WalkerBody.new(PartLibrary.find(of[1]), Teams.mine, [] as Array[String])
+	_body = WalkerBody.new(PartLibrary.find(of[1]), Teams.mine, [] as Array[String], crew)
 	_name.text = of[0].capitalize()
 	for node: Node in [_body, _name, _ghost]:
 		add_child(node)
@@ -58,7 +60,7 @@ func carry(parts: Array[PlannedPart]) -> void:
 	if held.is_empty():
 		_ghost.clear()
 		return
-	_ghost.show_parts(held)
+	_ghost.show_parts(held, _crew)
 	_ghost_now = _wanted.part
 
 

@@ -21,11 +21,11 @@ func clear() -> void:
 		child.free()
 
 
-func show_parts(parts: Array[PlannedPart]) -> void:
+func show_parts(parts: Array[PlannedPart], crew: Crew) -> void:
 	clear()
 	shown_tint = Tint.NONE
 	for part in parts:
-		var model := CartPart.new(part, Teams.mine, Teams.BLUE_TRIM)
+		var model := CartPart.new(part, Teams.mine, Teams.BLUE_TRIM, crew)
 		model.shape.free()
 		add_child(model.visual)
 	if parts[0].def().role == PartDef.Role.WHEEL or parts[0].def().push > 0.0:

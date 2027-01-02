@@ -134,9 +134,9 @@ func equip(gear: String) -> void:
 	GearLook.undress(walker.body.model)
 	walker.arm("")
 	walker.fleetness = 1.0
-	Crew.gear = {"blue": {"driver": gear}}
+	_run.context.crew.gear = {"blue": {"driver": gear}}
 	_run.crowd.bolts[0] = GearEvents.equip(walker, _run.crowd)
-	GearLook.dress(walker.body.model, "blue", "driver")
+	GearLook.dress(walker.body.model, gear)
 	me().gear = GearUse.of(me(), _run.scavenge)
 	_run.crowd.time_left = 60.0
 	await _test._wait(2)

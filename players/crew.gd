@@ -1,5 +1,6 @@
 class_name Crew
-## Decides which model plays which seat. Models are in players/people.
+extends RefCounted
+## Who is in one run, and which model plays which seat. Models are in players/people.
 
 ## Who players can choose from, with a line about each. To add someone, make their model
 ## with tools/make_art/make_people.py and add them here.
@@ -18,22 +19,25 @@ const DRIVER := "driver"
 const SEATS: Array[String] = ["driver", "passenger", "passenger_2", "passenger_3"]
 
 ## Who plays each seat on each cart, by team and then in the order of SEATS, or "" for a seat that nobody
-## has. A team without anyone is played by the computer, see `rivals`. A new run sets it.
-static var casts := {
-	Teams.BLUE: [PLAYABLE.keys()[0]] as Array[String],
-	Teams.RED: [] as Array[String],
-}
+## has. A team without anyone is played by the computer, see `rivals`.
+var casts: Dictionary
 ## The ones on your own cart.
-static var cast: Array[String]:
+var cast: Array[String]:
 	get:
 		return casts[Teams.mine]
 	set(people):
 		casts[Teams.mine] = people
-## Who has what in their gear slot, as {team: {seat: gear}}. A new run sets it.
-static var gear := {}
-## Who is on a cart that the computer plays, in the order of SEATS, such as "granny/3". See RivalKind. A new
-## run sets it.
-static var rivals: Array[String] = []
+## Who has what in their gear slot, as {team: {seat: gear}}.
+var gear: Dictionary
+## Who is on a cart that the computer plays, in the order of SEATS, such as "granny/3". See RivalKind.
+var rivals: Array[String]
+
+
+## Keeps copies, because people come and go and gear breaks, and the next run starts from the setup again.
+func _init(setup: RunSetup) -> void:
+	casts = setup.casts.duplicate()
+	gear = setup.gear.duplicate(true)
+	rivals = setup.rivals.duplicate()
 
 
 ## Everyone on a cart but the driver and the Little Guy.
@@ -48,40 +52,45 @@ static func seats_of(people: Array[String]) -> Array[String]:
 
 
 ## The name of whoever plays this seat on your cart, for showing.
-static func name_in(seat: String) -> String:
+func name_in(seat: String) -> String:
 	var number := SEATS.find(seat)
 	return cast[number].capitalize() if number >= 0 and number < cast.size() else ""
 
 
 ## Nobody plays on this team, so the computer does.
-static func is_computer(team: String) -> bool:
+func is_computer(team: String) -> bool:
 	return casts[team].is_empty()
 
 
 ## Players on both carts: a versus match.
-static func is_battle() -> bool:
+func is_battle() -> bool:
 	return not (is_computer(Teams.BLUE) or is_computer(Teams.RED))
 
 
-static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
+func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
 	if is_computer(team) and not is_little:
 		return RivalKind.model_of(rival_in(def.resource_path.get_file().get_basename()), def.body_scale)
 	var model := PersonModel.new(_model_name(team, def, is_little), def.body_scale)
 	if is_little:
 		model.add_to_head(Crown.new())
 	else:
-		GearLook.dress(model, team, def.resource_path.get_file().get_basename())
+		GearLook.dress(model, gear_of(team, def.resource_path.get_file().get_basename()))
 		model.add_child(Clothes.new(model, _model_name(team, def, is_little)))
 	return model
 
 
+## What they have in their gear slot, or "".
+func gear_of(team: String, seat: String) -> String:
+	return gear.get(team, {}).get(seat, "")
+
+
 ## Who sits in this seat on the rival's cart.
-static func rival_in(seat: String) -> String:
+func rival_in(seat: String) -> String:
 	var number := SEATS.find(seat)
 	return rivals[number] if number < rivals.size() else "townsfolk/%d" % number
 
 
-static func _model_name(team: String, def: PartDef, is_little: bool) -> String:
+func _model_name(team: String, def: PartDef, is_little: bool) -> String:
 	if is_little:
 		return "little_" + team
 	var number := SEATS.find(def.resource_path.get_file().get_basename())

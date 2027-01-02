@@ -49,7 +49,7 @@ var scavenge: Scavenge
 var scavenge_time := SCAVENGE_TIME
 ## What this run was built from.
 var setup: RunSetup
-## What only this run has, such as its patches of ice.
+## The ground, the patches and the people of this run. Nothing else shares them.
 var context: RunContext
 ## The dice for everything that happens in it.
 var luck: Luck
@@ -70,14 +70,11 @@ func _init(from: RunSetup) -> void:
 	luck = Luck.new(setup.luck_seed)
 	# Steering has to be decided before the carts move in the same step.
 	process_physics_priority = -2
-	Crew.casts = setup.casts.duplicate()
-	Crew.gear = setup.gear.duplicate(true)
-	Crew.rivals = setup.rivals
 	context = RunContext.new(setup)
 	var top := context.ground.start_z()
 	blue = Cart.new(setup.blue_plan, Teams.BLUE, Teams.BLUE_TRIM, context, luck)
 	red = Cart.new(setup.red_plan, Teams.RED, Teams.RED_TRIM, context, luck)
-	if Crew.is_computer(Teams.RED):
+	if context.crew.is_computer(Teams.RED):
 		red.driver_skill = RivalCarts.DRIVER_SKILL
 	_place(blue, setup.blue_plan, 0.0, top, 0.0)
 	_place(red, setup.red_plan, setup.red_x, -top, PI)

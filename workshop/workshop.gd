@@ -26,7 +26,7 @@ var invite := InviteSlip.new()
 var _builder := Builder.new()
 var _hands := Hands.new(self, _builder)
 var _balance := BalanceMarker.new()
-var _hud := WorkshopHud.new(invite)
+var _hud: WorkshopHud
 var _stand := ShopStand.new()
 var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
@@ -39,6 +39,7 @@ var _is_stale := false  ## Something changed since the cart was last judged.
 func _init(from: Shop, my_person: Callable, of: RunContext) -> void:
 	shop = from
 	context = of
+	_hud = WorkshopHud.new(invite, context.crew)
 	_panel = ShopPanel.new(shop)
 	ladder = LadderPusher.new(_builder, _hands, context.ground)
 	fellows = FellowBuilders.new(self, _builder, _hands)

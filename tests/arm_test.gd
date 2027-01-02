@@ -137,7 +137,7 @@ func _check_own_cart() -> void:
 ## Someone who was thrown off gets swept along.
 func _check_thrown() -> void:
 	var cart := _put(_plan(), Vector3.ZERO, 0.0)
-	var ragdoll := Ragdoll.new(PartLibrary.find("driver"), "blue", false)
+	var ragdoll := Ragdoll.new(PartLibrary.find("driver"), "blue", false, _game.run.context.crew)
 	_game.add_child(ragdoll)
 	ragdoll.throw(cart.global_transform.translated_local(Vector3(0, 3.5, -3.6)), Vector3.ZERO)
 	# A thrown person can't be hit in the first moment.
