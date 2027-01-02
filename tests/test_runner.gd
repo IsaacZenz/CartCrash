@@ -37,6 +37,8 @@ var _scavenge: float
 var _done := 0
 var _is_built := false
 var _report: RunReport
+## Only set to write down where everything is, see TrackLog.
+var _track: TrackLog
 
 
 static func from_command_line(game: Node) -> TestRunner:
@@ -74,11 +76,16 @@ func _init(game: Node, options: Dictionary) -> void:
 	game.duel.first_rival = int(options.get("level", "0"))
 	game.duel.rng.seed = int(options.get("seed", "1"))
 	seed(int(options.get("seed", "1")))
+	if options.has("track"):
+		_track = TrackLog.new(options.track)
+		add_child(_track)
 
 
 func follow(run: CrashRun) -> void:
 	_run = run
 	_report = RunReport.new(run, _game.duel)
+	if _track:
+		_track.follow(run)
 	run.pilots.blue = AimingPilot.new(run.red, _aim)
 	run.pilots.blue.course = run.course
 	if _game.duel.is_mirrored:
