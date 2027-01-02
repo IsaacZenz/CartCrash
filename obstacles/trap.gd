@@ -44,7 +44,7 @@ func hurt(cart: Cart, clock: float) -> void:
 		var part := cart.parts[index]
 		if part.attached and part.parent >= 0 and _reaches(cart.to_global(part.at), part.def.size):
 			_hurt_at[cart] = clock
-			cart.damage.strike(index, def.bite, cart.linear_velocity, 3.0)
+			CartDamage.apply(Blow.new(cart, index, Blow.Kind.IMPACT, "trap", def.bite, 3.0))
 			cart.sawed.emit(cart.to_global(part.at))
 
 

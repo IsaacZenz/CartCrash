@@ -102,7 +102,7 @@ func _hit(cart: Cart, index: int, at: Vector3) -> void:
 	global_position = at + away * RADIUS
 	if coming < HARMLESS:
 		return
-	cart.damage.strike(index, coming * HEFT, cart.linear_velocity, coming)
+	CartDamage.apply(Blow.new(cart, index, Blow.Kind.IMPACT, "crane", coming * HEFT, coming))
 	Smash.shove(cart, -away * coming * HEFT * SHOVE, at)
 	_guns.struck.emit(at, clampf(coming / 12.0, 0.2, 1.0))
 	# Hitting yourself isn't the crash.

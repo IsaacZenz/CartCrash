@@ -71,11 +71,11 @@ static func _chop(with: CartPart, to: Cart, index: int, speed: Vector3) -> bool:
 		return false
 	# A good seat helps against this too.
 	var power := with.def.chops * speed.length() / (struck.seat.keeps_in if struck.seat else 1.0)
-	if power < struck.health * struck.strength * struck.toughness:
+	if power < CartDamage.left_in(struck):
 		return false
-	to.riders.check_arm(index, power, to.linear_velocity)
-	struck.cut(power)
-	to.breakage.break_off.call_deferred(index, to.linear_velocity + speed, speed.length())
+	var blow := Blow.new(to, index, Blow.Kind.CUT, "axe", power, speed.length())
+	blow.along = speed
+	CartDamage.apply(blow)
 	return true
 
 
@@ -83,8 +83,9 @@ static func _chop(with: CartPart, to: Cart, index: int, speed: Vector3) -> bool:
 static func _hurt(from: Cart, swung: int, to: Cart, struck: int, speed: float) -> float:
 	var load := minf(speed * WEIGHT, from.joins.holding_strength(swung) * CartDamage.EVEN_MATCH)
 	var back := minf(load, to.joins.holding_strength(struck))
-	from.damage.strike(swung, back, from.linear_velocity, speed)
-	to.damage.strike(struck, load * from.parts[swung].def.sharpness, to.linear_velocity, speed)
+	CartDamage.apply(Blow.new(from, swung, Blow.Kind.IMPACT, "swing", back, speed))
+	var sharp := load * from.parts[swung].def.sharpness
+	CartDamage.apply(Blow.new(to, struck, Blow.Kind.IMPACT, "swing", sharp, speed))
 	return load
 
 

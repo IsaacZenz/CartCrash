@@ -91,7 +91,7 @@ func _hit(cart: Cart, index: int, at: Vector3) -> void:
 	if _rope:
 		# First, so that it goes along when the part comes right off.
 		_rope.stick(cart, cart.parts[index], Transform3D(global_basis, at))
-	var left := Smash.part(cart, index, _power, way, speed.length())
+	var left := Smash.part(cart, index, _power, way, speed.length(), "shell")
 	var used := 1.0 - left / _power
 	Smash.shove(cart, speed * kind.heft * used, at)
 	_guns.struck.emit(at, clampf(_power / 2000.0, 0.2, 1.0))

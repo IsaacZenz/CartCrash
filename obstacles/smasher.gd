@@ -82,7 +82,7 @@ func _on_touched(body: Node) -> void:
 func _stop(cart: Cart, ahead: Vector3) -> void:
 	var to_road := signf(_ground.road_x(position.z) - position.x)
 	var left := ahead * def.leaves + Vector3(to_road * BACK_TO_ROAD * (1.0 - def.leaves), 0.5, 0)
-	cart.damage.slam(_touch_point(cart), ahead.length() * (1.0 - def.leaves))
+	cart.damage.slam(_touch_point(cart), ahead.length() * (1.0 - def.leaves), "obstacle")
 	cart.linear_velocity = left
 	cart.angular_velocity = Vector3.UP * SPIN * to_road * signf(ahead.z)
 	cart.damage.expect(left)

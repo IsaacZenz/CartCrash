@@ -97,6 +97,7 @@ func sit_on(new_seat: PartDef) -> void:
 
 
 ## Wears the part down by how far the push goes past what it can hold. True once it gives out.
+## This and cut() are only for CartDamage. To hurt a part, make a Blow.
 func wear(load: float) -> bool:
 	# The seat takes the jolt out of what someone feels. If it made them stronger instead, they
 	# would pass a harder hit on to the cart.

@@ -8,18 +8,11 @@ const LEVER := 0.35
 
 
 ## Hits one part. Returns how much of the power is left once it gives way, or 0 when it holds.
-static func part(cart: Cart, index: int, power: float, way: Vector3, violence: float) -> float:
-	var struck := cart.parts[index]
-	if struck.parent < 0 or not struck.attached or cart.is_parked:
-		return 0.0
-	# A good seat helps against this too.
-	var eased := struck.seat.keeps_in if struck.seat else 1.0
-	var takes := struck.health * struck.strength * struck.toughness * eased
-	cart.riders.check_arm(index, power, cart.linear_velocity)
-	if not struck.cut(power / eased):
-		return 0.0
-	cart.breakage.break_off(index, cart.linear_velocity + way * ALONG, violence)
-	return maxf(power - takes, 0.0)
+static func part(cart: Cart, index: int, power: float, way: Vector3, violence: float, source: String) -> float:
+	var blow := Blow.new(cart, index, Blow.Kind.SMASH, source, power, violence)
+	blow.along = way * ALONG
+	blow.at_once = true
+	return CartDamage.apply(blow).power_left
 
 
 ## Hurts everything near a spot, and throws people who lie there. Whose they are doesn't matter.
@@ -30,7 +23,7 @@ static func around(carts: Array[Cart], at: Vector3, radius: float, power: float)
 			var gap := PartHits.closest(cart, near, at).distance_to(at)
 			if near.attached and gap < radius:
 				var away := (cart.to_global(near.at) - at).normalized()
-				part(cart, index, power * (1.0 - gap / radius), away, 10.0)
+				part(cart, index, power * (1.0 - gap / radius), away, 10.0, "blast")
 	for body in people_near(carts[0].get_world_3d(), at, radius):
 		body.linear_velocity += (body.global_position - at).normalized() * ALONG
 

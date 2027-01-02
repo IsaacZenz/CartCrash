@@ -76,7 +76,7 @@ func pull(delta: float) -> void:
 	_cart.apply_force(way * force, middle.lerp(from - _cart.global_position, Smash.LEVER))
 	if _end:
 		_end.pull(-way * force)
-		_end.tear(force * TEAR * delta)
+		_end.tear(force * TEAR, delta)
 	else:
 		_harpoon.apply_central_force(-way * force)
 

@@ -92,7 +92,7 @@ func _hit(part: CartPart, struck: Cart, index: int) -> void:
 	var speed: float = _rate[part] * part.def.arm_length
 	if power == part.def.arm_power:
 		_shake(struck, speed)
-	_power[part] = Smash.part(struck, index, power, way, speed)
+	_power[part] = Smash.part(struck, index, power, way, speed, "arm")
 	struck.bumped.emit(struck.to_global(struck.parts[index].at), speed)
 
 
@@ -102,8 +102,10 @@ func _shake(struck: Cart, speed: float) -> void:
 		var person := struck.parts[index]
 		if not person.is_rider() or not person.attached:
 			continue
-		if person.wear(SHAKE * (COVERED if CartCover.is_covered(struck, person) else 1.0)):
-			struck.breakage.break_off(index, struck.linear_velocity, speed / 2.0)
+		var load := SHAKE * (COVERED if CartCover.is_covered(struck, person) else 1.0)
+		var shake := Blow.new(struck, index, Blow.Kind.JOLT, "arm", load, speed / 2.0)
+		shake.at_once = true
+		CartDamage.apply(shake)
 
 
 ## Everyone who was thrown off a cart and is in the way, no matter whose.
