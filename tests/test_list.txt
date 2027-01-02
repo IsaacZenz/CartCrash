@@ -16,6 +16,7 @@ bases       BaseTest       --bases
 clear       ClearTest      --clear
 events      EventTest      --events
 two_runs    TwoRunsTest    --two-runs
+blows       BlowTest       --blows
 saves       SaveTest       --saves
 Box         TestRunner     --rounds=4 --cart=Box --seed=1
 Soapbox     TestRunner     --rounds=4 --cart=Soapbox

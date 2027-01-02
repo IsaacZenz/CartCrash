@@ -36,10 +36,10 @@ func feel(state: PhysicsDirectBodyState3D, order: Array[int]) -> void:
 			_since_sparks = 0.0
 			_cart.sawed.emit(state.get_contact_collider_position(i))
 	for index: int in bites:
-		_cart.riders.check_arm(index, bites[index], state.linear_velocity)
-		if _cart.parts[index].cut(bites[index] * state.step):
-			# Changing shapes has to wait until the physics step is over.
-			_cart.breakage.break_off.call_deferred(index, state.linear_velocity, TOSS)
+		var blow := Blow.new(_cart, index, Blow.Kind.CUT, "saw", bites[index], TOSS)
+		blow.bite = state.step
+		blow.velocity = state.linear_velocity
+		CartDamage.apply(blow)
 
 
 ## How fast this part of a cart cuts right now.

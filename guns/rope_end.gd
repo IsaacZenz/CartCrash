@@ -34,8 +34,8 @@ func pull(force: Vector3) -> void:
 	body.apply_force(force, at)
 
 
-## Wears down the weakest join between here and the middle of the cart.
-func tear(amount: float) -> void:
+## Wears down the weakest join between here and the middle of the cart, by pulling this hard for so many seconds.
+func tear(load: float, seconds: float) -> void:
 	if not _part:
 		return
 	var cart: Cart = body
@@ -44,13 +44,18 @@ func tear(amount: float) -> void:
 	var least := INF
 	while cart.parts[index].parent >= 0:
 		var part := cart.parts[index]
-		var holds := part.health * part.strength * part.toughness
+		var holds := CartDamage.left_in(part)
 		if holds < least:
 			least = holds
 			weakest = index
 		index = part.parent
-	if weakest >= 0 and cart.parts[weakest].cut(amount):
-		cart.breakage.break_off(weakest, cart.linear_velocity, 3.0)
+	if weakest < 0:
+		return
+	var blow := Blow.new(cart, weakest, Blow.Kind.CUT, "rope", load, 3.0)
+	blow.bite = seconds
+	blow.spares_arms = true
+	blow.at_once = true
+	CartDamage.apply(blow)
 
 
 func _on_chunk_lost(chunk: Debris) -> void:

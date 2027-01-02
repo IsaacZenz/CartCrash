@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, the award ceremony, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the kinds of blows, the fortune teller and wardrobe, the award ceremony, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
   checks that a seed repeats, and plays 6 runs between two to four copies of the game.
 - GitHub runs the quick part on every pull request: sizes, style, whether every test is listed, and one short game. Every night it
   runs all of `tools/check.sh` on `main`. Both are in `.github/workflows`.
@@ -128,6 +128,8 @@ through a crash whole. Only one part a run pays, see `survivor()` in `crash_run.
 **Add a gadget that a key fires.** Give the part a `trigger`, which is the word on the screen. It
 gets a number key and a row in the list by itself. `CartTriggers.pull()` starts whatever it does,
 the way it lights a booster.
+
+**Add something that hurts a cart.** Make a `Blow` and call `CartDamage.apply()`. See "How a hit works".
 
 **Whatever does damage does it to everyone.** That is a rule of the game: new weapons hurt parts and
 people, and your own side as well as the rivals. `-- --harm` checks it.
@@ -536,6 +538,20 @@ A cart is one physics object plus a list of what is attached to what. In a hit, 
 feel the same force, limited by the weaker of the two parts that touch. So the stronger
 part wins, and weak parts work as a crumple zone. Hits wear a part down, and it only falls
 off once it is worn out.
+
+There is one way to hurt a cart: make a `Blow` and give it to `CartDamage.apply()`. It says which part is hit,
+how hard, how fast, by what (`source`), and which kind of blow it is:
+
+| Kind | What feels it | Used for |
+| --- | --- | --- |
+| `IMPACT` | The part, and every join from there to the middle of the cart | Crashes, obstacles, traps, swings, the crane's ball |
+| `JOLT` | Only that part | The tug of a sudden stop on everything that wasn't hit, and the thump of a wooden arm |
+| `CUT` | Only that part, however strong it is | Saws, the battle axe, the harpoon's rope |
+| `SMASH` | Only that part, and what is left of the power goes on | Shells, blasts, wooden arms |
+
+`apply()` returns what happened: the `wear` that was done, the parts that were `lost`, and the `power_left` of a
+smash. When one hit lands on several parts, `apply_together()` lets all of them feel it before anything breaks off.
+In the game only `CartDamage` calls `wear()` and `cut()` of a part. `-- --blows` checks each kind.
 
 Keep `continuous_cd` off for carts. With it on, physics reports one contact per step, and
 one cart takes about twice the damage of the other.
