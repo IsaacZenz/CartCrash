@@ -44,8 +44,8 @@ func _init() -> void:
 
 
 ## `trick` is from LevelCarts.
-func show_rival(plan: Array[PlannedPart], trick: String) -> void:
-	stage.show_cart(plan)
+func show_rival(plan: Array[PlannedPart], trick: String, context: RunContext) -> void:
+	stage.show_cart(plan, context)
 	_icon.show_trick(trick)
 	_roof.show_trick("roof" if trick != "roof" and CartCover.has_roof(plan) else "none")
 	_warning.text = "WARNING" if trick else "CLEAR"

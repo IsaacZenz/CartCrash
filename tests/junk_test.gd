@@ -56,7 +56,7 @@ func _make_plan() -> Array[PlannedPart]:
 
 
 func _check_gnome() -> void:
-	var cart := Cart.new(_make_plan(), "blue", Color.WHITE)
+	var cart := Cart.new(_make_plan(), "blue", Color.WHITE, _game.run.context)
 	var gnome := _find(cart, "garden_gnome")
 	_expect(not gnome.wear(gnome.strength * 0.5), "a gnome survives a bump")
 	var real := _run.blue

@@ -64,7 +64,7 @@ func _be_friend() -> void:
 	await get_tree().create_timer(2.0).timeout
 	_game.online.joined.connect(func() -> void: _game.door.pick(FRIEND_PLAYS))
 	_game.online.join(_address)
-	await _until(func() -> bool: return _game.build.is_open() and FRIEND_PLAYS in Crew.cast, "building starts")
+	await _until(func() -> bool: return _game.build.is_open() and FRIEND_PLAYS in _cast(), "building starts")
 	await get_tree().create_timer(1.0).timeout
 	await _open_shop()
 	_button("bicycle_wheel").pressed.emit()

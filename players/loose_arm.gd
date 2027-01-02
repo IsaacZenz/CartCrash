@@ -8,8 +8,8 @@ const SPIN := 14.0
 var side: String
 
 
-func _init(def: PartDef, team: String, which: String) -> void:
-	super(def, team, false)
+func _init(def: PartDef, team: String, which: String, crew: Crew) -> void:
+	super(def, team, false, crew)
 	side = which
 
 

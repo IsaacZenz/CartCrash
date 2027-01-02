@@ -13,6 +13,7 @@ var _top_speed := {}
 var _lowest_up := {}
 ## How far aside each cart was after a moment, before any left the road.
 var _early_x := {}
+var _context := BareRun.context()
 var _clock := 0.0
 var _failed := 0
 
@@ -85,14 +86,14 @@ func _add(title: String, extras: Array, roll := 0.0) -> void:
 
 
 func _put_on_hill(title: String, plan: Array[PlannedPart], roll := 0.0) -> void:
-	var cart := Cart.new(plan, "blue", Teams.BLUE_TRIM)
+	var cart := Cart.new(plan, "blue", Teams.BLUE_TRIM, _context)
 	# Out of each other's way, but all on the same road.
 	cart.collision_layer = 0
 	cart.collision_mask = Layers.GROUND
-	var z := Hill.start_z()
+	var z := _context.ground.start_z()
 	var lift := 1.5 if roll else CrashRun.DROP - CartCheck.of(plan).lowest
-	cart.position = Vector3(0, Hill.height(0, z) + lift, z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, z)) * Basis(Vector3.BACK, roll)
+	cart.position = Vector3(0, _context.ground.height(0, z) + lift, z)
+	cart.basis = Basis(Vector3.RIGHT, _context.ground.slope(0, z)) * Basis(Vector3.BACK, roll)
 	add_child(cart)
 	cart.launch(CrashRun.START_SPEED)
 	_carts[title] = cart

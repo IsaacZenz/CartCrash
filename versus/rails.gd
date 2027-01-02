@@ -10,8 +10,11 @@ const HEIGHT := 0.42
 ## From the middle of a cart to its side, with a little to spare.
 const BESIDE := 1.25
 
+var _ground: Ground
 
-func _init() -> void:
+
+func _init(ground: Ground) -> void:
+	_ground = ground
 	name = "Rails"
 	for way: float in [-1.0, 1.0]:
 		for side: float in [-1.0, 1.0]:
@@ -25,8 +28,8 @@ func _init() -> void:
 			_add_post(_spot(Funnel.FROM * way, side))
 
 
-static func _spot(z: float, side: float) -> Vector3:
-	return Hill.on_ground(side * (Funnel.room(z) + BESIDE), z)
+func _spot(z: float, side: float) -> Vector3:
+	return _ground.on_ground(side * (Funnel.room(z) + BESIDE), z)
 
 
 func _add_board(from: Vector3, to: Vector3, color: Color) -> void:

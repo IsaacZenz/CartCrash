@@ -4,10 +4,11 @@ class_name VersusWords
 
 ## Returns the big line, the small one above the rest, and the details, for just before a ride.
 static func before(run: CrashRun) -> Array[String]:
+	var versus := run.setup.versus
 	var news := ""
-	if run.setup.versus.draws >= Bout.DRAWS:
-		news = "Nobody fell for %d rounds, so both Little Guys sit looser now." % run.setup.versus.draws
-	return [score_line(run.setup.versus.score), "Round %d     First to %d" % [run.setup.versus.round, Bout.WINS], news]
+	if versus.draws >= Bout.DRAWS:
+		news = "Nobody fell for %d rounds, so both Little Guys sit looser now." % versus.draws
+	return [_score_line(run, versus.score), "Round %d     First to %d" % [versus.round, Bout.WINS], news]
 
 
 ## The same three lines for after it.
@@ -18,9 +19,9 @@ static func after(run: CrashRun, crashed: bool) -> Array[String]:
 		return ["You missed each other", "", "That one doesn't count."]
 	var champion := Bout.champion(score)
 	if champion:
-		var big := "You win the match!" if champion == Teams.mine else "%s the match" % _win(champion)
-		return [big, headline(run), score_line(score)]
-	return [headline(run), earned, score_line(score)]
+		var big := "You win the match!" if champion == Teams.mine else "%s the match" % _win(run, champion)
+		return [big, headline(run), _score_line(run, score)]
+	return [headline(run), earned, _score_line(run, score)]
 
 
 static func headline(run: CrashRun) -> String:
@@ -32,9 +33,9 @@ static func headline(run: CrashRun) -> String:
 	return "They got your Little Guy"
 
 
-static func score_line(score: Dictionary) -> String:
+static func _score_line(run: CrashRun, score: Dictionary) -> String:
 	var other := Teams.other(Teams.mine)
-	return "You %d : %d %s" % [score[Teams.mine], score[other], name_of(other)]
+	return "You %d : %d %s" % [score[Teams.mine], score[other], name_of(run, other)]
 
 
 ## What you do on the cart, and with which keys.
@@ -47,8 +48,8 @@ static func job(run: CrashRun) -> String:
 
 
 ## Everyone on this team, such as "Hank and June".
-static func name_of(team: String) -> String:
-	return names(Crew.casts[team])
+static func name_of(run: CrashRun, team: String) -> String:
+	return names(run.context.crew.casts[team])
 
 
 static func names(cast: Array) -> String:
@@ -60,5 +61,5 @@ static func names(cast: Array) -> String:
 	return "%s and %s" % [", ".join(all), last] if all else last
 
 
-static func _win(team: String) -> String:
-	return name_of(team) + (" win" if Crew.seats_of(Crew.casts[team]).size() > 1 else " wins")
+static func _win(run: CrashRun, team: String) -> String:
+	return name_of(run, team) + (" win" if Crew.seats_of(run.context.crew.casts[team]).size() > 1 else " wins")

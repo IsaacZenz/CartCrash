@@ -144,7 +144,7 @@ func _check_going_back() -> void:
 
 
 func _driver() -> String:
-	return Crew.cast[0]
+	return _game.run.context.crew.cast[0]
 
 
 ## Presses and lets go of a key, like a person would.

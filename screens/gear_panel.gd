@@ -13,6 +13,7 @@ const HELP := (
 var cards: Array[GearCard] = []
 
 var _shop: Shop
+var _crew: Crew
 ## Returns the name of who you play.
 var _my_person: Callable
 var _box := PanelContainer.new()
@@ -23,7 +24,8 @@ var _pictures := GearPictures.new()
 var _shown := []
 
 
-func _init(shop: Shop, my_person: Callable) -> void:
+func _init(shop: Shop, my_person: Callable, crew: Crew) -> void:
+	_crew = crew
 	_shop = shop
 	_my_person = my_person
 
@@ -75,7 +77,7 @@ func _process(_delta: float) -> void:
 
 
 func _what_shows() -> Array:
-	return [_my_person.call(), Crew.cast.duplicate(), _shop.gear.duplicate(), _shop.pile.duplicate()]
+	return [_my_person.call(), _crew.cast.duplicate(), _shop.gear.duplicate(), _shop.pile.duplicate()]
 
 
 func _refresh() -> void:
@@ -90,7 +92,7 @@ func _describe_team() -> String:
 	var me: String = _my_person.call()
 	var words := ["%s (you): %s" % [me.capitalize(), _name_of(me)]]
 	for person: String in Crew.PLAYABLE:
-		if person != me and (person in Crew.cast or _shop.gear.has(person)):
+		if person != me and (person in _crew.cast or _shop.gear.has(person)):
 			words.append("%s: %s" % [person.capitalize(), _name_of(person)])
 	return "          ".join(words)
 

@@ -26,10 +26,9 @@ var _is_waiting := false
 var _left := 0.0
 
 
-func _init(builder: Builder) -> void:
+func _init(builder: Builder, ground: Ground) -> void:
 	_builder = builder
-	var here := Workshop.place_z()
-	lever.position = PLACE + Vector3.UP * (Hill.height(PLACE.x, here + PLACE.z) - Hill.height(0, here))
+	lever.position = ground.in_workshop(PLACE)
 	for node: Node in [lever, _box, _noise]:
 		add_child(node)
 

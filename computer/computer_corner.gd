@@ -29,10 +29,9 @@ var _is_open := false
 var _seated := 0.0
 
 
-func _init(builder: Builder) -> void:
+func _init(builder: Builder, ground: Ground) -> void:
 	_builder = builder
-	var here := Workshop.place_z()
-	position = PLACE + Vector3.UP * (Hill.height(PLACE.x, here + PLACE.z) - Hill.height(0, here))
+	position = ground.in_workshop(PLACE)
 	rotation.y = atan2(-PLACE.x, -PLACE.z)
 	_model = OldComputer.new(screen.get_texture())
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -51,9 +50,10 @@ func _ready() -> void:
 	screen.switch_on(false)
 
 
-## The cart you meet next. `setup` is the run that is waiting behind the workshop.
-func show_rival(setup: RunSetup) -> void:
-	screen.show_rival(setup.blue_plan if Teams.mine == Teams.RED else setup.red_plan, setup.trick)
+## The cart you meet next. `run` is the one that is waiting behind the workshop.
+func show_rival(run: CrashRun) -> void:
+	var plan := run.setup.blue_plan if Teams.mine == Teams.RED else run.setup.red_plan
+	screen.show_rival(plan, run.setup.trick, run.context)
 
 
 func is_open() -> bool:

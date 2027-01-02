@@ -31,8 +31,8 @@ var _joints := {}
 var _limb_speed := {}
 
 
-func _init(def: PartDef, team: String, little: bool, lost: Array[String] = []) -> void:
-	super(def, team, little)
+func _init(def: PartDef, team: String, little: bool, crew: Crew, lost: Array[String] = []) -> void:
+	super(def, team, little, crew)
 	is_little = little
 	missing = lost.duplicate()
 

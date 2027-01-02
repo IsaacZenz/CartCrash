@@ -5,7 +5,7 @@ const FLAKES := 900
 const AROUND := Vector3(22, 9, 22)
 
 
-func _init() -> void:
+func _init(_ground: Ground) -> void:
 	var snow := CPUParticles3D.new()
 	snow.amount = FLAKES
 	snow.lifetime = 6.0

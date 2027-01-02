@@ -49,6 +49,8 @@ var scavenge: Scavenge
 var scavenge_time := SCAVENGE_TIME
 ## What this run was built from.
 var setup: RunSetup
+## The ground, the patches and the people of this run. Nothing else shares them.
+var context: RunContext
 ## The dice for everything that happens in it.
 var luck: Luck
 ## Who steers each cart, by team: someone at this computer, or the computer itself. May be null.
@@ -68,24 +70,21 @@ func _init(from: RunSetup) -> void:
 	luck = Luck.new(setup.luck_seed)
 	# Steering has to be decided before the carts move in the same step.
 	process_physics_priority = -2
-	Crew.casts = setup.casts.duplicate()
-	Crew.gear = setup.gear.duplicate(true)
-	Crew.rivals = setup.rivals
-	# Everything below needs the ground to stand on.
-	Hill.use(Level.new(setup.beaten), not setup.versus.is_empty())
-	blue = Cart.new(setup.blue_plan, Teams.BLUE, Teams.BLUE_TRIM, luck)
-	red = Cart.new(setup.red_plan, Teams.RED, Teams.RED_TRIM, luck)
-	if Crew.is_computer(Teams.RED):
+	context = RunContext.new(setup)
+	var top := context.ground.start_z()
+	blue = Cart.new(setup.blue_plan, Teams.BLUE, Teams.BLUE_TRIM, context, luck)
+	red = Cart.new(setup.red_plan, Teams.RED, Teams.RED_TRIM, context, luck)
+	if context.crew.is_computer(Teams.RED):
 		red.driver_skill = RivalCarts.DRIVER_SKILL
-	_place(blue, setup.blue_plan, 0.0, Hill.start_z(), 0.0)
-	_place(red, setup.red_plan, setup.red_x, -Hill.start_z(), PI)
+	_place(blue, setup.blue_plan, 0.0, top, 0.0)
+	_place(red, setup.red_plan, setup.red_x, -top, PI)
 	cargo = SupplyCrates.new(self, setup.cargo_seed) if setup.versus else CargoLoad.new(
 		red, setup.cargo_size, setup.cargo_seed)
 	cargo.electrical = setup.electrical
 	purse = Purse.new(self)
 	coop = Coop.new(self)
 	guns = Guns.new([blue, red])
-	course = Course.new(self, Hill.level)
+	course = Course.new(self)
 	crowd = Crowd.new(self)
 	for thing: Node in [purse, coop, guns, course, crowd]:
 		add_child(thing)
@@ -127,8 +126,9 @@ func is_won() -> bool:
 
 
 func _place(cart: Cart, plan: Array[PlannedPart], x: float, z: float, facing: float) -> void:
-	cart.position = Vector3(x, Hill.height(x, z) + DROP - CartCheck.of(plan).lowest, z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(x, z)) * Basis(Vector3.UP, facing)
+	var ground := context.ground
+	cart.position = Vector3(x, ground.height(x, z) + DROP - CartCheck.of(plan).lowest, z)
+	cart.basis = Basis(Vector3.RIGHT, ground.slope(x, z)) * Basis(Vector3.UP, facing)
 	cart.freeze = true
 	cart.crashed.connect(_on_hit)
 	add_child(cart)
@@ -154,7 +154,7 @@ func _physics_process(delta: float) -> void:
 		for pilot: Pilot in [pilots[team], helpers[team]]:
 			if pilot:
 				pilot.drive(cart_of(team))
-	if phase == Phase.RIDE and (clock > RIDE_LIMIT * Hill.level.length or _is_stuck(delta)):
+	if phase == Phase.RIDE and (clock > RIDE_LIMIT * context.ground.level.length or _is_stuck(delta)):
 		_end_without_crash()
 	elif phase == Phase.CRASH and clock > CRASH_TIME:
 		start_scavenge()

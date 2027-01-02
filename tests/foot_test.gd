@@ -60,7 +60,7 @@ func _check_carrying() -> void:
 	for thing in _me().carrying.loot:
 		Materials.add(worth, thing.worth)
 	var before: Dictionary = _game.duel.shop.pile.duplicate()
-	await _stand_at(Hill.on_ground(BIN.blue.x + 1.8, BIN.blue.y))
+	await _stand_at(_ground().on_ground(BIN.blue.x + 1.8, BIN.blue.y))
 	await _wait(6)
 	_expect(_me().carrying.loot.is_empty(), "the bin takes them")
 	var gained: int = Materials.total(_game.duel.shop.pile) - Materials.total(before)
@@ -69,7 +69,7 @@ func _check_carrying() -> void:
 
 
 func _check_big() -> void:
-	var loot := BigPiece.drop(_run, Hill.on_ground(4, 4))
+	var loot := BigPiece.drop(_run, _ground().on_ground(4, 4))
 	var chunk := loot.bodies[0]
 	await _wait(80)
 	await _shoot("perfect")
@@ -79,7 +79,7 @@ func _check_big() -> void:
 	_expect(_me().walker.burden < 0.7, "a fridge slows you down")
 	_expect(chunk.global_position.y > _me().walker.global_position.y + 1.5, "it goes over your head")
 	await _shoot("lifting")
-	await _stand_at(Hill.on_ground(BIN.blue.x + 1.8, BIN.blue.y))
+	await _stand_at(_ground().on_ground(BIN.blue.x + 1.8, BIN.blue.y))
 	await _wait(6)
 	_expect(_game.duel.shop.spares.get("fridge", 0) == 1, "a perfect part can be used again")
 
@@ -106,7 +106,7 @@ func _check_limbs() -> void:
 		var missing: Array[String] = []
 		missing.assign(lost)
 		_me().walker.lose(missing)
-		var from := Hill.on_ground(0, 20)
+		var from := _ground().on_ground(0, 20)
 		await _stand_at(from)
 		_hold_key(KEY_W, true)
 		await _wait(45)
@@ -158,7 +158,7 @@ func _loot(kind: Loot.Kind) -> Array:
 
 
 func _stand_at(spot: Vector3) -> void:
-	_me().walker.position = Hill.on_ground(spot.x, spot.z + 0.5)
+	_me().walker.position = _ground().on_ground(spot.x, spot.z + 0.5)
 	_me().walker.velocity = Vector3.ZERO
 	_me().walker.reset_physics_interpolation()
 	await _wait(6)
@@ -167,9 +167,9 @@ func _stand_at(spot: Vector3) -> void:
 ## Right in front of the rival, looking at them.
 func _face_off() -> void:
 	var way := Vector3.FORWARD.rotated(Vector3.UP, _game.camera.foot.yaw())
-	_rival().walker.position = Hill.on_ground(0, 24)
+	_rival().walker.position = _ground().on_ground(0, 24)
 	_rival().walker.velocity = Vector3.ZERO
 	var spot := Vector3(0, 0, 24) - way * 1.2
-	_me().walker.position = Hill.on_ground(spot.x, spot.z)
+	_me().walker.position = _ground().on_ground(spot.x, spot.z)
 	_me().walker.velocity = Vector3.ZERO
 	await _wait(6)

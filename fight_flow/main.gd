@@ -40,7 +40,7 @@ func _ready() -> void:
 	build.finished.connect(_on_built)
 	build.opened.connect(func() -> void:
 		run.mine().visible = false
-		build.workshop.computer.show_rival(run.setup)
+		build.workshop.computer.show_rival(run)
 		_hud.visible = false)
 	_controls.pause_pressed.connect(pause.open)
 	pause.exit_pressed.connect(leave_game)
@@ -126,7 +126,8 @@ func _show(next: CrashRun) -> void:
 	if run:
 		run.queue_free()
 	run = next
-	surroundings.refresh()
+	surroundings.refresh(run.context)
+	build.context = run.context
 	add_child(run)
 	run.started.connect(camera.snap)
 	run.my_seat = online.casting.my_seat()

@@ -7,10 +7,11 @@ const SUN_HEIGHT := 36.5
 const SUN_SIDE := 116.0
 const SUN_IN_PICTURE := -35.0
 
-var _place := Hill.level.place
+var _place: Place
 
 
-func _init() -> void:
+func _init(place: Place) -> void:
+	_place = place
 	add_child(_make_sun())
 	var world := WorldEnvironment.new()
 	world.environment = _make_air()

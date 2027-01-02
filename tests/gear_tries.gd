@@ -44,7 +44,7 @@ func _try_shoes() -> void:
 	var speeds := []
 	for gear: String in ["", "running_shoes"]:
 		await equip(gear)
-		me().walker.position = Hill.on_ground(8, 20)
+		me().walker.position = _run.context.ground.on_ground(8, 20)
 		await _test._wait(10)
 		_test._hold_key(KEY_W, true)
 		await _test._wait(60)
@@ -113,7 +113,7 @@ func _try_crossbow() -> void:
 	_test._expect(bolt.state == Bolt.State.LYING and bolt.visible, "then it lies there")
 	await _test._shoot("crossbow_bolt")
 	_test._expect("Fetch" in me().gear.words(), "you have to fetch it")
-	me().walker.position = Hill.on_ground(bolt.position.x, bolt.position.z)
+	me().walker.position = _run.context.ground.on_ground(bolt.position.x, bolt.position.z)
 	await _test._wait(6)
 	_test._expect(bolt.state == Bolt.State.LOADED and not bolt.visible, "walking over it picks it up")
 	await _test._key(KEY_F)
@@ -134,9 +134,9 @@ func equip(gear: String) -> void:
 	GearLook.undress(walker.body.model)
 	walker.arm("")
 	walker.fleetness = 1.0
-	Crew.gear = {"blue": {"driver": gear}}
+	_run.context.crew.gear = {"blue": {"driver": gear}}
 	_run.crowd.bolts[0] = GearEvents.equip(walker, _run.crowd)
-	GearLook.dress(walker.body.model, "blue", "driver")
+	GearLook.dress(walker.body.model, gear)
 	me().gear = GearUse.of(me(), _run.scavenge)
 	_run.crowd.time_left = 60.0
 	await _test._wait(2)
@@ -148,7 +148,7 @@ func lay_out(material: String, away: float) -> Array:
 	_test._expect(things.size() == 2, "there is %s to try it on" % material)
 	for i in things.size():
 		var at := me().walker.global_position + me().walker.facing().rotated(Vector3.UP, 0.3 * i - 0.15) * away
-		things[i].bodies[0].global_position = Hill.on_ground(at.x, at.z) + Vector3.UP * 0.2
+		things[i].bodies[0].global_position = _run.context.ground.on_ground(at.x, at.z) + Vector3.UP * 0.2
 		things[i].bodies[0].linear_velocity = Vector3.ZERO
 	return things
 
@@ -173,10 +173,10 @@ func _foe_up() -> void:
 ## The rival stands this far in front of you.
 func _face_off(gap: float) -> void:
 	var way := Vector3.FORWARD.rotated(Vector3.UP, _test._game.camera.foot.yaw())
-	_foe().walker.position = Hill.on_ground(SPOT.x, SPOT.y)
+	_foe().walker.position = _run.context.ground.on_ground(SPOT.x, SPOT.y)
 	_foe().walker.velocity = Vector3.ZERO
 	var spot := Vector3(SPOT.x, 0, SPOT.y) - way * gap
-	me().walker.position = Hill.on_ground(spot.x, spot.z)
+	me().walker.position = _run.context.ground.on_ground(spot.x, spot.z)
 	me().walker.velocity = Vector3.ZERO
 	_foe().walker.lose([] as Array[String])
 	await _test._wait(8)

@@ -26,7 +26,7 @@ func release(p: CartPart, from: Transform3D, velocity: Vector3) -> void:
 	var missing: Array[String] = []
 	if p.type == "driver":
 		missing = _cart.arms_off
-	var ragdoll := Ragdoll.new(p.def, p.team, p.is_little_guy(), missing)
+	var ragdoll := Ragdoll.new(p.def, p.team, p.is_little_guy(), _cart.context.crew, missing)
 	ragdoll.part = p
 	ragdoll.luck = _cart.luck
 	_cart.get_parent().add_child(ragdoll)
@@ -62,7 +62,7 @@ func tear_arm(p: CartPart, side: String, velocity: Vector3) -> void:
 	_cart.arms_off.append("arm_" + side)
 	p.visual.take_off(["arm_" + side, "hand_" + side])
 	p.visual.sit()
-	var arm := LooseArm.new(p.def, p.team, side)
+	var arm := LooseArm.new(p.def, p.team, side, _cart.context.crew)
 	arm.luck = _cart.luck
 	_cart.get_parent().add_child(arm)
 	arm.throw(_cart.global_transform.translated_local(p.at), velocity)

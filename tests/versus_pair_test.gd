@@ -54,7 +54,7 @@ func _play() -> void:
 	_game.go_home()
 	await _wait(5)
 	_expect(not _game.versus.is_on() and not _lobby().visible, "the normal game is back")
-	_expect(Crew.is_computer(Teams.RED), "with the computer's rivals")
+	_expect(_game.run.context.crew.is_computer(Teams.RED), "with the computer's rivals")
 	_expect(_game.duel.shop.pile.cash == Shop.START.cash, "and your own cash")
 
 
@@ -90,7 +90,7 @@ func _build_apart() -> void:
 func _ride() -> void:
 	var run: CrashRun = _game.run
 	await _until(_is_in.bind(CrashRun.Phase.RIDE), "the ride starts")
-	_expect(Hill.level.place.title == TeamScreen.place_title(1), "where the host wanted")
+	_expect(_ground().level.place.title == TeamScreen.place_title(1), "where the host wanted")
 	await _until(func() -> bool: return run.red.steer == -1.0, "dolores steers the red cart")
 	_expect(run.blue.steer == 0.0, "and only that one")
 	_patience = LONGEST_RIDE

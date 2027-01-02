@@ -12,10 +12,10 @@ var team: String
 var _sign := Label3D.new()
 
 
-func _init(team_name: String) -> void:
+func _init(team_name: String, ground: Ground) -> void:
 	team = team_name
 	var place: Vector2 = PLACES[team]
-	position = Hill.on_ground(place.x, place.y)
+	position = ground.on_ground(place.x, place.y)
 	rotation.y = PI / 2.0
 	var color: Color = COLORS[team]
 	var middle := Vector3.UP * SIZE.y / 2.0

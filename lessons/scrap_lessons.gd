@@ -84,4 +84,4 @@ func _nearest(things: Array) -> Vector3:
 
 
 func _height(at: Vector3) -> float:
-	return at.y - Hill.height(at.x, at.z)
+	return at.y - _run.context.ground.height(at.x, at.z)

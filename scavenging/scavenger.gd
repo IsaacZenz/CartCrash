@@ -15,12 +15,14 @@ var brawler: Brawler
 var gear: GearUse
 ## Null for people who play on a computer.
 var brain: ScavengerBrain
+var _crew: Crew
 var _down_for := 0.0
 var _up_for := MERCY
 
 
 func _init(who: int, scavenge: Scavenge) -> void:
 	number = who
+	_crew = scavenge.crowd.context.crew
 	walker = scavenge.crowd.walkers[who]
 	carrying = Carrying.new(walker, scavenge.loot, scavenge.crowd)
 	brawler = Brawler.new(self, scavenge)
@@ -47,7 +49,7 @@ func is_fair_game() -> bool:
 
 ## People won't hold back like rivals do, so between teams of players nothing hurts someone who just got up.
 func is_safe() -> bool:
-	return Crew.is_battle() and _up_for < MERCY
+	return _crew.is_battle() and _up_for < MERCY
 
 
 ## Nobody hits others while nothing can hurt them.
@@ -70,6 +72,6 @@ func _lie_there(delta: float, crowd: Crowd) -> void:
 		walker.missing = body.missing.duplicate()
 		return
 	var at := body.torso.global_position
-	crowd.rise(number, Hill.on_ground(at.x, at.z), walker.rotation.y)
+	crowd.rise(number, crowd.context.ground.on_ground(at.x, at.z), walker.rotation.y)
 	brawler.recover()
 	_up_for = 0.0

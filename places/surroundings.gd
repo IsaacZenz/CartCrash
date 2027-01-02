@@ -6,9 +6,8 @@ extends Node3D
 var _shown := []
 
 
-## A run has already called Hill.use(), because it needs the ground to stand on.
-func refresh() -> void:
-	var now := [Hill.level.number, Hill.is_mirrored]
+func refresh(context: RunContext) -> void:
+	var now := [context.ground.level.number, context.ground.is_mirrored]
 	if _shown == now:
 		return
 	_shown = now
@@ -16,5 +15,5 @@ func refresh() -> void:
 		# Right away, or two hills would lie on top of each other for a moment.
 		remove_child(old)
 		old.queue_free()
-	add_child(Daylight.new())
-	add_child(Hill.new())
+	add_child(Daylight.new(context.ground.level.place))
+	add_child(Hill.new(context))

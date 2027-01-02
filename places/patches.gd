@@ -1,4 +1,5 @@
 class_name Patches
+extends RefCounted
 ## Spots on the road that are slippery or slow. Where they are follows from the level, so every
 ## run on a hill and every computer has the same ones. CartWheels asks about each wheel.
 
@@ -12,14 +13,14 @@ const KINDS := {
 }
 
 ## Both slopes are for people, in a versus match. Then they are the same, and count on both.
-static var are_mirrored := false
+var are_mirrored := false
 ## Each is {kind, at: Vector2, half: Vector2}.
-static var all: Array[Dictionary] = []
+var all: Array[Dictionary] = []
 
 
-static func lay(level: Level, is_mirrored := false) -> void:
-	are_mirrored = is_mirrored
-	all.clear()
+func _init(ground: Ground) -> void:
+	var level := ground.level
+	are_mirrored = ground.is_mirrored
 	var wanted: Array[String] = []
 	for kind: String in level.place.patches:
 		for i in level.place.patches[kind]:
@@ -27,21 +28,21 @@ static func lay(level: Level, is_mirrored := false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("patches %d" % level.number)
 	for side: float in [1.0, -1.0]:
-		if is_mirrored:
+		if are_mirrored:
 			rng.seed = hash("patches %d" % level.number)
 		for i in wanted.size():
 			var share := (i + rng.randf_range(0.2, 0.8)) / wanted.size()
 			var z := side * lerpf(Course.LAST - 8.0, level.length - 26.0, share)
 			var kind: Dictionary = KINDS[wanted[i]]
-			var aside := rng.randf_range(-3.5, 3.5) * (side if is_mirrored else 1.0)
+			var aside := rng.randf_range(-3.5, 3.5) * (side if are_mirrored else 1.0)
 			all.append({
-				kind = kind, at = Vector2(Hill.road_x(z) + aside, z),
+				kind = kind, at = Vector2(ground.road_x(z) + aside, z),
 				half = kind.size * rng.randf_range(0.8, 1.2)})
 
 
 ## The kind of ground here, or an empty dictionary for plain road. On the rival's side patches are
 ## only there to look at.
-static func under(at: Vector3) -> Dictionary:
+func under(at: Vector3) -> Dictionary:
 	if at.z < 0.0 and not are_mirrored:
 		return {}
 	for patch in all:

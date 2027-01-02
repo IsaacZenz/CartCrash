@@ -80,7 +80,7 @@ func _roll(to: Vector3, asks: bool) -> void:
 		_ask()
 	# As if you had taken hold of it over there.
 	var pusher := _pusher()
-	pusher._grip = pusher._stance(pusher._was_at, pusher._yaw).affine_inverse() * RollingLadder.standing(to)
+	pusher._grip = pusher._stance(pusher._was_at, pusher._yaw).affine_inverse() * pusher.ladder.standing(to)
 
 
 func _pusher() -> LadderPusher:

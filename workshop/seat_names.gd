@@ -31,7 +31,7 @@ func _process(_delta: float) -> void:
 		return
 	_named = _workshop.cart
 	_say_who_drives()
-	if Crew.seats_of(Crew.cast).size() < 2:
+	if Crew.seats_of(_workshop.context.crew.cast).size() < 2:
 		return
 	for part in _named.parts:
 		if part.type in Crew.SEATS:
@@ -41,7 +41,7 @@ func _process(_delta: float) -> void:
 ## It hangs from the person, so it goes away when they do.
 func _name(part: CartPart) -> void:
 	var label := FellowBuilder.name_label()
-	label.text = Crew.name_in(part.type)
+	label.text = _workshop.context.crew.name_in(part.type)
 	if part.type == Crew.DRIVER:
 		label.text += " drives"
 		label.modulate = DRIVES
@@ -51,7 +51,7 @@ func _name(part: CartPart) -> void:
 
 
 func _say_who_drives() -> void:
-	var now := Crew.cast[0]
+	var now := _workshop.context.crew.cast[0]
 	if _driver and now != _driver:
 		_tell.call("You drive now" if now == _my_person.call() else now.capitalize() + " drives now")
 	_driver = now

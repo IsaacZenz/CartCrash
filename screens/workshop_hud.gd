@@ -12,6 +12,7 @@ const POINTED := "Right click: pick up     X: throw away"
 const HOLDING := "Left click: stick it on     Scroll: turn     Right click: %s"
 
 var _invite: InviteSlip
+var _crew: Crew
 var _pile := PileRow.new()
 var _card := CartCard.new()
 var _news := NewsSlip.new()
@@ -28,8 +29,9 @@ var _is_holding := false
 var _is_pointing := false
 
 
-func _init(invite: InviteSlip) -> void:
+func _init(invite: InviteSlip, crew: Crew) -> void:
 	_invite = invite
+	_crew = crew
 
 
 func _ready() -> void:
@@ -137,7 +139,7 @@ func _describe_pointed(part: PlannedPart) -> void:
 	if not part:
 		return
 	if part.def().role == PartDef.Role.RIDER:
-		_name.text = "Little Guy" if part.type == "little_guy" else Crew.name_in(part.type)
+		_name.text = "Little Guy" if part.type == "little_guy" else _crew.name_in(part.type)
 		_about.text = "drives" if part.type == Crew.DRIVER else ""
 		return
 	_describe_part(part.def(), "%d%% left" % roundi(part.health * 100.0))

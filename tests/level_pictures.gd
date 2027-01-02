@@ -28,6 +28,11 @@ func follow(_run: CrashRun) -> void:
 	pass
 
 
+## A spot on the ground, or this far above it.
+func _at(x: float, z: float, above := 0.0) -> Vector3:
+	return _game.run.context.ground.on_ground(x, z) + Vector3.UP * above
+
+
 func _ready() -> void:
 	_camera.far = 800.0
 	add_child(_camera)
@@ -47,16 +52,16 @@ func _ready() -> void:
 func _show_hilltop(name: String) -> void:
 	_game.open_build()
 	_camera.make_current()
-	var middle := Workshop.place_z()
-	var from := Hill.on_ground(2, middle - 5.0) + Vector3.UP * 3.0
-	await _shoot(name + "_hilltop", from, Hill.on_ground(-3, middle + 6.0) + Vector3.UP)
+	var middle: float = _game.run.context.ground.workshop_z()
+	await _shoot(name + "_hilltop", _at(2, middle - 5.0, 3.0), _at(-3, middle + 6.0, 1.0))
 	_game.build.close()
 
 
 func _show_place(name: String) -> void:
-	var top := Hill.level.length - 18.0
-	await _shoot(name + "_road", Hill.on_ground(Hill.road_x(top), top) + Vector3.UP * 3.0, Hill.on_ground(0, 20))
-	await _shoot(name + "_valley", Hill.on_ground(6, 26) + Vector3.UP * 3.0, Hill.on_ground(-6, -30) + Vector3.UP * 3.0)
+	var ground: Ground = _game.run.context.ground
+	var top := ground.level.length - 18.0
+	await _shoot(name + "_road", _at(ground.road_x(top), top, 3.0), _at(0, 20))
+	await _shoot(name + "_valley", _at(6, 26, 3.0), _at(-6, -30, 3.0))
 	var seen := {}
 	for thing in _game.run.course.things + _game.run.course.traps:
 		if not seen.has(thing.def.title) and thing is not Shopper:
@@ -66,7 +71,7 @@ func _show_place(name: String) -> void:
 				thing._look.show_danger(true, 1.0)
 			var at: Vector3 = thing.global_position
 			var eye := Vector3(at.x + 2.6 * (-1.0 if at.x > 0 else 1.0), 0, at.z + 4.0)
-			eye.y = Hill.height(eye.x, eye.z) + 1.8
+			eye.y = ground.height(eye.x, eye.z) + 1.8
 			await _shoot("%s_%s" % [name, thing.def.look], eye, at)
 
 

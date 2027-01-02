@@ -32,9 +32,10 @@ var loads: Array[Array] = []
 var bolts: Array[Bolt] = []
 var bins := {}
 ## What flies through the air.
-var shots := ShotField.new()
+var shots: ShotField
 ## What knocked-out rivals lose.
 var spoils := Spoils.new()
+var context: RunContext  ## Of the run.
 ## The dice of the run.
 var luck: Luck
 ## Seconds until everyone goes back up the hill.
@@ -49,12 +50,14 @@ var _thrown := {}
 
 func _init(run: CrashRun) -> void:
 	_run = run
+	context = run.context
 	luck = run.luck
+	shots = ShotField.new(context.ground)
 	spoils.luck = luck
 	add_child(shots)
 	add_child(spoils)
 	for team in [Teams.BLUE, Teams.RED]:
-		bins[team] = ScrapBin.new(team)
+		bins[team] = ScrapBin.new(team, context.ground)
 		add_child(bins[team])
 	for cart: Cart in [run.blue, run.red]:
 		cart.rider_lost.connect(func(_cart: Cart, _is_little: bool, ragdoll: Ragdoll) -> void:
@@ -68,7 +71,7 @@ func assemble(rows: Array) -> void:
 		var part := cart.parts[row[1]]
 		var missing: Array[String] = []
 		missing.assign(row[4])
-		var walker := Walker.new(part.team, part.type, missing)
+		var walker := Walker.new(part.team, part.type, missing, context)
 		add_child(walker)
 		walkers.append(walker)
 		fallen.append(_thrown.get(part))
@@ -109,7 +112,7 @@ func grab(at: Vector3) -> void:
 
 
 func use_gear(who: int, what: String) -> void:
-	GearEvents.show(walkers[who], bolts[who], what)
+	GearEvents.show(walkers[who], bolts[who], what, context.crew)
 	geared.emit(who, what)
 
 
@@ -131,14 +134,11 @@ func carry(who: int, things: Array) -> void:
 ## Knocks someone off their feet. Returns their floppy body.
 func knock(who: int, velocity: Vector3) -> Ragdoll:
 	var walker := walkers[who]
-	var ragdoll := Ragdoll.new(walker.def, walker.team, false, walker.missing)
+	var ragdoll := Ragdoll.new(walker.def, walker.team, false, context.crew, walker.missing)
 	ragdoll.luck = luck
 	_run.add_child(ragdoll)
 	ragdoll.throw(walker.global_transform, velocity)
-	var places := walker.body.places()
-	for piece: String in places:
-		places[piece] = walker.global_transform * places[piece]
-	ragdoll.take_pose(places)
+	ragdoll.take_pose(walker.standing())
 	ragdoll.arm(walker.weapon)
 	if not walker.has_hat:
 		ragdoll.lose_hat()
@@ -164,7 +164,7 @@ func rise(who: int, at: Vector3, yaw: float) -> void:
 	walkers[who].lose(fallen[who].missing)
 	walkers[who].get_up(at, yaw, fallen[who].lying())
 	fallen[who].stand_up()
-	if Crew.is_battle():
+	if context.crew.is_battle():
 		Mercy.start(walkers[who])
 	got_up.emit(who, at, yaw)
 

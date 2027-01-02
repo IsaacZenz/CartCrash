@@ -28,6 +28,7 @@ const FLING_UP := 3.5
 const FLING_ALONG := 0.9
 
 var def: ObstacleDef
+var _ground: Ground
 ## Seconds since it was last hit.
 var _since_hit := INF
 var _is_rising := false
@@ -35,8 +36,9 @@ var _is_rising := false
 var _passing: Array[Cart] = []
 
 
-func _init(kind: ObstacleDef) -> void:
+func _init(kind: ObstacleDef, ground: Ground) -> void:
 	def = kind
+	_ground = ground
 	mass = def.mass
 	collision_layer = Layers.DEBRIS
 	collision_mask = Layers.GROUND | Layers.CARTS | Layers.DEBRIS | Layers.PEOPLE
@@ -58,7 +60,7 @@ func _init(kind: ObstacleDef) -> void:
 
 ## Puts it on the ground, facing along `yaw`.
 func stand(x: float, z: float, yaw: float) -> void:
-	position = Hill.on_ground(x, z) + Vector3.UP * (def.size.y / 2.0 + 0.02)
+	position = _ground.on_ground(x, z) + Vector3.UP * (def.size.y / 2.0 + 0.02)
 	basis = Basis(Vector3.UP, yaw)
 
 
@@ -84,7 +86,7 @@ func _rise(delta: float) -> void:
 		_is_rising = true
 		freeze = true
 		freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
-	var ground := Hill.on_ground(global_position.x, global_position.z)
+	var ground := _ground.on_ground(global_position.x, global_position.z)
 	var ahead := (-global_basis.z).slide(Vector3.UP)
 	var upright := Basis.looking_at(ahead.normalized() if ahead.length() > 0.1 else Vector3.FORWARD)
 	var share := 1.0 - exp(-delta * RISE_SPEED)

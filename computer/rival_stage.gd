@@ -32,11 +32,11 @@ func _init() -> void:
 
 
 ## `plan` is the cart, with the people on it.
-func show_cart(plan: Array[PlannedPart]) -> void:
+func show_cart(plan: Array[PlannedPart], context: RunContext) -> void:
 	for old in _table.get_children():
 		if old is Cart:
 			old.queue_free()
-	var cart := Cart.new(plan, "red", Teams.RED_TRIM)
+	var cart := Cart.new(plan, "red", Teams.RED_TRIM, context)
 	cart.freeze = true
 	cart.contact_monitor = false
 	cart.set_physics_process(false)

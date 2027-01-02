@@ -96,7 +96,7 @@ func _shop() -> void:
 		var blueprint: Blueprint = _game.build._blueprints[team]
 		if _shopping and CartCheck.of(blueprint.plan).warnings:
 			blueprint.plan.assign(StarterCarts.plan(Bout.CART))
-			blueprint.change_crew(Crew.seats_of(Crew.casts[team]))
+			blueprint.change_crew(Crew.seats_of(_run.context.crew.casts[team]))
 		for i in _shopping:
 			var edit := RandomBuilder.random_edit(blueprint.plan, luck)
 			if edit and _is_wise(blueprint.plan, edit):

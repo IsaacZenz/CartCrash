@@ -36,11 +36,13 @@ var fleetness := 1.0
 ## Seconds left of stumbling, when they can hardly steer.
 var stumble := 0.0
 
+var _ground: Ground
 var _shape := CollisionShape3D.new()
 var _jumps_seen := 0
 
 
-func _init(team_name: String, seat: String, lost: Array[String]) -> void:
+func _init(team_name: String, seat: String, lost: Array[String], context: RunContext) -> void:
+	_ground = context.ground
 	team = team_name
 	type = seat
 	def = PartLibrary.find(seat)
@@ -50,11 +52,11 @@ func _init(team_name: String, seat: String, lost: Array[String]) -> void:
 	floor_snap_length = 0.4
 	_shape.shape = CapsuleShape3D.new()
 	add_child(_shape)
-	body = WalkerBody.new(def, team, lost)
+	body = WalkerBody.new(def, team, lost, context.crew)
 	add_child(body)
 	lose(lost)
-	if Crew.is_computer(team):
-		member = Crew.rival_in(seat)
+	if context.crew.is_computer(team):
+		member = context.crew.rival_in(seat)
 		arm(RivalKind.of(member).weapon_of(RivalKind.number_of(member)))
 
 
@@ -128,7 +130,15 @@ func walk(delta: float) -> void:
 	position.x = clampf(position.x, -ROOM.x, ROOM.x)
 	position.z = clampf(position.z, -ROOM.y, ROOM.y)
 	# A safety net, in case someone gets squeezed through the ground.
-	position.y = maxf(position.y, Hill.height(position.x, position.z) - 0.3)
+	position.y = maxf(position.y, _ground.height(position.x, position.z) - 0.3)
+
+
+## Where each piece of their body is in the world.
+func standing() -> Dictionary:
+	var places := body.places()
+	for piece: String in places:
+		places[piece] = global_transform * places[piece]
+	return places
 
 
 func facing() -> Vector3:

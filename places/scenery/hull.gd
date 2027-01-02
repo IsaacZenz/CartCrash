@@ -10,17 +10,17 @@ const WALL := 15.4
 const TALL := 11.0
 
 
-func _init() -> void:
+func _init(ground: Ground) -> void:
 	var ribs := []
 	var panels := []
-	var z := -Hill.end() + GAP
-	while z < Hill.end() - GAP:
+	var z := -ground.end() + GAP
+	while z < ground.end() - GAP:
 		for side: float in [-1.0, 1.0]:
 			var turn := Basis(Vector3.UP, 0.0 if side < 0.0 else PI)
-			ribs.append(Transform3D(turn, Vector3(side * WALL, Hill.height(side * 14.0, z) - 1.0, z)))
-			var low := Hill.on_ground(side * 14.0, z + GAP / 2.0) - Vector3.UP
+			ribs.append(Transform3D(turn, Vector3(side * WALL, ground.height(side * 14.0, z) - 1.0, z)))
+			var low := ground.on_ground(side * 14.0, z + GAP / 2.0) - Vector3.UP
 			# Panels lean with the floor, so they meet the ribs.
-			var lean := Basis(Vector3.RIGHT, Hill.slope(side * 14.0, low.z)) * turn
+			var lean := Basis(Vector3.RIGHT, ground.slope(side * 14.0, low.z)) * turn
 			panels.append(Transform3D(lean, Vector3(side * WALL, low.y, low.z)))
 		z += GAP
 	add_child(Scatter.make(Bake.mesh(_make_rib()), ribs))

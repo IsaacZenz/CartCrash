@@ -16,6 +16,7 @@ const TIERS := [
 
 ## Each is {cart, tier, off}, where `off` adds up how far it was from the middle.
 var _rides: Array[Dictionary] = []
+var _context := BareRun.context()
 var _clock := 0.0
 var _steps := 0
 var _failed := 0
@@ -78,12 +79,12 @@ func _roll(parts: Array) -> Cart:
 			part.type = parts[0]
 		elif part.def().role == PartDef.Role.WHEEL:
 			part.type = parts[1]
-	var cart := Cart.new(plan, "blue", Teams.BLUE_TRIM)
+	var cart := Cart.new(plan, "blue", Teams.BLUE_TRIM, _context)
 	cart.collision_layer = 0
 	cart.collision_mask = Layers.GROUND
-	var z := Hill.start_z()
-	cart.position = Vector3(0, Hill.height(0, z) + CrashRun.DROP - CartCheck.of(plan).lowest, z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, z))
+	var z := _context.ground.start_z()
+	cart.position = Vector3(0, _context.ground.height(0, z) + CrashRun.DROP - CartCheck.of(plan).lowest, z)
+	cart.basis = Basis(Vector3.RIGHT, _context.ground.slope(0, z))
 	add_child(cart)
 	cart.launch(CrashRun.START_SPEED)
 	return cart

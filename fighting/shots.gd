@@ -24,7 +24,7 @@ func fire(by: Scavenger, kind: String, aside := 0.0, at := Vector3.INF) -> void:
 	var feet := by.walker.global_position
 	if at == Vector3.INF:
 		var ahead := feet + by.walker.facing() * AHEAD
-		at = Hill.on_ground(ahead.x, ahead.z) + Vector3.UP * CHEST
+		at = _scavenge.crowd.context.ground.on_ground(ahead.x, ahead.z) + Vector3.UP * CHEST
 	var flat := Vector3(at.x - feet.x, 0, at.z - feet.z)
 	var way := flat.normalized().rotated(Vector3.UP, aside)
 	var from := feet + Vector3.UP * CHEST + way * IN_FRONT

@@ -61,7 +61,7 @@ func _check_turning() -> void:
 	plan.append_array(PlannedPart.from_rows([
 		["spike", Vector3(-1.2, 0.05, -1.2), FRONT_LEFT, Vector3(0, PI / 2.0, 0)],
 		["plank", Vector3(1.2, 0.05, -1.2), FRONT_LEFT + 1]]))
-	var cart := _put(plan, Vector3(0, 0, Hill.start_z() - 20.0), 0.0)
+	var cart := _put(plan, Vector3(0, 0, _ground().start_z() - 20.0), 0.0)
 	var spike := cart.parts[-2]
 	var before := spike.visual.position - cart.parts[FRONT_LEFT].visual.position
 	cart.launch(CrashRun.START_SPEED)
@@ -155,15 +155,15 @@ func _watch(from: Vector3) -> void:
 	if not _camera:
 		_camera = Camera3D.new()
 		_game.add_child(_camera)
-	var road := Vector3(0, Hill.height(0, 0), 0)
+	var road := Vector3(0, _ground().height(0, 0), 0)
 	_camera.look_at_from_position(road + from, road + Vector3(0, 0.7, -0.5))
 	_camera.make_current()
 
 
 ## On the road, `at` metres from the middle of the valley.
 func _put(plan: Array[PlannedPart], at: Vector3, facing: float) -> Cart:
-	var cart := Cart.new(plan, "blue" if facing == 0.0 else "red", Teams.BLUE_TRIM)
-	cart.position = Vector3(at.x, Hill.height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.z)) * Basis(Vector3.UP, facing)
+	var cart := Cart.new(plan, "blue" if facing == 0.0 else "red", Teams.BLUE_TRIM, _game.run.context)
+	cart.position = Vector3(at.x, _ground().height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
+	cart.basis = Basis(Vector3.RIGHT, _ground().slope(at.x, at.z)) * Basis(Vector3.UP, facing)
 	_game.add_child(cart)
 	return cart

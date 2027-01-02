@@ -49,7 +49,7 @@ func drive(cart: Cart) -> void:
 
 ## Only roads with bends or obstacles need looking at. On a plain one it aims from the start.
 func _is_on_the_way(cart: Cart) -> bool:
-	var is_plain := Hill.level.place.winding == 0.0 and (not course or course.things.is_empty())
+	var is_plain := cart.context.ground.level.place.winding == 0.0 and (not course or course.things.is_empty())
 	return not is_plain and cart.global_position.distance_to(_target.global_position) > FAR
 
 
@@ -57,8 +57,8 @@ func _follow_road(cart: Cart) -> void:
 	var at := cart.global_position
 	var way := signf(_target.global_position.z - at.z)
 	var z := at.z + way * ROAD_AHEAD
-	var x := Hill.road_x(z) + (course.gap_beside(at, way) if course else 0.0)
-	var to := cart.to_local(Hill.on_ground(x, z))
+	var x := cart.context.ground.road_x(z) + (course.gap_beside(at, way) if course else 0.0)
+	var to := cart.to_local(cart.context.ground.on_ground(x, z))
 	# Facing the wrong way, only time helps.
 	var turning := cart.angular_velocity.y * COUNTER
 	cart.steer = 0.0 if to.z > 0.0 else clampf(atan2(to.x, -to.z) + turning, -EASY_STEER, EASY_STEER)

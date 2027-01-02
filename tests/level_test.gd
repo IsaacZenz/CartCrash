@@ -22,6 +22,10 @@ func follow(_run: CrashRun) -> void:
 	pass
 
 
+func _ground() -> Ground:
+	return _game.run.context.ground
+
+
 func _ready() -> void:
 	await get_tree().process_frame
 	_check_order()
@@ -61,18 +65,18 @@ func _check_kinds() -> void:
 func _check_place(name: String) -> void:
 	_game.duel.go_to(Level.ORDER.find(name) * Level.RIVALS_EACH + Level.RIVALS_EACH - 1)
 	_game.begin_run()
-	var level := Hill.level
+	var level := _ground().level
 	_expect(level.is_boss and _game.duel.rival_name == level.place.boss, name + " has a boss")
 	var plan: Array[PlannedPart] = _game.duel.rival_plan
 	_expect(PlanTree.find_type(plan, level.place.boss_weapon) >= 0, "with a " + level.place.boss_weapon)
-	var ground := Hill.height(0, Workshop.place_z())
+	var ground := _ground().height(0, _ground().workshop_z())
 	_expect(absf(ground - level.place.top) < 1.0, "the workshop in %s is on top: %.1f" % [name, ground])
 	var steepest := 0.0
 	for z in range(0, int(level.length)):
-		steepest = maxf(steepest, absf(Hill.slope(Hill.road_x(z), z)))
+		steepest = maxf(steepest, absf(_ground().slope(_ground().road_x(z), z)))
 	_expect(steepest < 0.75, "nothing on the road is too steep: %.2f" % steepest)
 	for thing: Obstacle in _game.run.course.things:
-		_expect(absf(thing.position.z) > Hill.STRAIGHT, "%s leaves room for the crash" % thing.def.title)
+		_expect(absf(thing.position.z) > Ground.STRAIGHT, "%s leaves room for the crash" % thing.def.title)
 
 
 ## Rolls your cart into a cow.
@@ -92,7 +96,7 @@ func _check_cow() -> void:
 	_expect(run.course.paid == cow.def.bill and gone == cow.def.bill, "a cow costs you $%d: %d" % [run.course.paid, gone])
 	_expect(cow.basis.y.y < 0.9 or cow._since_hit < 1.0, "and knocks it over")
 	run.blue.linear_velocity = Vector3.ZERO
-	run.blue.position = Hill.on_ground(0, 0) + Vector3.UP
+	run.blue.position = _ground().on_ground(0, 0) + Vector3.UP
 	await _wait(int((cow.def.gets_up + 2.5) * 120))
 	_expect(cow.basis.y.y > 0.9, "but it gets up again: %.2f" % cow.basis.y.y)
 
@@ -104,9 +108,9 @@ func _check_shopper() -> void:
 	var stroller: Crosser = _find(run, "stroller")
 	var shopper: Shopper = _find(run, "shopper")
 	var before := shopper.position
-	run.red.position = Hill.on_ground(0, 0) + Vector3.UP
+	run.red.position = _ground().on_ground(0, 0) + Vector3.UP
 	run.blue.freeze = true
-	run.blue.position = Hill.on_ground(0, stroller.position.z + 25.0 * signf(stroller.position.z)) + Vector3.UP
+	run.blue.position = _ground().on_ground(0, stroller.position.z + 25.0 * signf(stroller.position.z)) + Vector3.UP
 	await _wait(150)
 	_expect(shopper.position.distance_to(before) > 1.0, "somebody crosses with a stroller")
 	run.blue.freeze = false
@@ -168,8 +172,8 @@ func _find(run: CrashRun, look: String) -> Obstacle:
 ## Puts a cart a few metres above something, on its way down to it.
 func _aim(cart: Cart, at: Obstacle) -> void:
 	var z := at.position.z + 6.0 * signf(at.position.z)
-	cart.position = Hill.on_ground(at.position.x, z) + Vector3.UP * 0.7
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.position.x, z)) * Basis(Vector3.UP, 0.0 if z > 0.0 else PI)
+	cart.position = _ground().on_ground(at.position.x, z) + Vector3.UP * 0.7
+	cart.basis = Basis(Vector3.RIGHT, _ground().slope(at.position.x, z)) * Basis(Vector3.UP, 0.0 if z > 0.0 else PI)
 	cart.launch(14.0)
 
 

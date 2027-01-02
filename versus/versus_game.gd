@@ -90,7 +90,7 @@ func follow(run: CrashRun) -> void:
 	_fair = null
 	if not run.setup.versus:
 		return
-	run.add_child(Rails.new())
+	run.add_child(Rails.new(run.context.ground))
 	run.finished.connect(_on_finished)
 	if bout.is_on:
 		run.add_child(Marshal.new(run))

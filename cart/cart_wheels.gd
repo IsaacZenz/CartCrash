@@ -94,7 +94,7 @@ func _push_from_ground(
 	var forward := up.cross(axle).slide(ground.normal).normalized()
 	var side := forward.cross(ground.normal).normalized()
 	var rolling := velocity.dot(forward)
-	var patch := Patches.under(ground.position)
+	var patch := _cart.context.patches.under(ground.position)
 	var drag: float = -rolling * share * (0.012 + patch.get("drag", 0.0))
 	if _cart.braking and _cart.has_driver():
 		drag -= signf(rolling) * minf(absf(rolling) * share / delta * 0.2, press * 0.7)

@@ -66,7 +66,7 @@ func _shoot() -> void:
 ## Where a rival near your mark will be when the bolt gets there, or else straight ahead.
 func _target_spot(from: Vector3) -> Vector3:
 	var ahead := _me.walker.global_position + _me.walker.facing() * 15.0
-	var best := Hill.on_ground(ahead.x, ahead.z) + Vector3.UP * 1.0
+	var best := _scavenge.crowd.context.ground.on_ground(ahead.x, ahead.z) + Vector3.UP * 1.0
 	var least := HELP
 	for person in _scavenge.people:
 		var way := person.walker.middle() - from

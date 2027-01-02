@@ -26,9 +26,8 @@ static func undress(model: PersonModel) -> void:
 			holder.queue_free()
 
 
-## Puts everyone's gear on them. Call it for each new model of a person.
-static func dress(model: PersonModel, team: String, seat: String) -> void:
-	var gear: String = Crew.gear.get(team, {}).get(seat, "")
+## Puts on what someone has in their gear slot, or nothing for "". Call it for each new model of a person.
+static func dress(model: PersonModel, gear: String) -> void:
 	if not gear:
 		return
 	var def := GearLibrary.find(gear)

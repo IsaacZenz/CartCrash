@@ -59,7 +59,7 @@ func move(camera: Camera3D, run: CrashRun, delta: float, _snap: bool) -> void:
 	_from = _from.lerp(want, glide(3.5, delta))
 	var out := _from - _focus
 	camera.position = _focus + _look.turned(-out) * out * _look.zoom
-	keep_above_ground(camera, 1.0)
+	keep_above_ground(camera, run, 1.0)
 	camera.look_at(_focus + Vector3.UP * 0.4)
 
 

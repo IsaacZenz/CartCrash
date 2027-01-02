@@ -93,7 +93,7 @@ func _check_shots() -> void:
 func _face_off(gap: float) -> void:
 	for person: Scavenger in [_me(), _foe()]:
 		var z := SPOT.y + (gap if person == _me() else 0.0)
-		person.walker.position = Hill.on_ground(SPOT.x, z)
+		person.walker.position = _ground().on_ground(SPOT.x, z)
 		person.walker.velocity = Vector3.ZERO
 		person.walker.input.yaw = 0.0 if person == _me() else PI
 		person.brawler.recover()

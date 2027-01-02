@@ -137,7 +137,7 @@ func _check_own_cart() -> void:
 ## Someone who was thrown off gets swept along.
 func _check_thrown() -> void:
 	var cart := _put(_plan(), Vector3.ZERO, 0.0)
-	var ragdoll := Ragdoll.new(PartLibrary.find("driver"), "blue", false)
+	var ragdoll := Ragdoll.new(PartLibrary.find("driver"), "blue", false, _game.run.context.crew)
 	_game.add_child(ragdoll)
 	ragdoll.throw(cart.global_transform.translated_local(Vector3(0, 3.5, -3.6)), Vector3.ZERO)
 	# A thrown person can't be hit in the first moment.
@@ -163,15 +163,15 @@ func _watch(from: Vector3) -> void:
 	if not _camera:
 		_camera = Camera3D.new()
 		_game.add_child(_camera)
-	var road := Vector3(0, Hill.height(0, 0), 0)
+	var road := Vector3(0, _ground().height(0, 0), 0)
 	_camera.look_at_from_position(road + from, road + Vector3(0, 1.1, -0.3))
 	_camera.make_current()
 
 
 ## On the road, `at` metres from the middle of the valley.
 func _put(plan: Array[PlannedPart], at: Vector3, facing: float) -> Cart:
-	var cart := Cart.new(plan, "blue" if facing == 0.0 else "red", Teams.BLUE_TRIM)
-	cart.position = Vector3(at.x, Hill.height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.z)) * Basis(Vector3.UP, facing)
+	var cart := Cart.new(plan, "blue" if facing == 0.0 else "red", Teams.BLUE_TRIM, _game.run.context)
+	cart.position = Vector3(at.x, _ground().height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
+	cart.basis = Basis(Vector3.RIGHT, _ground().slope(at.x, at.z)) * Basis(Vector3.UP, facing)
 	_game.add_child(cart)
 	return cart

@@ -22,9 +22,9 @@ var _rise_from := {}
 var _rise := 1.0
 
 
-func _init(def: PartDef, team: String, missing: Array[String]) -> void:
+func _init(def: PartDef, team: String, missing: Array[String], crew: Crew) -> void:
 	_plan = BodyPlan.make(def.body_scale)
-	model = Crew.person(team, def, false)
+	model = crew.person(team, def, false)
 	add_child(model)
 	lose(missing)
 

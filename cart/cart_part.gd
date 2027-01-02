@@ -48,7 +48,7 @@ var sag := Vector3.ZERO
 var _swing := Transform3D.IDENTITY
 
 
-func _init(planned: PlannedPart, team_name: String, trim: Color) -> void:
+func _init(planned: PlannedPart, team_name: String, trim: Color, crew: Crew) -> void:
 	type = planned.type
 	def = PartLibrary.find(type)
 	parent = planned.parent
@@ -62,7 +62,7 @@ func _init(planned: PlannedPart, team_name: String, trim: Color) -> void:
 	strength = def.strength * hold
 	color = trim if def.uses_trim_color else def.color
 	_make_shape()
-	_make_visual()
+	_make_visual(crew)
 
 
 func is_wheel() -> bool:
@@ -164,8 +164,8 @@ func _make_shape() -> void:
 	shape.rotation = tilt
 
 
-func _make_visual() -> void:
-	visual = Crew.person(team, def, is_little_guy()) if is_rider() else make_look()
+func _make_visual(crew: Crew) -> void:
+	visual = crew.person(team, def, is_little_guy()) if is_rider() else make_look()
 	if is_rider():
 		visual.sit()
 	visual.position = at

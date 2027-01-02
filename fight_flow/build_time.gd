@@ -15,6 +15,8 @@ signal lever_pulled(person: String, is_go: bool)
 
 ## Null while nobody is building.
 var workshop: Workshop
+## Of the run that waits behind the workshop.
+var context: RunContext
 
 var _online: Online
 ## A menu covers the game, so the mouse belongs to that.
@@ -83,14 +85,14 @@ func change_crew(cast: Array[String]) -> void:
 	if _blueprints:
 		change_team(Teams.mine, cast)
 	else:
-		Crew.cast = cast
+		context.crew.cast = cast
 		workshop.show_plan(workshop.plan)
 
 
 ## On the host, for either team.
 func change_team(team: String, cast: Array[String]) -> void:
-	var is_same := Crew.seats_of(cast) == Crew.seats_of(Crew.casts[team])
-	Crew.casts[team] = cast
+	var is_same := Crew.seats_of(cast) == Crew.seats_of(context.crew.casts[team])
+	context.crew.casts[team] = cast
 	if is_same:
 		_on_changed(team)
 	else:
@@ -112,7 +114,7 @@ func hold_back(is_held: bool) -> void:
 
 
 func _open_workshop(is_host: bool) -> void:
-	workshop = Workshop.new(_shop(), _online.casting.my_person)
+	workshop = Workshop.new(_shop(), _online.casting.my_person, context)
 	add_child(workshop)
 	_online.ladder.follow(workshop)
 	_online.builders.follow(workshop)

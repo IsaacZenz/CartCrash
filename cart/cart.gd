@@ -47,6 +47,8 @@ var hardest_hit := 0.0
 ## Standing still after a crash. Nothing wears it down any more.
 var is_parked := false
 
+## Of the run it is in, or the one that waits while you build.
+var context: RunContext
 ## The dice of the run it is in.
 var luck: Luck
 
@@ -66,7 +68,8 @@ var _saws := CartSaws.new(self)
 var _knocks := CartKnocks.new(self)
 
 
-func _init(plan: Array[PlannedPart], team: String, trim: Color, dice := Luck.new()) -> void:
+func _init(plan: Array[PlannedPart], team: String, trim: Color, of: RunContext, dice := Luck.new()) -> void:
+	context = of
 	luck = dice
 	collision_layer = Layers.CARTS
 	collision_mask = Layers.GROUND | Layers.CARTS | Layers.DEBRIS | Layers.PEOPLE
@@ -80,7 +83,7 @@ func _init(plan: Array[PlannedPart], team: String, trim: Color, dice := Luck.new
 	physics_material_override.friction = 0.35
 	physics_material_override.bounce = 0.1
 	for planned in plan:
-		var part := CartPart.new(planned, team, trim)
+		var part := CartPart.new(planned, team, trim, context.crew)
 		part.luck = luck
 		part.toughness = CartBase.def_of(plan).toughness
 		if part.is_rider() and plan[planned.parent].def().is_seat:

@@ -88,9 +88,9 @@ func _check_pushing() -> void:
 		var cart := _make_cart(kind if kind else "fireworks")
 		cart.collision_layer = 0
 		cart.collision_mask = Layers.GROUND
-		var z := Hill.start_z()
-		cart.position = Vector3(0, Hill.height(0, z) + 0.6, z)
-		cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, z))
+		var z := _ground().start_z()
+		cart.position = Vector3(0, _ground().height(0, z) + 0.6, z)
+		cart.basis = Basis(Vector3.RIGHT, _ground().slope(0, z))
 		add_child(cart)
 		cart.launch(CrashRun.START_SPEED)
 		speeds[kind] = cart
@@ -132,7 +132,7 @@ func _make_cart(kind: String, crew := 1) -> Cart:
 	CartBase.change(blueprint.plan, "banana_base")
 	var plan := add_booster(blueprint.plan, kind)
 	CrewSeats.fit(plan, crew)
-	return Cart.new(plan, "blue", Color.WHITE)
+	return Cart.new(plan, "blue", Color.WHITE, _game.run.context)
 
 
 ## The plan with this booster on the rear, and a panel for the driver.

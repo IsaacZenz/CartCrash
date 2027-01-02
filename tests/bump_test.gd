@@ -29,6 +29,10 @@ func follow(_run: CrashRun) -> void:
 	pass
 
 
+func _ground() -> Ground:
+	return _game.run.context.ground
+
+
 func _ready() -> void:
 	await get_tree().process_frame
 	for place in Level.ORDER:
@@ -109,7 +113,7 @@ func _check_rival_side() -> void:
 		var run: CrashRun = _game.run
 		for thing in run.course.things:
 			if thing.position.z < 0.0:
-				var aside := absf(thing.position.x - Hill.road_x(thing.position.z))
+				var aside := absf(thing.position.x - _ground().road_x(thing.position.z))
 				_expect(aside > 5.0 or thing is Shopper, "%s is out of the rival's way: %.1f" % [thing.def.title, aside])
 				_expect(run.red in thing.get_collision_exceptions(), "and can't touch them")
 
@@ -117,7 +121,7 @@ func _check_rival_side() -> void:
 func _put(def: ObstacleDef, aside: float) -> Obstacle:
 	_game.duel.go_to(0)
 	_game.begin_run()
-	var thing := Obstacle.new(def)
+	var thing := Obstacle.new(def, _ground())
 	_game.run.course._add(thing)
 	thing.stand(aside, 68.0, 0.2)
 	return thing
@@ -126,8 +130,8 @@ func _put(def: ObstacleDef, aside: float) -> Obstacle:
 func _launch(at := Vector2(0, 76.0)) -> Cart:
 	_game.run.start_ride()
 	var cart: Cart = _game.run.blue
-	cart.position = Hill.on_ground(at.x, at.y) + Vector3.UP * 0.5
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.y))
+	cart.position = _ground().on_ground(at.x, at.y) + Vector3.UP * 0.5
+	cart.basis = Basis(Vector3.RIGHT, _ground().slope(at.x, at.y))
 	cart.launch(SPEED)
 	return cart
 

@@ -40,7 +40,7 @@ func move(camera: Camera3D, run: CrashRun, delta: float, snap: bool) -> void:
 	var turn := at.basis.get_rotation_quaternion()
 	_turn = turn if snap else _turn.slerp(turn, glide(10.0 if _body else 25.0, delta))
 	camera.global_transform = Transform3D(Basis(_turn), at * EYES)
-	var ground := Hill.height(camera.position.x, camera.position.z)
+	var ground := run.context.ground.height(camera.position.x, camera.position.z)
 	camera.position.y = maxf(camera.position.y, ground + 0.15)
 
 

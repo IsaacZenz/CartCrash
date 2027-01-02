@@ -38,7 +38,7 @@ func yaw() -> float:
 	return atan2(-way.x, -way.z)
 
 
-func move(camera: Camera3D, _run: CrashRun, delta: float, snap: bool) -> void:
+func move(camera: Camera3D, run: CrashRun, delta: float, snap: bool) -> void:
 	camera.fov = FIELD
 	var way := _look.turned(_ahead) * _ahead
 	var sees_self := not is_first_person or _walker.is_down
@@ -51,7 +51,7 @@ func move(camera: Camera3D, _run: CrashRun, delta: float, snap: bool) -> void:
 	_focus = _find_focus() if snap else _focus.lerp(_find_focus(), glide(14.0, delta))
 	var side := way.cross(Vector3.UP).normalized()
 	camera.position = _focus + side * SHOULDER - way * BACK * _look.zoom + Vector3.UP * 0.35
-	keep_above_ground(camera, 0.3)
+	keep_above_ground(camera, run, 0.3)
 	camera.look_at(_focus + side * SHOULDER + way * 6.0)
 
 

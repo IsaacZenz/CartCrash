@@ -95,7 +95,7 @@ func _show_scavenging() -> void:
 	await _wait(20)
 	await _stand_by(me, small[3].at())
 	await _shoot("6_scavenging")
-	await _stand_by(me, Hill.on_ground(ScrapBin.PLACES.blue.x + 1.8, ScrapBin.PLACES.blue.y))
+	await _stand_by(me, _ground().on_ground(ScrapBin.PLACES.blue.x + 1.8, ScrapBin.PLACES.blue.y))
 	await _wait(10)
 	await _shoot("7_bin")
 	await _key(KEY_ENTER)
@@ -104,7 +104,7 @@ func _show_scavenging() -> void:
 
 
 func _stand_by(me: Scavenger, spot: Vector3) -> void:
-	me.walker.position = Hill.on_ground(spot.x, spot.z + 0.5)
+	me.walker.position = _ground().on_ground(spot.x, spot.z + 0.5)
 	me.walker.velocity = Vector3.ZERO
 	me.walker.reset_physics_interpolation()
 	await _wait(6)

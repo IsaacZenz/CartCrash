@@ -79,13 +79,13 @@ func _prepare(type: String) -> void:
 
 
 func _put_on_hill(type: String, plan: Array[PlannedPart]) -> void:
-	var cart := Cart.new(plan, "blue", Color.WHITE)
+	var cart := Cart.new(plan, "blue", Color.WHITE, _game.run.context)
 	# Out of each other's way, but all on the same road.
 	cart.collision_layer = 0
 	cart.collision_mask = Layers.GROUND
-	var z := Hill.start_z()
-	cart.position = Vector3(0, Hill.height(0, z) + CrashRun.DROP - CartCheck.of(plan).lowest, z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, z))
+	var z := _ground().start_z()
+	cart.position = Vector3(0, _ground().height(0, z) + CrashRun.DROP - CartCheck.of(plan).lowest, z)
+	cart.basis = Basis(Vector3.RIGHT, _ground().slope(0, z))
 	add_child(cart)
 	cart.launch(CrashRun.START_SPEED)
 	_carts[type] = cart

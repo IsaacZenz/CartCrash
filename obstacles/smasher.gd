@@ -28,8 +28,8 @@ var _look := MeshInstance3D.new()
 var _home := Transform3D.IDENTITY
 
 
-func _init(kind: ObstacleDef, paint: Color) -> void:
-	super(kind)
+func _init(kind: ObstacleDef, paint: Color, ground: Ground) -> void:
+	super(kind, ground)
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	_paint = paint
 	_look.position.y = -def.size.y / 2.0
@@ -39,9 +39,9 @@ func _init(kind: ObstacleDef, paint: Color) -> void:
 
 ## Stands on its foot, tilted like the street if it is long.
 func park(x: float, z: float, yaw: float, lies_flat: bool) -> void:
-	var slope := Basis(Vector3.RIGHT, Hill.slope(x, z)) if lies_flat else Basis.IDENTITY
+	var slope := Basis(Vector3.RIGHT, _ground.slope(x, z)) if lies_flat else Basis.IDENTITY
 	_home.basis = slope * Basis(Vector3.UP, yaw)
-	_home.origin = Hill.on_ground(x, z) + _home.basis.y * def.size.y / 2.0
+	_home.origin = _ground.on_ground(x, z) + _home.basis.y * def.size.y / 2.0
 	transform = _home
 
 
@@ -80,7 +80,7 @@ func _on_touched(body: Node) -> void:
 
 
 func _stop(cart: Cart, ahead: Vector3) -> void:
-	var to_road := signf(Hill.road_x(position.z) - position.x)
+	var to_road := signf(_ground.road_x(position.z) - position.x)
 	var left := ahead * def.leaves + Vector3(to_road * BACK_TO_ROAD * (1.0 - def.leaves), 0.5, 0)
 	cart.damage.slam(_touch_point(cart), ahead.length() * (1.0 - def.leaves))
 	cart.linear_velocity = left
@@ -96,14 +96,14 @@ func _touch_point(cart: Cart) -> Vector3:
 func _slide(share: float, downhill: float) -> void:
 	var outward := signf(_home.origin.x)
 	var at := _home.origin + Vector3(outward * SHOVE.x, 0, downhill * SHOVE.z) * share
-	at.y += Hill.height(at.x, at.z) - Hill.height(_home.origin.x, _home.origin.z)
+	at.y += _ground.height(at.x, at.z) - _ground.height(_home.origin.x, _home.origin.z)
 	transform = Transform3D(Basis(Vector3.UP, -outward * downhill * SHOVE_TURN * share) * _home.basis, at)
 
 
 ## Falls over from its foot, down the street and away from it.
 func _topple(share: float, downhill: float) -> void:
 	var way := Vector3(signf(_home.origin.x) * 0.6, 0, downhill).normalized()
-	var flat := PI / 2.0 + absf(Hill.slope(_home.origin.x, _home.origin.z)) * 0.8
+	var flat := PI / 2.0 + absf(_ground.slope(_home.origin.x, _home.origin.z)) * 0.8
 	var turn := Basis(Vector3.UP.cross(way), flat * share)
 	var foot := _home.origin - _home.basis.y * def.size.y / 2.0
 	transform = Transform3D(turn * _home.basis, foot + turn * (_home.origin - foot) + Vector3.UP * 0.1 * share)

@@ -19,7 +19,8 @@ static func rows(carts: Array[Cart], thrown: Dictionary) -> Array:
 				missing = thrown[part].missing
 			at = _make_room(at, found)
 			var yaw := atan2(at.x, at.z)
-			found.append([number, carts[number].parts.find(part), Hill.on_ground(at.x, at.z), yaw, missing.duplicate()])
+			var spot := carts[number].context.ground.on_ground(at.x, at.z)
+			found.append([number, carts[number].parts.find(part), spot, yaw, missing.duplicate()])
 	return found
 
 

@@ -131,7 +131,7 @@ func _job() -> String:
 	var is_gunner := _run.mine().swivel.is_manned_by(_run.my_seat)
 	var guns := "     Space: fire" if _run.mine().triggers.loaded_gun(_run.my_seat) else ""
 	var job := "swing your platform" if is_gunner else "lean"
-	return "%s drives     A and D: %s%s" % [Crew.name_in(Crew.DRIVER), job, guns]
+	return "%s drives     A and D: %s%s" % [_run.context.crew.name_in(Crew.DRIVER), job, guns]
 
 
 ## The only words during a crash, because this is what decides it.

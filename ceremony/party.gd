@@ -16,9 +16,9 @@ var _next_shot := 1.2
 var _next_rocket := 2.0
 
 
-func _init() -> void:
+func _init(ground: Ground) -> void:
 	add_child(Confetti.rain())
-	add_child(_fallen())
+	add_child(_fallen(ground))
 
 
 func _process(delta: float) -> void:
@@ -38,14 +38,12 @@ func _process(delta: float) -> void:
 
 
 ## Some of it was there before you came.
-func _fallen() -> Node3D:
+func _fallen(ground: Ground) -> Node3D:
 	var all := Node3D.new()
-	var middle := Workshop.place_z()
 	for color in COLORS:
 		var spots := []
 		for i in ON_GROUND / COLORS.size():
-			var at := Vector3(randf_range(-7, 7), 0, randf_range(-9, 4))
-			at.y = Hill.height(at.x, middle + at.z) - Hill.height(0, middle) + 0.03
+			var at := ground.in_workshop(Vector3(randf_range(-7, 7), 0.03, randf_range(-9, 4)))
 			if absf(at.x) < 0.9 and at.z < -1.0:
 				at.y = 0.095
 			spots.append(Transform3D(Basis(Vector3.UP, randf() * TAU) * Basis(Vector3.RIGHT, randf_range(-0.3, 0.3)), at))

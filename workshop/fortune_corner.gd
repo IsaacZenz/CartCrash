@@ -23,6 +23,7 @@ const TURNS := {Vanity.Slot.HAT: 0.35, Vanity.Slot.FACE: 0.25, Vanity.Slot.NECK:
 const HELLO_TIME := 6.0
 
 var _builder: Builder
+var _crew: Crew
 var _booth := FortuneBooth.new()
 var _mirror := LookingGlass.new()
 var _dresser := Dresser.new()
@@ -38,12 +39,13 @@ var _wanted_turn := 0.0
 var _age := 0.0
 
 
-func _init(builder: Builder) -> void:
+func _init(builder: Builder, context: RunContext) -> void:
 	_builder = builder
+	_crew = context.crew
 	_builder.camera.set_cull_mask_value(LookingGlass.LAYER, false)
 	for thing: Array in [[_booth, BOOTH], [_mirror, MIRROR], [_dresser, DRESSER]]:
 		var node: Node3D = thing[0]
-		node.position = _on_grass(thing[1])
+		node.position = context.ground.in_workshop(thing[1])
 		add_child(node)
 	# The booth looks out of its front, and the mirror out of its back.
 	_booth.rotation.y = atan2(BOOTH.x, BOOTH.z)
@@ -78,7 +80,7 @@ func is_open() -> bool:
 
 func _ask() -> void:
 	# Prizes from earlier games would give one team a head start.
-	if _booth.is_busy() or Crew.is_battle():
+	if _booth.is_busy() or _crew.is_battle():
 		return
 	_coming = Wardrobe.mine.play(_rng)
 	if not _coming:
@@ -154,13 +156,13 @@ func hint() -> String:
 		return _booth_hint(tokens)
 	if _is_at_mirror():
 		return "E: change clothes"
-	if tokens and _age < HELLO_TIME and not Crew.is_battle():
+	if tokens and _age < HELLO_TIME and not _crew.is_battle():
 		return "You have %s for Professor Probably, over at the booth" % _count(tokens)
 	return ""
 
 
 func _booth_hint(tokens: int) -> String:
-	if Crew.is_battle():
+	if _crew.is_battle():
 		return "The professor doesn't pick sides. Come back after the match"
 	if tokens:
 		return "E: ask Professor Probably (%s)" % _count(tokens)
@@ -184,9 +186,3 @@ func _play(sound: String) -> void:
 	_noise.stream = load("res://sounds/%s.wav" % sound)
 	_noise.volume_db = -6.0
 	_noise.play()
-
-
-## The ground isn't quite flat.
-func _on_grass(spot: Vector3) -> Vector3:
-	var here := Workshop.place_z()
-	return spot + Vector3.UP * (Hill.height(spot.x, here + spot.z) - Hill.height(0, here))

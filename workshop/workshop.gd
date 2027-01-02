@@ -7,7 +7,6 @@ signal edit_wanted(edit: Array)  ## See Blueprint for what an edit looks like.
 ## The fortune teller had something for the team.
 signal prize_won(amount: Dictionary)
 
-const BEHIND := 12.0  ## How far behind the top of the slope it is.
 ## How high the deck stands, so you can reach under it.
 const DECK_HEIGHT := 1.0
 const START := Vector3(2.4, 0, 3.6)
@@ -16,6 +15,8 @@ const STAND := Vector3(5.0, 0, 3.2)
 var cart: Cart
 var plan: Array[PlannedPart] = []
 var shop: Shop
+## Of the run that waits behind the workshop.
+var context: RunContext
 var ladder: LadderPusher
 var lever: LeverCorner
 var computer: ComputerCorner
@@ -25,38 +26,38 @@ var invite := InviteSlip.new()
 var _builder := Builder.new()
 var _hands := Hands.new(self, _builder)
 var _balance := BalanceMarker.new()
-var _hud := WorkshopHud.new(invite)
+var _hud: WorkshopHud
 var _stand := ShopStand.new()
 var _panel: ShopPanel
 var _seller := Seller.new(self, _hands, _stand, _builder)
 var _gear_corner: GearCorner
-var _corner := FortuneCorner.new(_builder)
+var _corner: FortuneCorner
 var _is_stale := false  ## Something changed since the cart was last judged.
 
 
 ## `my_person` returns the name of who you play.
-func _init(from: Shop, my_person: Callable) -> void:
+func _init(from: Shop, my_person: Callable, of: RunContext) -> void:
 	shop = from
+	context = of
+	_hud = WorkshopHud.new(invite, context.crew)
 	_panel = ShopPanel.new(shop)
-	ladder = LadderPusher.new(_builder, _hands)
+	ladder = LadderPusher.new(_builder, _hands, context.ground)
 	fellows = FellowBuilders.new(self, _builder, _hands)
 	fellows.add_child(SeatNames.new(self, my_person, _hud.tell))
 	_stand.keeper.watch(shop)
 	_gear_corner = GearCorner.new(self, _builder, my_person)
-	lever = LeverCorner.new(_builder)
-	computer = ComputerCorner.new(_builder)
+	_corner = FortuneCorner.new(_builder, context)
+	lever = LeverCorner.new(_builder, context.ground)
+	computer = ComputerCorner.new(_builder, context.ground)
 	_seller.add_child(ClearOut.new(self, _panel, my_person, _hud.tell))
-	position = Hill.on_ground(0, place_z())
-	add_child(WorkshopScenery.new(DECK_HEIGHT))
+	var ground := context.ground
+	position = ground.on_ground(0, ground.workshop_z())
+	add_child(WorkshopScenery.new(DECK_HEIGHT, ground))
 	_builder.position = START
-	_stand.face_cart(Hill.on_ground(STAND.x, place_z() + STAND.z) - position)
+	_stand.face_cart(ground.on_ground(STAND.x, ground.workshop_z() + STAND.z) - position)
 	for node: Node in [_stand, _builder, _hands, _balance, _hud, _panel, _seller, _gear_corner, _corner, computer, lever,
 			ladder, fellows]:
 		add_child(node)
-
-
-static func place_z() -> float:
-	return Hill.level.length + BEHIND
 
 
 func _ready() -> void:
@@ -78,7 +79,7 @@ func show_plan(new_plan: Array[PlannedPart]) -> void:
 	_gear_corner.dress_crew()
 	if cart:
 		cart.queue_free()
-	cart = DisplayCart.make(plan, DECK_HEIGHT)
+	cart = DisplayCart.make(plan, DECK_HEIGHT, context)
 	add_child(cart)
 	cart.set_physics_process(false)
 	_hands.on_new_cart()

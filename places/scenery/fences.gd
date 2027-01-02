@@ -5,12 +5,15 @@ extends Node3D
 const PIECE := 2.4
 const ASIDE := 1.7
 
+var _ground: Ground
 
-func _init() -> void:
+
+func _init(ground: Ground) -> void:
+	_ground = ground
 	var places := []
-	var z := -Hill.level.length + 4.0
+	var z := -ground.level.length + 4.0
 	var number := 0
-	while z < Hill.level.length - 4.0:
+	while z < ground.level.length - 4.0:
 		number += 1
 		for side: float in [-1.0, 1.0]:
 			# A few are missing, and the way to the bins is open.
@@ -24,4 +27,4 @@ func _init() -> void:
 
 
 func _corner(side: float, z: float) -> Vector3:
-	return Hill.on_ground(Hill.road_x(z) + side * (Hill.TRACK + ASIDE), z)
+	return _ground.on_ground(_ground.road_x(z) + side * (Ground.TRACK + ASIDE), z)
