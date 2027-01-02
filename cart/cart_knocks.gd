@@ -14,8 +14,8 @@ func _init(cart: Cart) -> void:
 	_cart = cart
 
 
-func feel(state: PhysicsDirectBodyState3D) -> void:
-	for i in state.get_contact_count():
+func feel(state: PhysicsDirectBodyState3D, order: Array[int]) -> void:
+	for i in order:
 		_knock_thrown(state, i)
 		var other := state.get_contact_collider_object(i) as Cart
 		if not other or other.is_parked:

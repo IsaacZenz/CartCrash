@@ -123,6 +123,7 @@ func _make_setup() -> RunSetup:
 	setup.red_x = 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
 	setup.cargo_size = _cargo_size()
 	setup.cargo_seed = rng.randi()
+	setup.luck_seed = rng.randi()
 	setup.prize = mini(PRIZE + PRIZE_STEP * rivals_beaten, MOST_PRIZE)
 	if level().is_boss:
 		setup.prize *= BOSS_PRIZE

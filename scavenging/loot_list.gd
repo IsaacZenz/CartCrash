@@ -11,8 +11,11 @@ const PERFECT_CHANCE := 0.12
 
 var all: Array[Loot] = []
 
+var _run: CrashRun
+
 
 func _init(run: CrashRun) -> void:
+	_run = run
 	run.cargo.opened.connect(func(_number: int, _looks: Array[int], pieces: Array[LooseScrap]) -> void:
 		pieces.map(_add_scrap))
 	run.purse.spilled.connect(func(_at: Vector3, _amount: int, wads: Array[LooseScrap]) -> void:
@@ -63,7 +66,7 @@ func _add_chunk(chunk: Debris) -> void:
 	all.append(loot)
 	if chunk.pieces.size() > 1:
 		loot.title += " and more"
-	elif not first.cost.is_empty() and not first.is_base() and randf() < PERFECT_CHANCE:
+	elif not first.cost.is_empty() and not first.is_base() and _run.luck.randf() < PERFECT_CHANCE:
 		loot.perfect = chunk.pieces[0].part.type
 		loot.title = "perfect " + loot.title
 		# Later, so that everyone who numbers things has seen the piece first.

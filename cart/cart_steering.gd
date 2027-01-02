@@ -24,11 +24,12 @@ var _cart: Cart
 ## Where the hands have the steering wheel, and where the slop leaves the post under it.
 var _hands := 0.0
 var _post := 0.0
-var _clock := randf() * 100.0
+var _clock: float
 
 
 func _init(cart: Cart) -> void:
 	_cart = cart
+	_clock = cart.luck.randf() * 100.0
 
 
 func update(delta: float) -> void:

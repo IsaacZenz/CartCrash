@@ -7,6 +7,9 @@ signal fell(who: int, things: Array[LooseScrap])
 
 const VIOLENCE := 6.0
 
+## The dice of the run.
+var luck: Luck
+
 
 ## Does nothing for someone whose weapon stays with them. Call it while they still stand.
 func fall(who: int, walker: Walker, push: Vector3) -> void:
@@ -21,7 +24,7 @@ func fall(who: int, walker: Walker, push: Vector3) -> void:
 		things.append(LooseScrap.new(ScrapLooks.cash(), ScrapValue.CASH))
 	for thing in things:
 		add_child(thing)
-		thing.fling(hand.origin, push, VIOLENCE)
+		thing.fling(hand.origin, push, VIOLENCE, luck)
 	if weapon.wads:
 		var case := LostHat.new(weapon.look.build_open())
 		add_child(case)

@@ -8,7 +8,7 @@ static func drop(run: CrashRun, at: Vector3) -> Loot:
 	var part := CartPart.new(fridge, "red", Color.WHITE)
 	chunk.add_part(part, Transform3D.IDENTITY)
 	run.add_child(chunk)
-	chunk.release(Vector3.ZERO, 0.0)
+	chunk.release(Vector3.ZERO, Vector3.ZERO)
 	# This part was never on a cart, so nothing else cleans it up.
 	part.visual.free()
 	part.shape.free()

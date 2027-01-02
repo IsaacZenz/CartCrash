@@ -39,7 +39,7 @@ func _check_sword() -> void:
 	var sword := Weapon.find("sword")
 	var cuts := 0
 	for i in 2000:
-		cuts += int(not sword.roll_limbs().is_empty())
+		cuts += int(not sword.roll_limbs(_run.luck).is_empty())
 	_expect(absf(cuts / 2000.0 - sword.limb_chance) < 0.05, "a sword takes a limb now and then: %d of 2000" % cuts)
 	_me().walker.arm("sword")
 	await _face_off(1.5)

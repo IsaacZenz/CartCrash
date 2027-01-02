@@ -30,10 +30,10 @@ func add_part(p: CartPart, cart_transform: Transform3D) -> void:
 	mass += p.def.mass
 
 
-func release(velocity: Vector3, spin: float) -> void:
+func release(velocity: Vector3, spin: Vector3) -> void:
 	build(_center)
 	linear_velocity = velocity
-	angular_velocity = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * spin
+	angular_velocity = spin
 
 
 func build(center: Vector3) -> void:

@@ -131,6 +131,7 @@ func make_run() -> CrashRun:
 	setup.beaten = here * Level.RIVALS_EACH
 	setup.electrical = RivalCarts.electrical_share((round_number - 1) * RIVALS_A_ROUND)
 	setup.cargo_seed = rng.randi()
+	setup.luck_seed = rng.randi()
 	var winner := champion(score)
 	setup.is_party = winner != ""
 	setup.versus = {

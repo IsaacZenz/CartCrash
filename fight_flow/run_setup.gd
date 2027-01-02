@@ -30,3 +30,5 @@ var electrical := 0.0
 var versus := {}
 ## Decides which containers the rival carries.
 var cargo_seed := 0
+## Decides every roll of the dice during the run, see Luck.
+var luck_seed := 0

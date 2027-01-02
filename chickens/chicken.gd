@@ -16,6 +16,8 @@ const WANDER := 1.4
 ## How much longer it is angry enough to chase people, in seconds.
 var fury := 12.0
 var velocity := Vector3.ZERO
+## The dice of the run.
+var luck: Luck
 
 var _model := ChickenModel.new()
 var _way := Vector3.FORWARD
@@ -54,7 +56,7 @@ func _wander(delta: float) -> void:
 	_wander_for -= delta
 	if _wander_for < 0.0:
 		_wander_for = WANDER
-		_way = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+		_way = Vector3.FORWARD.rotated(Vector3.UP, luck.randf() * TAU)
 
 
 ## Flaps by how fast it goes, which works the same on every computer.

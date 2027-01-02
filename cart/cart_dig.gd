@@ -8,8 +8,8 @@ const DIG := 0.7
 const SLOW := 1.5
 
 
-static func scrape(cart: Cart, state: PhysicsDirectBodyState3D) -> void:
-	for i in state.get_contact_count():
+static func scrape(cart: Cart, state: PhysicsDirectBodyState3D, order: Array[int]) -> void:
+	for i in order:
 		if state.get_contact_collider_object(i) is not StaticBody3D:
 			continue
 		var part := cart.joins.part_of_shape(state.get_contact_local_shape(i))

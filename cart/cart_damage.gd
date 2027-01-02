@@ -56,10 +56,10 @@ func slam(at: Vector3, stop: float) -> void:
 		_cart.breakage.break_off.call_deferred(index, _last_velocity, stop)
 
 
-func check(state: PhysicsDirectBodyState3D) -> void:
+func check(state: PhysicsDirectBodyState3D, order: Array[int]) -> void:
 	var change := state.linear_velocity - _last_velocity
-	if state.get_contact_count() > 0 and change.length() > MIN_HIT:
-		var contacts := CartContacts.read(_cart, state)
+	if order and change.length() > MIN_HIT:
+		var contacts := CartContacts.read(_cart, state, order)
 		if contacts.total_push > 0.0:
 			_take_hit(state, change, contacts)
 	_last_velocity = state.linear_velocity

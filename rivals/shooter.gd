@@ -22,7 +22,7 @@ func _init(me: Scavenger, scavenge: Scavenge, kind: RivalKind) -> void:
 	_scavenge = scavenge
 	_kind = kind
 	# So a whole crew doesn't fire at once.
-	_rest = randf_range(0.3, 1.0) * kind.shot_rest
+	_rest = scavenge.crowd.luck.randf_range(0.3, 1.0) * kind.shot_rest
 
 
 ## Whoever they are aiming at right now, or null. Fires when they have aimed long enough.
@@ -43,14 +43,14 @@ func aim(delta: float) -> Scavenger:
 
 
 func _fire() -> void:
-	var aside := randf_range(-1.0, 1.0) * _kind.shot_miss
+	var aside := _scavenge.crowd.luck.either(1.0) * _kind.shot_miss
 	_scavenge.crowd.swing(_me.number, ShotKind.find(_kind.shot).gravity > 0.0)
 	_scavenge.shots.fire(_me, _kind.shot, aside, _target.walker.middle())
 	_fired += 1
 	if _fired < _kind.shot_burst:
 		_aimed_for = AIM_TIME - BURST_GAP
 		return
-	_rest = _kind.shot_rest * randf_range(0.8, 1.2)
+	_rest = _kind.shot_rest * _scavenge.crowd.luck.randf_range(0.8, 1.2)
 	_target = null
 
 

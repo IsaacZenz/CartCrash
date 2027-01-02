@@ -77,7 +77,7 @@ func _physics_process(_delta: float) -> void:
 func _open(container: Container3D, violence: float) -> void:
 	var looks: Array[int] = []
 	for i in PIECES_EACH:
-		looks.append(randi())
+		looks.append(_cart.luck.randi())
 	open_number(_loaded.find(container), looks, violence)
 
 
@@ -95,7 +95,7 @@ func open_number(number: int, looks: Array[int], violence: float) -> void:
 		var look := ScrapLooks.pick(number_drawn, electrical)
 		var piece := LooseScrap.new(look, ScrapValue.of_piece(look.material))
 		_cart.get_parent().add_child(piece)
-		piece.fling(at, _speed(), violence)
+		piece.fling(at, _speed(), violence, _cart.luck)
 		pieces.append(piece)
 	spilled += pieces.size()
 	burst.emit(at, container.dust)

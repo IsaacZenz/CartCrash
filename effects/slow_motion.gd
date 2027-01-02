@@ -20,7 +20,9 @@ func stop() -> void:
 	Engine.time_scale = 1.0
 
 
-func _process(delta: float) -> void:
+## Counts physics ticks and not drawn frames, because it changes how far each tick goes. Otherwise the same
+## crash would go differently on a faster screen.
+func _physics_process(_delta: float) -> void:
 	if _left > 0.0:
-		_left -= delta / Engine.time_scale
+		_left -= 1.0 / Engine.physics_ticks_per_second
 		Engine.time_scale = clampf(remap(_left, EASE, 0.0, SLOWEST, 1.0), SLOWEST, 1.0)
