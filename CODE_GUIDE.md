@@ -12,6 +12,8 @@
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
   saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the fortune teller and wardrobe, the award ceremony, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
   and plays 6 runs between two to four copies of the game.
+- GitHub runs the quick part on every pull request: sizes, style and one short game. Every night it
+  runs all of `tools/check.sh` on `main`. Both are in `.github/workflows`.
 
 ## Folders
 
@@ -647,6 +649,12 @@ same run (`RunSetup`), then repeats what the host tells it.
   from inside the `.exe`. That is expected.
 - Tests give `connection.port`, which keeps the game on this computer. `python3 tools/check_online.py --far`
   plays with codes instead. It needs internet, so `check.sh` leaves it out.
+
+## Adding a test
+
+Write it in `tests`, add its class to `kinds` in `tests/all_tests.gd`, and give it one line in
+`tests/test_list.txt`: a name, the class and the flags. `tools/check.sh` plays what is in that list, and fails
+when a class is missing from it. `bash tools/play_tests.sh gear` plays only the test with that name.
 
 ## Automatic test
 

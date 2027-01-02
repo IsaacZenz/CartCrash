@@ -1,0 +1,111 @@
+# Every test, named once. tools/play_tests.sh plays them, and tools/check_test_list.py fails when
+# a test in tests/all_tests.gd is missing here.
+#
+# Each line is a name, its class, and its flags. The tests under one heading run side by side.
+# Headings keep to about 20 tests, because each one takes half a gigabyte.
+#   == fast        As fast as the computer can
+#   == real time   Copies of the game that talk to each other, so they get the computer to themselves
+#   == elsewhere   Not played by play_tests.sh. The words behind the class say why
+
+== fast
+workshop    WorkshopTest   --workshop
+shop        ShopTest       --shop
+unlock      UnlockTest     --unlock
+special     SpecialTest    --special
+bases       BaseTest       --bases
+clear       ClearTest      --clear
+saves       SaveTest       --saves
+Box         TestRunner     --rounds=4 --cart=Box --seed=1
+Soapbox     TestRunner     --rounds=4 --cart=Soapbox
+Brick       TestRunner     --rounds=4 --cart=Brick
+
+== fast
+rides       RideTest       --rides
+foot        FootTest       --foot
+menu        MenuTest       --menu
+steering    SteeringTest   --steering
+boosters    BoosterTest    --boosters
+triggers    TriggerTest    --triggers
+seats       SeatTest       --seats
+junk        JunkTest       --junk
+parts       PartTest       --parts
+gadgets     GadgetTest     --gadgets
+mounts      MountTest      --mounts
+
+== fast
+purse       PurseTest      --purse
+swivel      SwivelTest     --swivel
+harm        HarmTest       --harm
+weapons     WeaponTest     --weapons
+gear        GearTest       --gear
+rivals      RivalTest      --rivals
+crew        CrewTest       --crew
+vanity      VanityTest     --vanity
+bumps       BumpTest       --bumps
+levels      LevelTest      --levels
+ladder      LadderTest     --ladder
+signs       SignTest       --signs
+guns        GunTest        --guns
+computer    ComputerTest   --computer
+arms        ArmTest        --arms
+axe         AxeTest        --axe
+lessons     LessonTest     --lessons
+ceremony    CeremonyTest   --ceremony
+
+== fast
+Lancer      TestRunner     --rounds=4 --cart=Lancer
+level7      TestRunner     --rounds=4 --level=7 --wheel=race_wheel
+level12     TestRunner     --rounds=4 --level=12 --wheel=race_wheel
+level17     TestRunner     --rounds=4 --level=17 --wheel=race_wheel
+level22     TestRunner     --rounds=4 --level=22 --wheel=race_wheel
+level27     TestRunner     --rounds=4 --level=27 --wheel=race_wheel
+level32     TestRunner     --rounds=4 --level=32 --wheel=race_wheel
+duels       VersusMatches  --versus-matches=1 --drivers=good,masher --scavenge=5
+random1     TestRunner     --rounds=4 --base=banana_base --build=12 --seed=1
+random2     TestRunner     --rounds=4 --base=banana_base --build=12 --seed=2
+
+== real time
+outfits_host     OutfitTest       --outfits-host=24650
+outfits_friend   OutfitTest       --outfits-join=127.0.0.1:24650
+
+== real time
+ladder_host      LadderPairTest   --ladder-host=24660
+ladder_friend    LadderPairTest   --ladder-join=127.0.0.1:24660
+
+== real time
+builders_host    BuildersTest     --builders-host=24670
+builders_friend  BuildersTest     --builders-join=127.0.0.1:24670
+builders_late    BuildersTest     --builders-join=127.0.0.1:24670 --late
+
+== real time
+driver_host      DriverTest       --driver-host=24710
+driver_friend    DriverTest       --driver-join=127.0.0.1:24710
+
+== real time
+shopping_host    SharedShopTest   --shopping-host=24720
+shopping_friend  SharedShopTest   --shopping-join=127.0.0.1:24720
+
+== real time
+visit_host       VisitTest        --visit-host=24680
+visit_friend     VisitTest        --visit-join=127.0.0.1:24680
+
+== real time
+lessons_host     LessonPairTest   --lessons-host=24690
+lessons_friend   LessonPairTest   --lessons-join=127.0.0.1:24690
+
+== real time
+versus_host      VersusPairTest   --versus-host=24730
+versus_dolores   VersusPairTest   --versus-join=127.0.0.1:24730 --as=dolores
+versus_june      VersusPairTest   --versus-join=127.0.0.1:24730 --as=june
+versus_gus       VersusPairTest   --versus-join=127.0.0.1:24730 --as=gus
+
+== real time
+party_host       CeremonyPairTest --party-host=24700
+party_friend     CeremonyPairTest --party-join=127.0.0.1:24700
+
+== elsewhere
+online           OnlineTest       tools/check_online.py starts these, with a pretend bad connection
+level_pictures   LevelPictures    takes pictures for a person to look at
+hud_pictures     HudPictures      takes pictures for a person to look at
+menu_pictures    MenuPictures     takes pictures for a person to look at
+versus_pictures  VersusPictures   takes pictures for a person to look at

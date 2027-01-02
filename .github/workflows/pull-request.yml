@@ -1,0 +1,25 @@
+# The quick check of every pull request. nightly.yml plays all the tests.
+name: Pull request
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  # A new push makes the check of the one before it pointless.
+  group: pull-request-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Sizes
+        run: python3 tools/check_sizes.py
+      - name: Style
+        if: ${{ !cancelled() }}
+        run: gdlint .
+      # Box is --rounds=4 --cart=Box --seed=1 in tests/test_list.txt.
+      - name: One short game
+        if: ${{ !cancelled() }}
+        run: bash tools/play_tests.sh Box
