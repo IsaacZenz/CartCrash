@@ -131,6 +131,10 @@ func _check_turning() -> void:
 	cart.lean_all(-1.0)
 	await _wait(10)
 	_expect(is_equal_approx(pole.tilt.y, angle), "without your friend it stops")
+	# A friend's computer may hear where it stopped only after your friend was thrown out.
+	_part(cart, "wooden_swivel").visual.rotation.y += 0.5
+	cart.swivel.follow()
+	_expect(is_equal_approx(pole.tilt.y, angle + 0.5), "and everything on it ends up where the host says")
 	cart.free()
 
 

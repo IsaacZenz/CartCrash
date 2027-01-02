@@ -1,0 +1,21 @@
+name: Get Godot and gdlint
+description: Installs the versions that the game and tools/check.sh are made for
+runs:
+  using: composite
+  steps:
+    - name: Install Godot 4.7.2
+      shell: bash
+      env:
+        ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
+        # From SHA512-SUMS.txt of the same release. Change both together.
+        SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+      run: |
+        cd "$RUNNER_TEMP"
+        curl -fsSL --retry 3 -O "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$ZIP"
+        echo "$SHA512  $ZIP" | sha512sum --check
+        unzip -q "$ZIP"
+        sudo install "${ZIP%.zip}" /usr/local/bin/godot
+        godot --version
+    - name: Install gdlint
+      shell: bash
+      run: pipx install gdtoolkit==4.8.0

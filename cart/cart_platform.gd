@@ -76,9 +76,10 @@ func turn(delta: float) -> void:
 	CartBalance.update(_cart)
 
 
-## On a friend's computer: only the platform itself is told where to be, and the rest goes along.
+## On a friend's computer: only the platform itself is told where to be, and the rest goes along. Also
+## without anyone on it, because word of where it stopped may come after word that they were thrown out.
 func follow() -> void:
-	if is_manned():
+	if _platform.attached:
 		_swing(_platform.visual.transform)
 
 
