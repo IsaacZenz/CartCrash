@@ -85,7 +85,7 @@ func _open() -> void:
 	# Your real cart waits at the start, but here it has a stand of its own.
 	_run.blue.visible = false
 	_run.red.visible = _run.setup.versus.is_empty()
-	_stage = Stage.new(_run.setup)
+	_stage = Stage.new(_run)
 	add_child(_stage)
 	_stage.party.popped.connect(_on_popped)
 	_view = CeremonyView.new(_stage.winners, _run.my_seat if _stage.team == Teams.mine else "")

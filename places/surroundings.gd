@@ -7,7 +7,7 @@ var _shown := []
 
 
 ## A run has already called Hill.use(), because it needs the ground to stand on.
-func refresh() -> void:
+func refresh(context: RunContext) -> void:
 	var now := [Hill.level.number, Hill.is_mirrored]
 	if _shown == now:
 		return
@@ -17,4 +17,4 @@ func refresh() -> void:
 		remove_child(old)
 		old.queue_free()
 	add_child(Daylight.new())
-	add_child(Hill.new())
+	add_child(Hill.new(context))

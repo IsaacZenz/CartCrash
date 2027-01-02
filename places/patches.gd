@@ -1,4 +1,5 @@
 class_name Patches
+extends RefCounted
 ## Spots on the road that are slippery or slow. Where they are follows from the level, so every
 ## run on a hill and every computer has the same ones. CartWheels asks about each wheel.
 
@@ -12,14 +13,13 @@ const KINDS := {
 }
 
 ## Both slopes are for people, in a versus match. Then they are the same, and count on both.
-static var are_mirrored := false
+var are_mirrored := false
 ## Each is {kind, at: Vector2, half: Vector2}.
-static var all: Array[Dictionary] = []
+var all: Array[Dictionary] = []
 
 
-static func lay(level: Level, is_mirrored := false) -> void:
+func _init(level: Level, is_mirrored: bool) -> void:
 	are_mirrored = is_mirrored
-	all.clear()
 	var wanted: Array[String] = []
 	for kind: String in level.place.patches:
 		for i in level.place.patches[kind]:
@@ -41,7 +41,7 @@ static func lay(level: Level, is_mirrored := false) -> void:
 
 ## The kind of ground here, or an empty dictionary for plain road. On the rival's side patches are
 ## only there to look at.
-static func under(at: Vector3) -> Dictionary:
+func under(at: Vector3) -> Dictionary:
 	if at.z < 0.0 and not are_mirrored:
 		return {}
 	for patch in all:

@@ -162,7 +162,7 @@ func _watch(from: Vector3) -> void:
 
 ## On the road, `at` metres from the middle of the valley.
 func _put(plan: Array[PlannedPart], at: Vector3, facing: float) -> Cart:
-	var cart := Cart.new(plan, "blue" if facing == 0.0 else "red", Teams.BLUE_TRIM)
+	var cart := Cart.new(plan, "blue" if facing == 0.0 else "red", Teams.BLUE_TRIM, _game.run.context)
 	cart.position = Vector3(at.x, Hill.height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
 	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.z)) * Basis(Vector3.UP, facing)
 	_game.add_child(cart)

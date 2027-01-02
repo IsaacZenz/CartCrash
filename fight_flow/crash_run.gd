@@ -49,6 +49,8 @@ var scavenge: Scavenge
 var scavenge_time := SCAVENGE_TIME
 ## What this run was built from.
 var setup: RunSetup
+## What only this run has, such as its patches of ice.
+var context: RunContext
 ## The dice for everything that happens in it.
 var luck: Luck
 ## Who steers each cart, by team: someone at this computer, or the computer itself. May be null.
@@ -73,8 +75,9 @@ func _init(from: RunSetup) -> void:
 	Crew.rivals = setup.rivals
 	# Everything below needs the ground to stand on.
 	Hill.use(Level.new(setup.beaten), not setup.versus.is_empty())
-	blue = Cart.new(setup.blue_plan, Teams.BLUE, Teams.BLUE_TRIM, luck)
-	red = Cart.new(setup.red_plan, Teams.RED, Teams.RED_TRIM, luck)
+	context = RunContext.new(setup)
+	blue = Cart.new(setup.blue_plan, Teams.BLUE, Teams.BLUE_TRIM, context, luck)
+	red = Cart.new(setup.red_plan, Teams.RED, Teams.RED_TRIM, context, luck)
 	if Crew.is_computer(Teams.RED):
 		red.driver_skill = RivalCarts.DRIVER_SKILL
 	_place(blue, setup.blue_plan, 0.0, Hill.start_z(), 0.0)

@@ -51,9 +51,10 @@ func _ready() -> void:
 	screen.switch_on(false)
 
 
-## The cart you meet next. `setup` is the run that is waiting behind the workshop.
-func show_rival(setup: RunSetup) -> void:
-	screen.show_rival(setup.blue_plan if Teams.mine == Teams.RED else setup.red_plan, setup.trick)
+## The cart you meet next. `run` is the one that is waiting behind the workshop.
+func show_rival(run: CrashRun) -> void:
+	var plan := run.setup.blue_plan if Teams.mine == Teams.RED else run.setup.red_plan
+	screen.show_rival(plan, run.setup.trick, run.context)
 
 
 func is_open() -> bool:

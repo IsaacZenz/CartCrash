@@ -120,7 +120,7 @@ func _check_jobs() -> void:
 	blueprint.apply(["add", "stool", top.at + Vector3.UP * 0.4, Vector3.ZERO, top.id])
 	plan = blueprint.plan
 	_expect(SwivelPlatform.under(plan, PlanTree.find_type(plan, "passenger_3")) == plan.find(top), "a second platform")
-	var cart := Cart.new(plan, "blue", Color.WHITE)
+	var cart := Cart.new(plan, "blue", Color.WHITE, _game.run.context)
 	cart.leans = {"passenger_2": 1.0, "passenger_3": -1.0}
 	for i in 10:
 		cart.swivel.turn(0.02)

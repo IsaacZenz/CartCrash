@@ -7,9 +7,9 @@ const AROUND := 28
 const LIFT := 0.035
 
 
-func _init() -> void:
-	for i in Patches.all.size():
-		add_child(_make_sheet(Patches.all[i], i))
+func _init(patches: Patches) -> void:
+	for i in patches.all.size():
+		add_child(_make_sheet(patches.all[i], i))
 
 
 func _make_sheet(patch: Dictionary, number: int) -> MeshInstance3D:

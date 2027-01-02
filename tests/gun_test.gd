@@ -77,7 +77,7 @@ func _check_rules() -> void:
 
 
 func _check_who_fires() -> void:
-	var cart := Cart.new(armed("pirate_cannon"), "blue", Color.WHITE)
+	var cart := Cart.new(armed("pirate_cannon"), "blue", Color.WHITE, _game.run.context)
 	_expect(cart.triggers.who_fires(cart.triggers.all()[0]) == "passenger", "whoever turns the platform fires")
 	_expect(cart.triggers.loaded_gun("passenger") == 1 and cart.triggers.loaded_gun("driver") == 0, "and no one else")
 	_expect(not Triggers.needs_panel(armed("pirate_cannon")), "without a control panel")
@@ -87,7 +87,7 @@ func _check_who_fires() -> void:
 	var blueprint := Blueprint.new(plan)
 	var seat := blueprint.plan[PlanTree.find_type(blueprint.plan, "driver")].parent
 	blueprint.apply(["add", ControlSeat.TYPE, Vector3.ZERO, Vector3.ZERO, blueprint.plan[seat].id])
-	cart = Cart.new(blueprint.plan, "blue", Color.WHITE)
+	cart = Cart.new(blueprint.plan, "blue", Color.WHITE, _game.run.context)
 	_expect(cart.triggers.who_fires(cart.triggers.all()[0]) == "driver", "and then it's the driver")
 	cart.free()
 
@@ -157,7 +157,7 @@ func _watch(from: Vector3, to := Vector3(0, 0.7, -0.5)) -> void:
 
 ## On the road, `at` metres from the middle of the valley.
 func _put(plan: Array[PlannedPart], at: Vector3, facing: float) -> Cart:
-	var cart := Cart.new(plan, "blue" if facing == 0.0 and at.x == 0.0 else "red", Teams.BLUE_TRIM)
+	var cart := Cart.new(plan, "blue" if facing == 0.0 and at.x == 0.0 else "red", Teams.BLUE_TRIM, _game.run.context)
 	cart.position = Vector3(at.x, Hill.height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
 	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.z)) * Basis(Vector3.UP, facing)
 	_game.add_child(cart)

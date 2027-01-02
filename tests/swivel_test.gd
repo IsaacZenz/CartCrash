@@ -94,7 +94,7 @@ func _check_seating() -> void:
 
 
 func _check_solo() -> void:
-	var cart := Cart.new(add_turret(_crew_plan(1)), "blue", Color.WHITE)
+	var cart := Cart.new(add_turret(_crew_plan(1)), "blue", Color.WHITE, _game.run.context)
 	var pole := _part(cart, POLE)
 	cart.lean_all(1.0)
 	cart.swivel.turn(0.5)
@@ -190,7 +190,7 @@ func _watch(from: Vector3) -> void:
 
 ## On the road, `at` metres from the middle of the valley.
 func _put(plan: Array[PlannedPart], at: Vector3, facing: float) -> Cart:
-	var cart := Cart.new(plan, "blue" if at.x == 0.0 else "red", Teams.BLUE_TRIM)
+	var cart := Cart.new(plan, "blue" if at.x == 0.0 else "red", Teams.BLUE_TRIM, _game.run.context)
 	cart.position = Vector3(at.x, Hill.height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
 	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.z)) * Basis(Vector3.UP, facing)
 	_game.add_child(cart)

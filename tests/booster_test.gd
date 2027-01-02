@@ -132,7 +132,7 @@ func _make_cart(kind: String, crew := 1) -> Cart:
 	CartBase.change(blueprint.plan, "banana_base")
 	var plan := add_booster(blueprint.plan, kind)
 	CrewSeats.fit(plan, crew)
-	return Cart.new(plan, "blue", Color.WHITE)
+	return Cart.new(plan, "blue", Color.WHITE, _game.run.context)
 
 
 ## The plan with this booster on the rear, and a panel for the driver.

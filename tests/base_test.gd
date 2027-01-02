@@ -79,12 +79,12 @@ func _check_changing() -> void:
 func _check_breaking() -> void:
 	var plan := StarterCarts.plan("Box")
 	CartBase.change(plan, "junker_base")
-	var cart := Cart.new(plan, "blue", Color.WHITE)
+	var cart := Cart.new(plan, "blue", Color.WHITE, _game.run.context)
 	cart.parts[1].detach()
 	var wear := {}
 	for type: String in ["deck", "junker_base"]:
 		CartBase.change(plan, type)
-		var other := Cart.new(plan, "blue", Color.WHITE)
+		var other := Cart.new(plan, "blue", Color.WHITE, _game.run.context)
 		for part: CartPart in [other.parts[3], other.parts[8]]:
 			part.wear(part.strength)
 		wear[type] = [1.0 - other.parts[3].health, 1.0 - other.parts[8].health]

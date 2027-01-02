@@ -25,7 +25,8 @@ var winners: Array[Winner]
 var party := Party.new()
 
 
-func _init(setup: RunSetup) -> void:
+func _init(run: CrashRun) -> void:
+	var setup := run.setup
 	position = Hill.on_ground(0, Workshop.place_z())
 	team = setup.versus.get("champion", Teams.BLUE)
 	winners = Winner.of(setup.casts[team])
@@ -37,7 +38,7 @@ func _init(setup: RunSetup) -> void:
 	add_child(Meshes.box(Vector3(1.7, 0.05, 9.0), CARPET, Vector3(0, 0.06, -5.2), "fabric", 0.01))
 	add_child(Meshes.box(Vector3(winners.size() * Winner.WIDE + 1.0, 0.24, Winner.DEEP + 1.2), WOOD, Vector3(0, 0.02, 0),
 		"wood"))
-	_add_cart(setup.blue_plan if team == Teams.BLUE else setup.red_plan)
+	_add_cart(setup.blue_plan if team == Teams.BLUE else setup.red_plan, run.context)
 	_add_cup()
 	_add_crowd()
 	if setup.versus:
@@ -67,12 +68,12 @@ func _add_block(winner: Winner) -> void:
 
 
 ## Without the people, because they are on the podium.
-func _add_cart(plan: Array[PlannedPart]) -> void:
+func _add_cart(plan: Array[PlannedPart], context: RunContext) -> void:
 	var stand := Node3D.new()
 	stand.position = _on_grass(CART_AT)
 	stand.add_child(Meshes.cylinder(2.1, STAND_TALL, WOOD, Vector3(0, STAND_TALL / 2.0 - 0.1, 0), 2.0, "wood"))
 	stand.add_child(Meshes.ring(2.08, 0.09, GOLD, Vector3(0, STAND_TALL - 0.1, 0), "gold"))
-	var cart := DisplayCart.make(plan, STAND_TALL - 0.1 - CartCheck.of(plan).lowest)
+	var cart := DisplayCart.make(plan, STAND_TALL - 0.1 - CartCheck.of(plan).lowest, context)
 	cart.set_physics_process(false)
 	for part in cart.parts:
 		part.visual.visible = not part.is_rider()

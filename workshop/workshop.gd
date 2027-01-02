@@ -16,6 +16,8 @@ const STAND := Vector3(5.0, 0, 3.2)
 var cart: Cart
 var plan: Array[PlannedPart] = []
 var shop: Shop
+## Of the run that waits behind the workshop.
+var context: RunContext
 var ladder: LadderPusher
 var lever: LeverCorner
 var computer: ComputerCorner
@@ -35,8 +37,9 @@ var _is_stale := false  ## Something changed since the cart was last judged.
 
 
 ## `my_person` returns the name of who you play.
-func _init(from: Shop, my_person: Callable) -> void:
+func _init(from: Shop, my_person: Callable, of: RunContext) -> void:
 	shop = from
+	context = of
 	_panel = ShopPanel.new(shop)
 	ladder = LadderPusher.new(_builder, _hands)
 	fellows = FellowBuilders.new(self, _builder, _hands)
@@ -78,7 +81,7 @@ func show_plan(new_plan: Array[PlannedPart]) -> void:
 	_gear_corner.dress_crew()
 	if cart:
 		cart.queue_free()
-	cart = DisplayCart.make(plan, DECK_HEIGHT)
+	cart = DisplayCart.make(plan, DECK_HEIGHT, context)
 	add_child(cart)
 	cart.set_physics_process(false)
 	_hands.on_new_cart()

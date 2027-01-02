@@ -3,8 +3,8 @@ extends RefCounted
 ## The cart as it stands on the deck: frozen in place, and easy to point at.
 
 
-static func make(plan: Array[PlannedPart], height: float) -> Cart:
-	var cart := Cart.new(plan, Teams.mine, Teams.BLUE_TRIM)
+static func make(plan: Array[PlannedPart], height: float, context: RunContext) -> Cart:
+	var cart := Cart.new(plan, Teams.mine, Teams.BLUE_TRIM, context)
 	cart.freeze = true
 	cart.contact_monitor = false
 	cart.position.y = height

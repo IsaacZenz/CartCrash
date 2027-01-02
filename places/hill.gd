@@ -31,7 +31,6 @@ static var is_mirrored := false
 static func use(next: Level, mirrored := false) -> void:
 	level = next
 	is_mirrored = mirrored
-	Patches.lay(next, mirrored)
 
 
 ## Where a cart starts.
@@ -95,7 +94,7 @@ static func facing(x: float, z: float) -> Vector3:
 	return along.cross(across).normalized()
 
 
-func _init() -> void:
+func _init(context: RunContext) -> void:
 	collision_layer = Layers.GROUND
 	collision_mask = 0
 	physics_material_override = PhysicsMaterial.new()
@@ -110,7 +109,7 @@ func _init() -> void:
 	add_child(shape)
 	if level.place.walls:
 		_add_walls()
-	add_child(PatchLooks.new())
+	add_child(PatchLooks.new(context.patches))
 	for scene: String in level.place.scenery:
 		add_child(load("res://places/scenery/%s.gd" % scene).new())
 

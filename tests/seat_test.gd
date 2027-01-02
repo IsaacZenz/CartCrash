@@ -37,7 +37,7 @@ func _check_ladder() -> void:
 func _check_jolt() -> void:
 	var worn: Array[float] = []
 	for type in LADDER:
-		var cart := Cart.new(_plan_on(type), "blue", Color.WHITE)
+		var cart := Cart.new(_plan_on(type), "blue", Color.WHITE, _game.run.context)
 		var guy: CartPart = cart.parts.filter(func(p: CartPart) -> bool: return p.is_little_guy())[0]
 		guy.wear(guy.strength * 1.3)
 		worn.append(1.0 - guy.health)
@@ -47,7 +47,7 @@ func _check_jolt() -> void:
 
 func _check_rolling_over() -> void:
 	for type: String in ["chair", "car_seat"]:
-		var cart := Cart.new(_plan_on(type), "blue", Color.WHITE)
+		var cart := Cart.new(_plan_on(type), "blue", Color.WHITE, _game.run.context)
 		_game.add_child(cart)
 		cart.freeze = true
 		cart.rotation.z = PI
