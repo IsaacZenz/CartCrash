@@ -17,7 +17,7 @@ class Player:
 	var has_chosen := false
 
 
-## Friends who join play against the host instead of along. The versus mode sets it on the host.
+## Players are on two teams. The versus mode sets it on the host, and the host always plays blue.
 var is_versus := false
 
 ## {computer's number: Player}
@@ -35,19 +35,55 @@ func join(id: int) -> void:
 		return
 	var player := Player.new()
 	player.person = Crew.PLAYABLE.keys().filter(is_free)[0]
-	player.team = Teams.RED if is_versus and id != HOST else Teams.BLUE
-	while _players.values().any(func(other: Player) -> bool:
-			return other.team == player.team and other.seat == player.seat):
-		player.seat += 1
+	if is_versus and on_team(Teams.RED).size() < on_team(Teams.BLUE).size():
+		player.team = Teams.RED
+	_sit(player)
 	_players[id] = player
 
 
-## Someone always has to drive, so the host takes over from a driver who leaves.
+## Someone always has to drive, so when the driver leaves, whoever is in longest takes over. With the host
+## on the team, that is the host.
 func leave(id: int) -> void:
-	var was_driver := seat_of(id) == Crew.DRIVER and team_of(id) == team_of(HOST)
+	var team := team_of(id)
 	_players.erase(id)
-	if was_driver and _players.has(HOST):
-		take_seat(HOST, Crew.DRIVER)
+	_find_driver(team)
+
+
+## Changes sides, and takes the first free seat there. The host stays on blue.
+func change_side(id: int) -> void:
+	if not is_versus or id == HOST or not _players.has(id):
+		return
+	var player: Player = _players[id]
+	_players.erase(id)
+	_find_driver(player.team)
+	player.team = Teams.other(player.team)
+	_sit(player)
+	_players[id] = player
+
+
+## The numbers of everyone on this team.
+func on_team(team: String) -> Array:
+	return _players.keys().filter(func(id: int) -> bool: return _players[id].team == team)
+
+
+## The same without the host.
+func friends_on(team: String) -> Array[int]:
+	var friends: Array[int] = []
+	friends.assign(on_team(team).filter(func(id: int) -> bool: return id != HOST))
+	return friends
+
+
+func _sit(player: Player) -> void:
+	player.seat = 0
+	while _players.values().any(func(other: Player) -> bool:
+			return other.team == player.team and other.seat == player.seat):
+		player.seat += 1
+
+
+func _find_driver(team: String) -> void:
+	var left := on_team(team)
+	if left and not sitter_of(Crew.DRIVER, team):
+		take_seat(left.min(), Crew.DRIVER)
 
 
 ## Gives someone this seat on their own cart. Whoever had it gets theirs.

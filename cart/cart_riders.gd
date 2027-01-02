@@ -34,6 +34,16 @@ func release(p: CartPart, from: Transform3D, velocity: Vector3) -> void:
 	_cart.rider_lost.emit(_cart, p.is_little_guy(), ragdoll)
 
 
+## Counts when this rider came off, in steps of the physics. Two carts often throw theirs in the very same step.
+## Then whoever was pushed furthest past what they or their seat could take, came off a moment earlier.
+func when_off(p: CartPart) -> float:
+	var past := maxf(-p.health, 0.0)
+	while p.parent >= 0:
+		p = _cart.parts[p.parent]
+		past = maxf(past, -p.health)
+	return Engine.get_physics_frames() + 1.0 / (1.0 + past)
+
+
 func spill_if_flipped(delta: float) -> void:
 	_flipped_for = _flipped_for + delta if _cart.global_basis.y.y < 0.1 else 0.0
 	if _flipped_for > FLIP_TIME:

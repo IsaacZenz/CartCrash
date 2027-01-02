@@ -70,8 +70,10 @@ func might() -> float:
 ## `push` is how hard and which way they are sent, in m/s. One of `limbs` comes off if this knocks
 ## them out.
 func take_hit(power: float, push: Vector3, by: Scavenger, limbs: Array[String] = []) -> void:
-	wits -= power / toughness
 	_scavenge.crowd.bonk(_me.walker.middle(), power)
+	if _me.is_safe():
+		return
+	wits -= power / toughness
 	if _me.brain:
 		_me.brain.get_angry(by)
 	if wits <= 0.0 and _me.gear.softens_knockout():
@@ -99,6 +101,7 @@ func _start() -> void:
 	_style = _pick_style(held)
 	_clock = 0.0
 	_me.walker.velocity += _me.walker.facing() * LUNGE
+	_me.end_safety()
 	_scavenge.crowd.swing(_me.number, _style.is_overhead)
 
 

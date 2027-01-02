@@ -106,16 +106,11 @@ func _say(big: String, small: String, detail: String) -> void:
 		label.visible = label.text != ""
 
 
-## In a versus duel, before a ride. `ready` has the people who pressed Space.
-func show_versus(ready: Array[String]) -> void:
-	_say.callv(VersusWords.before(_run, ready))
-	_hints.say(VersusWords.keys_before(_run, ready))
-	_keys.fill(KEYS)
-
-
 func _show_ready() -> void:
 	if _run.setup.versus:
-		show_versus([])
+		_say.callv(VersusWords.before(_run))
+		_hints.say(VersusWords.job(_run))
+		_keys.fill(KEYS)
 		return
 	var level := _duel.level()
 	# Only these three, because the carts are what to look at now.
@@ -148,7 +143,7 @@ func _on_rider_lost(cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:
 func _on_finished(crashed: bool) -> void:
 	if _run.setup.versus:
 		_say.callv(VersusWords.after(_run, crashed))
-		_hints.say("The host picks what's next" if _is_guest else "Space: next round     Esc: pause")
+		_hints.say("The host picks what's next" if _is_guest else "Space: go on     Esc: pause")
 		return
 	var message := ResultText.describe(_run, crashed, _duel.run_number)
 	var left := roundi(_run.mine().condition() * 100.0)

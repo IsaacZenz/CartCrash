@@ -1,129 +1,187 @@
 class_name VersusPairTest
 extends OutfitTest
-## Plays a versus duel between two copies of the game: the friend drives the red cart, both have to be
-## ready, and both count the same score. tools/check.sh starts both.
-## The host gets --versus-host=24730, the friend gets --versus-join=127.0.0.1:24730, and a third copy
-## that also gets --late finds out that the duel is full.
+## Plays a versus match between four copies of the game: teams, two workshops, levers, clock, pay, someone
+## leaving, going on later, and the party. tools/check.sh starts all four.
+## The host gets --versus-host=24730, and friends --versus-join=127.0.0.1:24730 --as=dolores, june or gus.
+## What the friends do is in VersusFriends.
 
 const LONGEST_RIDE := 60.0
-
-## How many runs looked the same as on the host, out of how many.
-var _tally := [0, 0]
+## On the red cart only.
+const SECRET := "plank"
+const FOUND := {"wood": 10}
+## Seconds to grab scrap, so that this doesn't take all day.
+const SCAVENGE := 4.0
 
 
 static func from_command_line(game: Node) -> VersusPairTest:
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--versus-host=") or arg.begins_with("--versus-join="):
+		if arg.begins_with("--versus-host="):
 			return VersusPairTest.new(game)
+		if arg.begins_with("--versus-join="):
+			return VersusFriends.new(game)
 	return null
 
 
 func _init(game: Node) -> void:
 	super(game)
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--versus-join="):
-			_address = arg.get_slice("=", 1)
-			_is_friend = true
-		elif arg.begins_with("--versus-host="):
+		if arg.begins_with("--versus-host="):
 			_game.online.connection.port = int(arg.get_slice("=", 1))
 
 
 func _ready() -> void:
-	RenderingServer.render_loop_enabled = _shots == ""
+	RenderingServer.render_loop_enabled = false
+	MatchFile.path = MatchFile.TEST_PATH
+	MatchFile.clear()
 	await _wait(30)
-	if "--late" in OS.get_cmdline_user_args():
-		await _be_late()
-	elif _is_friend:
-		await _be_friend()
-	else:
-		await _be_host()
+	await _play()
 	_finish("VERSUS")
 
 
-func _be_host() -> void:
+func follow(run: CrashRun) -> void:
+	run.scavenge_time = SCAVENGE
+
+
+func _play() -> void:
 	_game.door.versus_chosen.emit()
 	_game.online.host()
-	await _wait(10)
-	await _key(KEY_SPACE)
-	_expect(_is_in(CrashRun.Phase.READY), "nobody can start without a friend")
-	await _shoot("waiting")
-	await _until(func() -> bool: return Crew.casts[Teams.RED] == [FRIEND_PLAYS], "the friend gets the red cart")
-	await _until(func() -> bool: return _carts()[Teams.RED] == 1, "the friend picks another cart")
-	_expect(_carts()[Teams.BLUE] == 0, "and the host keeps theirs")
-	await _key(KEY_B)
-	_expect(_carts() == {Teams.BLUE: 1, Teams.RED: 1}, "the host picks another one too")
-	await _key(KEY_SPACE)
-	_expect(_is_in(CrashRun.Phase.READY), "it waits until the friend is ready as well")
-	await _until(_is_in.bind(CrashRun.Phase.RIDE), "both are ready, so the ride starts")
-	var run: CrashRun = _game.run
-	await _until(func() -> bool: return run.red.steer == -1.0, "the friend steers the red cart")
-	_expect(run.blue.steer == 0.0, "and only that one")
-	await _wait_for_result()
-	await get_tree().create_timer(VersusGame.BREATHER + 1.0).timeout
-	var score := Bout.score_after(run)
-	await _key(KEY_SPACE)
-	_expect(_game.run != run and _game.run.setup.versus.score == score, "the next round has the new score")
-	_expect(Bout.champion({Teams.BLUE: 2, Teams.RED: 2}) == "", "two wins aren't enough")
-	_expect(Bout.champion({Teams.BLUE: 2, Teams.RED: 3}) == Teams.RED, "three are")
-	await _until(func() -> bool: return Crew.casts[Teams.RED].is_empty(), "the friend leaves")
-	await _wait(5)
-	_expect(_game.run.setup.versus.score == {Teams.BLUE: 0, Teams.RED: 0}, "and the score starts over")
+	await _pick_teams()
+	await _build_apart()
+	await _ride()
+	await _build_with_one_less()
+	await _go_on_later()
+	await _party()
 	_game.go_home()
 	await _wait(5)
-	_expect(not _game.versus.is_on() and _game.online.connection.most_friends == Connection.MOST_FRIENDS,
-		"the normal game is back")
+	_expect(not _game.versus.is_on() and not _lobby().visible, "the normal game is back")
 	_expect(Crew.is_computer(Teams.RED), "with the computer's rivals")
+	_expect(_game.duel.shop.pile.cash == Shop.START.cash, "and your own cash")
 
 
-func _be_friend() -> void:
-	await get_tree().create_timer(2.0).timeout
-	_game.online.joined.connect(func() -> void: _game.door.pick(FRIEND_PLAYS))
-	_game.online.show.compared.connect(func(same: int, runs: int) -> void: _tally = [same, runs])
-	_game.online.join(_address)
-	await _until(func() -> bool: return Teams.mine == Teams.RED and _game.versus.is_on(), "the friend is on the red team")
-	await _until(func() -> bool: return Crew.cast == [FRIEND_PLAYS], "as who they picked")
-	# Time for the one who is late.
-	await get_tree().create_timer(3.0).timeout
-	_expect(_game.run.mine() == _game.run.red, "the red cart is theirs")
-	await _key(KEY_B)
-	await _until(func() -> bool: return _carts() == {Teams.BLUE: 1, Teams.RED: 1}, "both picked another cart")
-	await _until(func() -> bool: return _game.versus.ready_people == ["hank"], "the host is ready")
+func _pick_teams() -> void:
+	_expect(_lobby().visible and _lobby()._start.disabled, "nobody can start alone")
+	await _until(func() -> bool: return _casts() == [["hank", "june"], ["dolores", "gus"]], "four people make two teams")
+	await _until(func() -> bool: return _casts() == [["hank"], ["dolores", "gus", "june"]], "june changes sides")
+	_expect(_bout().shares() == {Teams.BLUE: 3, Teams.RED: 1}, "someone alone against three gets three times as much")
+	_lobby().side_wanted.emit(_number("june"))
+	await _until(func() -> bool: return _casts() == [["hank", "june"], ["dolores", "gus"]], "the host sends june back")
+	_lobby().place_wanted.emit(1)
+	_expect(_bout().place == 1, "the host picks another place")
+	_lobby().start_wanted.emit(true)
+
+
+func _build_apart() -> void:
+	_expect(_game.build.is_open() and not _lobby().visible, "building starts")
+	_expect(_game.versus.clock.left > BuildClock.FIRST - 1.0, "with five minutes on the clock")
+	await _until(func() -> bool: return _has(_game.build.plans_now().red), "red builds something")
 	await _wait(5)
-	await _shoot("ready")
-	await _key(KEY_SPACE)
-	await _until(_is_in.bind(CrashRun.Phase.RIDE), "the ride starts here too")
-	_hold_key(KEY_A, true)
-	await get_tree().create_timer(0.7).timeout
-	_hold_key(KEY_A, false)
-	await get_tree().create_timer(2.0).timeout
-	await _shoot("ride")
-	await _wait_for_result()
-	await _wait(5)
-	await _shoot("result")
+	_expect(not _has(_game.build.workshop.plan), "the host doesn't see it")
+	_expect(_shops().red.pile.wood < Bout.START.wood, "red paid for it")
+	_expect(_shops().blue.pile == Bout.START, "and blue didn't")
+	await _until(func() -> bool: return _ready_teams().has(Teams.RED), "red pulls the lever")
+	_expect(not _game.build.workshop.lever.is_counting(), "nothing starts yet")
+	# The friends have to see that first.
+	await get_tree().create_timer(1.0).timeout
+	_game.build.workshop.lever.wanted.emit(true)
+	await _until(func() -> bool: return not _game.build.is_open(), "both are ready, so building ends")
+	_expect(_has(_game.run.setup.red_plan), "red rides what red built")
+
+
+func _ride() -> void:
 	var run: CrashRun = _game.run
-	var score := Bout.score_after(run)
-	await _until(func() -> bool: return _game.run != run, "the next round comes")
-	_expect(_game.run.setup.versus.score == score, "both counted the same score")
-	_expect(_tally == [1, 1], "and saw the same crash")
-	_game.online.leave()
-	await _wait(5)
-	_expect(Teams.mine == Teams.BLUE and not _game.versus.is_on(), "at home you have the blue cart again")
-
-
-func _be_late() -> void:
-	await get_tree().create_timer(4.0).timeout
-	_game.online.join(_address)
-	await get_tree().create_timer(4.0).timeout
-	_expect(not _game.online.is_guest(), "there is no room for a third player")
-
-
-func _wait_for_result() -> void:
+	await _until(_is_in.bind(CrashRun.Phase.RIDE), "the ride starts")
+	_expect(Hill.level.place.title == TeamScreen.place_title(1), "where the host wanted")
+	await _until(func() -> bool: return run.red.steer == -1.0, "dolores steers the red cart")
+	_expect(run.blue.steer == 0.0, "and only that one")
 	_patience = LONGEST_RIDE
-	await _until(_is_in.bind(CrashRun.Phase.RESULT), "the ride ends")
+	await _until(_is_in.bind(CrashRun.Phase.SCAVENGE), "the crash is over")
+	_expect(run.crowd.walkers.size() == 4, "all four are on their feet")
+	_expect(_game.versus._fair._delay >= HostClock.BEHIND, "the host's keys count as late as a friend's")
+	var wood: int = _shops().red.pile.wood
+	run.crowd.bank(Teams.RED, [], FOUND, "")
+	_expect(_shops().red.pile.wood == wood + FOUND.wood, "red's bin pays red")
+	await _until(_is_in.bind(CrashRun.Phase.RESULT), "the round ends")
+	await _until(func() -> bool: return _casts() == [["hank", "june"], ["dolores"]], "gus leaves")
+	_expect(_is_in(CrashRun.Phase.RESULT), "which doesn't stop anything")
+	await get_tree().create_timer(VersusGame.BREATHER + 1.0).timeout
+	await _key(KEY_SPACE)
 
 
-func _carts() -> Dictionary:
-	return _game.run.setup.versus.carts
+func _build_with_one_less() -> void:
+	await _until(func() -> bool: return _game.build.is_open(), "everyone builds again")
+	_expect(_bout().round_number == 2, "for the second round")
+	_expect(_game.versus.clock.left <= BuildClock.LATER, "with three minutes")
+	_expect(_bout().shares() == {Teams.BLUE: 1, Teams.RED: 2}, "dolores gets twice as much now")
+	await get_tree().create_timer(2.0).timeout
+	_bout().score.red = 2
+	_game.versus.clock.left = 1.0
+	await _until(func() -> bool: return not _game.build.is_open(), "building ends when the time is up")
+	_patience = LONGEST_RIDE
+	_bout().score.red = 1
+	_bout().score.blue = 1
+	await _until(_is_in.bind(CrashRun.Phase.RESULT), "the second round ends")
+	await get_tree().create_timer(VersusGame.BREATHER + 1.0).timeout
+	_bout().score.assign({Teams.BLUE: 1, Teams.RED: 2})
+	await _key(KEY_SPACE)
+
+
+func _go_on_later() -> void:
+	await _until(func() -> bool: return _casts() == [["hank", "june"], []], "dolores leaves while building")
+	await _until(func() -> bool: return _lobby().visible, "so everyone is back in the lobby")
+	_expect("blue 1 : 2 red" in _lobby()._go_on.text, "and can go on later")
+	await _until(func() -> bool: return _casts() == [["hank"], ["june"]], "june takes the other side")
+	_lobby().start_wanted.emit(false)
+	await _until(func() -> bool: return _game.build.is_open(), "the same match goes on")
+	_expect(_bout().score == {Teams.BLUE: 1, Teams.RED: 2}, "with the same score")
+
+
+func _party() -> void:
+	await get_tree().create_timer(1.0).timeout
+	_game.build.finish()
+	_game.versus.ride()
+	_patience = LONGEST_RIDE
+	await _until(_is_in.bind(CrashRun.Phase.RESULT), "another round ends")
+	_bout().score.assign({Teams.BLUE: 1, Teams.RED: 3})
+	await get_tree().create_timer(VersusGame.BREATHER + 1.0).timeout
+	await _key(KEY_SPACE)
+	_expect(_game.ceremony.is_on(), "three wins make a party")
+	_expect(_game.ceremony._stage.team == Teams.RED, "for the winners")
+	await _until(func() -> bool: return _game.ceremony.can_end(), "it can end")
+	await get_tree().create_timer(1.0).timeout
+	await _key(KEY_SPACE)
+	_expect(_lobby().visible and not _game.ceremony.is_on(), "after it everyone is in the lobby")
+	await _until(func() -> bool: return _casts()[1] == [], "june leaves")
+
+
+func _bout() -> Bout:
+	return _game.versus.bout
+
+
+func _lobby() -> TeamScreen:
+	return _game.versus.lobby.screen
+
+
+func _shops() -> Dictionary:
+	return _game.duel.shops
+
+
+func _ready_teams() -> Dictionary:
+	return _game.versus.clock.ready_teams
+
+
+## Who is on blue and on red.
+func _casts() -> Array:
+	var roster: Roster = _game.online.casting.roster
+	return Teams.BOTH.map(func(team: String) -> Array:
+		return roster.on_team(team).filter(roster.has_chosen).map(roster.person_of))
+
+
+func _number(person: String) -> int:
+	return _game.online.casting.roster.owner_of(person)
+
+
+func _has(plan: Array[PlannedPart]) -> bool:
+	return PlanTree.find_type(plan, SECRET) >= 0
 
 
 func _is_in(phase: CrashRun.Phase) -> bool:

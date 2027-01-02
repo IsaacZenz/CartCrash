@@ -52,7 +52,7 @@ func _be_host() -> void:
 	_panel().close()
 	# Exactly enough for one more.
 	_shop().pile = _shop().price(LAST).duplicate()
-	_game.build._on_changed()
+	_game.build._on_changed(Teams.BLUE)
 	await _until(func() -> bool: return _count(LAST) > 0, "the friend spends the last of it")
 	await get_tree().create_timer(1.0).timeout
 	_expect(_count(LAST) == 1, "but only once")

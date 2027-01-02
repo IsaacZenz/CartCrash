@@ -111,7 +111,7 @@ func _empty_into_bin() -> void:
 		if thing in weapons:
 			continue
 		thing.is_gone = true
-		var amount := {} if thing.perfect else thing.worth
+		var amount := {} if thing.perfect else _crowd.worth_to(_walker.team, thing.worth)
 		_crowd.bank(_walker.team, thing.bodies, amount, thing.perfect)
 	loot.assign(weapons)
 

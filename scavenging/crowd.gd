@@ -92,6 +92,7 @@ func find(team: String, type: String) -> Walker:
 
 func swing(who: int, has_club: bool) -> void:
 	walkers[who].body.swing(has_club)
+	Mercy.stop(walkers[who])
 	swung.emit(who, has_club)
 
 
@@ -158,6 +159,8 @@ func rise(who: int, at: Vector3, yaw: float) -> void:
 	walkers[who].lose(fallen[who].missing)
 	walkers[who].get_up(at, yaw, fallen[who].lying())
 	fallen[who].stand_up()
+	if Crew.is_battle():
+		Mercy.start(walkers[who])
 	got_up.emit(who, at, yaw)
 
 
@@ -166,6 +169,16 @@ func bank(team: String, bodies: Array, amount: Dictionary, perfect: String) -> v
 		Loot.vanish(body)
 	Materials.add(earned[team], amount)
 	banked.emit(team, bodies, amount, perfect)
+
+
+## What something is worth in this team's bin. In a versus match a smaller team gets more for its scrap,
+## but not for cash.
+func worth_to(team: String, amount: Dictionary) -> Dictionary:
+	var times: int = _run.setup.versus.get("shares", {}).get(team, 1)
+	var worth := Materials.times(amount, times)
+	if amount.has("cash"):
+		worth.cash = amount.cash
+	return worth
 
 
 func hint(who: int, words: String) -> void:

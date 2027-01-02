@@ -21,6 +21,8 @@ var _builder: Builder
 var _box := CountdownBox.new()
 var _noise := AudioStreamPlayer.new()
 var _is_counting := false
+## In a versus match: your team is ready, and the other one isn't.
+var _is_waiting := false
 var _left := 0.0
 
 
@@ -35,6 +37,8 @@ func _init(builder: Builder) -> void:
 ## What E does here, or "".
 func hint() -> String:
 	var can_pull := _builder.has_control and not _is_counting and lever.is_close(_builder.global_position)
+	if can_pull and _is_waiting:
+		return "E: not ready after all"
 	return "E: pull the lever to start" if can_pull else ""
 
 
@@ -46,15 +50,24 @@ func is_counting() -> bool:
 func use() -> bool:
 	if not lever.is_close(_builder.global_position):
 		return false
-	wanted.emit(true)
+	wanted.emit(not _is_waiting)
 	return true
+
+
+## The lever stays down until the other team is ready too, or comes up again.
+func wait(is_waiting: bool) -> void:
+	if is_waiting != _is_waiting:
+		_is_waiting = is_waiting
+		lever.is_pulled = is_waiting
+		lever.light(0)
+		_play("thud" if is_waiting else "click")
 
 
 ## The host says that the countdown starts or stops, because of this person.
 func count(is_go: bool, person: String) -> void:
 	_is_counting = is_go
 	_left = COUNTDOWN
-	lever.is_pulled = is_go
+	lever.is_pulled = is_go or _is_waiting
 	lever.light(0)
 	if is_go:
 		_box.start(person)

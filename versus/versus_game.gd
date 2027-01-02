@@ -1,32 +1,41 @@
 class_name VersusGame
 extends Node
-## Connects a versus duel to the rest of the game: who is in, who is ready, and what the keys do. The
-## host decides, and a friend's computer is told.
+## Runs a versus match: the lobby, then building, riding and grabbing scrap until a team has won enough
+## rounds, then the party. The host decides, and friends are told. Bout remembers, BuildClock ends building.
 
 ## Seconds before a result can be left, so that a last jump doesn't skip it.
 const BREATHER := 1.5
 
+## Carts that missed each other go again as they are, but not forever: one of them may be too broken to get
+## there. After this many misses in a row everyone gets to build again, without pay.
+const MISSES := 2
+
 ## Only the host's is ever on.
-var bout := Bout.new()
-## Who pressed Space for this round, by person.
-var ready_people: Array[String] = []
+var bout: Bout
+var clock: BuildClock
+var lobby: VersusLobby
 
 var _game: Node
-var _hud: Hud
+## Rides in a row in which the carts missed each other.
+var _misses := 0
+var _fair: FairKeys
+## Null until a match. Main has the one of blue.
+var _red_earnings: Earnings
 
 
 ## `game` is fight_flow/main.gd.
-func _init(game: Node, controls: Controls, hud: Hud) -> void:
+func _init(game: Node, controls: Controls) -> void:
 	_game = game
-	_hud = hud
+	bout = Bout.new(game.duel.shops)
+	clock = BuildClock.new(game.build, game.online)
+	lobby = VersusLobby.new(game, bout)
 	controls.go.connect(_on_go)
-	controls.build.connect(_on_choose)
 
 
 func _ready() -> void:
-	_game.online.cart_asked.connect(_choose_for)
-	_game.online.lever_asked.connect(_on_ready_asked)
-	_game.online.lever_told.connect(func(_is_go: bool, person: String) -> void: _note(person))
+	add_child(clock)
+	add_child(lobby)
+	lobby.start_wanted.connect(start_match)
 
 
 ## Whether the run on the screen is one of these, on the host's computer or a friend's.
@@ -35,38 +44,114 @@ func is_on() -> bool:
 
 
 func start() -> void:
-	bout.start()
-	_game.online.casting.roster.is_versus = true
-	_game.online.connection.most_friends = 1
+	bout.is_on = true
+	bout.start_over()
+	lobby.news = ""
+	_game.online.casting.play_versus(true)
 	_read_casts()
+	lobby.tell()
 
 
 func stop() -> void:
 	bout.is_on = false
-	_game.online.casting.roster.is_versus = false
-	_game.online.connection.most_friends = Connection.MOST_FRIENDS
+	bout.is_playing = false
+	_game.online.casting.play_versus(false)
+	lobby.close()
+
+
+## Either a new one, or the one that was saved.
+func start_match(is_new: bool) -> void:
+	if bout.is_playing or not bout.has_both():
+		return
+	var saved := {} if is_new else MatchFile.read()
+	if saved:
+		bout.unpack(saved)
+	else:
+		bout.begin()
+	lobby.news = ""
+	lobby.tell()
+	_open_round()
+
+
+## The workshops, with the clock running. First comes a run with the carts as they are, so that the
+## computer in the workshop shows what the other team's cart looked like.
+func _open_round() -> void:
+	MatchFile.save(bout)
+	_game.begin_run()
+	_game.build.open(bout.plans)
+	clock.start(BuildClock.FIRST if bout.round_number == 1 else BuildClock.LATER)
 
 
 func follow(run: CrashRun) -> void:
-	ready_people.clear()
+	_red_earnings = null
+	lobby.show_now()
+	if _fair:
+		_fair.queue_free()
+	_fair = null
 	if not run.setup.versus:
 		return
 	run.add_child(Rails.new())
+	run.finished.connect(_on_finished)
 	if bout.is_on:
 		run.add_child(Marshal.new(run))
+		_red_earnings = Earnings.new(run, _game.duel.shops.red, null, Teams.RED)
+		var friends: Array[int] = _game.online.casting.roster.friends_on(Teams.RED)
+		_fair = FairKeys.new(run.feet[Teams.mine][run.my_seat], _game.online.connection.worst_delay(friends))
+		add_child(_fair)
+		run.feet[Teams.mine][run.my_seat] = _fair.late
 
 
-## Someone joined, left, or plays someone else. During a ride nothing changes until it is over.
+## Someone joined, left, changed sides or plays someone else. During a ride nothing changes until it is over.
 func change_crew() -> void:
-	var before: Array[String] = bout.casts[Teams.RED]
 	_read_casts()
-	var now: Array[String] = bout.casts[Teams.RED]
-	if before.is_empty() != now.is_empty():
-		_game.door.panel.close()
-		bout.start_over()
-		_hud.tell_news("Your friend left." if now.is_empty() else "Your friend is in!")
-	if _game.run.phase == CrashRun.Phase.READY:
-		_game.begin_run()
+	if not bout.is_playing:
+		lobby.news = ""
+		lobby.tell()
+		if _game.run.phase == CrashRun.Phase.READY:
+			_game.begin_run()
+	elif _game.ceremony.is_on():
+		if bout.has_both():
+			_game.begin_run()
+		else:
+			_back_to_lobby("")
+	elif _game.build.is_open():
+		if not bout.has_both():
+			_pause()
+			return
+		_game.online.catch_up(_game.run, _game.duel)
+		for team: String in Teams.BOTH:
+			_game.build.change_team(team, bout.casts[team].duplicate())
+		clock.share()
+	elif _game.run.phase == CrashRun.Phase.READY:
+		_ride_or_pause()
+
+
+## On the hill with what was built, and off after a moment.
+func ride() -> void:
+	_game.begin_run()
+	_game.run.add_child(SetOff.new(_game.run))
+
+
+func _ride_or_pause() -> void:
+	if bout.has_both():
+		ride()
+	else:
+		_pause()
+
+
+## Nobody is left on one of the teams. The match waits in its file.
+func _pause() -> void:
+	if _game.build.is_open():
+		bout.plans = _game.build.plans_now().duplicate()
+	MatchFile.save(bout)
+	_back_to_lobby("The other team is gone. The match is saved, so you can go on with it later.")
+
+
+func _back_to_lobby(news: String) -> void:
+	bout.start_over()
+	lobby.news = news
+	_game.begin_run()
+	lobby.tell()
 
 
 func _read_casts() -> void:
@@ -75,52 +160,35 @@ func _read_casts() -> void:
 
 
 func _on_go() -> void:
-	if not is_on() or _game.door.is_open():
+	if not bout.is_playing or _game.door.is_open():
 		return
-	var run: CrashRun = _game.run
-	if run.phase == CrashRun.Phase.READY and VersusWords.has_friend(run):
-		if _game.online.is_guest():
-			_game.online.ask_lever(true)
-		else:
-			_on_ready_asked(_game.online.casting.my_person(), true)
-	elif bout.is_on and run.phase == CrashRun.Phase.RESULT and run.clock > BREATHER:
+	if _game.ceremony.is_on():
+		if _game.ceremony.can_end():
+			_game.ceremony.close()
+			_back_to_lobby("")
+	elif _game.run.phase == CrashRun.Phase.RESULT and _game.run.clock > BREATHER:
 		next_round()
 
 
-func next_round() -> void:
-	# Whoever came or went during the ride already started the count over.
-	if _game.run.setup.casts == bout.casts:
-		bout.next_round(_game.run)
-	_game.begin_run()
-
-
-func _on_choose() -> void:
-	if not is_on() or _game.door.is_open() or _game.run.phase != CrashRun.Phase.READY:
+## Counted right away, so that nothing is lost when someone leaves now.
+func _on_finished(crashed: bool) -> void:
+	_misses = 0 if crashed else _misses + 1
+	if not crashed or not bout.is_playing:
 		return
-	if _game.online.is_guest():
-		_game.online.ask_cart()
+	bout.next_round(_game.run)
+	if Bout.champion(bout.score):
+		MatchFile.clear()
 	else:
-		_choose_for(Teams.mine)
+		MatchFile.save(bout)
 
 
-## On the host. Whoever was ready has to look again, because this may change their mind.
-func _choose_for(team: String) -> void:
-	if bout.is_on and bout.can_choose() and _game.run.phase == CrashRun.Phase.READY:
-		bout.choose_next(team)
+func next_round() -> void:
+	if Bout.champion(bout.score):
 		_game.begin_run()
-
-
-## On the host: someone pressed Space. With both it starts.
-func _on_ready_asked(person: String, _is_go: bool) -> void:
-	if not bout.is_on or _game.run.phase != CrashRun.Phase.READY or person in ready_people:
-		return
-	_note(person)
-	_game.online.share_lever(true, person)
-	if ready_people.size() == Teams.BOTH.size():
-		_game.start_ride()
-
-
-func _note(person: String) -> void:
-	if is_on():
-		ready_people.append(person)
-		_hud.show_versus(ready_people)
+	elif not bout.has_both():
+		_pause()
+	elif _misses in range(1, MISSES):
+		ride()
+	else:
+		_misses = 0
+		_open_round()

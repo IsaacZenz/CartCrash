@@ -16,18 +16,29 @@ func _init(model: PersonModel, body_scale: float, way: CheerPose.Way, start: flo
 	add_child(model)
 
 
-## Someone on your cart, by their seat in Crew.SEATS or "little_guy".
-static func winner(seat: String, cast: Array[String], number: int) -> Cheerer:
+## Someone on the podium, by their seat in Crew.SEATS or "little_guy".
+static func winner(seat: String, team: String, cast: Array[String], number: int) -> Cheerer:
 	var size := PartLibrary.find(seat).body_scale
-	var ways := CheerPose.Way.values()
+	# Nobody up here only claps.
+	var ways := CheerPose.Way.values().slice(0, CheerPose.Way.CLAP)
 	if seat == "little_guy":
-		var little := PersonModel.new("little_blue", size)
+		var little := PersonModel.new("little_" + team, size)
 		little.add_to_head(Crown.new())
 		return Cheerer.new(little, size, CheerPose.Way.JUMP, 0.0)
 	var person := cast[Crew.SEATS.find(seat)]
 	var model := PersonModel.new(person, size)
 	model.add_child(Clothes.new(model, person))
 	return Cheerer.new(model, size, ways[(number + 1) % ways.size()], number * 1.7)
+
+
+## Someone of the team that lost a versus match. Only claps, because that is polite.
+static func loser(seat: String, team: String, cast: Array[String]) -> Cheerer:
+	var size := PartLibrary.find(seat).body_scale
+	var person: String = "little_" + team if seat == "little_guy" else cast[Crew.SEATS.find(seat)]
+	var model := PersonModel.new(person, size)
+	if seat != "little_guy":
+		model.add_child(Clothes.new(model, person))
+	return Cheerer.new(model, size, CheerPose.Way.CLAP, size * 9.0)
 
 
 ## A rival you beat on the way here. They take it well.

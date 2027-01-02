@@ -291,19 +291,27 @@ long the delay is.
 To try it on one computer, open the game twice, pick "No internet? Host for your home only" in one and
 join `127.0.0.1` in the other.
 
-## Versus: battle a friend
+## Versus: battle your friends
 
-One friend drives the other cart. Pick "Versus: battle a friend" in the menu and send them the code. They pick "Join a
-game" as usual. The first to win 3 rounds wins the duel.
+Two teams of players, each with a cart of their own. Pick "Versus: battle your friends" in the menu and send them the
+code. They pick "Join a game" as usual. Up to four can play: 1v1, 2v2, 1v2 or 1v3.
 
-- B picks another cart: Battering Ram, Brick, Lancer or Rocket. The Rocket has a booster on the 1 key.
-- It starts when both of you pressed Space.
-- You win a round by knocking out your friend's Little Guy and keeping yours.
-- If both Little Guys held on, the same carts go again, dents and all. After any other round both are whole.
-- Rails guide both carts together in the valley, so that you meet.
+- **Lobby.** Everyone can switch sides, and the host can move the others too. The host is always blue, picks the place
+  (or another one each round), and starts.
+- **Building.** Each team has its own workshop and its own shop, and nobody sees what the other team builds. The old
+  computer shows their cart as it was after the last crash. You have 5 minutes in the first round and 3 after that.
+  Pull the lever when you are ready. Once both teams have, it starts.
+- **The round.** You win it by knocking out their Little Guy and keeping yours. If both come off, the one that
+  fell last wins. Otherwise it is a draw. After two draws in a row both Little Guys sit looser each round.
+- **Scrap.** Boxes beside the road burst in the crash, and both teams grab what they can and bring it to their own bin.
+  Someone who just got up has a bubble around them for 3 seconds, and nothing hurts them until they swing.
+- **Money.** Both teams get the same cash every round, won or lost. Other cash only lies on the ground. A
+  smaller team gets two or three times as much for its scrap.
+- The first to win 3 rounds wins the match, and stands on the podium while the others watch. There is no prize.
+- If the carts miss each other, they go again. After a second miss everyone gets to build again.
+- If everyone on a team leaves, the host can go on with the match later.
 
-This is a first version, to find out whether it is fun. There is no building, no scrap and no prize in it yet, and it
-doesn't touch your saved games.
+It doesn't touch your saved games. Rails guide both carts together in the valley, so that you meet.
 
 ## How a duel goes
 

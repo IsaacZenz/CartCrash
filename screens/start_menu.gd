@@ -41,7 +41,7 @@ func _init() -> void:
 	_address.join_pressed.connect(func(address: String) -> void: join_pressed.emit(address))
 	_news.visible = false
 	var host := Words.button("Host a game", _open_saves.bind(SaveSlot.HOSTED), 28)
-	var versus := Words.button("Versus: battle a friend", func() -> void: versus_pressed.emit(), 28)
+	var versus := Words.button("Versus: battle your friends", func() -> void: versus_pressed.emit(), 28)
 	var join := Words.button("Join a game", _show_address, 28)
 	var leave := Words.button("Quit", func() -> void: quit_pressed.emit(), 28)
 	var test := Words.button("Test game", _open_saves.bind(SaveSlot.TEST))

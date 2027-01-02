@@ -31,13 +31,6 @@ func start_ride() -> void:
 	started.emit()
 
 
-## After a versus duel nobody grabs scrap, so there this is when everyone hears who won.
-func finish(crashed: bool) -> void:
-	if setup.versus:
-		decided.emit(crashed)
-	super(crashed)
-
-
 func _physics_process(delta: float) -> void:
 	clock += delta
 	# The host does the pushing. This only keeps the list on the screen right.

@@ -32,6 +32,13 @@ static func share(amount: Dictionary, part: float) -> Dictionary:
 	return less
 
 
+static func times(amount: Dictionary, count: int) -> Dictionary:
+	var more := {}
+	for kind: String in amount:
+		more[kind] = amount[kind] * count
+	return more
+
+
 static func total(amount: Dictionary) -> int:
 	return amount.values().reduce(func(sum: int, more: int) -> int: return sum + more, 0)
 

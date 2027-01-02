@@ -8,6 +8,8 @@ const CARPET := Color("a51f2d")
 const GOLD := Color("dba728")
 const CART_AT := Vector3(4.6, 0, 1.6)
 const CUP_AT := Vector3(-4.4, 0, 1.4)
+## The first loser, and the others next to them.
+const LOSERS_AT := Vector3(2.1, 0, -3.6)
 const STAND_TALL := 0.5
 ## The crowd stands on both sides of the carpet, this far out, in rows going away from the podium.
 const CROWD_X := 3.5
@@ -17,24 +19,29 @@ const ROW := 1.25
 const CROWD: Array[String] = ["townsfolk/0", "granny/0", "farmer/0", "businessman/0", "pirate/0", "police/0",
 	"trooper/0", "prisoner/0", "builder/0", "granny/1", "pirate/1", "farmer/1"]
 
+## The team on the podium.
+var team := Teams.BLUE
 var winners: Array[Winner]
 var party := Party.new()
 
 
 func _init(setup: RunSetup) -> void:
 	position = Hill.on_ground(0, Workshop.place_z())
-	winners = Winner.of(setup.casts.blue)
+	team = setup.versus.get("champion", Teams.BLUE)
+	winners = Winner.of(setup.casts[team])
 	for i in winners.size():
 		_add_block(winners[i])
-		var person := Cheerer.winner(winners[i].seat, setup.casts.blue, i)
+		var person := Cheerer.winner(winners[i].seat, team, setup.casts[team], i)
 		person.position = winners[i].spot
 		add_child(person)
 	add_child(Meshes.box(Vector3(1.7, 0.05, 9.0), CARPET, Vector3(0, 0.06, -5.2), "fabric", 0.01))
 	add_child(Meshes.box(Vector3(winners.size() * Winner.WIDE + 1.0, 0.24, Winner.DEEP + 1.2), WOOD, Vector3(0, 0.02, 0),
 		"wood"))
-	_add_cart(setup.blue_plan)
+	_add_cart(setup.blue_plan if team == Teams.BLUE else setup.red_plan)
 	_add_cup()
 	_add_crowd()
+	if setup.versus:
+		_add_losers(setup.casts[Teams.other(team)])
 	add_child(Banner.new(maxf(winners.size() * Winner.WIDE + 1.6, 5.4)))
 	add_child(party)
 
@@ -90,6 +97,16 @@ func _add_crowd() -> void:
 		# They look at the podium.
 		rival.face(atan2(rival.position.x, rival.position.z))
 		add_child(rival)
+
+
+## The other team stands on the ground next to the podium, and has to watch.
+func _add_losers(cast: Array[String]) -> void:
+	var beaten := Winner.of(cast)
+	for i in beaten.size():
+		var loser := Cheerer.loser(beaten[i].seat, Teams.other(team), cast)
+		loser.position = _on_grass(LOSERS_AT + Vector3(i * 0.95, 0, 0.25 * (i % 2)))
+		loser.face(-0.5)
+		add_child(loser)
 
 
 ## The ground isn't quite flat.

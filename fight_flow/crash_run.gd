@@ -58,6 +58,9 @@ var my_seat := "driver"
 ## The FootInput of everyone a person plays, by team and then by seat.
 var feet := {Teams.BLUE: {}, Teams.RED: {}}
 
+## When each team's Little Guy came off, by team. See CartRiders.when_off().
+var fell := {}
+
 var _still_for := 0.0
 
 
@@ -69,25 +72,23 @@ func _init(from: RunSetup) -> void:
 	Crew.gear = setup.gear.duplicate(true)
 	Crew.rivals = setup.rivals
 	# Everything below needs the ground to stand on.
-	Hill.use(Level.new(setup.beaten))
+	Hill.use(Level.new(setup.beaten), not setup.versus.is_empty())
 	blue = Cart.new(setup.blue_plan, Teams.BLUE, Teams.BLUE_TRIM)
 	red = Cart.new(setup.red_plan, Teams.RED, Teams.RED_TRIM)
 	if Crew.is_computer(Teams.RED):
 		red.driver_skill = RivalCarts.DRIVER_SKILL
 	_place(blue, setup.blue_plan, 0.0, Hill.start_z(), 0.0)
 	_place(red, setup.red_plan, setup.red_x, -Hill.start_z(), PI)
-	cargo = CargoLoad.new(red, setup.cargo_size, setup.cargo_seed)
+	cargo = SupplyCrates.new(self, setup.cargo_seed) if setup.versus else CargoLoad.new(
+		red, setup.cargo_size, setup.cargo_seed)
 	cargo.electrical = setup.electrical
 	purse = Purse.new(self)
-	add_child(purse)
 	coop = Coop.new(self)
-	add_child(coop)
 	guns = Guns.new([blue, red])
-	add_child(guns)
 	course = Course.new(self, Hill.level)
-	add_child(course)
 	crowd = Crowd.new(self)
-	add_child(crowd)
+	for thing: Node in [purse, coop, guns, course, crowd]:
+		add_child(thing)
 	_prepare_scavenge()
 
 
@@ -130,6 +131,9 @@ func _place(cart: Cart, plan: Array[PlannedPart], x: float, z: float, facing: fl
 	cart.basis = Basis(Vector3.RIGHT, Hill.slope(x, z)) * Basis(Vector3.UP, facing)
 	cart.freeze = true
 	cart.crashed.connect(_on_hit)
+	cart.rider_lost.connect(func(_cart: Cart, is_little_guy: bool, ragdoll: Ragdoll) -> void:
+		if is_little_guy:
+			fell[ragdoll.part.team] = cart.riders.when_off(ragdoll.part))
 	add_child(cart)
 
 
@@ -175,14 +179,10 @@ func _end_without_crash() -> void:
 		start_scavenge()
 
 
-## From here on nothing changes who won. In a versus duel there is nothing to grab yet.
+## From here on nothing changes who won.
 func start_scavenge() -> void:
 	blue.park()
 	red.park()
-	if setup.versus:
-		decided.emit(true)
-		finish(true)
-		return
 	_enter(Phase.SCAVENGE)
 	if scavenge:
 		scavenge.start(scavenge_time, feet)

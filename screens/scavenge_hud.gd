@@ -39,7 +39,7 @@ func follow(run: CrashRun, shop: Shop, is_guest: bool) -> void:
 	_run = run
 	_shop = shop
 	_pile.start_at(shop.pile)
-	_keys.fill(KEYS if is_guest else KEYS + (["Enter: head back early"] as Array[String]))
+	_keys.fill(KEYS if is_guest or run.setup.versus else KEYS + (["Enter: head back early"] as Array[String]))
 	run.decided.connect(_on_decided)
 	run.crowd.banked.connect(_on_banked)
 	run.crowd.knocked.connect(_on_knocked)
@@ -79,7 +79,9 @@ func _show_hands(me: Walker) -> void:
 
 
 func _on_decided(crashed: bool) -> void:
-	if crashed and not _run.setup.versus:
+	if crashed and _run.setup.versus:
+		tell(VersusWords.headline(_run) + "\nGrab what you can and take it to your bin!", 5.0)
+	elif crashed:
 		var news := ResultText.headline(_run) + "\n" + ResultText.bad_news(_run) + ResultText.good_news(_run)
 		tell(news + "Grab what you can and take it to your bin!", 5.0)
 

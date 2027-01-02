@@ -2,11 +2,16 @@ class_name Standings
 ## How a run turned out, worked out from what is left of the two carts.
 
 
-## The team that knocked out the other Little Guy and kept its own. Losing both counts for nobody, and
-## gives "".
+## The team that knocked out the other Little Guy and kept its own, or "" for nobody. Losing both counts
+## for nobody in the normal game. In a versus match whoever's came off last wins then.
 static func winner(run: CrashRun) -> String:
-	if run.blue.has_little_guy() == run.red.has_little_guy():
+	if run.blue.has_little_guy() and run.red.has_little_guy():
 		return ""
+	if not run.blue.has_little_guy() and not run.red.has_little_guy():
+		var gap: float = run.fell.get(Teams.BLUE, 0.0) - run.fell.get(Teams.RED, 0.0)
+		if not run.setup.versus or gap == 0:
+			return ""
+		return Teams.BLUE if gap > 0 else Teams.RED
 	return Teams.BLUE if run.blue.has_little_guy() else Teams.RED
 
 

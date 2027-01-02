@@ -58,6 +58,11 @@ static func is_computer(team: String) -> bool:
 	return casts[team].is_empty()
 
 
+## Players on both carts: a versus match.
+static func is_battle() -> bool:
+	return not (is_computer(Teams.BLUE) or is_computer(Teams.RED))
+
+
 static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
 	if is_computer(team) and not is_little:
 		return RivalKind.model_of(rival_in(def.resource_path.get_file().get_basename()), def.body_scale)

@@ -1,48 +1,88 @@
 class_name Bout
 extends RefCounted
-## Remembers a versus duel between its rounds: the score, and the carts. Duel does the same for the game
-## against the computer. Only the host has one that is on.
+## Remembers a versus match between its rounds: the score, and both carts. Duel does the same for the game
+## against the computer. Only the host has one that is on. What each team owns is in Duel.shops.
 
-## Round wins that win the whole duel.
+## Round wins that win the match.
 const WINS := 3
+## What each team starts with, and the cash both get before every next round, won or lost.
+const START := {"cash": 60, "wood": 24, "metal": 16}
+const PAY := 60
+const CART := "Box"
+## After this many draws in a row both Little Guys hold on less well, by this much more each time.
+const DRAWS := 2
+const LOOSER := 0.6
+## Instead of a place from Level.ORDER: another one each round.
+const ANYWHERE := -1
+## Electrical scrap gets less rare as if you beat this many rivals each round.
+const RIVALS_A_ROUND := 4
 
 ## You chose versus in the menu, and didn't go back yet.
 var is_on := false
+## A match is going on. Otherwise everyone is in the lobby.
+var is_playing := false
+var round_number := 1
 ## Round wins by team.
-var score := {}
-## Which of ReadyCarts each side has, by team.
-var carts := {Teams.BLUE: 0, Teams.RED: 0}
+var score := {Teams.BLUE: 0, Teams.RED: 0}
+## Draws in a row.
+var draws := 0
+## The host's choice: a number in Level.ORDER, or ANYWHERE. And where this round is.
+var place := 0
+var here := 0
+## Both carts as they are now, by team.
+var plans := {}
 ## Who plays each side. See Crew.casts.
 var casts := {Teams.BLUE: [] as Array[String], Teams.RED: [] as Array[String]}
 var rng := RandomNumberGenerator.new()
 
-## What is left of both carts after a round where both Little Guys held on. Empty when they start whole.
-var _battered := {}
+var _shops: Dictionary
 
 
-func start() -> void:
-	is_on = true
+func _init(shops: Dictionary) -> void:
+	_shops = shops
+	rng.randomize()
 	start_over()
 
 
-## A new friend, or the next duel, starts at nothing to nothing.
+## Everything fresh and equal.
 func start_over() -> void:
+	is_playing = false
+	round_number = 1
+	draws = 0
 	score = {Teams.BLUE: 0, Teams.RED: 0}
-	_battered = {}
+	for team: String in Teams.BOTH:
+		plans[team] = StarterCarts.plan(CART)
+	pick_place()
 
 
-## Once someone's Little Guy is off, everybody gets a whole cart. Until then the same two carts go again, dents
-## and loose Little Guys included, so it can't stay undecided for long. Carts that missed each other go
-## again too.
+func begin() -> void:
+	start_over()
+	for team: String in Teams.BOTH:
+		var fresh := Shop.new()
+		fresh.pile = START.duplicate()
+		_shops[team].unpack(fresh.pack())
+	_restock()
+	is_playing = true
+
+
+func pick_place() -> void:
+	here = rng.randi() % Level.ORDER.size() if place == ANYWHERE else place
+
+
+func has_both() -> bool:
+	return casts.values().all(func(cast: Array[String]) -> bool: return not cast.is_empty())
+
+
+## After a crash: counts it, patches up what is left of both carts, and pays both teams the same.
 func next_round(last: CrashRun) -> void:
+	draws = 0 if Standings.winner(last) else draws + 1
 	score = score_after(last)
-	if champion(score):
-		start_over()
-		return
-	_battered = {}
-	if last.blue.has_little_guy() and last.red.has_little_guy():
-		for team: String in Teams.BOTH:
-			_battered[team] = PatchUp.of(last.cart_of(team), rng).plan
+	round_number += 1
+	for team: String in Teams.BOTH:
+		plans[team] = PatchUp.of(last.cart_of(team), rng).plan
+		_shops[team].earn({"cash": PAY}, "")
+	_restock()
+	pick_place()
 
 
 static func score_after(run: CrashRun) -> Dictionary:
@@ -53,7 +93,7 @@ static func score_after(run: CrashRun) -> Dictionary:
 	return now
 
 
-## The team that won the whole duel, or "" while it goes on.
+## The team that won the whole match, or "" while it goes on.
 static func champion(now: Dictionary) -> String:
 	for team: String in Teams.BOTH:
 		if now[team] >= WINS:
@@ -61,28 +101,67 @@ static func champion(now: Dictionary) -> String:
 	return ""
 
 
-## Nobody gets to swap a battered cart for a whole one.
-func can_choose() -> bool:
-	return _battered.is_empty()
+## Someone alone against two or three gets that many times as much for their scrap.
+func shares() -> Dictionary:
+	var sizes := {}
+	for team: String in Teams.BOTH:
+		sizes[team] = maxi(Crew.seats_of(casts[team]).size(), 1)
+	return {
+		Teams.BLUE: maxi(sizes.red / sizes.blue, 1),
+		Teams.RED: maxi(sizes.blue / sizes.red, 1),
+	}
 
 
-func choose_next(team: String) -> void:
-	carts[team] = (carts[team] + 1) % ReadyCarts.NAMES.size()
+## How firmly both Little Guys hold on, 1 as always.
+func grip() -> float:
+	return pow(LOOSER, maxi(draws - DRAWS + 1, 0))
 
 
-## Until a friend is in, the computer's people sit on the red cart, and nobody can start.
 func make_run() -> CrashRun:
 	var setup := RunSetup.new()
 	setup.casts = casts.duplicate(true)
-	setup.blue_plan = _plan_of(Teams.BLUE)
-	setup.red_plan = _plan_of(Teams.RED)
+	for team: String in Teams.BOTH:
+		CrewSeats.fit_seats(plans[team], Crew.seats_of(casts[team]))
+		plans[team][PlanTree.find_type(plans[team], "little_guy")].hold = grip()
+		setup.gear[team] = GearTrade.by_seat(_shops[team], casts[team])
+	setup.blue_plan = plans.blue
+	setup.red_plan = plans.red
+	setup.beaten = here * Level.RIVALS_EACH
+	setup.electrical = RivalCarts.electrical_share((round_number - 1) * RIVALS_A_ROUND)
+	setup.cargo_seed = rng.randi()
+	var winner := champion(score)
+	setup.is_party = winner != ""
 	setup.versus = {
-		score = score.duplicate(), carts = carts.duplicate(), can_choose = can_choose()}
+		score = score.duplicate(), shares = shares(), champion = winner, draws = draws, round = round_number}
 	var run := CrashRun.new(setup)
-	# The friend's keys come in through HostFeed.
+	# The friends' keys come in through HostFeed.
 	run.pilots.blue = KeyboardPilot.new()
 	return run
 
 
-func _plan_of(team: String) -> Array[PlannedPart]:
-	return _battered[team] if _battered else ReadyCarts.plan(ReadyCarts.NAMES[carts[team]])
+func pack() -> Dictionary:
+	return {
+		score = score, round_number = round_number, draws = draws, place = place, here = here,
+		blue = PlannedPart.to_rows(plans.blue), red = PlannedPart.to_rows(plans.red),
+		shops = [_shops.blue.pack(), _shops.red.pack()],
+	}
+
+
+## Goes on with a match that pack() wrote down.
+func unpack(from: Dictionary) -> void:
+	for what: String in ["score", "round_number", "draws", "place", "here"]:
+		set(what, from[what])
+	for number in 2:
+		var team: String = Teams.BOTH[number]
+		plans[team] = PlannedPart.from_rows(from[team])
+		_shops[team].unpack(from.shops[number])
+	is_playing = true
+
+
+## Both teams get the same special buys.
+func _restock() -> void:
+	var same := rng.randi()
+	for team: String in Teams.BOTH:
+		var luck := RandomNumberGenerator.new()
+		luck.seed = same
+		_shops[team].restock(luck)

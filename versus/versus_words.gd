@@ -1,58 +1,36 @@
 class_name VersusWords
-## What the screen says in a versus duel. Everything comes from the run, so both computers can say it.
+## What the screen says in a versus match. Everything comes from the run, so every computer can say it.
 
 
-## Returns the big line, the small one above the rest, and the details, for before a ride. `ready` has the
-## people who pressed Space.
-static func before(run: CrashRun, ready: Array[String]) -> Array[String]:
-	if not has_friend(run):
-		return ["Waiting for your friend", "", "They choose “Join a game” and need your code. Press O to copy it."]
+## Returns the big line, the small one above the rest, and the details, for just before a ride.
+static func before(run: CrashRun) -> Array[String]:
 	var news := ""
-	var friend := name_of(Teams.other(Teams.mine))
-	if friend.to_lower() in ready:
-		news = "%s is ready." % friend
-	elif ready:
-		news = "You are ready. Waiting for %s." % friend
-	elif not run.setup.versus.can_choose:
-		news = "Same carts again, dents and all, until a Little Guy comes off."
-	var carts: Dictionary = run.setup.versus.carts
-	var about := "First to %d     Your %s against %s's %s" % [Bout.WINS,
-		ReadyCarts.NAMES[carts[Teams.mine]], friend, ReadyCarts.NAMES[carts[Teams.other(Teams.mine)]]]
-	return [score_line(run.setup.versus.score), about, news]
-
-
-static func keys_before(run: CrashRun, ready: Array[String]) -> String:
-	var keys: Array[String] = []
-	if has_friend(run) and name_of(Teams.mine).to_lower() not in ready:
-		keys.append("Space: ready")
-	if run.setup.versus.can_choose:
-		keys.append("B: another cart")
-	keys.append("A and D: steer     S: brake")
-	if run.mine().triggers.all():
-		keys.append("1: " + run.mine().triggers.all()[0].def.trigger.to_lower())
-	return KeyHints.GAP.join(keys)
+	if run.setup.versus.draws >= Bout.DRAWS:
+		news = "%d draws in a row, so both Little Guys sit looser now." % run.setup.versus.draws
+	return [score_line(run.setup.versus.score), "Round %d     First to %d" % [run.setup.versus.round, Bout.WINS], news]
 
 
 ## The same three lines for after it.
 static func after(run: CrashRun, crashed: bool) -> Array[String]:
 	var score := Bout.score_after(run)
+	var earned := "You took home: %s" % Materials.words(run.crowd.earned[Teams.mine])
+	if not crashed:
+		return ["You missed each other", "", "That one doesn't count."]
 	var champion := Bout.champion(score)
 	if champion:
-		var big := "You win the duel!" if champion == Teams.mine else "%s wins the duel" % name_of(champion)
-		return [big, headline(run, crashed), score_line(score)]
-	return [headline(run, crashed), "", score_line(score)]
+		var big := "You win the match!" if champion == Teams.mine else "%s the match" % _win(champion)
+		return [big, headline(run), score_line(score)]
+	return [headline(run), earned, score_line(score)]
 
 
-static func headline(run: CrashRun, crashed: bool) -> String:
-	if not crashed:
-		return "You missed each other"
-	var friend := name_of(Teams.other(Teams.mine))
+static func headline(run: CrashRun) -> String:
+	var are_both_out := not run.blue.has_little_guy() and not run.red.has_little_guy()
 	match Standings.winner(run):
 		"":
-			return "Both Little Guys held on" if run.mine().has_little_guy() else "Both Little Guys are out"
+			return "Both Little Guys fell at once" if are_both_out else "Both Little Guys held on"
 		Teams.mine:
-			return "You got %s's Little Guy!" % friend
-	return "%s got your Little Guy" % friend
+			return "Yours fell last, so you win the round!" if are_both_out else "You got their Little Guy!"
+	return "Theirs fell last, so they win the round" if are_both_out else "They got your Little Guy"
 
 
 static func score_line(score: Dictionary) -> String:
@@ -60,10 +38,28 @@ static func score_line(score: Dictionary) -> String:
 	return "You %d : %d %s" % [score[Teams.mine], score[other], name_of(other)]
 
 
-static func has_friend(run: CrashRun) -> bool:
-	return not run.setup.casts[Teams.RED].is_empty()
+## What you do on the cart, and with which keys.
+static func job(run: CrashRun) -> String:
+	var keys: Array[String] = ["A and D: steer     S: brake"]
+	if run.my_seat != Crew.DRIVER:
+		var is_gunner := run.mine().swivel.is_manned_by(run.my_seat)
+		keys = ["A and D: swing your platform" if is_gunner else "A and D: lean"]
+	return KeyHints.GAP.join(keys)
 
 
-## Whoever drives for this team.
+## Everyone on this team, such as "Hank and June".
 static func name_of(team: String) -> String:
-	return Crew.casts[team][0].capitalize() if Crew.casts[team] else "The computer"
+	return names(Crew.casts[team])
+
+
+static func names(cast: Array) -> String:
+	var all := cast.filter(func(person: String) -> bool: return person != "").map(func(person: String) -> String:
+		return person.capitalize())
+	if all.is_empty():
+		return "Nobody"
+	var last: String = all.pop_back()
+	return "%s and %s" % [", ".join(all), last] if all else last
+
+
+static func _win(team: String) -> String:
+	return name_of(team) + (" win" if Crew.seats_of(Crew.casts[team]).size() > 1 else " wins")

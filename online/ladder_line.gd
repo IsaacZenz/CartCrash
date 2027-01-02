@@ -10,25 +10,41 @@ const NOBODY := 0
 const RATE := 20.0
 
 var _connection: Connection
+var _roster: Roster
 var _pusher: LadderPusher
-## The host's are the real ones, and friends have a copy.
-var _holder := NOBODY
-var _place := RollingLadder.PARKED
+## Who holds the ladder of each team, and where it is. The host's are the real ones, and friends have a copy
+## of their own team's.
+var _holders := {}
+var _places := {}
 var _since := 0.0
 ## You rolled it since its place last went out.
 var _has_moved := false
 
 
-func _init(connection: Connection) -> void:
+func _init(connection: Connection, roster: Roster) -> void:
 	_connection = connection
-	connection.friend_left.connect(func(id: int) -> void: _on_hold_asked(id, false, _place))
+	_roster = roster
+	_park()
+	connection.friend_left.connect(_on_friend_left)
+
+
+func _park() -> void:
+	for team: String in Teams.BOTH:
+		_holders[team] = NOBODY
+		_places[team] = RollingLadder.PARKED
+
+
+## Connection tells this before the roster forgets them, or after. Either way their ladder is free again.
+func _on_friend_left(id: int) -> void:
+	for team: String in Teams.BOTH:
+		if _holders[team] == id:
+			_let_go(team, _places[team])
 
 
 ## A workshop has opened, for the host or for a friend. Its ladder is parked.
 func follow(workshop: Workshop) -> void:
 	_pusher = workshop.ladder
-	_holder = NOBODY
-	_place = RollingLadder.PARKED
+	_park()
 	_has_moved = false
 	_pusher.hold_wanted.connect(_on_hold_wanted)
 	_pusher.rolled.connect(_on_rolled)
@@ -45,7 +61,7 @@ func _on_hold_wanted(wants: bool, place: Vector3) -> void:
 
 
 func _on_rolled(place: Vector3) -> void:
-	_place = place
+	_places[Teams.mine] = place
 	_has_moved = true
 
 
@@ -56,36 +72,50 @@ func _process(delta: float) -> void:
 	_since = 0.0
 	_has_moved = false
 	if _connection.is_guest():
-		_hear_place.rpc_id(Roster.HOST, _place)
+		_hear_place.rpc_id(Roster.HOST, _places[Teams.mine])
 	else:
 		_pass_on(Roster.HOST)
 
 
 ## On the host.
 func _on_hold_asked(who: int, wants: bool, place: Vector3) -> void:
-	if wants and _holder == NOBODY:
-		_holder = who
-	elif not wants and _holder == who:
-		_holder = NOBODY
-		if RollingLadder.makes_sense(place):
-			_place = place
+	var team := _roster.team_of(who)
+	if wants and _holders[team] == NOBODY:
+		_holders[team] = who
+	elif not wants and _holders[team] == who:
+		_let_go(team, place if RollingLadder.makes_sense(place) else _places[team])
+		return
 	elif not wants:
 		return
 	# Also when someone else was first, so that whoever asked hears about it.
-	for id in _connection.friends():
-		_hear_news.rpc_id(id, _place, _holder)
-	_show(Roster.HOST)
+	_tell(team)
+
+
+func _let_go(team: String, place: Vector3) -> void:
+	_holders[team] = NOBODY
+	_places[team] = place
+	_tell(team)
+
+
+func _tell(team: String) -> void:
+	for id in _roster.friends_on(team):
+		if id in _connection.friends():
+			_hear_news.rpc_id(id, _places[team], _holders[team])
+	if team == Teams.mine:
+		_show(Roster.HOST)
 
 
 func _pass_on(from: int) -> void:
-	for id in _connection.friends():
+	var team := _roster.team_of(from)
+	for id in _roster.friends_on(team):
 		if id != from:
-			_hear_place.rpc_id(id, _place)
+			_hear_place.rpc_id(id, _places[team])
 
 
 func _show(me: int, is_first := false) -> void:
 	if is_instance_valid(_pusher):
-		_pusher.hear(_place, _holder == me, _holder != NOBODY, is_first)
+		var holder: int = _holders[Teams.mine]
+		_pusher.hear(_places[Teams.mine], holder == me, holder != NOBODY, is_first)
 
 
 ## A friend's workshop has opened, maybe long after the host's.
@@ -93,7 +123,7 @@ func _show(me: int, is_first := false) -> void:
 func _hear_hello() -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if id in _connection.friends():
-		_hear_news.rpc_id(id, _place, _holder, true)
+		_hear_news.rpc_id(id, _places[_roster.team_of(id)], _holders[_roster.team_of(id)], true)
 
 
 @rpc("any_peer", "reliable", "call_remote", 3)
@@ -105,9 +135,9 @@ func _hear_hold(wants: bool, place: Vector3) -> void:
 
 @rpc("authority", "reliable", "call_remote", 3)
 func _hear_news(place: Vector3, holder: int, is_first := false) -> void:
-	_holder = holder
+	_holders[Teams.mine] = holder
 	if holder != multiplayer.get_unique_id():
-		_place = place
+		_places[Teams.mine] = place
 	_show(multiplayer.get_unique_id(), is_first)
 
 
@@ -118,11 +148,15 @@ func _hear_place(place: Vector3) -> void:
 	if not RollingLadder.makes_sense(place):
 		return
 	if _connection.is_guest():
-		if from != Roster.HOST or _holder in [NOBODY, multiplayer.get_unique_id()]:
+		if from != Roster.HOST or _holders[Teams.mine] in [NOBODY, multiplayer.get_unique_id()]:
 			return
-	elif from != _holder:
+		_places[Teams.mine] = place
+		_show(multiplayer.get_unique_id())
 		return
-	_place = place
-	_show(multiplayer.get_unique_id())
-	if not _connection.is_guest():
-		_pass_on(from)
+	var team := _roster.team_of(from)
+	if team == "" or from != _holders[team]:
+		return
+	_places[team] = place
+	if team == Teams.mine:
+		_show(Roster.HOST)
+	_pass_on(from)

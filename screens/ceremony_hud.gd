@@ -14,11 +14,15 @@ var _way_out := ""
 var _has_won := false
 
 
-func _init(cast: Array[String], is_guest: bool) -> void:
+func _init(setup: RunSetup, team: String, is_guest: bool) -> void:
+	var cast: Array[String] = setup.casts[team]
+	var title := "You beat the game!"
+	if setup.versus:
+		title = "You win the match!" if team == Teams.mine else "The other team wins!"
 	var root := Words.layer()
 	add_child(root)
 	var rows := VBoxContainer.new()
-	rows.add_child(Words.title(46, "You beat the game!", SignLook.PAPER))
+	rows.add_child(Words.title(46, title, SignLook.PAPER))
 	rows.add_child(Words.make(20, _names(cast)))
 	_sign.add_child(rows)
 	Spots.put(root, _sign, Control.PRESET_CENTER_TOP)
@@ -31,12 +35,13 @@ func _init(cast: Array[String], is_guest: bool) -> void:
 	_slip.add_child(about)
 	_slip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_hints.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_has_won = not mine.is_empty()
+	_has_won = not mine.is_empty() and not setup.versus
 	_slip.visible = false
 	for box: Control in [_slip, _hints]:
 		bottom.add_child(box)
 	Spots.put(root, bottom, Control.PRESET_CENTER_BOTTOM)
-	_way_out = "The host picks what's next" if is_guest else "Space: keep playing with this cart     Esc: pause"
+	var next := "play again" if setup.versus else "keep playing with this cart"
+	_way_out = "The host picks what's next" if is_guest else "Space: %s     Esc: pause" % next
 
 
 func show_at(clock: float, can_end: bool) -> void:

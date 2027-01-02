@@ -20,8 +20,6 @@ signal lever_told(is_go: bool, person: String)
 signal edit_asked(friend: int, edit: Array)
 ## The host couldn't do your change.
 signal edit_refused(why: String)
-## A friend wants another cart in a versus duel. See Bout.
-signal cart_asked(friend: int)
 ## A friend presses a number key at the control panel.
 signal fire_asked(friend: int, number: int)
 ## Who plays which person now. See Roster.
@@ -102,15 +100,6 @@ func ask_lever(is_go: bool) -> void:
 func tell_lever(to: Array[int], is_go: bool, person: String) -> void:
 	for id in to:
 		_hear_lever.rpc_id(id, is_go, person)
-
-
-func ask_cart() -> void:
-	_hear_cart.rpc_id(1)
-
-
-@rpc("any_peer", "reliable")
-func _hear_cart() -> void:
-	cart_asked.emit(multiplayer.get_remote_sender_id())
 
 
 func ask_fire(number: int) -> void:

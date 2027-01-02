@@ -7,7 +7,7 @@ var run: CrashRun
 var surroundings := Surroundings.new()
 var camera := CameraRig.new()
 var online := Online.new(duel)
-var build := BuildTime.new(online, duel.shop)
+var build := BuildTime.new(online, duel.shops)
 var door := FrontDoor.new(online)
 var pause := PauseSwitch.new(online)
 var ceremony := Ceremony.new(duel, build)
@@ -28,20 +28,22 @@ var _test: Node
 
 
 func _ready() -> void:
-	versus = VersusGame.new(self, _controls, _hud)
+	versus = VersusGame.new(self, _controls)
 	PeopleShelf.fill()
 	duel.rng.randomize()
 	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, _teacher, door, pause]
 	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build, ceremony, versus]:
 		add_child(node)
-	build.changed.connect(progress.save)
+	build.changed.connect(func(plan: Array[PlannedPart]) -> void:
+		if not versus.is_on():
+			progress.save(plan))
 	build.finished.connect(_on_built)
 	build.opened.connect(func() -> void:
-		run.blue.visible = false
+		run.mine().visible = false
 		build.workshop.computer.show_rival(run.setup)
 		_hud.visible = false)
 	_controls.pause_pressed.connect(pause.open)
-	pause.exit_pressed.connect(_on_exit)
+	pause.exit_pressed.connect(leave_game)
 	pause.switched.connect(_on_pause_switched)
 	_controls.view_switched.connect(camera.switch_view)
 	_connect_online()
@@ -78,7 +80,7 @@ func go_home(news := "") -> void:
 
 ## Opens the workshop for the cart you will ride next.
 func open_build() -> void:
-	build.open(duel.player_plan)
+	build.open({Teams.BLUE: duel.player_plan})
 
 
 func next_run() -> void:
@@ -129,8 +131,8 @@ func _show(next: CrashRun) -> void:
 	run.started.connect(camera.snap)
 	run.my_seat = online.casting.my_seat()
 	run.feet[Teams.mine][run.my_seat] = _feet.input
-	# A versus duel is over nothing but honor, for now.
-	_earnings = null if run.setup.versus else Earnings.new(run, duel.shop, null if online.is_guest() else progress)
+	var saves_to := null if online.is_guest() or run.setup.versus else progress
+	_earnings = Earnings.new(run, duel.shop, saves_to, Teams.mine)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	for each: Node in [_feet, _effects, _triggers, _teacher, camera]:
 		each.follow(run)
@@ -144,7 +146,10 @@ func _show(next: CrashRun) -> void:
 
 
 func _on_built(plan: Array[PlannedPart]) -> void:
-	duel.player_plan = plan
+	if versus.bout.is_on:
+		versus.bout.plans = build.plans_now().duplicate()
+	else:
+		duel.player_plan = plan
 	begin_run()
 	run.add_child(SetOff.new(run))
 
@@ -177,7 +182,8 @@ func _on_entered() -> void:
 		_hud.wait_for_host()
 
 
-func _on_exit() -> void:
+## Back to the menu from inside a game, alone or with friends.
+func leave_game() -> void:
 	var was_guest := online.is_guest()
 	online.leave()
 	# A guest is sent home by leaving.

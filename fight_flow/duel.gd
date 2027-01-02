@@ -22,6 +22,8 @@ var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## Your team's materials, and what the stand sells.
 var shop := Shop.new()
+## What each team owns in a versus match. Blue's is the one above. Only the host uses red's.
+var shops := {Teams.BLUE: shop, Teams.RED: Shop.new()}
 ## Gives both sides the same cart and start. Only the automatic test uses this.
 var is_mirrored := false
 ## Who plays on your cart. See Crew.cast.

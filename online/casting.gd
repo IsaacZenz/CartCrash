@@ -37,29 +37,40 @@ func pick(person: String) -> void:
 
 
 ## Whoever has this seat drives from now on, and whoever drove gets this seat. Only the host calls this.
-func give_wheel(seat: String) -> void:
-	roster.take_seat(roster.sitter_of(seat), Crew.DRIVER)
+func give_wheel(seat: String, team := Teams.BLUE) -> void:
+	roster.take_seat(roster.sitter_of(seat, team), Crew.DRIVER)
 	_share()
+
+
+## Puts someone on the other team. Only the host calls this.
+func change_side(id: int) -> void:
+	roster.change_side(id)
+	_share()
+
+
+## Two teams, or one again. Only the host calls this, before friends come in.
+func play_versus(is_versus: bool) -> void:
+	roster.is_versus = is_versus
 
 
 ## The person this computer plays now.
 func my_person() -> String:
-	return roster.person_of(_my_number())
+	return roster.person_of(my_number())
 
 
 ## The seat this computer plays. See Crew.SEATS.
 func my_seat() -> String:
-	return roster.seat_of(_my_number())
+	return roster.seat_of(my_number())
 
 
 ## The side this computer plays. See Teams.
 func my_team() -> String:
-	return roster.team_of(_my_number())
+	return roster.team_of(my_number())
 
 
 ## Who else plays this person: "", "the host" or "a friend".
 func taken_by(person: String) -> String:
-	var owner := roster.taker_of(person, _my_number())
+	var owner := roster.taker_of(person, my_number())
 	if not owner:
 		return ""
 	return "the host" if owner == Roster.HOST else "a friend"
@@ -71,7 +82,8 @@ func be_alone() -> void:
 	_tell()
 
 
-func _my_number() -> int:
+## This computer's number in the roster.
+func my_number() -> int:
 	return _connection.multiplayer.get_unique_id() if _connection.is_guest() else Roster.HOST
 
 

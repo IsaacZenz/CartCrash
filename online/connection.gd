@@ -59,6 +59,11 @@ func delay() -> int:
 	return roundi(_meter.delay)
 
 
+## The longest delay that any of these friends measured. Only for the host.
+func worst_delay(of: Array[int]) -> float:
+	return of.reduce(func(worst: float, id: int) -> float: return maxf(worst, _meter.heard.get(id, 0.0)), 0.0)
+
+
 ## What friends in other homes need to join you. "" when you aren't hosting, or only on the home network.
 func code() -> String:
 	return Lines.code_of(multiplayer.multiplayer_peer) if is_hosting() else ""

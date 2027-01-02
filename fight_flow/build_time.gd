@@ -1,7 +1,8 @@
 class_name BuildTime
 extends Node
 ## The part of the game between crashes, when the cart is built. Opens the workshop, and
-## makes sure everyone who is building sees the same cart.
+## makes sure everyone who is building sees the same cart. In a versus match the host keeps a cart for each team,
+## and nobody sees the other one.
 
 ## The workshop is on screen now, for the host or for a friend.
 signal opened
@@ -9,6 +10,8 @@ signal opened
 signal finished(plan: Array[PlannedPart])
 ## Someone changed the cart. Only on the host.
 signal changed(plan: Array[PlannedPart])
+## In a versus match: someone pulled their team's lever, or wants to wait. Only on the host. See BuildClock.
+signal lever_pulled(person: String, is_go: bool)
 
 ## Null while nobody is building.
 var workshop: Workshop
@@ -16,14 +19,16 @@ var workshop: Workshop
 var _online: Online
 ## A menu covers the game, so the mouse belongs to that.
 var _is_held_back := false
-var _shop: Shop
-## Only the host has one, because the host makes the changes.
-var _blueprint: Blueprint
+## What each team owns, by team.
+var _shops: Dictionary
+## By team. Only the host has any, because the host makes the changes.
+var _blueprints := {}
+var _plans := {}
 
 
-func _init(online: Online, shop: Shop) -> void:
+func _init(online: Online, shops: Dictionary) -> void:
 	_online = online
-	_shop = shop
+	_shops = shops
 	online.build_told.connect(_on_build_told)
 	online.edit_asked.connect(_on_edit_asked)
 	online.edit_refused.connect(_on_edit_refused)
@@ -36,16 +41,19 @@ func is_open() -> bool:
 	return workshop != null
 
 
-func open(plan: Array[PlannedPart]) -> void:
+## `plans` has a cart for each team that builds.
+func open(plans: Dictionary) -> void:
 	close()
-	_blueprint = Blueprint.new(plan, _shop)
-	_blueprint.wheel_given.connect(_online.casting.give_wheel)
-	_blueprint.changed.connect(_on_changed)
+	for team: String in plans:
+		_blueprints[team] = Blueprint.new(plans[team], _shops[team])
+		_blueprints[team].wheel_given.connect(_online.casting.give_wheel.bind(team))
+		_blueprints[team].changed.connect(_on_changed.bind(team))
 	_open_workshop(true)
-	workshop.edit_wanted.connect(func(edit: Array) -> void: _blueprint.apply(edit))
+	workshop.edit_wanted.connect(func(edit: Array) -> void: _blueprints[Teams.mine].apply(edit))
 	workshop.lever.wanted.connect(_on_my_lever)
 	workshop.lever.ran_out.connect(finish)
-	_on_changed()
+	for team: String in plans:
+		_on_changed(team)
 
 
 ## Closes the workshop without keeping anything.
@@ -53,26 +61,40 @@ func close() -> void:
 	if workshop:
 		workshop.queue_free()
 	workshop = null
-	_blueprint = null
+	_blueprints.clear()
 
 
 func finish() -> void:
-	var plan := _blueprint.plan
+	var plan: Array[PlannedPart] = _blueprints[Teams.BLUE].plan
+	plans_now()
 	close()
 	finished.emit(plan)
 
 
+## The carts as they are now, by team. After building it still has the last ones.
+func plans_now() -> Dictionary:
+	for team: String in _blueprints:
+		_plans[team] = _blueprints[team].plan
+	return _plans
+
+
 ## Someone joined, left or plays someone else. Everyone goes on building where they were.
 func change_crew(cast: Array[String]) -> void:
-	var is_same := Crew.seats_of(cast) == Crew.seats_of(Crew.cast)
-	Crew.cast = cast
-	if not _blueprint:
-		workshop.show_plan(workshop.plan)
-		return
-	if is_same:
-		_on_changed()
+	if _blueprints:
+		change_team(Teams.mine, cast)
 	else:
-		_blueprint.change_crew(Crew.seats_of(cast))
+		Crew.cast = cast
+		workshop.show_plan(workshop.plan)
+
+
+## On the host, for either team.
+func change_team(team: String, cast: Array[String]) -> void:
+	var is_same := Crew.seats_of(cast) == Crew.seats_of(Crew.casts[team])
+	Crew.casts[team] = cast
+	if is_same:
+		_on_changed(team)
+	else:
+		_blueprints[team].change_crew(Crew.seats_of(cast))
 
 
 func let_go() -> void:
@@ -90,7 +112,7 @@ func hold_back(is_held: bool) -> void:
 
 
 func _open_workshop(is_host: bool) -> void:
-	workshop = Workshop.new(_shop, _online.casting.my_person)
+	workshop = Workshop.new(_shop(), _online.casting.my_person)
 	add_child(workshop)
 	_online.ladder.follow(workshop)
 	_online.builders.follow(workshop)
@@ -101,17 +123,24 @@ func _open_workshop(is_host: bool) -> void:
 	opened.emit()
 
 
-func _on_changed() -> void:
-	# First, because a test game fills up what was just paid.
-	changed.emit(_blueprint.plan)
-	workshop.show_plan(_blueprint.plan)
-	workshop.show_shop()
-	_online.share_build(_blueprint.plan, _shop)
+## Your own team's. A friend's computer only has one shop, whatever team they are on.
+func _shop() -> Shop:
+	return _shops[Teams.BLUE]
+
+
+func _on_changed(team: String) -> void:
+	var plan: Array[PlannedPart] = _blueprints[team].plan
+	if team == Teams.mine:
+		# First, because a test game fills up what was just paid.
+		changed.emit(plan)
+		workshop.show_plan(plan)
+		workshop.show_shop()
+	_online.share_build(plan, _shops[team], team)
 
 
 ## On a friend's computer: the host opened the workshop, or something changed in it.
 func _on_build_told(plan: Array[PlannedPart], shop: Dictionary) -> void:
-	_shop.unpack(shop)
+	_shop().unpack(shop)
 	if not workshop:
 		_open_workshop(false)
 		workshop.edit_wanted.connect(_online.ask_edit)
@@ -122,8 +151,9 @@ func _on_build_told(plan: Array[PlannedPart], shop: Dictionary) -> void:
 
 
 func _on_edit_asked(friend: int, edit: Array) -> void:
-	if _blueprint and not _blueprint.apply(edit):
-		_online.refuse_edit(friend, TooLate.words(_shop, edit))
+	var team := _online.casting.roster.team_of(friend)
+	if _blueprints.has(team) and not _blueprints[team].apply(edit):
+		_online.refuse_edit(friend, TooLate.words(_shops[team], edit))
 
 
 func _on_edit_refused(why: String) -> void:
@@ -133,11 +163,11 @@ func _on_edit_refused(why: String) -> void:
 
 ## The fortune teller had cash or materials for the team. It may come just after building ended.
 func _on_prize_won(amount: Dictionary) -> void:
-	if _blueprint:
-		_blueprint.earn(amount)
-		_on_changed()
+	if _blueprints:
+		_blueprints[Teams.BLUE].earn(amount)
+		_on_changed(Teams.BLUE)
 	else:
-		_shop.earn(amount, "")
+		_shop().earn(amount, "")
 
 
 func _on_my_lever(is_go: bool) -> void:
@@ -146,7 +176,9 @@ func _on_my_lever(is_go: bool) -> void:
 
 ## On the host. Two people may pull at the same time, and only the first one counts.
 func _on_lever_asked(person: String, is_go: bool) -> void:
-	if _blueprint and workshop.lever.is_counting() != is_go:
+	if _blueprints.size() > 1:
+		lever_pulled.emit(person, is_go)
+	elif _blueprints and workshop.lever.is_counting() != is_go:
 		workshop.lever.count(is_go, person)
 		_online.share_lever(is_go, person)
 
