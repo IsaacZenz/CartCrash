@@ -50,7 +50,7 @@ func _check_new_games() -> void:
 	_expect(SaveSlot.new(SaveSlot.SOLO).exists(), "but it does in the workshop")
 	_expect(not SaveSlot.new(SaveSlot.HOSTED).exists(), "hosting has its own save")
 	_earn(500)
-	_game._on_exit()
+	_game.leave_game()
 
 
 func _check_continue() -> void:
@@ -59,7 +59,7 @@ func _check_continue() -> void:
 	_expect(_cash() == Shop.START.cash, "a new game for hosting starts from nothing")
 	_expect(_game.online.connection.is_hosting(), "and friends can join")
 	_enter()
-	_game._on_exit()
+	_game.leave_game()
 	_expect(not _game.online.connection.is_hosting(), "going back to the menu stops hosting")
 	_open(SaveSlot.SOLO)
 	_expect("$%d" % (Shop.START.cash + 500) in _saves()._about.text, "the menu says what you saved")
@@ -67,7 +67,7 @@ func _check_continue() -> void:
 	_expect(_cash() == Shop.START.cash + 500, "Continue brings it back")
 	_expect(not _game.online.connection.is_hosting(), "without hosting")
 	_enter()
-	_game._on_exit()
+	_game.leave_game()
 
 
 func _check_asking() -> void:
@@ -87,7 +87,7 @@ func _check_asking() -> void:
 	_saves()._new.pressed.emit()
 	_saves()._erase.pressed.emit()
 	_enter()
-	_game._on_exit()
+	_game.leave_game()
 	_open(SaveSlot.SOLO)
 	_expect("$%d " % Shop.START.cash in _saves()._about.text, "a new game takes its place")
 	_saves().go_back()
@@ -101,9 +101,9 @@ func _check_dents() -> void:
 	_game.build.finish()
 	_game.start_ride()
 	await get_tree().physics_frame
-	_game.run.player.parts[0].health = 0.5
+	_game.run.blue.parts[0].health = 0.5
 	_game.run.start_scavenge()
-	_game._on_exit()
+	_game.leave_game()
 	var health: float = _game.duel.player_plan[0].health
 	_expect(is_equal_approx(health, 0.5 + PatchUp.REPAIR), "leaving repairs no more than the usual bit")
 
@@ -123,7 +123,7 @@ func _check_test_game() -> void:
 	_expect(_game.online.connection.is_test, "friends who join will hear that it isn't real")
 	Wardrobe.mine.play(RandomNumberGenerator.new())
 	_expect(Wardrobe.mine.tokens >= TestGame.PLENTY - 1, "there are plenty of tokens too")
-	_game._on_exit()
+	_game.leave_game()
 	_expect(Wardrobe.mine.tokens == 2 and Wardrobe.mine.owned.keys() == ["bowler"], "your real wardrobe is back")
 	_expect(_cash() != TestGame.PLENTY, "and so is your real game")
 	_expect(SaveSlot.new(SaveSlot.SOLO).describe() == real, "which didn't change")

@@ -19,6 +19,8 @@ const FAR_PATIENCE := 25.0
 
 ## Where a game on the home network listens. 0 is for a game that friends in other homes can join.
 var port := 0
+## How many friends the host lets in.
+var most_friends := MOST_FRIENDS
 ## The game is a test game, see TestGame. The host sets it, and friends hear it when they come in.
 var is_test := false
 
@@ -55,6 +57,11 @@ func friends() -> Array[int]:
 ## How long a word to the host and back takes, in milliseconds. Only for a friend.
 func delay() -> int:
 	return roundi(_meter.delay)
+
+
+## The longest delay that any of these friends measured. Only for the host.
+func worst_delay(of: Array[int]) -> float:
+	return of.reduce(func(worst: float, id: int) -> float: return maxf(worst, _meter.heard.get(id, 0.0)), 0.0)
 
 
 ## What friends in other homes need to join you. "" when you aren't hosting, or only on the home network.
@@ -137,7 +144,7 @@ func _knock(version: String) -> void:
 		return
 	if version != _version():
 		_turn_away.rpc_id(id, "The host has version %s and you have %s. Use the same one." % [_version(), version])
-	elif _friends.size() >= MOST_FRIENDS:
+	elif _friends.size() >= most_friends:
 		_turn_away.rpc_id(id, "That game is full.")
 	else:
 		_friends.append(id)

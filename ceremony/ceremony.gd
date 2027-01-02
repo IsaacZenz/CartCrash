@@ -56,14 +56,20 @@ func follow(run: CrashRun, is_guest: bool) -> bool:
 	_run = run
 	_is_guest = is_guest
 	if _clock == 0.0:
-		if WardrobeFile.is_spare():
-			# In a test game you get here without winning, and nothing in it is real.
-			Wardrobe.mine.earn_trophies()
-		Wardrobe.mine.wear_trophies()
+		# A versus match is only for bragging rights.
+		if not run.setup.versus:
+			_hand_out()
 		_noises.fanfare.play()
 		_noises.crowd.play()
 	_open()
 	return true
+
+
+func _hand_out() -> void:
+	if WardrobeFile.is_spare():
+		# In a test game you get here without winning, and nothing in it is real.
+		Wardrobe.mine.earn_trophies()
+	Wardrobe.mine.wear_trophies()
 
 
 func close() -> void:
@@ -77,18 +83,19 @@ func close() -> void:
 
 func _open() -> void:
 	# Your real cart waits at the start, but here it has a stand of its own.
-	_run.player.visible = false
+	_run.blue.visible = false
+	_run.red.visible = _run.setup.versus.is_empty()
 	_stage = Stage.new(_run.setup)
 	add_child(_stage)
 	_stage.party.popped.connect(_on_popped)
-	_view = CeremonyView.new(_stage.winners, _run.my_seat)
+	_view = CeremonyView.new(_stage.winners, _run.my_seat if _stage.team == Teams.mine else "")
 	_camera = Camera3D.new()
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.near = 0.05
 	_camera.far = 800.0
 	_stage.add_child(_camera)
 	_camera.make_current()
-	_hud = CeremonyHud.new(_run.setup.cast, _is_guest)
+	_hud = CeremonyHud.new(_run.setup, _stage.team, _is_guest)
 	add_child(_hud)
 	set_process(true)
 	_process(0.0)

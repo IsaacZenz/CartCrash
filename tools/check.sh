@@ -31,6 +31,7 @@ wait
 for level in 7 12 17 22 27 32; do
 	godot --headless --fixed-fps 60 -- --rounds=4 --level=$level --wheel=race_wheel >"$logs/level$level" 2>&1 &
 done
+godot --headless --fixed-fps 60 -- --versus-matches=1 --drivers=good,masher --scavenge=5 >"$logs/duels" 2>&1 &
 for number in 1 2; do
 	godot --headless --fixed-fps 60 -- --rounds=4 --base=banana_base --build=12 --seed=$number >"$logs/random$number" 2>&1 &
 done
@@ -55,15 +56,21 @@ wait
 godot --headless -- --lessons-host=24690 >"$logs/lessons_host" 2>&1 &
 godot --headless -- --lessons-join=127.0.0.1:24690 >"$logs/lessons_friend" 2>&1 &
 wait
+godot --headless -- --versus-host=24730 >"$logs/versus_host" 2>&1 &
+for friend in dolores june gus; do
+	godot --headless -- --versus-join=127.0.0.1:24730 --as=$friend >"$logs/versus_$friend" 2>&1 &
+done
+wait
 godot --headless -- --party-host=24700 >"$logs/party_host" 2>&1 &
 godot --headless -- --party-join=127.0.0.1:24700 >"$logs/party_friend" 2>&1 &
 wait
+grep "^VERSUS" "$logs/duels" || status=1
 for log in Box Soapbox Brick Lancer random1 random2 level7 level12 level17 level22 level27 level32; do
 	runs=$(grep -c "^ROUND" "$logs/$log")
 	echo "$log: $runs of 4 runs finished"
 	[ "$runs" = 4 ] || status=1
 done
-for log in workshop shop unlock special bases clear saves rides foot menu steering boosters triggers seats junk parts gadgets mounts purse swivel harm weapons gear rivals crew vanity bumps levels ladder signs guns computer arms axe lessons ceremony outfits_host outfits_friend ladder_host ladder_friend builders_host builders_friend builders_late driver_host driver_friend shopping_host shopping_friend visit_host visit_friend lessons_host lessons_friend party_host party_friend; do
+for log in workshop shop unlock special bases clear saves rides foot menu steering boosters triggers seats junk parts gadgets mounts purse swivel harm weapons gear rivals crew vanity bumps levels ladder signs guns computer arms axe lessons ceremony outfits_host outfits_friend ladder_host ladder_friend builders_host builders_friend builders_late driver_host driver_friend shopping_host shopping_friend visit_host visit_friend lessons_host lessons_friend party_host party_friend versus_host versus_dolores versus_june versus_gus; do
 	grep -E "^(FAILED|[A-Z]+ (all good|[0-9]+ checks))" "$logs/$log" || echo "The $log test stopped halfway."
 	grep -q "all good" "$logs/$log" || status=1
 done

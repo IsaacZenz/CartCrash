@@ -17,12 +17,22 @@ const DRIVER := "driver"
 ## Each is also the name of a part in parts/data.
 const SEATS: Array[String] = ["driver", "passenger", "passenger_2", "passenger_3"]
 
-## Who plays each seat on your cart, in the order of SEATS, or "" for a seat that nobody has.
-## A new run sets it.
-static var cast: Array[String] = []
+## Who plays each seat on each cart, by team and then in the order of SEATS, or "" for a seat that nobody
+## has. A team without anyone is played by the computer, see `rivals`. A new run sets it.
+static var casts := {
+	Teams.BLUE: [PLAYABLE.keys()[0]] as Array[String],
+	Teams.RED: [] as Array[String],
+}
+## The ones on your own cart.
+static var cast: Array[String]:
+	get:
+		return casts[Teams.mine]
+	set(people):
+		casts[Teams.mine] = people
 ## Who has what in their gear slot, as {team: {seat: gear}}. A new run sets it.
 static var gear := {}
-## Who is on the rival's cart, in the order of SEATS, such as "granny/3". See RivalKind. A new run sets it.
+## Who is on a cart that the computer plays, in the order of SEATS, such as "granny/3". See RivalKind. A new
+## run sets it.
 static var rivals: Array[String] = []
 
 
@@ -43,16 +53,25 @@ static func name_in(seat: String) -> String:
 	return cast[number].capitalize() if number >= 0 and number < cast.size() else ""
 
 
+## Nobody plays on this team, so the computer does.
+static func is_computer(team: String) -> bool:
+	return casts[team].is_empty()
+
+
+## Players on both carts: a versus match.
+static func is_battle() -> bool:
+	return not (is_computer(Teams.BLUE) or is_computer(Teams.RED))
+
+
 static func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
-	if team != "blue" and not is_little:
+	if is_computer(team) and not is_little:
 		return RivalKind.model_of(rival_in(def.resource_path.get_file().get_basename()), def.body_scale)
 	var model := PersonModel.new(_model_name(team, def, is_little), def.body_scale)
 	if is_little:
 		model.add_to_head(Crown.new())
 	else:
 		GearLook.dress(model, team, def.resource_path.get_file().get_basename())
-		if team == "blue":
-			model.add_child(Clothes.new(model, _model_name(team, def, is_little)))
+		model.add_child(Clothes.new(model, _model_name(team, def, is_little)))
 	return model
 
 
@@ -66,4 +85,5 @@ static func _model_name(team: String, def: PartDef, is_little: bool) -> String:
 	if is_little:
 		return "little_" + team
 	var number := SEATS.find(def.resource_path.get_file().get_basename())
-	return cast[number] if number < cast.size() and cast[number] else PLAYABLE.keys()[number]
+	var people: Array[String] = casts[team]
+	return people[number] if number < people.size() and people[number] else PLAYABLE.keys()[number]

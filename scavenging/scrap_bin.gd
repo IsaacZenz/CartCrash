@@ -4,8 +4,8 @@ extends Node3D
 
 const REACH := 2.4
 const SIZE := Vector3(1.7, 1.1, 1.1)
-const PLACES := {"blue": Vector2(-9.0, 11.0), "red": Vector2(9.0, -11.0)}
-const COLORS := {"blue": Color("2f62a8"), "red": Color("a8362f")}
+const PLACES := {Teams.BLUE: Vector2(-9.0, 11.0), Teams.RED: Vector2(9.0, -11.0)}
+const COLORS := {Teams.BLUE: Color("2f62a8"), Teams.RED: Color("a8362f")}
 
 var team: String
 
@@ -56,14 +56,14 @@ func show_sign() -> void:
 func _add_sign() -> void:
 	var words := _sign
 	words.visible = false
-	words.text = "YOUR BIN" if team == "blue" else "THEIR BIN"
+	words.text = "YOUR BIN" if team == Teams.mine else "THEIR BIN"
 	words.modulate = COLORS[team].lightened(0.45)
 	words.outline_size = 14
 	words.font = SignLook.title_font()
 	words.font_size = 44
 	words.fixed_size = true
 	words.pixel_size = 0.0009
-	words.no_depth_test = team == "blue"
+	words.no_depth_test = team == Teams.mine
 	words.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	words.position.y = 2.1
 	add_child(words)

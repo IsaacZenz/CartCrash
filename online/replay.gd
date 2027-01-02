@@ -25,7 +25,7 @@ var _doers := {
 func _init(run: ReplayRun, movers: Movers) -> void:
 	_run = run
 	_movers = movers
-	_carts = [run.player, run.rival]
+	_carts = [run.blue, run.red]
 	run.guns.launched.connect(func(shell: Shell) -> void: _movers.add([shell]))
 	_foot = FootReplay.new(run, movers, _thrown)
 	_doers.merge(_foot.doers)
@@ -85,8 +85,8 @@ func _chicken(number: int, index: int) -> void:
 	_movers.add([_run.coop.open(_carts[number], index)])
 
 
-func _struck(number: int, at: Vector3, is_mine: bool) -> void:
-	_run.course.strike(number, at, is_mine)
+func _struck(number: int, at: Vector3, team: String) -> void:
+	_run.course.strike(number, at, team)
 
 
 func _blow(at: Vector3, size: float) -> void:
@@ -155,7 +155,7 @@ func _on_cash_spilled(_at: Vector3, _amount: int, wads: Array[LooseScrap]) -> vo
 
 func _finish(crashed: bool, host_says: String) -> void:
 	_run.finish(crashed)
-	if _run.outcome() != host_says:
-		disagreed.emit(host_says, _run.outcome())
+	if Standings.outcome(_run) != host_says:
+		disagreed.emit(host_says, Standings.outcome(_run))
 	else:
 		agreed.emit()

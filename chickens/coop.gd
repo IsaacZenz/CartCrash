@@ -20,7 +20,7 @@ var _loose := {}
 
 func _init(run: CrashRun) -> void:
 	_run = run
-	for cart: Cart in [run.player, run.rival]:
+	for cart: Cart in [run.blue, run.red]:
 		cart.crashed.connect(_on_crashed.bind(cart))
 
 

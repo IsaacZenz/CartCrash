@@ -2,9 +2,9 @@ class_name CheerPose
 extends WalkPose
 ## Standing and celebrating, each in their own way. An arm at 0 hangs down and one at PI points up.
 
-enum Way { JUMP, PUMP, WAVE, SWAY }
+enum Way { JUMP, PUMP, WAVE, SWAY, CLAP }
 
-const SPEED := {Way.JUMP: 8.0, Way.PUMP: 9.0, Way.WAVE: 6.5, Way.SWAY: 3.2}
+const SPEED := {Way.JUMP: 8.0, Way.PUMP: 9.0, Way.WAVE: 6.5, Way.SWAY: 3.2, Way.CLAP: 7.0}
 const HOP := 0.28
 
 var way := Way.JUMP
@@ -49,3 +49,7 @@ func _walk(legs: int) -> void:
 			for side: String in ["l", "r"]:
 				_set_arm(side, 2.85, 1.45)
 			_turns.chest = 0.12 * up
+		Way.CLAP:
+			for side: String in ["l", "r"]:
+				_set_arm(side, 1.0, 1.25 + 0.2 * up)
+			_turns.head = -0.2

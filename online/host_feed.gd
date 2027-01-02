@@ -16,6 +16,7 @@ var _happenings: Happenings
 var _run_id := 0
 ## Friends who have this run.
 var _told: Array[int] = []
+var _roster: Roster
 var _sent := {}
 var _since := 0.0
 var _count := 0
@@ -32,18 +33,20 @@ func _ready() -> void:
 
 func follow(run: CrashRun, duel: Duel, roster: Roster) -> void:
 	_run_id = (_run_id + 1) % 256
+	_roster = roster
 	_movers = Movers.new(run)
 	_happenings = Happenings.new(run, _movers)
 	_sent.clear()
 	_count = 0
-	var seats := {}
+	var seats := {Teams.BLUE: {}, Teams.RED: {}}
 	for friend in _connection.friends():
-		seats[roster.seat_of(friend)] = friend
-		run.feet[roster.seat_of(friend)] = _line.feet_of(friend)
+		seats[roster.team_of(friend)][roster.seat_of(friend)] = friend
+		run.feet[roster.team_of(friend)][roster.seat_of(friend)] = _line.feet_of(friend)
 	if run.my_seat != Crew.DRIVER:
 		# A friend has the wheel, so your keys do what they do in your seat.
-		run.player_pilot = KeyboardPilot.new(run.my_seat)
-	run.passenger_pilot = FriendPilot.new(_line, seats)
+		run.pilots.blue = KeyboardPilot.new(run.my_seat)
+	for team: String in seats:
+		run.helpers[team] = FriendPilot.new(_line, seats[team])
 	_told.clear()
 	set_process(true)
 	catch_up(run, duel)
@@ -54,7 +57,9 @@ func catch_up(run: CrashRun, duel: Duel) -> void:
 	var message := RunCodec.pack(run.setup, duel)
 	message.id = _run_id
 	var newcomers := _connection.friends().filter(func(id: int) -> bool: return id not in _told)
-	_line.tell_run(newcomers, message)
+	for team: String in Teams.BOTH:
+		message.shop = duel.shops[team].pack()
+		_line.tell_run(newcomers.filter(func(id: int) -> bool: return _roster.team_of(id) == team), message)
 	_told.append_array(newcomers)
 
 

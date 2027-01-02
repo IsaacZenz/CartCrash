@@ -110,14 +110,14 @@ func _check_pause() -> void:
 	await _wait(20)
 	await _press(KEY_ESCAPE)
 	var clock: float = _game.run.clock
-	var place: Vector3 = _game.run.player.global_position
+	var place: Vector3 = _game.run.blue.global_position
 	await _press(KEY_R)
 	await _wait(20)
-	_expect(_game.run.clock == clock and _game.run.player.global_position == place, "a ride stands still")
+	_expect(_game.run.clock == clock and _game.run.blue.global_position == place, "a ride stands still")
 	await _press(KEY_ENTER)
 	await _wait(20)
 	_expect(not _game.pause.menu.visible and _game.run.clock > clock, "Enter goes on with it")
-	_expect(_game.run.player.global_position != place, "and the cart rolls again")
+	_expect(_game.run.blue.global_position != place, "and the cart rolls again")
 	_game.open_build()
 
 

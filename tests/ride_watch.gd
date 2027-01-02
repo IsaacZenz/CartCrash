@@ -12,11 +12,11 @@ func look(run: CrashRun) -> void:
 	if run.phase != CrashRun.Phase.RIDE:
 		_last_place = Vector3.ZERO
 		return
-	var place := run.player.global_position
+	var place := run.blue.global_position
 	if _last_place:
 		_worst_jump = maxf(_worst_jump, place.distance_to(_last_place))
 	_last_place = place
-	_top_speed = maxf(_top_speed, Motion.speed(run.player))
+	_top_speed = maxf(_top_speed, Motion.speed(run.blue))
 
 
 func describe() -> String:

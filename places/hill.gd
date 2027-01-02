@@ -22,12 +22,16 @@ const HUMPS := 0.23
 
 ## The level everything stands on now.
 static var level := Level.new(0)
+## In a versus match both sides get exactly the same slope, down to every bump. Otherwise the little bumps
+## are different on each side.
+static var is_mirrored := false
 
 
 ## From here on the ground is that level's. What was built before has to be built again.
-static func use(next: Level) -> void:
+static func use(next: Level, mirrored := false) -> void:
 	level = next
-	Patches.lay(next)
+	is_mirrored = mirrored
+	Patches.lay(next, mirrored)
 
 
 ## Where a cart starts.
@@ -47,6 +51,13 @@ static func road_x(z: float) -> float:
 
 static func height(x: float, z: float) -> float:
 	var place := level.place
+	var small := 1.0
+	if is_mirrored:
+		# Flat in the very middle, where the two sides meet.
+		small = smoothstep(0.0, FLOOR_END, absf(z))
+		if z < 0.0:
+			x = -x
+			z = -z
 	var s := clampf((absf(z) - FLOOR_END) / (level.length - FLOOR_END), 0.0, 1.0)
 	var along := place.top * s * s * (3.0 - 2.0 * s)
 	if place.humps:
@@ -57,9 +68,9 @@ static func height(x: float, z: float) -> float:
 	var bank := minf(out, BANK)
 	var beyond := out - bank
 	var rolling := 2.0 * BANK * place.bank * HILLS * (1.0 - exp(-beyond / HILLS))
-	rolling += place.rolling * 0.12 * beyond * sin(z * 0.045 + signf(x)) * minf(beyond / 20.0, 1.0)
+	rolling += place.rolling * 0.12 * beyond * sin(z * 0.045 + signf(x)) * minf(beyond / 20.0, 1.0) * small
 	var bumps := 0.07 * sin(z * 0.55 + x * 0.3) + 0.05 * sin(x * 0.9 - z * 0.2)
-	return along + bank * bank * place.bank + rolling + bumps * minf(place.rolling, 1.0)
+	return along + bank * bank * place.bank + rolling + bumps * small * minf(place.rolling, 1.0)
 
 
 ## 0 in the middle of the valley and at the top, where carts are built, and 1 on the way down.
@@ -108,10 +119,12 @@ func _make_mesh() -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var across := int(HALF_WIDTH * 2.0 / STEP) + 1
-	var along := int(end() * 2.0 / STEP) + 1
+	var along := (int(end() / STEP) * 2 if is_mirrored else int(end() * 2.0 / STEP)) + 1
+	# The same little triangles on both sides too, when it has to be fair.
+	var from := -floorf(end() / STEP) * STEP if is_mirrored else -end()
 	for i in across:
 		for j in along:
-			var at := on_ground(-HALF_WIDTH + i * STEP, -end() + j * STEP)
+			var at := on_ground(-HALF_WIDTH + i * STEP, from + j * STEP)
 			# The shader reads how far this is from the middle of the road.
 			tool.set_uv(Vector2(at.x - road_x(at.z), at.z))
 			tool.add_vertex(at)

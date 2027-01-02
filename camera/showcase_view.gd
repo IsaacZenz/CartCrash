@@ -14,7 +14,7 @@ var _swing := 0.0
 func move(camera: Camera3D, run: CrashRun, delta: float, _snap: bool) -> void:
 	_swing += delta * 0.5
 	var is_mine := fmod(run.clock, LOOK_TIME * 2.0) < LOOK_TIME
-	var cart := run.player if is_mine else run.rival
+	var cart := run.mine() if is_mine else run.theirs()
 	var center := cart.global_position + Vector3.UP * 0.6
 	# Swings around the front corner, where the damage and the weapons are.
 	var angle := cart.global_rotation.y + PI + 0.7 * sin(_swing) + 0.35

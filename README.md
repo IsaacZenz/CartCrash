@@ -291,6 +291,29 @@ long the delay is.
 To try it on one computer, open the game twice, pick "No internet? Host for your home only" in one and
 join `127.0.0.1` in the other.
 
+## Versus: battle your friends
+
+Two teams of players, each with a cart of their own. Pick "Versus: battle your friends" in the menu and send them the
+code. They pick "Join a game" as usual. Up to four can play: 1v1, 2v2, 1v2 or 1v3.
+
+- **Lobby.** Everyone can switch sides, and the host can move the others too. The host is always blue, picks the place
+  (or another one each round), and starts.
+- **Building.** Each team has its own workshop and its own shop, and nobody sees what the other team builds. The old
+  computer shows their cart as it was after the last crash. You have 5 minutes in the first round and 3 after that.
+  Pull the lever when you are ready. Once both teams have, it starts.
+- **The round.** You win it by knocking out their Little Guy and keeping yours. If both come off, or
+  neither does, nobody gets the win, and it goes on with the scrap and the next round as always. When nobody fell for
+  two rounds in a row, both Little Guys sit looser each round until someone does.
+- **Scrap.** Boxes beside the road burst in the crash, and both teams grab what they can and bring it to their own bin.
+  Someone who just got up has a bubble around them for 3 seconds, and nothing hurts them until they swing.
+- **Money.** Both teams get the same cash every round, won or lost. Other cash only lies on the ground. A
+  smaller team gets two or three times as much for its scrap.
+- The first to win 3 rounds wins the match, and stands on the podium while the others watch. There is no prize.
+- If the carts miss each other, they go again. After a second miss everyone gets to build again.
+- If everyone on a team leaves, the host can go on with the match later.
+
+It doesn't touch your saved games. Rails guide both carts together in the valley, so that you meet.
+
 ## How a duel goes
 
 - Hits wear parts down, and worn-out parts fall off. Broken parts are gone for good.

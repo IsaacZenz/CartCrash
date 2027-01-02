@@ -81,6 +81,11 @@ func _open(container: Container3D, violence: float) -> void:
 	open_number(_loaded.find(container), looks, violence)
 
 
+## What comes out goes along with the cart.
+func _speed() -> Vector3:
+	return _cart.linear_velocity
+
+
 ## `looks` has one number for each piece that comes out, and decides what it is.
 func open_number(number: int, looks: Array[int], violence: float) -> void:
 	var container := _loaded[number]
@@ -90,7 +95,7 @@ func open_number(number: int, looks: Array[int], violence: float) -> void:
 		var look := ScrapLooks.pick(number_drawn, electrical)
 		var piece := LooseScrap.new(look, ScrapValue.of_piece(look.material))
 		_cart.get_parent().add_child(piece)
-		piece.fling(at, _cart.linear_velocity, violence)
+		piece.fling(at, _speed(), violence)
 		pieces.append(piece)
 	spilled += pieces.size()
 	burst.emit(at, container.dust)

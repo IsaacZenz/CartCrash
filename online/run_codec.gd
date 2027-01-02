@@ -4,12 +4,12 @@ class_name RunCodec
 
 static func pack(setup: RunSetup, duel: Duel) -> Dictionary:
 	return {
-		player = PlannedPart.to_rows(setup.player_plan),
-		rival = PlannedPart.to_rows(setup.rival_plan), rival_x = setup.rival_x,
+		blue = PlannedPart.to_rows(setup.blue_plan),
+		red = PlannedPart.to_rows(setup.red_plan), red_x = setup.red_x,
 		cargo_size = setup.cargo_size, cargo_seed = setup.cargo_seed, prize = setup.prize,
 		electrical = setup.electrical, at_stake = setup.at_stake,
-		cast = setup.cast, gear = setup.gear, rivals = setup.rivals, trick = setup.trick, beaten = setup.beaten,
-		is_party = setup.is_party,
+		casts = setup.casts, gear = setup.gear, rivals = setup.rivals, trick = setup.trick, beaten = setup.beaten,
+		is_party = setup.is_party, versus = setup.versus,
 		run_number = duel.run_number, rivals_beaten = duel.rivals_beaten,
 		cart_name = duel.cart_name, rival_name = duel.rival_name, shop = duel.shop.pack(),
 	}
@@ -23,9 +23,9 @@ static func unpack(run: Dictionary, duel: Duel) -> RunSetup:
 	duel.rival_name = run.rival_name
 	duel.shop.unpack(run.shop)
 	var setup := RunSetup.new()
-	setup.player_plan = PlannedPart.from_rows(run.player)
-	setup.rival_plan = PlannedPart.from_rows(run.rival)
-	setup.rival_x = run.rival_x
+	setup.blue_plan = PlannedPart.from_rows(run.blue)
+	setup.red_plan = PlannedPart.from_rows(run.red)
+	setup.red_x = run.red_x
 	setup.cargo_size = run.cargo_size
 	setup.cargo_seed = run.cargo_seed
 	setup.prize = run.prize
@@ -34,7 +34,9 @@ static func unpack(run: Dictionary, duel: Duel) -> RunSetup:
 	setup.beaten = run.beaten
 	setup.trick = run.trick
 	setup.is_party = run.is_party
-	setup.cast.assign(run.cast)
+	setup.versus = run.versus
+	for team: String in run.casts:
+		setup.casts[team].assign(run.casts[team])
 	setup.gear = run.gear
 	setup.rivals.assign(run.rivals)
 	return setup

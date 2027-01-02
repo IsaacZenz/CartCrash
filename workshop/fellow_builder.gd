@@ -27,7 +27,7 @@ func _init(of: Array) -> void:
 	looks = of
 	# It moves with every picture, and not with physics.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	_body = WalkerBody.new(PartLibrary.find(of[1]), "blue", [] as Array[String])
+	_body = WalkerBody.new(PartLibrary.find(of[1]), Teams.mine, [] as Array[String])
 	_name.text = of[0].capitalize()
 	for node: Node in [_body, _name, _ghost]:
 		add_child(node)

@@ -17,7 +17,7 @@ signal lever_asked(person: String, is_go: bool)
 ## You are in a friend's game, and the host says that the countdown starts or stops.
 signal lever_told(is_go: bool, person: String)
 ## A friend presses a number key at the control panel.
-signal fire_asked(seat: String, number: int)
+signal fire_asked(team: String, seat: String, number: int)
 ## You were in a friend's game, and that is over.
 signal went_home(reason: String)
 
@@ -31,6 +31,8 @@ var casting: Casting
 var outfits: OutfitLine
 var ladder: LadderLine
 var builders: BuildersLine
+## What only a versus match says.
+var versus: VersusLine
 var _line := GameLine.new()
 var _feed: HostFeed
 var _is_in := false
@@ -57,7 +59,10 @@ func _init(duel: Duel) -> void:
 	outfits = OutfitLine.new(connection, casting)
 	outfits.name = "Outfits"
 	add_child(outfits)
-	ladder = LadderLine.new(connection)
+	versus = VersusLine.new(connection)
+	versus.name = "Versus"
+	add_child(versus)
+	ladder = LadderLine.new(connection, casting.roster)
 	ladder.name = "Ladder"
 	add_child(ladder)
 	builders = BuildersLine.new(connection, casting.roster)
@@ -99,9 +104,9 @@ func catch_up(run: CrashRun, duel: Duel) -> void:
 		share(run, duel)
 
 
-## Shows the cart being built to whoever has joined.
-func share_build(plan: Array[PlannedPart], shop: Shop) -> void:
-	_line.tell_build(connection.friends(), PlannedPart.to_rows(plan), shop.pack())
+## Shows the cart being built to the friends on that team. Nobody else may see it.
+func share_build(plan: Array[PlannedPart], shop: Shop, team: String) -> void:
+	_line.tell_build(casting.roster.friends_on(team), PlannedPart.to_rows(plan), shop.pack())
 
 
 ## Asks the host for a change to the cart.
@@ -147,7 +152,7 @@ func _on_edit_asked(friend: int, edit: Array) -> void:
 
 func _on_fire_asked(friend: int, number: int) -> void:
 	if friend in connection.friends():
-		fire_asked.emit(casting.roster.seat_of(friend), number)
+		fire_asked.emit(casting.roster.team_of(friend), casting.roster.seat_of(friend), number)
 
 
 func _on_lever_asked(friend: int, is_go: bool) -> void:

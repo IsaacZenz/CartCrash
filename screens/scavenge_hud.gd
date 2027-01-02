@@ -39,7 +39,7 @@ func follow(run: CrashRun, shop: Shop, is_guest: bool) -> void:
 	_run = run
 	_shop = shop
 	_pile.start_at(shop.pile)
-	_keys.fill(KEYS if is_guest else KEYS + (["Enter: head back early"] as Array[String]))
+	_keys.fill(KEYS if is_guest or run.setup.versus else KEYS + (["Enter: head back early"] as Array[String]))
 	run.decided.connect(_on_decided)
 	run.crowd.banked.connect(_on_banked)
 	run.crowd.knocked.connect(_on_knocked)
@@ -61,7 +61,7 @@ func _process(_delta: float) -> void:
 		Pop.jump(_clock)
 	_clock.add_theme_color_override("font_color", SignLook.MIDDLING if left < HURRY else SignLook.PAPER)
 	_pile.show_pile(_shop.pile)
-	var me := _run.crowd.find("blue", _run.my_seat)
+	var me := _run.crowd.find(Teams.mine, _run.my_seat)
 	_hint.say(_useful(_run.crowd.hints[_run.crowd.walkers.find(me)]) if me else "")
 	_hands.visible = me != null and not me.is_down
 	if _hands.visible:
@@ -79,14 +79,16 @@ func _show_hands(me: Walker) -> void:
 
 
 func _on_decided(crashed: bool) -> void:
-	if crashed:
+	if crashed and _run.setup.versus:
+		tell(VersusWords.headline(_run) + "\nGrab what you can and take it to your bin!", 5.0)
+	elif crashed:
 		var news := ResultText.headline(_run) + "\n" + ResultText.bad_news(_run) + ResultText.good_news(_run)
 		tell(news + "Grab what you can and take it to your bin!", 5.0)
 
 
 func _on_banked(team: String, _bodies: Array, _amount: Dictionary, perfect: String) -> void:
 	# What it is worth shows at the numbers themselves.
-	if team == "blue" and perfect:
+	if team == Teams.mine and perfect:
 		tell("A perfect %s! It's yours to use again." % PartLibrary.find(perfect).name_shown())
 
 

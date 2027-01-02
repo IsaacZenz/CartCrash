@@ -3,8 +3,8 @@ extends Node3D
 ## Everything on the road during a run. What stands where follows from the level, so each run
 ## against the same rival has the same obstacles, and so does every computer.
 
-## `is_mine` when it was your cart. `number` is for obstacle().
-signal struck(number: int, at: Vector3, is_mine: bool)
+## `team` is whose cart it was. `number` is for obstacle().
+signal struck(number: int, at: Vector3, team: String)
 
 ## The last piece of the slope, where carts have just started, stays empty.
 const AFTER_START := 30.0
@@ -29,17 +29,21 @@ var decides := true
 var paid := 0
 
 var _run: CrashRun
+## Both slopes are for people, so they get the same obstacles. Against the computer red's are out of the way.
+var _is_mirrored: bool
 var _rng := RandomNumberGenerator.new()
 
 
 func _init(run: CrashRun, level: Level) -> void:
 	_run = run
-	_rng.seed = hash("course %d" % level.number)
+	_is_mirrored = not run.setup.versus.is_empty()
 	var names: Array[String] = []
 	for kind: String in level.place.obstacles:
 		for i in level.place.obstacles[kind]:
 			names.append(kind)
 	for side: float in [1.0, -1.0]:
+		if side > 0.0 or _is_mirrored:
+			_rng.seed = hash("course %d" % level.number)
 		_fill(names, side, level.length)
 	if level.place.has_parked_cars:
 		for thing in Roadside.make(level):
@@ -57,13 +61,13 @@ func obstacle(number: int) -> Obstacle:
 
 
 ## Something was hit. On a friend's computer Replay calls this.
-func strike(number: int, at: Vector3, is_mine: bool) -> void:
+func strike(number: int, at: Vector3, team: String) -> void:
 	var bill := obstacle(number).def.bill
-	if is_mine and bill:
+	if team == Teams.mine and bill and not _is_mirrored:
 		paid += bill
 	if number >= things.size():
 		roadside[number - things.size()].smash(at)
-	struck.emit(number, at, is_mine)
+	struck.emit(number, at, team)
 
 
 ## How far to the side of the road's middle a driver should aim to miss what is ahead.
@@ -95,8 +99,10 @@ func _fill(names: Array[String], side: float, length: float) -> void:
 
 ## On the rival's side it is only there to look at: rivals have no idea how to dodge.
 func _put(def: ObstacleDef, z: float) -> void:
-	var way := 1.0 if _rng.randf() < 0.5 else -1.0
-	var is_mine := z > 0.0
+	var is_mine := z > 0.0 or _is_mirrored
+	# Turned around, so that what comes from the left for one team does so for the other.
+	var turn := -1.0 if z < 0.0 and _is_mirrored else 1.0
+	var way := turn if _rng.randf() < 0.5 else -turn
 	match def.moves:
 		ObstacleDef.Moves.TRAPS:
 			traps.append(Trap.new(def, z, way, _rng.randf() * def.period))
@@ -109,7 +115,7 @@ func _put(def: ObstacleDef, z: float) -> void:
 			if def.companion:
 				var shopper := Shopper.new(find(def.companion))
 				shopper.follow(runner)
-				shopper.carts = [_run.player]
+				shopper.carts.assign([_run.blue, _run.red] if _is_mirrored else [_run.blue])
 				_add(shopper)
 		ObstacleDef.Moves.ROLLS:
 			var roller := Roller.new(def)
@@ -123,7 +129,7 @@ func _put(def: ObstacleDef, z: float) -> void:
 				_add(swing)
 		_:
 			var thing := Obstacle.new(def)
-			var x := _rng.randf_range(-LANE, LANE) if is_mine else way * ASIDE
+			var x := turn * _rng.randf_range(-LANE, LANE) if is_mine else way * ASIDE
 			thing.stand(Hill.road_x(z) + x, z, _rng.randf_range(-0.5, 0.5) + (PI / 2.0 * way if def.gets_up else 0.0))
 			_add(thing)
 
@@ -135,9 +141,10 @@ func _add(thing: Obstacle) -> void:
 
 
 func _connect(thing: Obstacle, number: int) -> void:
-	thing.struck.connect(func(at: Vector3, cart: Cart) -> void: strike(number, at, cart == _run.player))
-	if thing.position.z < 0.0:
-		thing.add_collision_exception_with(_run.rival)
+	thing.struck.connect(func(at: Vector3, cart: Cart) -> void:
+		strike(number, at, Teams.BLUE if cart == _run.blue else Teams.RED))
+	if thing.position.z < 0.0 and not _is_mirrored:
+		thing.add_collision_exception_with(_run.red)
 	add_child(thing)
 
 
@@ -146,13 +153,13 @@ func _physics_process(delta: float) -> void:
 		trap.show_at(_run.clock, delta)
 	if not decides or _run.phase not in [CrashRun.Phase.RIDE, CrashRun.Phase.CRASH, CrashRun.Phase.SCAVENGE]:
 		return
-	var carts: Array[Cart] = [_run.player, _run.rival]
+	var carts: Array[Cart] = [_run.blue, _run.red]
 	for thing in roadside:
 		thing.step(delta, 0.0)
 	for thing in things:
-		var gap := _run.player.global_position.distance_to(thing.global_position)
-		if thing.global_position.z > 0.0:
-			gap = minf(gap, _run.rival.global_position.distance_to(thing.global_position))
+		var gap := _run.blue.global_position.distance_to(thing.global_position)
+		if thing.global_position.z > 0.0 or _is_mirrored:
+			gap = minf(gap, _run.red.global_position.distance_to(thing.global_position))
 		thing.step(delta, gap)
 	if _run.phase == CrashRun.Phase.RIDE:
 		for trap in traps:

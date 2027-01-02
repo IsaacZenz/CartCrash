@@ -54,7 +54,7 @@ func follow(run: CrashRun, duel: Duel, is_guest: bool) -> void:
 	_duel = duel
 	run.crash_started.connect(func(_at: Vector3) -> void: _clear())
 	run.finished.connect(_on_finished)
-	for cart: Cart in [run.player, run.rival]:
+	for cart: Cart in [run.blue, run.red]:
 		cart.rider_lost.connect(_on_rider_lost)
 	_show_ready()
 
@@ -87,7 +87,7 @@ func _process(_delta: float) -> void:
 		_clear()
 	_speed_sign.visible = is_riding
 	_keys.reminds = _run.phase in [CrashRun.Phase.READY, CrashRun.Phase.RESULT]
-	_speed.text = str(roundi(Motion.speed(_run.player) * MPH))
+	_speed.text = str(roundi(Motion.speed(_run.mine()) * MPH))
 	# They share a place, and news goes away by itself.
 	_sign.visible = not _news.visible and [_big, _top, _detail].any(func(label: Label) -> bool: return label.visible)
 
@@ -107,6 +107,11 @@ func _say(big: String, small: String, detail: String) -> void:
 
 
 func _show_ready() -> void:
+	if _run.setup.versus:
+		_say.callv(VersusWords.before(_run))
+		_hints.say(VersusWords.job(_run))
+		_keys.fill(KEYS)
+		return
 	var level := _duel.level()
 	# Only these three, because the carts are what to look at now.
 	_say(level.title(), "%s     Prize $%d" % [level.round_words(), _run.setup.prize], "")
@@ -123,8 +128,8 @@ func _show_ready() -> void:
 func _job() -> String:
 	if _run.my_seat == Crew.DRIVER:
 		return "You drive     A and D: steer     S: brake"
-	var is_gunner := _run.player.swivel.is_manned_by(_run.my_seat)
-	var guns := "     Space: fire" if _run.player.triggers.loaded_gun(_run.my_seat) else ""
+	var is_gunner := _run.mine().swivel.is_manned_by(_run.my_seat)
+	var guns := "     Space: fire" if _run.mine().triggers.loaded_gun(_run.my_seat) else ""
 	var job := "swing your platform" if is_gunner else "lean"
 	return "%s drives     A and D: %s%s" % [Crew.name_in(Crew.DRIVER), job, guns]
 
@@ -132,11 +137,16 @@ func _job() -> String:
 ## The only words during a crash, because this is what decides it.
 func _on_rider_lost(cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:
 	if is_little_guy:
-		tell_news("Your Little Guy!" if cart == _run.player else "Their Little Guy is down!")
+		tell_news("Your Little Guy!" if cart == _run.mine() else "Their Little Guy is down!")
 
 
 func _on_finished(crashed: bool) -> void:
+	if _run.setup.versus:
+		_say.callv(VersusWords.after(_run, crashed))
+		_hints.say("The host picks what's next" if _is_guest else "Space: go on     Esc: pause")
+		return
 	var message := ResultText.describe(_run, crashed, _duel.run_number)
-	var left := roundi(_run.player.condition() * 100.0)
-	_say(message[0], "Your cart: %d%% left     You took home: %s" % [left, Materials.words(_run.crowd.earned)], message[1])
+	var left := roundi(_run.mine().condition() * 100.0)
+	var earned := Materials.words(_run.crowd.earned[Teams.mine])
+	_say(message[0], "Your cart: %d%% left     You took home: %s" % [left, earned], message[1])
 	_hints.say("The host picks what's next" if _is_guest else message[2])

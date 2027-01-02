@@ -33,7 +33,7 @@ func follow(run: CrashRun) -> void:
 	_shake = 0.0
 	_first_person.start_run(run.my_seat)
 	run.crash_started.connect(func(at: Vector3) -> void: _crash.start(_camera, at))
-	for cart: Cart in [run.player, run.rival]:
+	for cart: Cart in [run.blue, run.red]:
 		cart.crashed.connect(_on_hit)
 		cart.rider_lost.connect(_on_rider_lost)
 	snap()
@@ -79,7 +79,7 @@ func _pick_view() -> CameraView:
 	if _run.phase == CrashRun.Phase.READY:
 		return _showcase
 	if _run.phase == CrashRun.Phase.SCAVENGE:
-		var me := _run.crowd.find("blue", _run.my_seat)
+		var me := _run.crowd.find(Teams.mine, _run.my_seat)
 		if me:
 			foot.is_first_person = is_first_person
 			foot.watch(me, _run.crowd.fallen[_run.crowd.walkers.find(me)])
@@ -94,7 +94,7 @@ func _on_hit(_at: Vector3, strength: float) -> void:
 
 
 func _on_rider_lost(cart: Cart, _is_little_guy: bool, ragdoll: Ragdoll) -> void:
-	var is_mine := cart == _run.player
+	var is_mine := cart == _run.mine()
 	_crash.consider(ragdoll, is_mine)
 	if is_mine:
 		_first_person.thrown(ragdoll)

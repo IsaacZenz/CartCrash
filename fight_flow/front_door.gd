@@ -5,6 +5,8 @@ extends Node
 
 ## You chose which saved game to play, or a new one. This comes before `entered`.
 signal game_chosen(slot: SaveSlot, is_new: bool)
+## You want to host a versus duel. This also comes before `entered`.
+signal versus_chosen
 ## You have picked someone and want to play.
 signal entered
 ## A menu covers the game, or stopped covering it.
@@ -29,6 +31,7 @@ func _init(online: Online) -> void:
 		add_child(screen)
 	menu.game_chosen.connect(_on_game_chosen)
 	menu.join_pressed.connect(online.join)
+	menu.versus_pressed.connect(_on_versus_chosen)
 	menu.quit_pressed.connect(func() -> void: get_tree().quit())
 	picker.picked.connect(pick)
 	picker.back_pressed.connect(_on_back)
@@ -86,6 +89,13 @@ func _on_game_chosen(slot: SaveSlot, is_new: bool) -> void:
 	_choose()
 	if slot.kind == SaveSlot.HOSTED:
 		_online.host()
+
+
+func _on_versus_chosen() -> void:
+	versus_chosen.emit()
+	_online.connection.is_test = false
+	_choose()
+	_online.host()
 
 
 ## Going back also ends the game with your friends.

@@ -4,6 +4,8 @@ extends CanvasLayer
 
 signal game_chosen(slot: SaveSlot, is_new: bool)
 signal join_pressed(address: String)
+## Host a duel against a friend.
+signal versus_pressed
 signal quit_pressed
 
 const WIDTH := 400
@@ -39,11 +41,12 @@ func _init() -> void:
 	_address.join_pressed.connect(func(address: String) -> void: join_pressed.emit(address))
 	_news.visible = false
 	var host := Words.button("Host a game", _open_saves.bind(SaveSlot.HOSTED), 28)
+	var versus := Words.button("Versus: battle your friends", func() -> void: versus_pressed.emit(), 28)
 	var join := Words.button("Join a game", _show_address, 28)
 	var leave := Words.button("Quit", func() -> void: quit_pressed.emit(), 28)
 	var test := Words.button("Test game", _open_saves.bind(SaveSlot.TEST))
 	_first.add_theme_constant_override("separation", 14)
-	for row: Control in [_play, host, join, _address, test, leave]:
+	for row: Control in [_play, host, versus, join, _address, test, leave]:
 		_first.add_child(row)
 	_saves.closed.connect(_show_first)
 	_saves.chosen.connect(func(slot: SaveSlot, is_new: bool) -> void: game_chosen.emit(slot, is_new))

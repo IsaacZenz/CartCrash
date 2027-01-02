@@ -38,6 +38,7 @@
 | `obstacles` | Things on the road that you can hit, and traps: `data` has the numbers, `looks` the models | `course.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
+| `versus` | A match between two teams of players: lobby, clock, rounds and words | `bout.gd` |
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
 | `screens` | Words and boxes on the screen | `hud.gd` |
 | `hats` | Fortune teller, tokens, and everything you can wear for looks | `vanity.gd` |
@@ -555,6 +556,54 @@ high to aim, because the player only turns left and right.
 - `CraneBall` works out its own swing, and hits both carts and everyone on them.
 
 Only the host decides what gets hit. A friend's computer draws the shots, the ropes and the chains.
+
+## The two teams
+
+Every run has a `blue` and a `red` cart, and the same rules for both. `Teams` has the names. What belongs to a
+side is a dictionary by team, such as `run.pilots`, `run.helpers`, `run.feet` and `Crew.casts`.
+`run.cart_of(team)` finds a cart.
+
+- In the normal game blue is the players and red is the computer. Ask `Crew.is_computer(team)` rather than
+  assuming that red is.
+- `Teams.mine` is the side that this computer plays, and `run.mine()` and `run.theirs()` are its carts. Use them only
+  for what someone sees or hears. Whoever decides something uses the team, because the host decides for both.
+- Only for blue, and only against the computer: the purse that falls out. Obstacles on red's side keep out of the
+  way then, and in a versus match both sides have the same ones.
+
+## How a versus match works
+
+`RunSetup.versus` is filled in, and every computer tells by that whether a run is one. The host decides everything.
+
+| File in `versus` | Its job |
+| --- | --- |
+| `bout.gd` | For a match what `Duel` is for the normal game: score, both carts, pay, and the next run |
+| `versus_game.gd` | What comes after what: building, riding, the party, and someone leaving |
+| `versus_lobby.gd`, `team_screen.gd` | Who is on which team, and where |
+| `build_clock.gd`, `build_clock_sign.gd` | How long there is left to build, and who is ready |
+| `marshal.gd`, `funnel.gd`, `rails.gd` | Help two people who both steer to meet, the same for both |
+| `fair_keys.gd` | The host's keys count as late as a friend's when they fight on foot |
+| `match_file.gd` | The match you can go on with later |
+| `versus_words.gd` | What the screen says |
+
+- `Duel.shops` has a shop for each team on the host. A friend only has their own team's, in `duel.shop`. `BuildTime` has a
+  blueprint for each team, and sends each one only to that team.
+- `VersusLine` carries the lobby and the clock to friends, and what friends want to the host.
+- Each round starts with a run that nobody rides, so that there is a hill behind the workshop. `BuildTime.finished`
+  then makes the real one.
+- Two carts often throw both Little Guys at once, and then nobody wins. So `Bout.grip()` only loosens the seats while
+  both keep holding on. When it also did that after both fell, they fell every time and a match never ended.
+- **Both sides of the hill have to be exactly the same.** `Hill.is_mirrored` turns red's side into blue's, down to the
+  bumps and the triangles, and `Course` and `Patches` do that too. Before that, blue met red 16 cm higher up and
+  won 124 of 152 rounds with the same cart.
+- Nothing is saved to your own game, and nobody earns tokens. `Crew.is_battle()` is true when there are players on both
+  carts.
+
+`-- --versus-matches=3 --teams=1v2 --drivers=good,beginner` plays whole matches between pretend people, who shop, ride and
+fight, and says who won. See `tests/versus_matches.gd` for more settings. Run it after changing anything that isn't
+the same for both sides.
+`-- --versus-host=24730`, and `-- --versus-join=127.0.0.1:24730 --as=dolores` with june and gus too, started together,
+play a match between four copies.
+`-- --versus-pictures --shots=/tmp/pictures` takes pictures of both sides.
 
 ## How online play works
 

@@ -147,7 +147,7 @@ func _check_run() -> void:
 	_game.duel.cast.assign(Crew.PLAYABLE.keys().slice(-4))
 	_game.start_over()
 	var run: CrashRun = _game.run
-	run.player_pilot = AimingPilot.new(run.rival, 0.0)
+	run.pilots.blue = AimingPilot.new(run.red, 0.0)
 	run.scavenge_time = 8.0
 	run.scavenge.bots = Crew.SEATS
 	await _shoot("ready")

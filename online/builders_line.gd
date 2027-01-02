@@ -66,15 +66,25 @@ func _send_load(rows: Array) -> void:
 		_pass_load(Roster.HOST, rows)
 
 
+## The other friends who build the same cart.
+func _mates_of(who: int) -> Array[int]:
+	return _roster.friends_on(_roster.team_of(who))
+
+
+## Whether this computer builds the same cart as they do.
+func _is_with_me(who: int) -> bool:
+	return _connection.is_guest() or _roster.team_of(who) == Teams.mine
+
+
 func _pass_pose(who: int, pose: Array) -> void:
-	for id in _connection.friends():
+	for id in _mates_of(who):
 		if id != who:
 			_hear_pose.rpc_id(id, who, pose)
 
 
 func _pass_load(who: int, rows: Array) -> void:
 	_loads[who] = rows
-	for id in _connection.friends():
+	for id in _mates_of(who):
 		if id != who:
 			_hear_load.rpc_id(id, who, Squeeze.pack(rows))
 
@@ -96,7 +106,7 @@ func _hear_hello() -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if _about(id):
 		for who: int in _loads:
-			if who != id:
+			if who != id and _roster.team_of(who) == _roster.team_of(id):
 				_hear_load.rpc_id(id, who, Squeeze.pack(_loads[who]))
 
 
@@ -106,7 +116,8 @@ func _hear_pose(who: int, packed: Array) -> void:
 	var pose := BuilderPose.unpack(packed)
 	if not who or not pose:
 		return
-	_workshop.fellows.show_pose(who, _roster.seat_of(who), pose)
+	if _is_with_me(who):
+		_workshop.fellows.show_pose(who, _roster.seat_of(who), pose)
 	if not _connection.is_guest():
 		_pass_pose(who, packed)
 
@@ -120,6 +131,7 @@ func _hear_load(who: int, packed: PackedByteArray) -> void:
 	var parts := PlannedPart.from_rows(rows)
 	if not parts.all(func(part: PlannedPart) -> bool: return PartLibrary.has(part.type) and part.place().is_finite()):
 		return
-	_workshop.fellows.show_load(who, parts)
+	if _is_with_me(who):
+		_workshop.fellows.show_load(who, parts)
 	if not _connection.is_guest():
 		_pass_load(who, rows)

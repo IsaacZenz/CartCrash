@@ -22,6 +22,8 @@ var player_plan: Array[PlannedPart] = []
 var rival_plan: Array[PlannedPart] = []
 ## Your team's materials, and what the stand sells.
 var shop := Shop.new()
+## What each team owns in a versus match. Blue's is the one above. Only the host uses red's.
+var shops := {Teams.BLUE: shop, Teams.RED: Shop.new()}
 ## Gives both sides the same cart and start. Only the automatic test uses this.
 var is_mirrored := false
 ## Who plays on your cart. See Crew.cast.
@@ -87,7 +89,7 @@ func _open_stand() -> void:
 ## Gets both carts ready for another run. Broken parts stay broken, so carts get
 ## stranger every time.
 func next_run(last: CrashRun) -> void:
-	player_plan = PatchUp.of(last.player, rng).plan
+	player_plan = PatchUp.of(last.blue, rng).plan
 	shop.restock(rng)
 	if last.is_won():
 		is_party = Ceremony.is_earned(last)
@@ -95,30 +97,30 @@ func next_run(last: CrashRun) -> void:
 		_meet_rival()
 		return
 	run_number += 1
-	rival_plan = PatchUp.of(last.rival, rng).plan if rival_keeps_damage else _new_rival_plan
+	rival_plan = PatchUp.of(last.red, rng).plan if rival_keeps_damage else _new_rival_plan
 
 
 func make_run() -> CrashRun:
 	var run := CrashRun.new(_make_setup())
-	run.player_pilot = KeyboardPilot.new()
-	run.rival_pilot = RivalPilot.new(run.player, rng.randf_range(-0.9, 0.9))
-	run.rival_pilot.course = run.course
-	run.rival_pilot.keeps_pace = true
+	run.pilots.blue = KeyboardPilot.new()
+	run.pilots.red = RivalPilot.new(run.blue, rng.randf_range(-0.9, 0.9))
+	run.pilots.red.course = run.course
+	run.pilots.red.keeps_pace = true
 	return run
 
 
 func _make_setup() -> RunSetup:
 	CrewSeats.fit_seats(player_plan, Crew.seats_of(cast))
 	var setup := RunSetup.new()
-	setup.cast = cast.duplicate()
-	setup.gear = {"blue": GearTrade.by_seat(shop, cast)}
+	setup.casts.blue = cast.duplicate()
+	setup.gear = {Teams.BLUE: GearTrade.by_seat(shop, cast)}
 	setup.beaten = rivals_beaten
 	setup.is_party = is_party
-	setup.player_plan = player_plan
-	setup.rival_plan = rival_plan
+	setup.blue_plan = player_plan
+	setup.red_plan = rival_plan
 	setup.rivals = rivals.duplicate()
 	setup.trick = trick
-	setup.rival_x = 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
+	setup.red_x = 0.0 if is_mirrored else rng.randf_range(-2.5, 2.5)
 	setup.cargo_size = _cargo_size()
 	setup.cargo_seed = rng.randi()
 	setup.prize = mini(PRIZE + PRIZE_STEP * rivals_beaten, MOST_PRIZE)

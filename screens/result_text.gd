@@ -12,14 +12,14 @@ static func headline(run: CrashRun) -> String:
 	if run.is_won():
 		var what := "You beat the boss!" if Level.new(run.setup.beaten).is_boss else "You got their Little Guy!"
 		return "%s + $%d and a token" % [what, run.setup.prize]
-	if not run.rival.has_little_guy():
+	if not run.theirs().has_little_guy():
 		return "Both Little Guys are out"
-	return "Both Little Guys held on" if run.player.has_little_guy() else "They got your Little Guy"
+	return "Both Little Guys held on" if run.mine().has_little_guy() else "They got your Little Guy"
 
 
 ## About a fragile part that came through whole, or "".
 static func good_news(run: CrashRun) -> String:
-	var survivor := run.survivor()
+	var survivor := Standings.survivor(run.mine())
 	if not survivor:
 		return ""
 	return "Your %s made it! + $%d\n" % [survivor.def.name_shown(), survivor.def.survival_bonus]
@@ -42,9 +42,9 @@ static func describe(run: CrashRun, crashed: bool, run_number: int) -> Array[Str
 		if level.is_final():
 			after = PARTY
 		return [headline(run), _praise(level) + "It took %d %s." % [run_number, runs], after]
-	if not run.rival.has_little_guy():
+	if not run.theirs().has_little_guy():
 		return [headline(run), "Nobody wins that one. Run it again.", AGAIN]
-	if run.player.has_little_guy():
+	if run.mine().has_little_guy():
 		return [headline(run), "What's left of your cart goes again.", AGAIN]
 	return [headline(run), "He climbs back on. Try again.", AGAIN]
 

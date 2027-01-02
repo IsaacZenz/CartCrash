@@ -9,7 +9,7 @@ var _things: Array[Node3D] = []
 
 
 func _init(run: CrashRun) -> void:
-	for cart: Cart in [run.player, run.rival]:
+	for cart: Cart in [run.blue, run.red]:
 		add([cart])
 		add(cart.parts.filter(func(p: CartPart) -> bool: return _moves(p)).map(
 			func(p: CartPart) -> Node3D: return p.visual))

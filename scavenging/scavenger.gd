@@ -45,6 +45,16 @@ func is_fair_game() -> bool:
 	return not walker.is_down and _up_for >= MERCY
 
 
+## People won't hold back like rivals do, so between teams of players nothing hurts someone who just got up.
+func is_safe() -> bool:
+	return Crew.is_battle() and _up_for < MERCY
+
+
+## Nobody hits others while nothing can hurt them.
+func end_safety() -> void:
+	_up_for = MERCY
+
+
 func go_down(velocity: Vector3, crowd: Crowd) -> Ragdoll:
 	carrying.drop_all()
 	_down_for = 0.0

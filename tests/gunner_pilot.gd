@@ -23,12 +23,12 @@ func drive(cart: Cart) -> void:
 		return
 	var gun := cart.triggers.all()[number - 1]
 	var place := PartHits.place(cart, gun)
-	var gap := _run.rival.global_position - place.origin
+	var gap := _run.red.global_position - place.origin
 	# Both keep going while the shot is on its way.
-	var closing := _run.rival.linear_velocity - cart.linear_velocity
+	var closing := _run.red.linear_velocity - cart.linear_velocity
 	gap += closing * gap.length() / (ShellKind.find(gun.def.shot).speed + closing.length())
 	var aim := place.basis.inverse() * gap
 	var off := atan2(-aim.x, -aim.z)
 	cart.lean_all(clampf(-off * 4.0, -1.0, 1.0))
 	if gap.length() < NEAR and absf(off) < STEADY:
-		_run.fire("passenger", number)
+		_run.fire(Teams.BLUE, "passenger", number)

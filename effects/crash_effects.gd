@@ -44,7 +44,7 @@ func follow(run: CrashRun) -> void:
 	run.course.struck.connect(_on_obstacle_struck)
 	run.coop.let_out.connect(func(_cart: Cart, _index: int, bird: Chicken) -> void: _ruffle(bird.position))
 	run.coop.pecked.connect(_ruffle)
-	for cart: Cart in [run.player, run.rival]:
+	for cart: Cart in [run.blue, run.red]:
 		cart.crashed.connect(_on_hit)
 		cart.bumped.connect(_on_hit)
 		cart.part_broke.connect(_on_part_broke)
@@ -57,7 +57,7 @@ func follow(run: CrashRun) -> void:
 
 func _process(_delta: float) -> void:
 	var is_riding := _run.phase == CrashRun.Phase.RIDE
-	_sounds.set_rumble(Motion.speed(_run.player) if is_riding else 0.0)
+	_sounds.set_rumble(Motion.speed(_run.mine()) if is_riding else 0.0)
 
 
 func _on_hit(_at: Vector3, strength: float) -> void:
@@ -81,7 +81,7 @@ func _on_shattered(index: int, cart: Cart) -> void:
 	_sounds.play("shatter", -3.0)
 
 
-func _on_obstacle_struck(number: int, at: Vector3, _is_mine: bool) -> void:
+func _on_obstacle_struck(number: int, at: Vector3, _team: String) -> void:
 	var def := _run.course.obstacle(number).def
 	_sounds.play(def.sound, -3.0)
 	_run.add_child(Dust.new(at, DUST, 10, 3.0, 0.8))
@@ -147,4 +147,4 @@ func _on_bonked(at: Vector3, strength: float) -> void:
 
 
 func _on_banked(team: String, _bodies: Array, _amount: Dictionary, _perfect: String) -> void:
-	_sounds.play("bank", -4.0 if team == "blue" else -16.0)
+	_sounds.play("bank", -4.0 if team == Teams.mine else -16.0)

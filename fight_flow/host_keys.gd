@@ -1,6 +1,7 @@
 class_name HostKeys
 extends RefCounted
-## What the keys do during a run. A friend's keys do nothing here, because the host decides.
+## What the keys do during a run against the computer. A friend's keys do nothing here, because the host
+## decides. VersusGame has the keys of a versus duel.
 
 ## Seconds before a result can be left, so that a last jump doesn't skip it.
 const BREATHER := 0.8
@@ -16,12 +17,12 @@ func _init(game: Node, controls: Controls) -> void:
 	controls.build.connect(_for_host(_build))
 	controls.start_over.connect(_for_host(_start_over))
 	controls.skip_place.connect(_for_host(_skip_place))
-	controls.rival_rule_switched.connect(_for_host(_game.switch_rival_rule))
+	controls.rival_rule_switched.connect(_for_host(_switch_rival_rule))
 
 
 func _for_host(action: Callable) -> Callable:
 	return func() -> void:
-		if not _game.online.is_guest():
+		if not _game.online.is_guest() and not _game.versus.is_on():
 			action.call()
 
 
@@ -47,13 +48,27 @@ func _start_over() -> void:
 	# Nobody throws away a win over the last boss.
 	if _game.ceremony.is_on() or Ceremony.is_earned(_game.run):
 		return
-	_game.give_up()
+	# Back to the first rival of this place, with a clean cart.
+	_game.duel.give_up()
+	_begin_journey()
 	_game.open_build()
 
 
+## Straight to the next place, to try it out.
 func _skip_place() -> void:
 	if _game.run.phase == CrashRun.Phase.READY and not _game.door.is_open():
-		_game.skip_place()
+		_game.duel.skip_place(_game.progress.is_test())
+		_begin_journey()
+
+
+func _begin_journey() -> void:
+	_game.progress.save_journey()
+	_game.begin_run()
+
+
+func _switch_rival_rule() -> void:
+	_game.duel.rival_keeps_damage = not _game.duel.rival_keeps_damage
+	_game._hud.show_rival_rule(_game.duel.rival_keeps_damage)
 
 
 func _head_back() -> void:

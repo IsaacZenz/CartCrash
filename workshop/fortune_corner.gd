@@ -77,7 +77,8 @@ func is_open() -> bool:
 
 
 func _ask() -> void:
-	if _booth.is_busy():
+	# Prizes from earlier games would give one team a head start.
+	if _booth.is_busy() or Crew.is_battle():
 		return
 	_coming = Wardrobe.mine.play(_rng)
 	if not _coming:
@@ -150,14 +151,20 @@ func hint() -> String:
 	if _panel.is_open() or _booth.is_busy() or not _builder.has_control:
 		return ""
 	if _booth.is_close(_eyes()):
-		if tokens:
-			return "E: ask Professor Probably (%s)" % _count(tokens)
-		return "You need a token. Knock out a rival's Little Guy, and keep yours"
+		return _booth_hint(tokens)
 	if _is_at_mirror():
 		return "E: change clothes"
-	if tokens and _age < HELLO_TIME:
+	if tokens and _age < HELLO_TIME and not Crew.is_battle():
 		return "You have %s for Professor Probably, over at the booth" % _count(tokens)
 	return ""
+
+
+func _booth_hint(tokens: int) -> String:
+	if Crew.is_battle():
+		return "The professor doesn't pick sides. Come back after the match"
+	if tokens:
+		return "E: ask Professor Probably (%s)" % _count(tokens)
+	return "You need a token. Knock out a rival's Little Guy, and keep yours"
 
 
 func _count(tokens: int) -> String:

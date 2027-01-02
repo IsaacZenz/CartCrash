@@ -13,11 +13,11 @@ static func add_parts(plan: Array[PlannedPart], count: int, rng: RandomNumberGen
 	return blueprint.plan
 
 
-## Points at a random spot on a random part. Returns [] if the part doesn't fit there.
-static func random_edit(plan: Array[PlannedPart], rng: RandomNumberGenerator) -> Array:
+## Points at a random spot on a random part, with this part or any. Returns [] if it doesn't fit there.
+static func random_edit(plan: Array[PlannedPart], rng: RandomNumberGenerator, type := "") -> Array:
 	var names := PartLibrary.for_building()
 	var part := PlannedPart.new()
-	part.type = names[rng.randi() % names.size()]
+	part.type = type if type else names[rng.randi() % names.size()]
 	var onto := plan[rng.randi() % plan.size()]
 	var normal := Vector3.ZERO
 	normal[rng.randi() % 3] = 1.0 if rng.randf() < 0.5 else -1.0
