@@ -71,7 +71,8 @@ func _init(plan: Array[PlannedPart], team: String, trim: Color, dice := Luck.new
 	collision_layer = Layers.CARTS
 	collision_mask = Layers.GROUND | Layers.CARTS | Layers.DEBRIS | Layers.PEOPLE
 	contact_monitor = true
-	max_contacts_reported = 24
+	# More than a crash ever has. When they don't all fit, which ones are left out is down to chance.
+	max_contacts_reported = 256
 	# Continuous collision is off on purpose: it reports only one contact per step,
 	# which gives one cart the better end of a hit.
 	can_sleep = false
@@ -151,11 +152,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var order := CartContacts.in_order(state)
 	if not is_parked:
-		damage.check(state)
-		_saws.feel(state)
-		_knocks.feel(state)
-	CartDig.scrape(self, state)
+		damage.check(state, order)
+		_saws.feel(state, order)
+		_knocks.feel(state, order)
+	CartDig.scrape(self, state, order)
 
 
 func _come_to_rest() -> void:

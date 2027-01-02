@@ -18,11 +18,11 @@ func _init(cart: Cart) -> void:
 	_cart = cart
 
 
-func feel(state: PhysicsDirectBodyState3D) -> void:
+func feel(state: PhysicsDirectBodyState3D, order: Array[int]) -> void:
 	_since_sparks += state.step
 	# A saw may touch the same part in several places, which doesn't make it cut faster.
 	var bites := {}
-	for i in state.get_contact_count():
+	for i in order:
 		_cut_thrown(state, i)
 		var other := state.get_contact_collider_object(i) as Cart
 		if not other:
