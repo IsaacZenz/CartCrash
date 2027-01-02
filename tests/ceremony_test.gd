@@ -74,7 +74,7 @@ func _check_winning() -> void:
 
 func _check_party() -> void:
 	_expect(_game.ceremony.is_on() and not _game.build.is_open(), "Space goes to the ceremony")
-	_expect(Hill.level.place == Level.new(0).place, "on the hill where it all started")
+	_expect(_ground().level.place == Level.new(0).place, "on the hill where it all started")
 	_expect(Wardrobe.mine.wearing.size() == 4, "you wear all three, and keep your cape on")
 	_expect(not _game._hud.visible, "nothing else is on the screen")
 	_expect(WardrobeFile.read().owned.size() == 4, "and they are in your wardrobe file")

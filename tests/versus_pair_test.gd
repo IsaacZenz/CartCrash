@@ -90,7 +90,7 @@ func _build_apart() -> void:
 func _ride() -> void:
 	var run: CrashRun = _game.run
 	await _until(_is_in.bind(CrashRun.Phase.RIDE), "the ride starts")
-	_expect(Hill.level.place.title == TeamScreen.place_title(1), "where the host wanted")
+	_expect(_ground().level.place.title == TeamScreen.place_title(1), "where the host wanted")
 	await _until(func() -> bool: return run.red.steer == -1.0, "dolores steers the red cart")
 	_expect(run.blue.steer == 0.0, "and only that one")
 	_patience = LONGEST_RIDE

@@ -8,11 +8,11 @@ const ROOF := Color("4d4a48")
 const SPOTS := [Vector2(-46, 0.12), Vector2(44, -0.2), Vector2(-50, -0.62), Vector2(48, 0.66), Vector2(56, 0.2)]
 
 
-func _init() -> void:
+func _init(ground: Ground) -> void:
 	var barn := Bake.mesh(_make_barn())
 	var places := []
 	for spot: Vector2 in SPOTS:
-		var at := Hill.on_ground(spot.x, spot.y * Hill.level.length) + Vector3.DOWN * 1.2
+		var at := ground.on_ground(spot.x, spot.y * ground.level.length) + Vector3.DOWN * 1.2
 		places.append(Transform3D(Basis(Vector3.UP, PI / 2.0 * -signf(spot.x) + 0.3 * sin(at.z)), at))
 	add_child(Scatter.make(barn, places))
 

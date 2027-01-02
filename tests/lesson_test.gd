@@ -112,7 +112,7 @@ func _check_scrap() -> void:
 	_expect(LessonBook.is_learned("grab") and _slip._arrow.visible, "then an arrow shows your bin")
 	_expect(_slip._arrow._spot.distance_to(run.crowd.bins.blue.global_position) < 3.0, "right above it")
 	await _shoot("8_bin")
-	await _stand_at(me, Hill.on_ground(ScrapBin.PLACES.blue.x + 1.8, ScrapBin.PLACES.blue.y))
+	await _stand_at(me, _ground().on_ground(ScrapBin.PLACES.blue.x + 1.8, ScrapBin.PLACES.blue.y))
 	await _wait(60)
 	_expect("hit" in _says(), "last, you learn to hit: " + _says())
 	await _shoot("9_hit")
@@ -151,7 +151,7 @@ func _says() -> String:
 
 
 func _stand_at(me: Scavenger, spot: Vector3) -> void:
-	me.walker.position = Hill.on_ground(spot.x, spot.z + 0.5)
+	me.walker.position = _ground().on_ground(spot.x, spot.z + 0.5)
 	me.walker.velocity = Vector3.ZERO
 	me.walker.reset_physics_interpolation()
 	await _wait(6)

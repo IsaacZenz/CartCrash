@@ -7,13 +7,16 @@ const DEEP := 14.0
 ## Where the front of the houses is, from the middle of the road.
 const FRONT := 16.0
 
+var _ground: Ground
 
-func _init() -> void:
+
+func _init(ground: Ground) -> void:
+	_ground = ground
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31
 	for side: float in [-1.0, 1.0]:
-		var z := -Hill.end()
-		while z < Hill.end():
+		var z := -ground.end()
+		while z < ground.end():
 			var wide := rng.randf_range(9.0, 17.0)
 			# Now and then an alley.
 			var gap := 3.0 if rng.randf() < 0.2 else 0.0
@@ -22,7 +25,7 @@ func _init() -> void:
 
 
 func _add_house(rng: RandomNumberGenerator, side: float, z: float, wide: float) -> void:
-	var ground := minf(Hill.height(side * FRONT, z - wide / 2.0), Hill.height(side * FRONT, z + wide / 2.0))
+	var ground := minf(_ground.height(side * FRONT, z - wide / 2.0), _ground.height(side * FRONT, z + wide / 2.0))
 	var tall := 3.4 * rng.randi_range(3, 9) + 1.0
 	# Its foot goes down into the slope.
 	var buried := 6.0

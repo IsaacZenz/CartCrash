@@ -12,14 +12,16 @@ const SAG := 0.04
 
 var _part: CartPart
 var _end: Node3D
+var _ground: Ground
 var _sag: float
 var _pieces: Array[Node3D] = []
 
 
-func _init(part: CartPart, end: Node3D, is_chain := false) -> void:
+func _init(part: CartPart, end: Node3D, ground: Ground, is_chain := false) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_part = part
 	_end = end
+	_ground = ground
 	_sag = 0.0 if is_chain else SAG
 	for i in PIECES:
 		var piece := Meshes.cylinder(THICK * (1.1 if is_chain else 1.0), 1.0, CHAIN if is_chain else ROPE,
@@ -40,7 +42,7 @@ func _process(_delta: float) -> void:
 		var next := from.lerp(to, share)
 		next.y -= from.distance_to(to) * _sag * 4.0 * share * (1.0 - share)
 		if _sag:
-			next.y = maxf(next.y, minf(Hill.height(next.x, next.z) + THICK, maxf(from.y, to.y)))
+			next.y = maxf(next.y, minf(_ground.height(next.x, next.z) + THICK, maxf(from.y, to.y)))
 		_stretch(_pieces[i], last, next)
 		last = next
 

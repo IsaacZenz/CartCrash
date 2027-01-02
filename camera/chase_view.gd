@@ -22,5 +22,5 @@ func move(camera: Camera3D, run: CrashRun, delta: float, snap: bool) -> void:
 	# The mouse is added after the gliding, so looking around never lags.
 	var turned := _look.turned(ahead)
 	camera.position = cart.origin + turned * (_from - cart.origin) * _look.zoom
-	keep_above_ground(camera, 1.0)
+	keep_above_ground(camera, run, 1.0)
 	camera.look_at(cart.origin + turned * (ahead * 7.0 + Vector3.UP * 0.9))

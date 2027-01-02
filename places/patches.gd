@@ -18,8 +18,9 @@ var are_mirrored := false
 var all: Array[Dictionary] = []
 
 
-func _init(level: Level, is_mirrored: bool) -> void:
-	are_mirrored = is_mirrored
+func _init(ground: Ground) -> void:
+	var level := ground.level
+	are_mirrored = ground.is_mirrored
 	var wanted: Array[String] = []
 	for kind: String in level.place.patches:
 		for i in level.place.patches[kind]:
@@ -27,15 +28,15 @@ func _init(level: Level, is_mirrored: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("patches %d" % level.number)
 	for side: float in [1.0, -1.0]:
-		if is_mirrored:
+		if are_mirrored:
 			rng.seed = hash("patches %d" % level.number)
 		for i in wanted.size():
 			var share := (i + rng.randf_range(0.2, 0.8)) / wanted.size()
 			var z := side * lerpf(Course.LAST - 8.0, level.length - 26.0, share)
 			var kind: Dictionary = KINDS[wanted[i]]
-			var aside := rng.randf_range(-3.5, 3.5) * (side if is_mirrored else 1.0)
+			var aside := rng.randf_range(-3.5, 3.5) * (side if are_mirrored else 1.0)
 			all.append({
-				kind = kind, at = Vector2(Hill.road_x(z) + aside, z),
+				kind = kind, at = Vector2(ground.road_x(z) + aside, z),
 				half = kind.size * rng.randf_range(0.8, 1.2)})
 
 

@@ -39,7 +39,7 @@ func _on_fired(_number: int, part: CartPart, cart: Cart) -> void:
 	var shell := Shell.new(self, cart, part)
 	add_child(shell)
 	if shell.kind.has_rope:
-		add_child(RopeLook.new(part, shell))
+		add_child(RopeLook.new(part, shell, cart.context.ground))
 	if decides:
 		shell.fly()
 	else:

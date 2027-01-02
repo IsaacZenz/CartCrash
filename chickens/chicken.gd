@@ -19,10 +19,15 @@ var velocity := Vector3.ZERO
 ## The dice of the run.
 var luck: Luck
 
+var _ground: Ground
 var _model := ChickenModel.new()
 var _way := Vector3.FORWARD
 var _wander_for := 0.0
 var _last_place := Vector3.ZERO
+
+
+func _init(ground: Ground) -> void:
+	_ground = ground
 
 
 func _ready() -> void:
@@ -43,11 +48,11 @@ func move(delta: float, prey: Vector3) -> void:
 	velocity.x = lerpf(velocity.x, ahead.x, 1.0 - exp(-delta * TURN))
 	velocity.z = lerpf(velocity.z, ahead.z, 1.0 - exp(-delta * TURN))
 	velocity.y -= GRAVITY * delta
-	var ground := Hill.height(position.x, position.z)
+	var ground := _ground.height(position.x, position.z)
 	if position.y <= ground and velocity.y <= 0.0:
 		velocity.y = HOP if speed == RUN else 0.0
 	position += velocity * delta
-	position.y = maxf(position.y, Hill.height(position.x, position.z))
+	position.y = maxf(position.y, _ground.height(position.x, position.z))
 	if Vector2(velocity.x, velocity.z).length() > 0.2:
 		rotation.y = lerp_angle(rotation.y, atan2(-velocity.x, -velocity.z), 1.0 - exp(-delta * 12.0))
 

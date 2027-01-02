@@ -18,7 +18,7 @@ func _init(run: CrashRun, random_seed: int) -> void:
 		var kind := rng.randi() % Container3D.KINDS
 		for side: float in [1.0, -1.0]:
 			var container := Container3D.new(kind, 0)
-			container.position = Hill.on_ground(place.x * side, place.y * side)
+			container.position = run.context.ground.on_ground(place.x * side, place.y * side)
 			container.scale = Vector3.ONE * 1.6
 			add_child(container)
 			_containers.append(container)

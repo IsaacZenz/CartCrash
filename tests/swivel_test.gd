@@ -104,7 +104,7 @@ func _check_solo() -> void:
 
 func _check_turning() -> void:
 	var plan := add_turret(_crew_plan(2))
-	var cart := _put(plan, Vector3(0, 0, Hill.start_z() - 20.0), 0.0)
+	var cart := _put(plan, Vector3(0, 0, _ground().start_z() - 20.0), 0.0)
 	var pole := _part(cart, POLE)
 	var friend := _part(cart, "passenger")
 	var stool := _part(cart, "stool")
@@ -183,7 +183,7 @@ func _watch(from: Vector3) -> void:
 	if not _camera:
 		_camera = Camera3D.new()
 		_game.add_child(_camera)
-	var road := Vector3(0, Hill.height(0, 0), 0)
+	var road := Vector3(0, _ground().height(0, 0), 0)
 	_camera.look_at_from_position(road + from, road + Vector3(1, 0.7, -1.5))
 	_camera.make_current()
 
@@ -191,7 +191,7 @@ func _watch(from: Vector3) -> void:
 ## On the road, `at` metres from the middle of the valley.
 func _put(plan: Array[PlannedPart], at: Vector3, facing: float) -> Cart:
 	var cart := Cart.new(plan, "blue" if at.x == 0.0 else "red", Teams.BLUE_TRIM, _game.run.context)
-	cart.position = Vector3(at.x, Hill.height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.z)) * Basis(Vector3.UP, facing)
+	cart.position = Vector3(at.x, _ground().height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
+	cart.basis = Basis(Vector3.RIGHT, _ground().slope(at.x, at.z)) * Basis(Vector3.UP, facing)
 	_game.add_child(cart)
 	return cart

@@ -90,10 +90,10 @@ func _put_on_hill(title: String, plan: Array[PlannedPart], roll := 0.0) -> void:
 	# Out of each other's way, but all on the same road.
 	cart.collision_layer = 0
 	cart.collision_mask = Layers.GROUND
-	var z := Hill.start_z()
+	var z := _context.ground.start_z()
 	var lift := 1.5 if roll else CrashRun.DROP - CartCheck.of(plan).lowest
-	cart.position = Vector3(0, Hill.height(0, z) + lift, z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, z)) * Basis(Vector3.BACK, roll)
+	cart.position = Vector3(0, _context.ground.height(0, z) + lift, z)
+	cart.basis = Basis(Vector3.RIGHT, _context.ground.slope(0, z)) * Basis(Vector3.BACK, roll)
 	add_child(cart)
 	cart.launch(CrashRun.START_SPEED)
 	_carts[title] = cart

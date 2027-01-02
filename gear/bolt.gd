@@ -13,10 +13,12 @@ const LONG := 0.5
 
 var state := State.LOADED
 
+var _ground: Ground
 var _velocity := Vector3.ZERO
 
 
-func _init() -> void:
+func _init(ground: Ground) -> void:
+	_ground = ground
 	visible = false
 	add_child(CrossbowLook.make_bolt(LONG))
 	var marker := Label3D.new()
@@ -52,7 +54,7 @@ func fly(delta: float, people: Array[Scavenger], by: Scavenger) -> Scavenger:
 	var wall := get_world_3d().direct_space_state.intersect_ray(ray)
 	if wall and state == State.FLYING and wall.collider is Cart:
 		drop()
-	elif wall or to.y < Hill.height(to.x, to.z):
+	elif wall or to.y < _ground.height(to.x, to.z):
 		_lie_down(to)
 	else:
 		look_at_from_position(to, to + _velocity)
@@ -68,7 +70,7 @@ func drop() -> void:
 ## Sticks out of the ground, where you can see it.
 func _lie_down(at: Vector3) -> void:
 	state = State.LYING
-	var spot := Hill.on_ground(at.x, at.z) + Vector3.UP * LONG * 0.4
+	var spot := _ground.on_ground(at.x, at.z) + Vector3.UP * LONG * 0.4
 	look_at_from_position(spot, spot + Vector3(0.3, -1.0, 0.2))
 
 

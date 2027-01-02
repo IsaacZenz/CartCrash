@@ -19,8 +19,8 @@ var _flight := Vector3.ZERO
 var _jumped := INF
 
 
-func _init(kind: ObstacleDef) -> void:
-	super(kind)
+func _init(kind: ObstacleDef, on: Ground) -> void:
+	super(kind, on)
 	collision_layer = 0
 	collision_mask = 0
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
@@ -52,7 +52,7 @@ func _fly(delta: float) -> void:
 	_jumped += delta
 	_flight.y -= GRAVITY * delta
 	position += _flight * delta
-	var ground := Hill.height(position.x, position.z)
+	var ground := _ground.height(position.x, position.z)
 	var is_lying := _jumped < LYING
 	var low := 0.25 if is_lying else def.size.y / 2.0
 	if position.y < ground + low:
@@ -66,4 +66,4 @@ func _fly(delta: float) -> void:
 
 func _behind() -> Vector3:
 	var x := stroller.position.x - stroller.way * BEHIND
-	return Hill.on_ground(x, stroller.position.z) + Vector3.UP * def.size.y / 2.0
+	return _ground.on_ground(x, stroller.position.z) + Vector3.UP * def.size.y / 2.0

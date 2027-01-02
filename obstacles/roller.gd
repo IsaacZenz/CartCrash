@@ -10,8 +10,8 @@ var _is_loose := false
 
 func wait(z: float, to: float) -> void:
 	_way = to
-	var x := Hill.road_x(z) - _way * (Hill.TRACK + ASIDE)
-	position = Hill.on_ground(x, z) + Vector3.UP * def.size.y / 2.0
+	var x := _ground.road_x(z) - _way * (Ground.TRACK + ASIDE)
+	position = _ground.on_ground(x, z) + Vector3.UP * def.size.y / 2.0
 
 
 func step(delta: float, gap: float) -> void:

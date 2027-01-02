@@ -19,6 +19,11 @@ func follow(_run: CrashRun) -> void:
 	pass
 
 
+## Of the run that is on now.
+func _ground() -> Ground:
+	return _game.run.context.ground
+
+
 func _finish(title: String) -> void:
 	print(title + " " + ("%d checks failed" % _failed if _failed else "all good"))
 	get_tree().quit(mini(_failed, 1))

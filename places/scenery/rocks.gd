@@ -5,18 +5,19 @@ extends Node3D
 const COUNT := 170
 const KINDS := 3
 
-var _look: Dictionary = Hill.level.place.scenery_look.get("rocks", {})
+var _look: Dictionary
 
 
-func _init() -> void:
+func _init(ground: Ground) -> void:
+	_look = ground.level.place.scenery_look.get("rocks", {})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
 	for kind in KINDS:
 		var places := []
 		for i in COUNT / KINDS:
-			var x := (Hill.TRACK + 1.0 + 26.0 * rng.randf()) * (1.0 if i % 2 else -1.0)
-			var z := rng.randf_range(-Hill.level.length, Hill.level.length)
-			var at := Hill.on_ground(Hill.road_x(z) + x, z)
+			var x := (Ground.TRACK + 1.0 + 26.0 * rng.randf()) * (1.0 if i % 2 else -1.0)
+			var z := rng.randf_range(-ground.level.length, ground.level.length)
+			var at := ground.on_ground(ground.road_x(z) + x, z)
 			var size := lerpf(0.15, _look.get("most", 0.9), pow(rng.randf(), 3.0))
 			var turn := Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf()))
 			places.append(Transform3D(turn.scaled(Vector3(1.2, 0.8, 1.0) * size), at))

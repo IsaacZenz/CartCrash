@@ -29,14 +29,17 @@ var decides := true
 var paid := 0
 
 var _run: CrashRun
+var _ground: Ground
 ## Both slopes are for people, so they get the same obstacles. Against the computer red's are out of the way.
 var _is_mirrored: bool
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(run: CrashRun, level: Level) -> void:
+func _init(run: CrashRun) -> void:
 	_run = run
-	_is_mirrored = not run.setup.versus.is_empty()
+	_ground = run.context.ground
+	_is_mirrored = _ground.is_mirrored
+	var level := _ground.level
 	var names: Array[String] = []
 	for kind: String in level.place.obstacles:
 		for i in level.place.obstacles[kind]:
@@ -46,7 +49,7 @@ func _init(run: CrashRun, level: Level) -> void:
 			_rng.seed = hash("course %d" % level.number)
 		_fill(names, side, level.length)
 	if level.place.has_parked_cars:
-		for thing in Roadside.make(level):
+		for thing in Roadside.make(_ground):
 			roadside.append(thing)
 			_connect(thing, things.size() + roadside.size() - 1)
 
@@ -72,13 +75,13 @@ func strike(number: int, at: Vector3, team: String) -> void:
 
 ## How far to the side of the road's middle a driver should aim to miss what is ahead.
 func gap_beside(at: Vector3, way: float) -> float:
-	var aside := at.x - Hill.road_x(at.z)
+	var aside := at.x - _ground.road_x(at.z)
 	var nearest := LOOK_AHEAD
 	var aim := 0.0
 	for thing in things:
 		var ahead := (thing.global_position.z - at.z) * way
-		var lane := thing.global_position.x - Hill.road_x(thing.global_position.z)
-		if ahead > 1.0 and ahead < nearest and absf(lane) < Hill.TRACK and absf(lane - aside) < TIGHT:
+		var lane := thing.global_position.x - _ground.road_x(thing.global_position.z)
+		if ahead > 1.0 and ahead < nearest and absf(lane) < Ground.TRACK and absf(lane - aside) < TIGHT:
 			nearest = ahead
 			aim = lane + (BESIDE if aside > lane or lane < -LANE + 1.0 else -BESIDE)
 	return aim
@@ -105,32 +108,32 @@ func _put(def: ObstacleDef, z: float) -> void:
 	var way := turn if _rng.randf() < 0.5 else -turn
 	match def.moves:
 		ObstacleDef.Moves.TRAPS:
-			traps.append(Trap.new(def, z, way, _rng.randf() * def.period))
+			traps.append(Trap.new(def, _ground, z, way, _rng.randf() * def.period))
 			traps[-1].is_off = not is_mine
 			add_child(traps[-1])
 		ObstacleDef.Moves.CROSSES:
-			var runner := Crosser.new(def)
+			var runner := Crosser.new(def, _ground)
 			runner.wait(z, way)
 			_add(runner)
 			if def.companion:
-				var shopper := Shopper.new(find(def.companion))
+				var shopper := Shopper.new(find(def.companion), _ground)
 				shopper.follow(runner)
 				shopper.carts.assign([_run.blue, _run.red] if _is_mirrored else [_run.blue])
 				_add(shopper)
 		ObstacleDef.Moves.ROLLS:
-			var roller := Roller.new(def)
+			var roller := Roller.new(def, _ground)
 			roller.wait(z, way)
 			_add(roller)
 		ObstacleDef.Moves.SWINGS:
-			add_child(LogFrame.new(z))
+			add_child(LogFrame.new(_ground, z))
 			if is_mine:
-				var swing := LogSwing.new(def)
+				var swing := LogSwing.new(def, _ground)
 				swing.hang(z, _rng.randf() * TAU)
 				_add(swing)
 		_:
-			var thing := Obstacle.new(def)
+			var thing := Obstacle.new(def, _ground)
 			var x := turn * _rng.randf_range(-LANE, LANE) if is_mine else way * ASIDE
-			thing.stand(Hill.road_x(z) + x, z, _rng.randf_range(-0.5, 0.5) + (PI / 2.0 * way if def.gets_up else 0.0))
+			thing.stand(_ground.road_x(z) + x, z, _rng.randf_range(-0.5, 0.5) + (PI / 2.0 * way if def.gets_up else 0.0))
 			_add(thing)
 
 

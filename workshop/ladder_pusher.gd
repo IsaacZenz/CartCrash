@@ -14,7 +14,7 @@ const REACH := 2.3
 const PACE := 0.6
 const TURN := 2.6
 
-var ladder := RollingLadder.new()
+var ladder: RollingLadder
 
 var _builder: Builder
 var _hands: Hands
@@ -29,7 +29,8 @@ var _yaw := 0.0
 var _was_at := Vector3.ZERO
 
 
-func _init(builder: Builder, hands: Hands) -> void:
+func _init(builder: Builder, hands: Hands, ground: Ground) -> void:
+	ladder = RollingLadder.new(ground)
 	_builder = builder
 	_hands = hands
 	for node: Node in [ladder, _noise]:

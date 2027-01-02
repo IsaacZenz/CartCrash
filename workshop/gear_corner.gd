@@ -18,8 +18,7 @@ func _init(workshop: Workshop, builder: Builder, my_person: Callable) -> void:
 	_workshop = workshop
 	_builder = builder
 	panel = GearPanel.new(workshop.shop, my_person)
-	var here := Workshop.place_z()
-	stand.position = Hill.on_ground(PLACE.x, here + PLACE.z) - Hill.on_ground(0, here)
+	stand.position = workshop.context.ground.in_workshop(PLACE)
 	stand.rotation.y = atan2(-PLACE.x, -PLACE.z) + PI
 	stand.keeper.watch(workshop.shop)
 	add_child(stand)

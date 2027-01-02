@@ -6,10 +6,11 @@ const COUNT := 620
 const NEAREST := 14.0
 const KINDS := 6
 
-var _look: Dictionary = Hill.level.place.scenery_look.get("trees", {})
+var _look: Dictionary
 
 
-func _init() -> void:
+func _init(ground: Ground) -> void:
+	_look = ground.level.place.scenery_look.get("trees", {})
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var nearest: float = _look.get("nearest", NEAREST)
@@ -18,8 +19,8 @@ func _init() -> void:
 		spots.append([])
 	for i in _look.get("count", COUNT):
 		var x := nearest + (Hill.HALF_WIDTH - nearest - 2.0) * pow(rng.randf(), 1.5)
-		var z := rng.randf_range(-Hill.end() + 3.0, Hill.end() - 3.0)
-		var at := Hill.on_ground(Hill.road_x(z) + (x if i % 2 else -x), z) + Vector3.DOWN * 0.15
+		var z := rng.randf_range(-ground.end() + 3.0, ground.end() - 3.0)
+		var at := ground.on_ground(ground.road_x(z) + (x if i % 2 else -x), z) + Vector3.DOWN * 0.15
 		var turn := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.75, 1.5))
 		spots[rng.randi() % KINDS].append(Transform3D(turn, at))
 	for kind in KINDS:

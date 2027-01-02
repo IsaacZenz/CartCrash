@@ -78,7 +78,7 @@ func _go_on() -> void:
 		if not nearest:
 			break
 		_hit.callv(nearest)
-	if _power > 0.0 and _last.y < Hill.height(_last.x, _last.z) + kind.radius * 2.0:
+	if _power > 0.0 and _last.y < _cart.context.ground.height(_last.x, _last.z) + kind.radius * 2.0:
 		_power = 0.0
 		_guns.struck.emit(_last, 1.0 if kind.blast else 0.3)
 		_blow_up(_last)

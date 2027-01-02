@@ -32,9 +32,11 @@ var loads: Array[Array] = []
 var bolts: Array[Bolt] = []
 var bins := {}
 ## What flies through the air.
-var shots := ShotField.new()
+var shots: ShotField
 ## What knocked-out rivals lose.
 var spoils := Spoils.new()
+## What only this run has.
+var context: RunContext
 ## The dice of the run.
 var luck: Luck
 ## Seconds until everyone goes back up the hill.
@@ -49,12 +51,14 @@ var _thrown := {}
 
 func _init(run: CrashRun) -> void:
 	_run = run
+	context = run.context
 	luck = run.luck
+	shots = ShotField.new(context.ground)
 	spoils.luck = luck
 	add_child(shots)
 	add_child(spoils)
 	for team in [Teams.BLUE, Teams.RED]:
-		bins[team] = ScrapBin.new(team)
+		bins[team] = ScrapBin.new(team, context.ground)
 		add_child(bins[team])
 	for cart: Cart in [run.blue, run.red]:
 		cart.rider_lost.connect(func(_cart: Cart, _is_little: bool, ragdoll: Ragdoll) -> void:
@@ -68,7 +72,7 @@ func assemble(rows: Array) -> void:
 		var part := cart.parts[row[1]]
 		var missing: Array[String] = []
 		missing.assign(row[4])
-		var walker := Walker.new(part.team, part.type, missing)
+		var walker := Walker.new(part.team, part.type, missing, context)
 		add_child(walker)
 		walkers.append(walker)
 		fallen.append(_thrown.get(part))

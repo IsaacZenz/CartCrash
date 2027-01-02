@@ -6,8 +6,11 @@ const TEMPLES := [Vector3(-44, 0.0, 20), Vector3(46, 0.45, 24), Vector3(48, -0.4
 const WALLS := 44
 const HEADS := 12
 
+var _ground: Ground
 
-func _init() -> void:
+
+func _init(ground: Ground) -> void:
+	_ground = ground
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 29
 	for spot: Vector3 in TEMPLES:
@@ -21,9 +24,9 @@ func _spots(rng: RandomNumberGenerator, count: int, aside: float, tilt: float) -
 	var places := []
 	for i in count:
 		var side := 1.0 if i % 2 else -1.0
-		var z := rng.randf_range(20.0, Hill.level.length - 18.0) * (1.0 if i % 4 < 2 else -1.0)
+		var z := rng.randf_range(20.0, _ground.level.length - 18.0) * (1.0 if i % 4 < 2 else -1.0)
 		var turn := Basis(Vector3.UP, side * -PI / 2.0 + rng.randf_range(-tilt, tilt))
-		var at := Hill.on_ground(Hill.road_x(z) + side * (Hill.TRACK + aside), z)
+		var at := _ground.on_ground(_ground.road_x(z) + side * (Ground.TRACK + aside), z)
 		places.append(Transform3D(turn, at + Vector3.DOWN * rng.randf_range(0.1, 0.9)))
 	return places
 
@@ -44,7 +47,7 @@ func _make_temple(spot: Vector3) -> Node3D:
 	temple.add_child(Meshes.box(house, STONE, Vector3(0, tall * (steps + 0.8), 0), "bark"))
 	var roof := Vector3(spot.z * 0.26, 0.4, spot.z * 0.26)
 	temple.add_child(Meshes.box(roof, STONE, Vector3(0, tall * (steps + 1.7), 0), "bark"))
-	temple.position = Hill.on_ground(spot.x, spot.y * Hill.level.length) + Vector3.DOWN * 2.5
+	temple.position = _ground.on_ground(spot.x, spot.y * _ground.level.length) + Vector3.DOWN * 2.5
 	temple.rotation.y = -PI / 2.0 * signf(spot.x)
 	return temple
 

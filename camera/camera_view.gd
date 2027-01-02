@@ -13,8 +13,8 @@ func leave() -> void:
 	pass
 
 
-static func keep_above_ground(camera: Camera3D, gap: float) -> void:
-	var ground := Hill.height(camera.position.x, camera.position.z)
+static func keep_above_ground(camera: Camera3D, run: CrashRun, gap: float) -> void:
+	var ground := run.context.ground.height(camera.position.x, camera.position.z)
 	camera.position.y = maxf(camera.position.y, ground + gap)
 
 

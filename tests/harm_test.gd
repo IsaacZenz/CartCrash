@@ -76,6 +76,6 @@ func _check_thrown() -> void:
 
 func _put(plan: Array[PlannedPart], at: Vector3) -> Cart:
 	var cart := Cart.new(plan, "blue", Teams.BLUE_TRIM, _game.run.context)
-	cart.position = Vector3(at.x, Hill.height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
+	cart.position = Vector3(at.x, _ground().height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
 	_game.add_child(cart)
 	return cart

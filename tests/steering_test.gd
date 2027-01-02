@@ -82,9 +82,9 @@ func _roll(parts: Array) -> Cart:
 	var cart := Cart.new(plan, "blue", Teams.BLUE_TRIM, _context)
 	cart.collision_layer = 0
 	cart.collision_mask = Layers.GROUND
-	var z := Hill.start_z()
-	cart.position = Vector3(0, Hill.height(0, z) + CrashRun.DROP - CartCheck.of(plan).lowest, z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(0, z))
+	var z := _context.ground.start_z()
+	cart.position = Vector3(0, _context.ground.height(0, z) + CrashRun.DROP - CartCheck.of(plan).lowest, z)
+	cart.basis = Basis(Vector3.RIGHT, _context.ground.slope(0, z))
 	add_child(cart)
 	cart.launch(CrashRun.START_SPEED)
 	return cart

@@ -18,12 +18,12 @@ var _look: Node3D
 var _hurt_at := {}
 
 
-func _init(kind: ObstacleDef, z: float, side: float, phase: float) -> void:
+func _init(kind: ObstacleDef, ground: Ground, z: float, side: float, phase: float) -> void:
 	def = kind
 	_phase = phase
-	var x := Hill.road_x(z) + side * (HALF + 0.3)
-	position = Hill.on_ground(x, z)
-	rotation.x = Hill.slope(x, z)
+	var x := ground.road_x(z) + side * (HALF + 0.3)
+	position = ground.on_ground(x, z)
+	rotation.x = ground.slope(x, z)
 	_look = load("res://obstacles/looks/%s.gd" % def.look).new()
 	add_child(_look)
 

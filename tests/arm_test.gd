@@ -163,7 +163,7 @@ func _watch(from: Vector3) -> void:
 	if not _camera:
 		_camera = Camera3D.new()
 		_game.add_child(_camera)
-	var road := Vector3(0, Hill.height(0, 0), 0)
+	var road := Vector3(0, _ground().height(0, 0), 0)
 	_camera.look_at_from_position(road + from, road + Vector3(0, 1.1, -0.3))
 	_camera.make_current()
 
@@ -171,7 +171,7 @@ func _watch(from: Vector3) -> void:
 ## On the road, `at` metres from the middle of the valley.
 func _put(plan: Array[PlannedPart], at: Vector3, facing: float) -> Cart:
 	var cart := Cart.new(plan, "blue" if facing == 0.0 else "red", Teams.BLUE_TRIM, _game.run.context)
-	cart.position = Vector3(at.x, Hill.height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
-	cart.basis = Basis(Vector3.RIGHT, Hill.slope(at.x, at.z)) * Basis(Vector3.UP, facing)
+	cart.position = Vector3(at.x, _ground().height(at.x, at.z) + CrashRun.DROP - CartCheck.of(plan).lowest, at.z)
+	cart.basis = Basis(Vector3.RIGHT, _ground().slope(at.x, at.z)) * Basis(Vector3.UP, facing)
 	_game.add_child(cart)
 	return cart

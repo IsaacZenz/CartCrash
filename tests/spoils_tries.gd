@@ -99,8 +99,8 @@ func _knock_out(kind: String, number: int) -> void:
 	_foe().walker.input = FootInput.new()
 	_foe().brawler.toughness = 1.0
 	_foe().walker.arm(RivalKind.find(kind).weapon_of(number))
-	_foe().walker.position = Hill.on_ground(SPOT.x, SPOT.y)
-	_stand(Hill.on_ground(SPOT.x, SPOT.y - 2.5))
+	_foe().walker.position = _run.context.ground.on_ground(SPOT.x, SPOT.y)
+	_stand(_run.context.ground.on_ground(SPOT.x, SPOT.y - 2.5))
 	await _test._wait(10)
 	_foe().brawler.take_hit(2.0, Vector3.FORWARD * 3.0, _me())
 

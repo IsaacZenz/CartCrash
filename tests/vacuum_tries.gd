@@ -20,7 +20,7 @@ func all() -> void:
 	await _test._shoot("vacuum")
 	await _try_big()
 	await _fill()
-	_me().walker.position = Hill.on_ground(ScrapBin.PLACES.blue.x + 1.8, ScrapBin.PLACES.blue.y)
+	_me().walker.position = _run.context.ground.on_ground(ScrapBin.PLACES.blue.x + 1.8, ScrapBin.PLACES.blue.y)
 	await _test._wait(6)
 	_test._expect(_me().carrying.loot.is_empty(), "the bin takes all of it")
 
@@ -29,7 +29,7 @@ func all() -> void:
 func _try_big() -> void:
 	var small := _me().carrying.loot.duplicate()
 	var ahead := _me().walker.global_position + _me().walker.facing() * 1.6
-	var fridge := BigPiece.drop(_run, Hill.on_ground(ahead.x, ahead.z))
+	var fridge := BigPiece.drop(_run, _run.context.ground.on_ground(ahead.x, ahead.z))
 	await _test._wait(50)
 	_test._expect("spill the tank" in _run.crowd.hints[0], "the screen warns you: " + _run.crowd.hints[0])
 	await _test._click(MOUSE_BUTTON_RIGHT)

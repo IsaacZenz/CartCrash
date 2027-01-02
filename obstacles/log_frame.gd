@@ -7,11 +7,11 @@ const STONE := Color("8d8a72")
 const WIDE := 9.6
 
 
-func _init(z: float) -> void:
-	var x := Hill.road_x(z)
-	var top := Hill.height(x, z) + LogSwing.PIVOT
+func _init(ground: Ground, z: float) -> void:
+	var x := ground.road_x(z)
+	var top := ground.height(x, z) + LogSwing.PIVOT
 	for side: float in [-1.0, 1.0]:
-		var foot := Hill.height(x + side * WIDE, z) - 0.4
+		var foot := ground.height(x + side * WIDE, z) - 0.4
 		var middle := Vector3(x + side * WIDE, (foot + top) / 2.0, z)
 		add_child(Meshes.cylinder(0.3, top - foot + 0.6, POST, middle, 0.24, "bark"))
 		add_child(Meshes.box(Vector3(1.4, 0.9, 1.4), STONE, Vector3(middle.x, foot + 0.7, z), "bark", 0.08))

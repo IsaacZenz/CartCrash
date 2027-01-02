@@ -13,7 +13,7 @@ const CLUTTER := [
 ]
 
 
-func _init(deck_height: float) -> void:
+func _init(deck_height: float, ground: Ground) -> void:
 	var top := deck_height - 0.13
 	add_child(Meshes.cylinder(0.09, top, STEEL, Vector3(0, top / 2.0, 0), -1.0, "metal"))
 	add_child(Meshes.box(Vector3(0.9, 0.05, 0.9), STEEL, Vector3(0, 0.03, 0), "metal"))
@@ -24,7 +24,7 @@ func _init(deck_height: float) -> void:
 		var holder := Node3D.new()
 		holder.add_child(model)
 		holder.add_child(_solid(def.size))
-		holder.position = _on_grass(thing[1])
+		holder.position = ground.in_workshop(thing[1])
 		holder.rotation = thing[2]
 		add_child(holder)
 
@@ -38,9 +38,3 @@ func _solid(size: Vector3) -> StaticBody3D:
 	shape.shape.size = size
 	body.add_child(shape)
 	return body
-
-
-## The ground isn't quite flat.
-func _on_grass(spot: Vector3) -> Vector3:
-	var middle := Hill.height(0, Workshop.place_z())
-	return spot + Vector3.UP * (Hill.height(spot.x, Workshop.place_z() + spot.z) - middle)

@@ -12,7 +12,7 @@ static func equip(walker: Walker, crowd: Crowd) -> Bolt:
 		walker.arm(GearLibrary.find(walker.gear).weapon)
 	if walker.gear != "crossbow":
 		return null
-	var bolt := Bolt.new()
+	var bolt := Bolt.new(crowd.context.ground)
 	crowd.add_child(bolt)
 	return bolt
 

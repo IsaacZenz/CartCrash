@@ -22,12 +22,16 @@ const CROWD: Array[String] = ["townsfolk/0", "granny/0", "farmer/0", "businessma
 ## The team on the podium.
 var team := Teams.BLUE
 var winners: Array[Winner]
-var party := Party.new()
+var party: Party
+
+var _ground: Ground
 
 
 func _init(run: CrashRun) -> void:
 	var setup := run.setup
-	position = Hill.on_ground(0, Workshop.place_z())
+	_ground = run.context.ground
+	party = Party.new(_ground)
+	position = _ground.on_ground(0, _ground.workshop_z())
 	team = setup.versus.get("champion", Teams.BLUE)
 	winners = Winner.of(setup.casts[team])
 	for i in winners.size():
@@ -70,7 +74,7 @@ func _add_block(winner: Winner) -> void:
 ## Without the people, because they are on the podium.
 func _add_cart(plan: Array[PlannedPart], context: RunContext) -> void:
 	var stand := Node3D.new()
-	stand.position = _on_grass(CART_AT)
+	stand.position = _ground.in_workshop(CART_AT)
 	stand.add_child(Meshes.cylinder(2.1, STAND_TALL, WOOD, Vector3(0, STAND_TALL / 2.0 - 0.1, 0), 2.0, "wood"))
 	stand.add_child(Meshes.ring(2.08, 0.09, GOLD, Vector3(0, STAND_TALL - 0.1, 0), "gold"))
 	var cart := DisplayCart.make(plan, STAND_TALL - 0.1 - CartCheck.of(plan).lowest, context)
@@ -84,7 +88,7 @@ func _add_cart(plan: Array[PlannedPart], context: RunContext) -> void:
 
 func _add_cup() -> void:
 	var cup := Cup.new()
-	cup.position = _on_grass(CUP_AT)
+	cup.position = _ground.in_workshop(CUP_AT)
 	add_child(cup)
 
 
@@ -94,7 +98,7 @@ func _add_crowd() -> void:
 		var row := i / 4
 		var aside := CROWD_X + (1.15 if i % 4 > 1 else 0.0) + 0.2 * (row % 2)
 		var rival := Cheerer.rival(CROWD[i], i)
-		rival.position = _on_grass(Vector3(side * aside, 0, CROWD_Z - row * ROW))
+		rival.position = _ground.in_workshop(Vector3(side * aside, 0, CROWD_Z - row * ROW))
 		# They look at the podium.
 		rival.face(atan2(rival.position.x, rival.position.z))
 		add_child(rival)
@@ -105,11 +109,6 @@ func _add_losers(cast: Array[String]) -> void:
 	var beaten := Winner.of(cast)
 	for i in beaten.size():
 		var loser := Cheerer.loser(beaten[i].seat, Teams.other(team), cast)
-		loser.position = _on_grass(LOSERS_AT + Vector3(i * 0.95, 0, 0.25 * (i % 2)))
+		loser.position = _ground.in_workshop(LOSERS_AT + Vector3(i * 0.95, 0, 0.25 * (i % 2)))
 		loser.face(-0.5)
 		add_child(loser)
-
-
-## The ground isn't quite flat.
-func _on_grass(spot: Vector3) -> Vector3:
-	return spot + Vector3.UP * (Hill.height(spot.x, position.z + spot.z) - position.y)

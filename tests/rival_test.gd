@@ -90,7 +90,7 @@ func _check_habits() -> void:
 	_become("prisoner")
 	var cash := LooseScrap.new(ScrapLooks.cash(), 8)
 	_run.add_child(cash)
-	cash.global_position = Hill.on_ground(8, 30) + Vector3.UP
+	cash.global_position = _ground().on_ground(8, 30) + Vector3.UP
 	_run.scavenge.loot.all.append(Loot.new(Loot.Kind.SMALL, [cash], cash.worth, cash.title))
 	await _wait(3)
 	_expect(_foe().brain._find_loot().worth.has("cash"), "prisoners go for cash first")
@@ -118,7 +118,7 @@ func _hits_within(kind: String, gap: float, frames: int) -> bool:
 		person.carrying.drop_all()
 	_run.scavenge.loot.all.clear()
 	for person: Scavenger in [_me(), _foe()]:
-		person.walker.position = Hill.on_ground(SPOT.x, SPOT.y + (gap if person == _me() else 0.0))
+		person.walker.position = _ground().on_ground(SPOT.x, SPOT.y + (gap if person == _me() else 0.0))
 		person.walker.velocity = Vector3.ZERO
 		person.brawler.recover()
 	for i in frames:

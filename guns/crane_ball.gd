@@ -40,7 +40,7 @@ func _init(guns: Guns, cart: Cart, crane: CartPart) -> void:
 func _ready() -> void:
 	_last_hook = _hook()
 	global_position = _last_hook + Vector3.DOWN * _crane.def.ball_rope
-	add_child(RopeLook.new(_crane, self, true))
+	add_child(RopeLook.new(_crane, self, _cart.context.ground, true))
 	reset_physics_interpolation()
 
 
@@ -71,7 +71,7 @@ func _swing(delta: float) -> void:
 		out = out.normalized()
 		next = hook + out * _crane.def.ball_rope
 		velocity -= out * maxf((velocity - hook_speed).dot(out), 0.0)
-	var ground := Hill.height(next.x, next.z) + RADIUS
+	var ground := _cart.context.ground.height(next.x, next.z) + RADIUS
 	if next.y < ground:
 		next.y = ground
 		velocity.y = maxf(velocity.y, 0.0)

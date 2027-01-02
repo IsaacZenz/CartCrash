@@ -39,4 +39,5 @@ static func way(cart: Cart, part: CartPart, target: Cart, speed: float) -> Vecto
 static func _height_after(target: Cart, time: float) -> float:
 	var now := target.global_position
 	var then := now + target.linear_velocity * time
-	return Hill.height(then.x, then.z) + now.y - Hill.height(now.x, now.z) + ABOVE
+	var ground := target.context.ground
+	return ground.height(then.x, then.z) + now.y - ground.height(now.x, now.z) + ABOVE

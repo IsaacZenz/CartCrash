@@ -28,7 +28,7 @@ func _init(run: CrashRun) -> void:
 func open(cart: Cart, index: int) -> Chicken:
 	var cage := cart.parts[index]
 	cage.open()
-	var chicken := Chicken.new()
+	var chicken := Chicken.new(_run.context.ground)
 	chicken.luck = _run.luck
 	chicken.position = cart.to_global(cage.at) + Vector3.UP * 0.4
 	chicken.velocity = Vector3(_run.luck.either(HOP.x), HOP.y, _run.luck.either(HOP.z))

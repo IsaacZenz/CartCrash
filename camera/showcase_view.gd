@@ -21,5 +21,5 @@ func move(camera: Camera3D, run: CrashRun, delta: float, _snap: bool) -> void:
 	var reach: float = cart.parts.map(func(p: CartPart) -> float: return p.at.length()).max()
 	var back := BACK + maxf(reach - USUAL_REACH, 0.0)
 	camera.position = center + Vector3(sin(angle) * back, back * 0.35, cos(angle) * back)
-	keep_above_ground(camera, 0.8)
+	keep_above_ground(camera, run, 0.8)
 	camera.look_at(center)

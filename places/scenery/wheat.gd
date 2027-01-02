@@ -7,13 +7,16 @@ const VISIBLE := 110.0
 const NEAREST := 2.4
 const DEEP := 26.0
 
+var _ground: Ground
 
-func _init() -> void:
+
+func _init(ground: Ground) -> void:
+	_ground = ground
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 23
 	var stalks := _make_stalks()
-	var z := -Hill.level.length
-	while z < Hill.level.length:
+	var z := -ground.level.length
+	while z < ground.level.length:
 		for side: float in [-1.0, 1.0]:
 			# The scrap bins and the way up to them stay clear.
 			if absf(z + PATCH / 2.0) > 26.0:
@@ -22,14 +25,14 @@ func _init() -> void:
 
 
 func _make_field(rng: RandomNumberGenerator, stalks: Mesh, side: float, z: float) -> Node3D:
-	var middle := Hill.on_ground(side * 16.0, z + PATCH / 2.0)
+	var middle := _ground.on_ground(side * 16.0, z + PATCH / 2.0)
 	var places := []
 	for i in PER_PATCH:
 		var deep := z + rng.randf() * (PATCH - 1.5)
-		var x := Hill.road_x(deep) + side * (Hill.TRACK + NEAREST + DEEP * rng.randf())
+		var x := _ground.road_x(deep) + side * (Ground.TRACK + NEAREST + DEEP * rng.randf())
 		var size := Vector3(1.9, rng.randf_range(1.5, 2.1), 1.9)
 		var turn := Basis(Vector3.UP, rng.randf() * TAU).scaled(size)
-		places.append(Transform3D(turn, Hill.on_ground(x, deep) - middle))
+		places.append(Transform3D(turn, _ground.on_ground(x, deep) - middle))
 	var field := Scatter.make(stalks, places)
 	field.position = middle
 	field.visibility_range_end = VISIBLE

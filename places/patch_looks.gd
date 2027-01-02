@@ -6,8 +6,11 @@ const RINGS := 6
 const AROUND := 28
 const LIFT := 0.035
 
+var _ground: Ground
 
-func _init(patches: Patches) -> void:
+
+func _init(ground: Ground, patches: Patches) -> void:
+	_ground = ground
 	for i in patches.all.size():
 		add_child(_make_sheet(patches.all[i], i))
 
@@ -23,7 +26,7 @@ func _make_sheet(patch: Dictionary, number: int) -> MeshInstance3D:
 			var at: Vector2 = patch.at + Vector2(cos(turn), sin(turn)) * patch.half * reach
 			tool.set_color(Color(1, 1, 1, clampf((RINGS - ring) * 0.8, 0.0, 1.0)))
 			tool.set_uv(at * 0.2)
-			tool.add_vertex(Hill.on_ground(at.x, at.y) + Vector3.UP * LIFT)
+			tool.add_vertex(_ground.on_ground(at.x, at.y) + Vector3.UP * LIFT)
 	for ring in RINGS:
 		for step in AROUND:
 			var a := ring * AROUND + step

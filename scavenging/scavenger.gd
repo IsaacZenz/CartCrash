@@ -70,6 +70,6 @@ func _lie_there(delta: float, crowd: Crowd) -> void:
 		walker.missing = body.missing.duplicate()
 		return
 	var at := body.torso.global_position
-	crowd.rise(number, Hill.on_ground(at.x, at.z), walker.rotation.y)
+	crowd.rise(number, crowd.context.ground.on_ground(at.x, at.z), walker.rotation.y)
 	brawler.recover()
 	_up_for = 0.0

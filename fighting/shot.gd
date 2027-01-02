@@ -12,10 +12,12 @@ var velocity: Vector3
 ## Still dangerous.
 var is_live := true
 
+var _ground: Ground
 var _age := 0.0
 
 
-func _init(name_of_kind: String, who: int, at: Vector3, how_fast: Vector3) -> void:
+func _init(name_of_kind: String, who: int, at: Vector3, how_fast: Vector3, ground: Ground) -> void:
+	_ground = ground
 	kind = ShotKind.find(name_of_kind)
 	by = who
 	velocity = how_fast
@@ -33,13 +35,13 @@ func end() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
-	var ground := Hill.height(position.x, position.z)
+	var ground := _ground.height(position.x, position.z)
 	if is_live and _age > kind.life and not kind.stays:
 		end()
 	elif kind.hugs_ground > 0.0:
 		velocity.y = 0.0
 		position += velocity * delta
-		position.y = Hill.height(position.x, position.z) + kind.hugs_ground
+		position.y = _ground.height(position.x, position.z) + kind.hugs_ground
 	elif position.y > ground + 0.06:
 		velocity.y -= maxf(kind.gravity, 0.0 if is_live else 9.8) * delta
 		position += velocity * delta

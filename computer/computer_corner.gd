@@ -29,10 +29,9 @@ var _is_open := false
 var _seated := 0.0
 
 
-func _init(builder: Builder) -> void:
+func _init(builder: Builder, ground: Ground) -> void:
 	_builder = builder
-	var here := Workshop.place_z()
-	position = PLACE + Vector3.UP * (Hill.height(PLACE.x, here + PLACE.z) - Hill.height(0, here))
+	position = ground.in_workshop(PLACE)
 	rotation.y = atan2(-PLACE.x, -PLACE.z)
 	_model = OldComputer.new(screen.get_texture())
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF

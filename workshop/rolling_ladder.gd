@@ -13,12 +13,14 @@ const LOUD := -16.0
 
 var place := PARKED
 
+var _ground: Ground
 var _wanted := PARKED
 var _noise := AudioStreamPlayer3D.new()
 var _speed := 0.0
 
 
-func _init() -> void:
+func _init(ground: Ground) -> void:
+	_ground = ground
 	sync_to_physics = false
 	collision_layer = Layers.WALKERS
 	collision_mask = 0
@@ -53,11 +55,8 @@ func glide_to(where: Vector3) -> void:
 	_wanted = where
 
 
-static func standing(where: Vector3) -> Transform3D:
-	var here := Workshop.place_z()
-	# The ground isn't quite flat.
-	var high := Hill.height(where.x, here + where.z) - Hill.height(0, here)
-	return Transform3D(Basis(Vector3.UP, where.y), Vector3(where.x, high, where.z))
+func standing(where: Vector3) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, where.y), _ground.in_workshop(Vector3(where.x, 0, where.z)))
 
 
 ## Whether it could stand there without going through anything except `who`.

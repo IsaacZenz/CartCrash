@@ -16,8 +16,8 @@ var _is_done := false
 ## Waits beside the road.
 func wait(z: float, to: float) -> void:
 	way = to
-	var x := Hill.road_x(z) - way * (Hill.TRACK + ASIDE)
-	position = Hill.on_ground(x, z) + Vector3.UP * def.size.y / 2.0
+	var x := _ground.road_x(z) - way * (Ground.TRACK + ASIDE)
+	position = _ground.on_ground(x, z) + Vector3.UP * def.size.y / 2.0
 	basis = Basis(Vector3.UP, -PI / 2.0 * way)
 
 
@@ -43,13 +43,13 @@ func _set_off() -> void:
 
 
 func _cross() -> void:
-	var aside := (position.x - Hill.road_x(position.z)) * way
-	if aside > Hill.TRACK + ASIDE:
+	var aside := (position.x - _ground.road_x(position.z)) * way
+	if aside > Ground.TRACK + ASIDE:
 		_is_crossing = false
 		_is_done = true
 		freeze = true
 		return
-	var ground := Hill.height(position.x, position.z) + def.size.y / 2.0
+	var ground := _ground.height(position.x, position.z) + def.size.y / 2.0
 	linear_velocity = Vector3(way * def.speed, (ground - position.y) * CLING, 0)
 	if def.tumbles:
 		angular_velocity = Vector3(0, 0, -way * def.speed * 2.0 / def.size.y)

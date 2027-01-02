@@ -14,7 +14,7 @@ var _is_loose := false
 
 
 func hang(z: float, phase: float) -> void:
-	_middle = Hill.on_ground(Hill.road_x(z), z) + Vector3.UP * PIVOT
+	_middle = _ground.on_ground(_ground.road_x(z), z) + Vector3.UP * PIVOT
 	_clock = phase
 	position = _place()
 	gravity_scale = 0.0
