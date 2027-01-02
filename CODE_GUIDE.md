@@ -628,9 +628,9 @@ same run (`RunSetup`), then repeats what the host tells it.
 | What a friend steers, brakes or leans, and their steps and clicks | 30 times a second, may get lost | `game_line.gd` |
 
 - The friend sees everything about a tenth of a second late, which hides lost packets.
-- **When something new can happen in a run,** add it to `happenings.gd`, and a function with
-  the same name to `replay.gd`. If it moves by itself, give it to `Movers` on both sides, in
-  the same order.
+- **When something new can happen in a run,** add its name to `run_events.gd`, write it down in
+  `happenings.gd`, and add a function for it to `replay.gd`. `-- --events` fails when one is missing. If it moves by itself,
+  give it to `Movers` on both sides, in the same order.
 - Both copies need the same version number, in `project.godot`. Raise it with every build.
 - Carts and shops are squeezed before they are sent (`squeeze.gd`). Big messages arrive late on a bad
   connection, and a run that arrives late starts with a jump.

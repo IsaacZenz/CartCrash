@@ -1,7 +1,7 @@
 class_name Replay
 extends RefCounted
 ## Repeats on a friend's computer what the host wrote down in Happenings.
-## Every happening has a function here with the same name.
+## Every name in RunEvents has a function here or in FootReplay.
 
 ## The two computers ended up with a different result. This is a bug if it ever happens.
 signal disagreed(host_says: String, i_say: String)
@@ -15,10 +15,24 @@ var _waiting: Array = []
 var _thrown := {}
 var _foot: FootReplay
 var _doers := {
-	"go": _go, "hit": _hit, "bump": _bump, "broke": _broke, "worn": _worn, "chunk": _chunk, "thrown": _throw,
-	"arm": _arm, "cargo": _cargo, "finish": _finish, "fired": _fired,
-	"shatter": _shatter, "chicken": _chicken, "peck": _peck, "sawed": _sawed, "purse": _purse, "struck": _struck,
-	"blow": _blow,
+	RunEvents.GO: _go,
+	RunEvents.HIT: _hit,
+	RunEvents.BUMP: _bump,
+	RunEvents.BROKE: _broke,
+	RunEvents.WORN: _worn,
+	RunEvents.CHUNK: _chunk,
+	RunEvents.THROWN: _throw,
+	RunEvents.ARM: _arm,
+	RunEvents.CARGO: _cargo,
+	RunEvents.FINISH: _finish,
+	RunEvents.FIRED: _fired,
+	RunEvents.SHATTER: _shatter,
+	RunEvents.CHICKEN: _chicken,
+	RunEvents.PECK: _peck,
+	RunEvents.SAWED: _sawed,
+	RunEvents.PURSE: _purse,
+	RunEvents.STRUCK: _struck,
+	RunEvents.BLOW: _blow,
 }
 
 
@@ -39,8 +53,11 @@ func add(list: Array) -> void:
 func catch_up(time: float) -> void:
 	while _waiting and _waiting[0][0] <= time:
 		var happening: Array = _waiting.pop_front()
-		if _doers.has(happening[1]):
-			_doers[happening[1]].callv(happening.slice(2))
+		var event: String = happening[1]
+		if _doers.has(event):
+			_doers[event].callv(happening.slice(2))
+		else:
+			push_error("The host sent \"%s\", but Replay has no function for it" % event)
 
 
 func _go() -> void:

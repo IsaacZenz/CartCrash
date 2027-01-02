@@ -3,10 +3,24 @@ extends RefCounted
 ## Repeats on a friend's computer what FootHappenings wrote down.
 
 var doers := {
-	"assemble": _assemble, "knock": _knock, "rise": _rise, "swing": _swing, "bonk": _bonk, "grab": _grab,
-	"hold": _hold, "carry": _carry, "hint": _hint, "bank": _bank, "perfect": _perfect, "clock": _clock, "popped": _popped,
-	"gear": _gear,
-	"shoot": _shoot, "end_shot": _end_shot, "hat": _hat, "spoils": _spoils,
+	RunEvents.ASSEMBLE: _assemble,
+	RunEvents.KNOCK: _knock,
+	RunEvents.RISE: _rise,
+	RunEvents.SWING: _swing,
+	RunEvents.BONK: _bonk,
+	RunEvents.GRAB: _grab,
+	RunEvents.HOLD: _hold,
+	RunEvents.CARRY: _carry,
+	RunEvents.HINT: _hint,
+	RunEvents.BANK: _bank,
+	RunEvents.PERFECT: _perfect,
+	RunEvents.CLOCK: _clock,
+	RunEvents.POPPED: _popped,
+	RunEvents.GEAR: _gear,
+	RunEvents.SHOOT: _shoot,
+	RunEvents.END_SHOT: _end_shot,
+	RunEvents.HAT: _hat,
+	RunEvents.SPOILS: _spoils,
 }
 
 var _run: ReplayRun
