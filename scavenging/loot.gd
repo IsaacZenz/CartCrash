@@ -58,12 +58,12 @@ func carry_to(place: Transform3D) -> void:
 		bodies[i].global_transform = place * _offsets[i]
 
 
-func let_go(velocity: Vector3, spin: float) -> void:
+func let_go(velocity: Vector3, spin: Vector3) -> void:
 	holder = null
 	for body in bodies:
 		body.freeze = false
 		body.linear_velocity = velocity
-		body.angular_velocity = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * spin
+		body.angular_velocity = spin
 
 
 ## Half the height it takes up the way it is turned now.

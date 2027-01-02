@@ -47,6 +47,9 @@ var hardest_hit := 0.0
 ## Standing still after a crash. Nothing wears it down any more.
 var is_parked := false
 
+## The dice of the run it is in.
+var luck: Luck
+
 var joins := CartJoins.new(self)
 var riders := CartRiders.new(self)
 var breakage := CartBreakage.new(self)
@@ -54,16 +57,17 @@ var boosters := CartBoosters.new(self)
 var scoops := CartScoops.new(self)
 var arms := CartArms.new(self)
 var damage := CartDamage.new(self)
-## Both are set once the parts are there.
+## These are set once the parts are there.
 var triggers: CartTriggers
 var swivel: CartSwivel
-var _wheels := CartWheels.new(self)
+var _wheels: CartWheels
 var _lean := CartLean.new(self)
 var _saws := CartSaws.new(self)
 var _knocks := CartKnocks.new(self)
 
 
-func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
+func _init(plan: Array[PlannedPart], team: String, trim: Color, dice := Luck.new()) -> void:
+	luck = dice
 	collision_layer = Layers.CARTS
 	collision_mask = Layers.GROUND | Layers.CARTS | Layers.DEBRIS | Layers.PEOPLE
 	contact_monitor = true
@@ -76,6 +80,7 @@ func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
 	physics_material_override.bounce = 0.1
 	for planned in plan:
 		var part := CartPart.new(planned, team, trim)
+		part.luck = luck
 		part.toughness = CartBase.def_of(plan).toughness
 		if part.is_rider() and plan[planned.parent].def().is_seat:
 			part.sit_on(plan[planned.parent].def())
@@ -84,6 +89,7 @@ func _init(plan: Array[PlannedPart], team: String, trim: Color) -> void:
 		parts.append(part)
 	triggers = CartTriggers.new(self)
 	swivel = CartSwivel.new(self)
+	_wheels = CartWheels.new(self)
 	CartBalance.update(self)
 
 

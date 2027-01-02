@@ -42,7 +42,7 @@ func throw(from: Transform3D, velocity: Vector3) -> void:
 	var gone := Limbs.pieces(missing)
 	for piece: String in _plan:
 		if piece not in gone:
-			add_piece(piece, from, velocity + random_spin(FLAIL))
+			add_piece(piece, from, velocity + luck.any_way(FLAIL))
 	for piece: String in pieces:
 		if _plan[piece].has("to"):
 			var joint := add_joint(piece, from)
@@ -53,7 +53,7 @@ func throw(from: Transform3D, velocity: Vector3) -> void:
 	head = pieces.head
 	for limb in missing:
 		add_stump(limb)
-	torso.angular_velocity = Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)) * TUMBLE
+	torso.angular_velocity = Vector3(luck.either(1), luck.either(0.4), luck.either(1)) * TUMBLE
 	add_child(_birds)
 
 
@@ -141,6 +141,6 @@ func pop_limb(limb: String) -> void:
 	add_limb_bone(limb)
 	add_stump(limb)
 	var body: RigidBody3D = pieces[limb]
-	body.linear_velocity = torso.linear_velocity + Vector3(randf_range(-2, 2), randf_range(3, 6), randf_range(-2, 2))
-	body.angular_velocity = random_spin(LIMB_SPIN)
+	body.linear_velocity = torso.linear_velocity + Vector3(luck.either(2), luck.randf_range(3, 6), luck.either(2))
+	body.angular_velocity = luck.any_way(LIMB_SPIN)
 	limb_popped.emit(body.global_position, limb)

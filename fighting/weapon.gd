@@ -36,7 +36,7 @@ static func find(weapon: String) -> Weapon:
 
 
 ## Which kinds of limb it takes off this time. Usually none.
-func roll_limbs() -> Array[String]:
-	if randf() >= limb_chance:
+func roll_limbs(luck: Luck) -> Array[String]:
+	if luck.randf() >= limb_chance:
 		return []
 	return Limbs.ALL if cuts_legs else (["arm_l", "arm_r"] as Array[String])

@@ -19,7 +19,8 @@ func break_off(index: int, before: Vector3, violence: float) -> void:
 		return
 	violence = minf(violence, MOST_VIOLENCE)
 	var chunk := Debris.new()
-	var pop := Vector3(randf_range(-1, 1), randf_range(0.6, 1.6), randf_range(-1, 1)) * violence * FLING
+	var luck := _cart.luck
+	var pop := Vector3(luck.either(1), luck.randf_range(0.6, 1.6), luck.either(1)) * violence * FLING
 	for i in _cart.joins.hanging_from(index):
 		var p := _cart.parts[i]
 		p.detach()
@@ -34,6 +35,6 @@ func break_off(index: int, before: Vector3, violence: float) -> void:
 		chunk.free()
 	else:
 		_cart.get_parent().add_child(chunk)
-		chunk.release(before.lerp(_cart.linear_velocity, 0.6) + pop, violence * 0.5)
+		chunk.release(before.lerp(_cart.linear_velocity, 0.6) + pop, luck.any_way(violence * 0.5))
 		_cart.chunk_lost.emit(chunk)
 	CartBalance.update(_cart)

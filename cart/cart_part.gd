@@ -34,6 +34,8 @@ var toughness := 1.0
 ## What a rider sits on, or null.
 var seat: PartDef
 var attached := true
+## The dice of the run its cart is in. Only needed to wear it down.
+var luck: Luck
 ## A chicken got out of it.
 var is_open := false
 var shape := CollisionShape3D.new()
@@ -111,7 +113,8 @@ func wear(load: float) -> bool:
 	# People have nothing to crumple, so a big enough jolt throws them straight off.
 	health -= over * RIDER_WEAR if is_rider() else minf(over * WEAR, MOST_WEAR) / toughness
 	if def.role == PartDef.Role.STRUCTURE and not def.stays_straight:
-		_knock_crooked(minf(over, 1.0) * MOST_KNOCK)
+		rest_tilt += luck.any_way(minf(over, 1.0) * MOST_KNOCK)
+		_face()
 	_show_wear()
 	return health <= 0.0
 
@@ -173,11 +176,6 @@ func _make_visual() -> void:
 func _swing_open(look: Node3D) -> void:
 	look.get_node("Bird").visible = false
 	look.get_node("Door").rotation.y = DOOR_OPEN
-
-
-func _knock_crooked(most: float) -> void:
-	rest_tilt += Vector3(randf_range(-most, most), randf_range(-most, most), randf_range(-most, most))
-	_face()
 
 
 func _face() -> void:

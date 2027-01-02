@@ -8,6 +8,8 @@ const MAX_SPIN := 28.0
 const GRACE := 0.3
 
 var pieces := {}
+## The dice of the run it is in.
+var luck := Luck.new()
 
 var _def: PartDef
 var _team: String
@@ -133,7 +135,3 @@ func _physics_process(delta: float) -> void:
 		if was <= GRACE and _age > GRACE:
 			body.collision_layer = Layers.PEOPLE
 			body.collision_mask = Layers.GROUND | Layers.DEBRIS
-
-
-static func random_spin(most: float) -> Vector3:
-	return Vector3(randf_range(-most, most), randf_range(-most, most), randf_range(-most, most))

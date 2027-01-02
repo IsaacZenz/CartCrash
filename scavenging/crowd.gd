@@ -35,6 +35,8 @@ var bins := {}
 var shots := ShotField.new()
 ## What knocked-out rivals lose.
 var spoils := Spoils.new()
+## The dice of the run.
+var luck: Luck
 ## Seconds until everyone goes back up the hill.
 var time_left := 0.0
 ## What each team collected in this run.
@@ -47,6 +49,8 @@ var _thrown := {}
 
 func _init(run: CrashRun) -> void:
 	_run = run
+	luck = run.luck
+	spoils.luck = luck
 	add_child(shots)
 	add_child(spoils)
 	for team in [Teams.BLUE, Teams.RED]:
@@ -128,6 +132,7 @@ func carry(who: int, things: Array) -> void:
 func knock(who: int, velocity: Vector3) -> Ragdoll:
 	var walker := walkers[who]
 	var ragdoll := Ragdoll.new(walker.def, walker.team, false, walker.missing)
+	ragdoll.luck = luck
 	_run.add_child(ragdoll)
 	ragdoll.throw(walker.global_transform, velocity)
 	var places := walker.body.places()

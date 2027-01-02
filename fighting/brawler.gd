@@ -90,7 +90,7 @@ func take_hit(power: float, push: Vector3, by: Scavenger, limbs: Array[String] =
 	var body := _me.go_down(push + Vector3.UP * push.length() * 0.6, _scavenge.crowd)
 	var left := limbs.filter(func(limb: String) -> bool: return limb not in body.missing)
 	if left:
-		body.pop_limb(left.pick_random())
+		body.pop_limb(_scavenge.crowd.luck.pick(left))
 
 
 func _start() -> void:
@@ -124,4 +124,4 @@ func _strike() -> void:
 		to.y = 0.0
 		if to.length() < _style.reach and to.normalized().dot(walker.facing()) > 0.35:
 			var push := walker.facing() * _style.push
-			other.brawler.take_hit(_style.power * might(), push, _me, _style.roll_limbs())
+			other.brawler.take_hit(_style.power * might(), push, _me, _style.roll_limbs(_scavenge.crowd.luck))

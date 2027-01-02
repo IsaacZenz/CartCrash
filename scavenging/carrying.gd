@@ -6,6 +6,8 @@ extends RefCounted
 const REACH := 2.1
 ## Things this close can be picked up without facing them, in metres.
 const UNDERFOOT := 0.8
+## How fast something turns when it is let go, in radians a second.
+const SPIN := 3.0
 const EACH_SLOWS := 0.04
 ## A big piece of this many kilograms slows you as much as anything can.
 const HEAVIEST := 70.0
@@ -85,13 +87,13 @@ func pick_up(wanted: Loot) -> void:
 func put_down(push: Vector3, wanted: Loot = null) -> Loot:
 	var gone: Loot = wanted if wanted else loot[-1]
 	loot.erase(gone)
-	gone.let_go(_walker.velocity + _walker.facing() * 1.5 + push, 3.0)
+	gone.let_go(_walker.velocity + _walker.facing() * 1.5 + push, _crowd.luck.any_way(SPIN))
 	return gone
 
 
 func drop_all() -> void:
 	while loot:
-		put_down(Vector3(randf_range(-2, 2), 3, randf_range(-2, 2)))
+		put_down(Vector3(_crowd.luck.either(2), 3, _crowd.luck.either(2)))
 	_hold()
 
 

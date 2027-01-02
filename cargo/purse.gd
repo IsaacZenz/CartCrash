@@ -40,7 +40,7 @@ func spill(at: Vector3) -> void:
 		# Whatever doesn't divide evenly goes to the first ones.
 		var wad := LooseScrap.new(ScrapLooks.cash(), lost / count + int(i < lost % count))
 		_run.add_child(wad)
-		wad.fling(at, _run.blue.linear_velocity, VIOLENCE)
+		wad.fling(at, _run.blue.linear_velocity, VIOLENCE, _run.luck)
 		wads.append(wad)
 	spilled.emit(at, lost, wads)
 

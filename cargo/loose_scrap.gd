@@ -31,13 +31,13 @@ func _init(look: Dictionary, amount: int) -> void:
 	physics_material_override.bounce = 0.35
 
 
-func fling(from: Vector3, carried: Vector3, violence: float) -> void:
-	global_position = from + Vector3(randf_range(-0.15, 0.15), randf_range(0, 0.2), randf_range(-0.15, 0.15))
-	rotation = Vector3(randf(), randf(), randf()) * TAU
+func fling(from: Vector3, carried: Vector3, violence: float, luck: Luck) -> void:
+	global_position = from + Vector3(luck.either(0.15), luck.randf_range(0, 0.2), luck.either(0.15))
+	rotation = Vector3(luck.randf(), luck.randf(), luck.randf()) * TAU
 	var power := clampf(violence / 8.0, 0.5, 1.6)
-	var out := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * SPREAD
-	linear_velocity = carried * 0.7 + (out + Vector3.UP * randf_range(0.4, 1.4) * LIFT) * power
-	angular_velocity = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 14.0
+	var out := Vector3(luck.either(1), 0, luck.either(1)) * SPREAD
+	linear_velocity = carried * 0.7 + (out + Vector3.UP * luck.randf_range(0.4, 1.4) * LIFT) * power
+	angular_velocity = luck.any_way(14.0)
 	reset_physics_interpolation()
 
 

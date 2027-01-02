@@ -23,6 +23,7 @@ func _init(hat: Node3D) -> void:
 
 func fly_from(place: Vector3) -> void:
 	global_position = place
-	linear_velocity = Vector3(randf_range(-2, 2), UP, randf_range(-2, 2))
-	angular_velocity = LimpBody.random_spin(SPIN)
+	var luck := Luck.new()
+	linear_velocity = Vector3(luck.either(2), UP, luck.either(2))
+	angular_velocity = luck.any_way(SPIN)
 	reset_physics_interpolation()
