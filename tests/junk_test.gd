@@ -20,8 +20,9 @@ func follow(run: CrashRun) -> void:
 
 
 func _ready() -> void:
-	seed(3)
-	_game.duel.rng.seed = 3
+	# The gnome only shatters when the carts meet head-on, which they do 2 or 3 times out of 4. With this seed they do.
+	seed(5)
+	_game.duel.rng.seed = 5
 	await _wait(5)
 	# Drawing only happens for pictures, see _shoot().
 	RenderingServer.render_loop_enabled = false
