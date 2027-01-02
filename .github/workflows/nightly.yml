@@ -1,8 +1,6 @@
 # Everything in tools/check.sh, once a night on main. The Run workflow button starts it by hand.
 name: Nightly
 on:
-  push:
-    branches: [claude/project-thread-bjcg42]
   schedule:
     # In UTC, so 2:23 at night in New York, or 3:23 in summer.
     - cron: "23 7 * * *"
