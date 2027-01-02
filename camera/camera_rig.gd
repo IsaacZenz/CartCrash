@@ -9,6 +9,8 @@ const MOST_SHAKE := 0.05
 var is_first_person := false
 var look := MouseLook.new()
 var foot := FootView.new(look)
+## Only set in the replay theatre: this view instead of the one that fits the moment.
+var chosen: CameraView
 
 var _run: CrashRun
 var _shake := 0.0
@@ -66,16 +68,18 @@ func _move(delta: float, snapping: bool) -> void:
 	if next != _view:
 		_view.leave()
 		_view = next
-	look.use(_view in [_chase, _crash, foot])
+	look.use(chosen != null or _view in [_chase, _crash, foot])
 	look.glide_zoom(delta)
 	_camera.fov = FirstPersonView.NORMAL_FIELD
 	_view.move(_camera, _run, delta, snapping)
-	if _run.phase != CrashRun.Phase.READY:
+	if _run.phase != CrashRun.Phase.READY and not chosen:
 		var jolt := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1))
 		_camera.rotation += jolt * _shake * _shake * MOST_SHAKE
 
 
 func _pick_view() -> CameraView:
+	if chosen:
+		return chosen
 	if _run.phase == CrashRun.Phase.READY:
 		return _showcase
 	if _run.phase == CrashRun.Phase.SCAVENGE:

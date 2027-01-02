@@ -9,6 +9,11 @@ signal disagreed(host_says: String, i_say: String)
 ## A run is over, and this is how many of them ended the same here as on the host's computer.
 signal compared(same: int, runs: int)
 
+## What the host said about the run on the screen, for Recorder.
+signal run_heard(message: Dictionary)
+signal happenings_heard(list: Array)
+signal poses_heard(packet: PackedByteArray)
+
 ## Times a second that the lean goes out.
 const RATE := 30.0
 
@@ -62,6 +67,7 @@ func _on_run_told(message: Dictionary) -> void:
 	_replay.agreed.connect(_count.bind(true))
 	_clock.start_run()
 	set_physics_process(true)
+	run_heard.emit(message)
 	run_ready.emit(run)
 
 
@@ -74,6 +80,7 @@ func _count(is_same: bool) -> void:
 func _on_happenings_told(list: Array) -> void:
 	if _run_id >= 0:
 		_replay.add(list)
+		happenings_heard.emit(list)
 
 
 func _on_poses_told(packet: PackedByteArray) -> void:
@@ -82,6 +89,7 @@ func _on_poses_told(packet: PackedByteArray) -> void:
 	var time := PosePacket.time_of(packet)
 	_clock.hear(time)
 	_poses.add(time, PosePacket.unpack(packet))
+	poses_heard.emit(packet)
 
 
 func _physics_process(delta: float) -> void:

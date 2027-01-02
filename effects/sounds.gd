@@ -44,9 +44,12 @@ func _start_rumble() -> void:
 	# The rumble changes every frame, so its volume is set on its own mixer
 	# channel. That is a plain number, unlike a player's volume, which the engine
 	# rebuilds and hands to the sound thread each time.
-	AudioServer.add_bus()
-	_rumble_bus = AudioServer.bus_count - 1
-	AudioServer.set_bus_name(_rumble_bus, "Rumble")
+	# The replay theatre has sounds of its own, and uses the same channel while the game behind it is quiet.
+	_rumble_bus = AudioServer.get_bus_index("Rumble")
+	if _rumble_bus < 0:
+		AudioServer.add_bus()
+		_rumble_bus = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(_rumble_bus, "Rumble")
 	AudioServer.set_bus_volume_db(_rumble_bus, -80.0)
 	_rumble.stream = load("res://sounds/rumble.wav")
 	_rumble.bus = "Rumble"

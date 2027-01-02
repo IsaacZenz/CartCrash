@@ -8,6 +8,8 @@ var casts := {Teams.BLUE: [] as Array[String], Teams.RED: [] as Array[String]}
 var gear := {}
 ## Who is on the red cart when the computer plays it, in the order of Crew.SEATS, such as "granny/3". See RivalKind.
 var rivals: Array[String] = []
+## Only for a replay: what each person wore then, by name. Everyone else wears what they wear now. See Outfits.
+var outfits := {}
 ## What is special about their cart, see LevelCarts.
 var trick := ""
 ## Rivals beaten before this one. It decides which hill this is, see Level.

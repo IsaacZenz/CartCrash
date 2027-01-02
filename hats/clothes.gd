@@ -12,11 +12,13 @@ var _worn := {}
 var _holders := {}
 
 
-func _init(model: PersonModel, person: String) -> void:
+## `outfit` is for a replay, where people keep on what they wore then. Without it they wear what they wear now.
+func _init(model: PersonModel, person: String, outfit: Variant = null) -> void:
 	_model = model
 	_person = person
-	add_to_group(group_of(person))
-	wear(Outfits.of(person))
+	if outfit == null:
+		add_to_group(group_of(person))
+	wear(Outfits.of(person) if outfit == null else outfit)
 
 
 ## Every Clothes of the same person is in this group.

@@ -20,6 +20,7 @@ var _scavenge_hud := ScavengeHud.new()
 var _feet := LocalFeet.new(camera)
 var _triggers := TriggerKeys.new(online)
 var _keys := HostKeys.new(self, _controls)
+var _replays := BoxOffice.new(self, _controls)
 var _crew := CrewChanges.new(self, _hud)
 var _teacher := Teacher.new(build)
 var _earnings: Earnings
@@ -31,7 +32,7 @@ func _ready() -> void:
 	versus = VersusGame.new(self, _controls)
 	PeopleShelf.fill()
 	duel.rng.randomize()
-	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, _teacher, door, pause]
+	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, _teacher, door, pause, _replays]
 	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build, ceremony, versus]:
 		add_child(node)
 	build.changed.connect(func(plan: Array[PlannedPart]) -> void:
@@ -135,7 +136,7 @@ func _show(next: CrashRun) -> void:
 	var saves_to := null if online.is_guest() or run.setup.versus else progress
 	_earnings = Earnings.new(run, duel.shop, saves_to, Teams.mine)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
-	for each: Node in [_feet, _effects, _triggers, _teacher, camera]:
+	for each: Node in [_replays, _feet, _effects, _triggers, _teacher, camera]:
 		each.follow(run)
 	camera.take_over()
 	versus.follow(run)

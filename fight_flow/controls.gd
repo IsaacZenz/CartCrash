@@ -12,6 +12,7 @@ signal skip_place
 signal view_switched
 signal online_pressed
 signal pause_pressed
+signal replay_pressed
 
 
 func _init() -> void:
@@ -40,6 +41,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			view_switched.emit()
 		KEY_O:
 			online_pressed.emit()
+		KEY_T:
+			replay_pressed.emit()
 		KEY_F11:
 			_switch_full_screen()
 		KEY_ESCAPE:

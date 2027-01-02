@@ -31,6 +31,8 @@ var cast: Array[String]:
 var gear: Dictionary
 ## Who is on a cart that the computer plays, in the order of SEATS, such as "granny/3". See RivalKind.
 var rivals: Array[String]
+## See RunSetup.outfits.
+var outfits: Dictionary
 
 
 ## Keeps copies, because people come and go and gear breaks, and the next run starts from the setup again.
@@ -38,6 +40,7 @@ func _init(setup: RunSetup) -> void:
 	casts = setup.casts.duplicate()
 	gear = setup.gear.duplicate(true)
 	rivals = setup.rivals.duplicate()
+	outfits = setup.outfits
 
 
 ## Everyone on a cart but the driver and the Little Guy.
@@ -75,7 +78,8 @@ func person(team: String, def: PartDef, is_little: bool) -> PersonModel:
 		model.add_to_head(Crown.new())
 	else:
 		GearLook.dress(model, gear_of(team, def.resource_path.get_file().get_basename()))
-		model.add_child(Clothes.new(model, _model_name(team, def, is_little)))
+		var who := _model_name(team, def, is_little)
+		model.add_child(Clothes.new(model, who, outfits.get(who)))
 	return model
 
 

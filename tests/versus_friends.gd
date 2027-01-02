@@ -58,7 +58,12 @@ func _be_dolores() -> void:
 	_expect(_pile().cash >= Bout.PAY, "with pay")
 	_expect(scores == [[1, 1]], "both computers saw the same crash")
 	await _until(_is_in.bind(CrashRun.Phase.RESULT), "the second round ends")
+	await _key(KEY_T)
+	var theatre: Theatre = _game._replays.theatre
+	_expect(theatre.visible, "dolores watches it again")
+	_expect(theatre._projector.player.run.mine() == theatre._projector.player.run.red, "from red's side")
 	await _until(_is_building, "a third round")
+	_expect(not theatre.visible and Teams.mine == Teams.RED, "and the theatre closes by itself")
 	await get_tree().create_timer(1.0).timeout
 
 

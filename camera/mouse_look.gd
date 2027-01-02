@@ -18,6 +18,9 @@ var turn := 0.0
 var tilt := 0.0
 ## 1 is the normal distance and 2 is twice as far. It stays how you left it.
 var zoom := 1.0
+## How far you can look up and down. A view that changes these puts them back.
+var lowest := LOWEST
+var highest := HIGHEST
 
 var _wanted_zoom := 1.0
 var _is_wanted := false
@@ -66,7 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		turn = wrapf(turn - event.screen_relative.x * TURN_SPEED, -PI, PI)
-		tilt = clampf(tilt + event.screen_relative.y * TURN_SPEED, LOWEST, HIGHEST)
+		tilt = clampf(tilt + event.screen_relative.y * TURN_SPEED, lowest, highest)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_wanted_zoom = maxf(_wanted_zoom * ZOOM_CLICK, NEAREST)

@@ -8,12 +8,15 @@ var _movers: Movers
 var _carts: Array[Cart]
 var _list: Array = []
 var _foot: FootHappenings
+## Gives the time in milliseconds.
+var _clock: Callable
 ## Health of each part when it was last written down, one list per cart.
 var _known_health: Array = []
 
 
-func _init(run: CrashRun, movers: Movers) -> void:
+func _init(run: CrashRun, movers: Movers, clock: Callable) -> void:
 	_run = run
+	_clock = clock
 	_movers = movers
 	_carts = [run.blue, run.red]
 	run.started.connect(func() -> void: _note(RunEvents.GO, []))
@@ -51,7 +54,7 @@ func take() -> Array:
 
 
 func _note(name: String, details: Array) -> void:
-	_list.append([Time.get_ticks_msec(), name] + details)
+	_list.append([_clock.call(), name] + details)
 
 
 func _note_wear() -> void:

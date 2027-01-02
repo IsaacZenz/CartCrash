@@ -10,7 +10,7 @@
 - Comments say why, or what isn't obvious. They don't repeat the code.
 - Before saving a change, run `bash tools/check.sh`. It checks sizes and style, then plays
   24 runs by itself, tests the workshop, the shop, gear, unlocking, special buys, cart bases, selling, seats,
-  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the kinds of blows, the fortune teller and wardrobe, the award ceremony, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
+  saws, spikes, the scoop, swivel platforms, the wooden arm, the battle axe, weapons, kinds of rivals, the kinds of blows, the fortune teller and wardrobe, the award ceremony, the replays, what hurts your own side, the carts of rivals and the computer, running around, odd carts, junk and every single part, crews of four, places and bosses,
   checks that a seed repeats, and plays 6 runs between two to four copies of the game.
 - GitHub runs the quick part on every pull request: sizes, style, whether every test is listed, and one short game. Every night it
   runs all of `tools/check.sh` on `main`. Both are in `.github/workflows`.
@@ -41,6 +41,7 @@
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
 | `versus` | A match between two teams of players: lobby, clock, rounds and words | `bout.gd` |
+| `replays` | Recording every run, the files, and the theatre where you watch one again | `box_office.gd` |
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
 | `screens` | Words and boxes on the screen | `hud.gd` |
 | `hats` | Fortune teller, tokens, and everything you can wear for looks | `vanity.gd` |
@@ -645,7 +646,7 @@ same run (`RunSetup`), then repeats what the host tells it.
 | --- | --- | --- |
 | The run: both carts and the cargo | Once per run, always arrives | `run_codec.gd` |
 | Happenings: a part broke, someone was thrown | In order, always arrives | `happenings.gd` writes, `replay.gd` repeats |
-| Poses: where everything is | 30 times a second, may get lost | `pose_packet.gd`, `pose_history.gd` |
+| Poses: where everything is | 30 times a second, may get lost | `run_witness.gd` looks, `pose_packet.gd`, `pose_history.gd` |
 | Who plays which person | On every change, always arrives | `casting.gd`, `roster.gd` |
 | The cart being built, and the changes a friend asks for | Always arrives | `game_line.gd` |
 | What people do on foot | In order, always arrives | `foot_happenings.gd` writes, `foot_replay.gd` repeats |
@@ -678,6 +679,28 @@ same run (`RunSetup`), then repeats what the host tells it.
   from inside the `.exe`. That is expected.
 - Tests give `connection.port`, which keeps the game on this computer. `python3 tools/check_online.py --far`
   plays with codes instead. It needs internet, so `check.sh` leaves it out.
+
+## How replays work
+
+A replay is the online game, with a file in between. What a friend's computer would hear about a run goes into a
+`Tape`, and `TapePlayer` repeats it with the same `ReplayRun`, `Replay` and `PoseHistory` that a friend uses. So
+whatever is sent to friends is in replays too, and a new happening needs nothing extra.
+
+- `Recorder` records every run. On the host, and when you play alone, it has a `RunWitness` of its own next to
+  the one of `HostFeed`. A friend's computer records what the host says. Its clock counts physics ticks, so a
+  pause isn't in the recording.
+- Only crashes are kept, in `user://replays`. `TapeShelf` keeps the last `KEPT` (10) and everything with a star. The star
+  is in the file's name.
+- A `Tape` only plays in the version that made it, because parts, hills and happenings change. Others stay in
+  the list and say so.
+- `Theatre` is the screen and its keys, and `Projector` the picture. The picture has a world of its own
+  (`own_world_3d`), so the game behind it goes on untouched, also online. When the host goes on, the theatre closes.
+- What players wore is in the tape (`RunSetup.outfits`), because hats aren't part of a run.
+- It only plays forwards, because what happened can't be undone. From the start means a new copy of the run. To jump
+  to a moment later on, start a new copy and run it ahead to there.
+- `Engine.time_scale` is the speed of the crash times the speed you chose (`SlowMotion.pace`). A pause only stops
+  the run, so the camera still moves.
+- To add a way to look, write a `CameraView` and add it to `views()` in `projector.gd`.
 
 ## Adding a test
 
@@ -730,6 +753,9 @@ a beginner, and `-- --lessons-host=24690` with `-- --lessons-join=127.0.0.1:2469
 `-- --bumps` drives a cart into every obstacle, and checks that none of them stops it. `-- --levels` checks places, bosses and obstacles. `-- --level-pictures=/some/folder --places=winter,city` takes pictures of them, and needs a screen. `-- --parts` tries
 every part there is, so a new one is tested without changing anything: its model has to fit its
 box, and carts with it have to roll. These replace the flags above.
+
+`-- --replays` records a crash and watches it again, and takes pictures with `--shots=/some/folder`. `-- --tapes` checks
+the files. `-- --replays-host=24740` and `-- --replays-join=127.0.0.1:24740`, started together, do it with a friend.
 
 `python3 tools/check_online.py` plays runs between two pairs and a group of four game copies, through
 pretend slow connections, and fails if they disagree on a result. In the group, everyone joins while

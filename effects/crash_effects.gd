@@ -55,6 +55,11 @@ func follow(run: CrashRun) -> void:
 		cart.limb_lost.connect(_on_limb_lost)
 
 
+## For the replay theatre. See SlowMotion.
+func set_pace(pace: float) -> void:
+	_slow_motion.set_pace(pace)
+
+
 func _process(_delta: float) -> void:
 	var is_riding := _run.phase == CrashRun.Phase.RIDE
 	_sounds.set_rumble(Motion.speed(_run.mine()) if is_riding else 0.0)

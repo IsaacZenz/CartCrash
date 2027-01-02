@@ -10,6 +10,8 @@ signal quit_pressed
 
 const WIDTH := 400
 
+var tapes := TapeList.new()
+
 var _news := Words.on_paper(18)
 var _address := AddressBox.new()
 var _play := Words.button("Play alone", _open_saves.bind(SaveSlot.SOLO), 28)
@@ -43,14 +45,16 @@ func _init() -> void:
 	var host := Words.button("Host a game", _open_saves.bind(SaveSlot.HOSTED), 28)
 	var versus := Words.button("Versus: battle your friends", func() -> void: versus_pressed.emit(), 28)
 	var join := Words.button("Join a game", _show_address, 28)
+	var replays := Words.button("Replays", _open_tapes, 28)
 	var leave := Words.button("Quit", func() -> void: quit_pressed.emit(), 28)
 	var test := Words.button("Test game", _open_saves.bind(SaveSlot.TEST))
 	_first.add_theme_constant_override("separation", 14)
-	for row: Control in [_play, host, versus, join, _address, test, leave]:
+	for row: Control in [_play, host, versus, join, _address, replays, test, leave]:
 		_first.add_child(row)
 	_saves.closed.connect(_show_first)
+	tapes.closed.connect(_show_first)
 	_saves.chosen.connect(func(slot: SaveSlot, is_new: bool) -> void: game_chosen.emit(slot, is_new))
-	for row: Control in [_first, _saves, _news]:
+	for row: Control in [_first, _saves, tapes, _news]:
 		rows.add_child(row)
 	var version := SignBoard.new(true, 2)
 	version.add_child(Words.make(14, "Version " + ProjectSettings.get_setting("application/config/version")))
@@ -70,6 +74,7 @@ func say(words: String) -> void:
 
 func _show_first() -> void:
 	_saves.visible = false
+	tapes.visible = false
 	_address.visible = false
 	_first.visible = true
 	_play.grab_focus()
@@ -78,6 +83,12 @@ func _show_first() -> void:
 func _open_saves(kind: String) -> void:
 	_first.visible = false
 	_saves.open(SaveSlot.new(kind))
+
+
+func _open_tapes() -> void:
+	say("")
+	_first.visible = false
+	tapes.open()
 
 
 func _show_address() -> void:
@@ -90,5 +101,9 @@ func _shortcut_input(event: InputEvent) -> void:
 	if not visible or event is not InputEventKey or event.physical_keycode == KEY_F11:
 		return
 	get_viewport().set_input_as_handled()
-	if event.physical_keycode == KEY_ESCAPE and event.pressed and not event.is_echo() and _saves.visible:
+	if event.physical_keycode != KEY_ESCAPE or not event.pressed or event.is_echo():
+		return
+	if _saves.visible:
 		_saves.go_back()
+	elif tapes.visible:
+		_show_first()

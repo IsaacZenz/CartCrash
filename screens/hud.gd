@@ -11,6 +11,9 @@ const KEYS: Array[String] = [
 const HOST_KEYS: Array[String] = ["Space: go", "B: back to building", "A and D: steer", "S: brake", "R: start over",
 	"N: skip to the next place"]
 
+## Comes after the keys for going on, such as the one to watch the crash again. BoxOffice fills it in.
+var offer := ""
+
 var _root := Words.layer()
 var _sign := SignBoard.new(false, 14)
 var _big := SignLook.title(40, SignLook.INK)
@@ -66,7 +69,8 @@ func tell_news(words: String) -> void:
 
 ## On a friend's computer: whether both saw the same crash, for testing the connection.
 func tell_tally(same: int, runs: int, delay: int) -> void:
-	_hints.say("The host picks what's next\nSame result as the host: %d of %d. Delay: %d ms" % [same, runs, delay])
+	_hints.say("The host picks what's next%s\nSame result as the host: %d of %d. Delay: %d ms" % [
+		offer, same, runs, delay])
 
 
 ## You joined, but the host is in the middle of a run.
@@ -143,10 +147,10 @@ func _on_rider_lost(cart: Cart, is_little_guy: bool, _ragdoll: Ragdoll) -> void:
 func _on_finished(crashed: bool) -> void:
 	if _run.setup.versus:
 		_say.callv(VersusWords.after(_run, crashed))
-		_hints.say("The host picks what's next" if _is_guest else "Space: go on     Esc: pause")
+		_hints.say(("The host picks what's next" if _is_guest else "Space: go on     Esc: pause") + offer)
 		return
 	var message := ResultText.describe(_run, crashed, _duel.run_number)
 	var left := roundi(_run.mine().condition() * 100.0)
 	var earned := Materials.words(_run.crowd.earned[Teams.mine])
 	_say(message[0], "Your cart: %d%% left     You took home: %s" % [left, earned], message[1])
-	_hints.say("The host picks what's next" if _is_guest else message[2])
+	_hints.say(("The host picks what's next" if _is_guest else message[2]) + offer)

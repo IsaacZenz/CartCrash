@@ -185,7 +185,27 @@ lose it, but to change it you sell it for half the price first.
 | R | Give up: a clean cart, and back to the first rival of this place |
 | N | Skip to the next place. Only for trying things out, and only for the host |
 | K | Switch whether the rival keeps its damage between runs (starts off) |
+| T | Watch the crash again, once the result is on the screen |
 | F11 / Esc | Full screen / pause menu |
+
+## Watching a crash again
+
+Every run is recorded. After a crash, press T. Friends can too, each on their own screen, until the host goes on.
+"Replays" in the start menu has your last 10 crashes, and every one with a star.
+
+| Key | Does |
+| --- | --- |
+| Space | Pause, and go on |
+| Left / Right arrow | Slower, down to 1/8 speed / faster, up to 4x |
+| R | From the start |
+| C | Another camera: the crash, your Little Guy, their Little Guy, or free |
+| Mouse / wheel | Look around / zoom |
+| W A S D, E and Q, Shift | Fly the free camera, up and down, faster. Works during a pause too |
+| F | Star it, so it stays |
+| H | Hide the words on the screen |
+| Esc | Leave |
+
+It can't play backwards. A replay only plays in the version of the game that recorded it.
 
 ## Places
 
