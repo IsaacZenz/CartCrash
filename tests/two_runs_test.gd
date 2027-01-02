@@ -23,7 +23,7 @@ func _ready() -> void:
 	await _wait(5)
 	_check_making()
 	await _check_playing()
-	_finish("TWO RUNS")
+	_finish("TWORUNS")
 
 
 ## Making a run, or changing who is in it, leaves the one before it alone.
