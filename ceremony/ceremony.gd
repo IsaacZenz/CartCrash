@@ -77,7 +77,7 @@ func close() -> void:
 
 func _open() -> void:
 	# Your real cart waits at the start, but here it has a stand of its own.
-	_run.player.visible = false
+	_run.blue.visible = false
 	_stage = Stage.new(_run.setup)
 	add_child(_stage)
 	_stage.party.popped.connect(_on_popped)
@@ -88,7 +88,7 @@ func _open() -> void:
 	_camera.far = 800.0
 	_stage.add_child(_camera)
 	_camera.make_current()
-	_hud = CeremonyHud.new(_run.setup.cast, _is_guest)
+	_hud = CeremonyHud.new(_run.setup.casts.blue, _is_guest)
 	add_child(_hud)
 	set_process(true)
 	_process(0.0)

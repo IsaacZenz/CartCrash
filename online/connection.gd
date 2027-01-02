@@ -19,6 +19,8 @@ const FAR_PATIENCE := 25.0
 
 ## Where a game on the home network listens. 0 is for a game that friends in other homes can join.
 var port := 0
+## How many friends the host lets in.
+var most_friends := MOST_FRIENDS
 ## The game is a test game, see TestGame. The host sets it, and friends hear it when they come in.
 var is_test := false
 
@@ -137,7 +139,7 @@ func _knock(version: String) -> void:
 		return
 	if version != _version():
 		_turn_away.rpc_id(id, "The host has version %s and you have %s. Use the same one." % [_version(), version])
-	elif _friends.size() >= MOST_FRIENDS:
+	elif _friends.size() >= most_friends:
 		_turn_away.rpc_id(id, "That game is full.")
 	else:
 		_friends.append(id)

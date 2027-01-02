@@ -94,7 +94,7 @@ func stand_up() -> void:
 
 
 func is_mine() -> bool:
-	return _team == "blue"
+	return _team == Teams.mine
 
 
 ## True once it has stopped flying.

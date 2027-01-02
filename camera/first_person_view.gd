@@ -34,8 +34,8 @@ func is_over() -> bool:
 
 func move(camera: Camera3D, run: CrashRun, delta: float, snap: bool) -> void:
 	camera.fov = FIELD
-	_hide_head(run.player)
-	var at := _find_head(run.player)
+	_hide_head(run.mine())
+	var at := _find_head(run.mine())
 	# Turn a little slower than the head does, or tumbling is unwatchable.
 	var turn := at.basis.get_rotation_quaternion()
 	_turn = turn if snap else _turn.slerp(turn, glide(10.0 if _body else 25.0, delta))

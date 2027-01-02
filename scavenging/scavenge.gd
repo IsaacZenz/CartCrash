@@ -5,7 +5,7 @@ extends Node
 
 signal finished
 
-## A nap is skipped through at this speed, when nobody on your team is awake.
+## A nap is skipped through at this speed, when nobody that a person plays is awake.
 const SKIP_SPEED := 3.0
 ## Seconds of lying there before it speeds up, so you can enjoy the landing.
 const SKIP_AFTER := 1.5
@@ -33,7 +33,7 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
-## `feet` has the FootInput of each seat on your cart that a person plays.
+## `feet` has the FootInput of everyone that a person plays, by team and then by seat.
 func start(seconds: float, feet: Dictionary) -> void:
 	crowd.assemble(crowd.starting_rows())
 	crowd.time_left = seconds
@@ -41,11 +41,11 @@ func start(seconds: float, feet: Dictionary) -> void:
 	crowd.spoils.fell.connect(loot.add_spoils)
 	for who in crowd.walkers.size():
 		var walker := crowd.walkers[who]
-		if walker.is_mine() and feet.has(walker.type):
-			walker.listen_to(feet[walker.type])
+		if feet[walker.team].has(walker.type):
+			walker.listen_to(feet[walker.team][walker.type])
 		var person := Scavenger.new(who, self)
 		people.append(person)
-		if not walker.is_mine():
+		if walker.is_rival():
 			var kind := RivalKind.of(walker.member)
 			walker.pace = ScavengerBrain.PACE * kind.pace_of(RivalKind.number_of(walker.member))
 			person.brawler.toughness = kind.toughness
@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 	crowd.time_left -= delta
 	for person in people:
 		person.update(delta, crowd)
-		if person.walker.is_mine():
+		if not person.walker.is_rival():
 			crowd.hint(person.number, GrabWords.describe(person))
 	thrown.update(delta)
 	shots.update(delta)
@@ -87,10 +87,10 @@ func _physics_process(delta: float) -> void:
 		finish()
 
 
-## Nobody should have to wait while their whole team is out cold.
+## Nobody should have to wait while everyone who plays is out cold.
 func _check_naps(delta: float) -> void:
-	var team := people.filter(func(person: Scavenger) -> bool: return person.walker.is_mine())
-	if team.all(func(person: Scavenger) -> bool: return person.walker.is_down):
+	var players := people.filter(func(person: Scavenger) -> bool: return not person.walker.is_rival())
+	if players.all(func(person: Scavenger) -> bool: return person.walker.is_down):
 		_asleep_for += delta
 	else:
 		_asleep_for = 0.0

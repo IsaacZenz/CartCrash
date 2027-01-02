@@ -3,8 +3,8 @@ extends Node3D
 ## Everything on the road during a run. What stands where follows from the level, so each run
 ## against the same rival has the same obstacles, and so does every computer.
 
-## `is_mine` when it was your cart. `number` is for obstacle().
-signal struck(number: int, at: Vector3, is_mine: bool)
+## `team` is whose cart it was. `number` is for obstacle().
+signal struck(number: int, at: Vector3, team: String)
 
 ## The last piece of the slope, where carts have just started, stays empty.
 const AFTER_START := 30.0
@@ -57,13 +57,13 @@ func obstacle(number: int) -> Obstacle:
 
 
 ## Something was hit. On a friend's computer Replay calls this.
-func strike(number: int, at: Vector3, is_mine: bool) -> void:
+func strike(number: int, at: Vector3, team: String) -> void:
 	var bill := obstacle(number).def.bill
-	if is_mine and bill:
+	if team == Teams.mine and bill:
 		paid += bill
 	if number >= things.size():
 		roadside[number - things.size()].smash(at)
-	struck.emit(number, at, is_mine)
+	struck.emit(number, at, team)
 
 
 ## How far to the side of the road's middle a driver should aim to miss what is ahead.
@@ -109,7 +109,7 @@ func _put(def: ObstacleDef, z: float) -> void:
 			if def.companion:
 				var shopper := Shopper.new(find(def.companion))
 				shopper.follow(runner)
-				shopper.carts = [_run.player]
+				shopper.carts = [_run.blue]
 				_add(shopper)
 		ObstacleDef.Moves.ROLLS:
 			var roller := Roller.new(def)
@@ -135,9 +135,10 @@ func _add(thing: Obstacle) -> void:
 
 
 func _connect(thing: Obstacle, number: int) -> void:
-	thing.struck.connect(func(at: Vector3, cart: Cart) -> void: strike(number, at, cart == _run.player))
+	thing.struck.connect(func(at: Vector3, cart: Cart) -> void:
+		strike(number, at, Teams.BLUE if cart == _run.blue else Teams.RED))
 	if thing.position.z < 0.0:
-		thing.add_collision_exception_with(_run.rival)
+		thing.add_collision_exception_with(_run.red)
 	add_child(thing)
 
 
@@ -146,13 +147,13 @@ func _physics_process(delta: float) -> void:
 		trap.show_at(_run.clock, delta)
 	if not decides or _run.phase not in [CrashRun.Phase.RIDE, CrashRun.Phase.CRASH, CrashRun.Phase.SCAVENGE]:
 		return
-	var carts: Array[Cart] = [_run.player, _run.rival]
+	var carts: Array[Cart] = [_run.blue, _run.red]
 	for thing in roadside:
 		thing.step(delta, 0.0)
 	for thing in things:
-		var gap := _run.player.global_position.distance_to(thing.global_position)
+		var gap := _run.blue.global_position.distance_to(thing.global_position)
 		if thing.global_position.z > 0.0:
-			gap = minf(gap, _run.rival.global_position.distance_to(thing.global_position))
+			gap = minf(gap, _run.red.global_position.distance_to(thing.global_position))
 		thing.step(delta, gap)
 	if _run.phase == CrashRun.Phase.RIDE:
 		for trap in traps:

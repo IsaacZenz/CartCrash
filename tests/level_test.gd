@@ -86,13 +86,13 @@ func _check_cow() -> void:
 			thing.position.y += 50.0
 	run.start_ride()
 	var cash: int = _game.duel.shop.pile.cash
-	_aim(run.player, cow)
+	_aim(run.blue, cow)
 	await _wait(50)
 	var gone: int = cash - _game.duel.shop.pile.cash
 	_expect(run.course.paid == cow.def.bill and gone == cow.def.bill, "a cow costs you $%d: %d" % [run.course.paid, gone])
 	_expect(cow.basis.y.y < 0.9 or cow._since_hit < 1.0, "and knocks it over")
-	run.player.linear_velocity = Vector3.ZERO
-	run.player.position = Hill.on_ground(0, 0) + Vector3.UP
+	run.blue.linear_velocity = Vector3.ZERO
+	run.blue.position = Hill.on_ground(0, 0) + Vector3.UP
 	await _wait(int((cow.def.gets_up + 2.5) * 120))
 	_expect(cow.basis.y.y > 0.9, "but it gets up again: %.2f" % cow.basis.y.y)
 
@@ -104,13 +104,13 @@ func _check_shopper() -> void:
 	var stroller: Crosser = _find(run, "stroller")
 	var shopper: Shopper = _find(run, "shopper")
 	var before := shopper.position
-	run.rival.position = Hill.on_ground(0, 0) + Vector3.UP
-	run.player.freeze = true
-	run.player.position = Hill.on_ground(0, stroller.position.z + 25.0 * signf(stroller.position.z)) + Vector3.UP
+	run.red.position = Hill.on_ground(0, 0) + Vector3.UP
+	run.blue.freeze = true
+	run.blue.position = Hill.on_ground(0, stroller.position.z + 25.0 * signf(stroller.position.z)) + Vector3.UP
 	await _wait(150)
 	_expect(shopper.position.distance_to(before) > 1.0, "somebody crosses with a stroller")
-	run.player.freeze = false
-	_aim(run.player, stroller)
+	run.blue.freeze = false
+	_aim(run.blue, stroller)
 	await _wait(60)
 	_expect(shopper._jumped < INF, "and jumps clear of a cart")
 	_expect(shopper.collision_layer == 0, "so nobody can hit them")
@@ -119,7 +119,7 @@ func _check_shopper() -> void:
 func _check_trap() -> void:
 	_go("spaceship")
 	var trap: Trap = _game.run.course.traps[0]
-	var cart: Cart = _game.run.player
+	var cart: Cart = _game.run.blue
 	var on := 0
 	for i in 100:
 		on += int(trap.is_on(i * trap.def.period / 100.0))

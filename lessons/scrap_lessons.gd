@@ -45,7 +45,7 @@ func can_teach() -> bool:
 
 
 func _me() -> Walker:
-	return _run.crowd.find("blue", _run.my_seat)
+	return _run.crowd.find(Teams.mine, _run.my_seat)
 
 
 func _load() -> Array:
@@ -53,7 +53,7 @@ func _load() -> Array:
 
 
 func _bin() -> ScrapBin:
-	return _run.crowd.bins.blue
+	return _run.crowd.bins[Teams.mine]
 
 
 func _point_scrap() -> Vector3:

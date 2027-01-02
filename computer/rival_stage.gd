@@ -36,7 +36,7 @@ func show_cart(plan: Array[PlannedPart]) -> void:
 	for old in _table.get_children():
 		if old is Cart:
 			old.queue_free()
-	var cart := Cart.new(plan, "red", CrashRun.RIVAL_TRIM)
+	var cart := Cart.new(plan, "red", Teams.RED_TRIM)
 	cart.freeze = true
 	cart.contact_monitor = false
 	cart.set_physics_process(false)

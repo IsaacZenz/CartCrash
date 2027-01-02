@@ -11,15 +11,15 @@ func _init(from: RunSetup) -> void:
 	guns.decides = false
 	course.decides = false
 	course.things.map(Puppet.make)
-	for cart: Cart in [player, rival]:
+	for cart: Cart in [blue, red]:
 		cart.arms.decides = false
 		Puppet.make(cart)
 
 
 func _ready() -> void:
 	# The host rolls the wheels and tips people out.
-	player.set_physics_process(false)
-	rival.set_physics_process(false)
+	blue.set_physics_process(false)
+	red.set_physics_process(false)
 
 
 func _prepare_scavenge() -> void:
@@ -31,12 +31,19 @@ func start_ride() -> void:
 	started.emit()
 
 
+## After a versus duel nobody grabs scrap, so there this is when everyone hears who won.
+func finish(crashed: bool) -> void:
+	if setup.versus:
+		decided.emit(crashed)
+	super(crashed)
+
+
 func _physics_process(delta: float) -> void:
 	clock += delta
 	# The host does the pushing. This only keeps the list on the screen right.
-	player.boosters.burn(delta)
-	player.scoops.swing(delta)
-	for cart: Cart in [player, rival]:
+	mine().boosters.burn(delta)
+	mine().scoops.swing(delta)
+	for cart: Cart in [blue, red]:
 		cart.swivel.follow()
 		CartHubs.turn(cart)
 		cart.arms.swing(delta)

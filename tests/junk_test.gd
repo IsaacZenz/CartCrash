@@ -16,7 +16,7 @@ static func from_command_line(game: Node) -> JunkTest:
 
 func follow(run: CrashRun) -> void:
 	_run = run
-	run.player_pilot = AimingPilot.new(run.rival, 0.0)
+	run.pilots.blue = AimingPilot.new(run.red, 0.0)
 
 
 func _ready() -> void:
@@ -31,7 +31,7 @@ func _ready() -> void:
 	_game.duel.rival_plan = StarterCarts.plan("Brick")
 	_game.build.finished.emit(_make_plan())
 	var lost: Array[String] = []
-	_run.player.shattered.connect(func(index: int) -> void: lost.append(_run.player.parts[index].type))
+	_run.blue.shattered.connect(func(index: int) -> void: lost.append(_run.blue.parts[index].type))
 	var chickens: Array[Chicken] = []
 	_run.coop.let_out.connect(func(_cart: Cart, _index: int, bird: Chicken) -> void: chickens.append(bird))
 	_game.start_ride()
@@ -42,7 +42,7 @@ func _ready() -> void:
 	_expect(lost.has("garden_gnome"), "a gnome in front shatters")
 	_expect(not _run.scavenge.loot.all.any(func(loot: Loot) -> bool: return "gnome" in loot.title), "with nothing left")
 	_expect(chickens.size() == 1, "the crash opens the cage once")
-	_expect(_find(_run.player, "chicken_cage").is_open, "and the cage is empty")
+	_expect(_find(_run.blue, "chicken_cage").is_open, "and the cage is empty")
 	await _check_havoc(chickens[0])
 	_finish("JUNK")
 
@@ -58,8 +58,8 @@ func _check_gnome() -> void:
 	var cart := Cart.new(_make_plan(), "blue", Color.WHITE)
 	var gnome := _find(cart, "garden_gnome")
 	_expect(not gnome.wear(gnome.strength * 0.5), "a gnome survives a bump")
-	var real := _run.player
-	_run.player = cart
+	var real := _run.blue
+	_run.blue = cart
 	var cash: int = _game.duel.shop.pile.cash
 	_run.decided.emit(false)
 	_expect(_game.duel.shop.pile.cash == cash, "missing each other pays nothing")
@@ -70,7 +70,7 @@ func _check_gnome() -> void:
 	gnome.detach()
 	_run.decided.emit(true)
 	_expect(_game.duel.shop.pile.cash == cash + gnome.def.survival_bonus, "then it pays nothing")
-	_run.player = real
+	_run.blue = real
 	cart.free()
 
 

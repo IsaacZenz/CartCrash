@@ -24,7 +24,7 @@ var _run: CrashRun
 
 func _init(run: CrashRun) -> void:
 	_run = run
-	run.player.rider_lost.connect(_on_rider_lost)
+	run.blue.rider_lost.connect(_on_rider_lost)
 
 
 ## What is lost when he comes off, for a team with this much cash.
@@ -40,7 +40,7 @@ func spill(at: Vector3) -> void:
 		# Whatever doesn't divide evenly goes to the first ones.
 		var wad := LooseScrap.new(ScrapLooks.cash(), lost / count + int(i < lost % count))
 		_run.add_child(wad)
-		wad.fling(at, _run.player.linear_velocity, VIOLENCE)
+		wad.fling(at, _run.blue.linear_velocity, VIOLENCE)
 		wads.append(wad)
 	spilled.emit(at, lost, wads)
 

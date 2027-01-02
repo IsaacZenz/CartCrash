@@ -16,7 +16,7 @@ func _init(run: CrashRun) -> void:
 	_run = run
 	# Each seat does something else with the same keys.
 	var job := "steer" if run.my_seat == "driver" else "lean"
-	if run.player.swivel.is_manned_by(run.my_seat):
+	if run.mine().swivel.is_manned_by(run.my_seat):
 		job = "swing"
 	var words: String = {steer = "steer", lean = "lean", swing = "swing your platform"}[job]
 	lessons = [
@@ -33,7 +33,7 @@ func watch(delta: float) -> void:
 
 
 func _point_little_guy() -> Vector3:
-	for part in _run.rival.parts:
+	for part in _run.theirs().parts:
 		if part.attached and part.is_little_guy():
 			return part.visual.global_position + Vector3.UP * 0.9
 	return Vector3.INF

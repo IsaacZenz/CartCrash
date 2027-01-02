@@ -53,7 +53,7 @@ func _ready() -> void:
 
 ## The cart you meet next. `setup` is the run that is waiting behind the workshop.
 func show_rival(setup: RunSetup) -> void:
-	screen.show_rival(setup.rival_plan, setup.trick)
+	screen.show_rival(setup.red_plan, setup.trick)
 
 
 func is_open() -> bool:

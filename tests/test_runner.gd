@@ -79,14 +79,14 @@ func _init(game: Node, options: Dictionary) -> void:
 func follow(run: CrashRun) -> void:
 	_run = run
 	_report = RunReport.new(run, _game.duel)
-	run.player_pilot = AimingPilot.new(run.rival, _aim)
-	run.player_pilot.course = run.course
+	run.pilots.blue = AimingPilot.new(run.red, _aim)
+	run.pilots.blue.course = run.course
 	if _game.duel.is_mirrored:
-		run.rival_pilot = AimingPilot.new(run.player, -_aim)
+		run.pilots.red = AimingPilot.new(run.blue, -_aim)
 	if _swivel or _gun in ["ball_crane", "battle_axe"]:
-		run.passenger_pilot = SwingPilot.new(run)
+		run.helpers.blue = SwingPilot.new(run)
 	elif _gun:
-		run.passenger_pilot = GunnerPilot.new(run)
+		run.helpers.blue = GunnerPilot.new(run)
 	run.scavenge_time = _scavenge
 	run.scavenge.bots = Crew.SEATS
 	run.finished.connect(_on_finished)
@@ -100,11 +100,11 @@ func _physics_process(_delta: float) -> void:
 		CrashRun.Phase.RIDE:
 			_report.note_speed()
 			if _boost and _run.clock > BOOST_AT:
-				_run.fire("driver", 1)
+				_run.fire(Teams.BLUE, "driver", 1)
 		CrashRun.Phase.CRASH:
 			_report.note_tipping()
 			if _front and _run.clock > SCOOP_AFTER:
-				_run.fire("driver", 1)
+				_run.fire(Teams.BLUE, "driver", 1)
 		CrashRun.Phase.RESULT:
 			if _run.clock > WAIT_AFTER:
 				_finish_round()

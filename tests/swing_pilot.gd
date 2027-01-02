@@ -17,6 +17,6 @@ func _init(run: CrashRun) -> void:
 
 
 func drive(cart: Cart) -> void:
-	var gap := _run.player.global_position.distance_to(_run.rival.global_position)
+	var gap := _run.blue.global_position.distance_to(_run.red.global_position)
 	var is_swinging := not _is_still and (_run.phase == CrashRun.Phase.CRASH or gap < NEAR)
 	cart.lean_all((1.0 if fmod(_run.clock, EACH_WAY * 2.0) < EACH_WAY else -1.0) if is_swinging else 0.0)

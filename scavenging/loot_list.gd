@@ -17,7 +17,7 @@ func _init(run: CrashRun) -> void:
 		pieces.map(_add_scrap))
 	run.purse.spilled.connect(func(_at: Vector3, _amount: int, wads: Array[LooseScrap]) -> void:
 		wads.map(_add_scrap))
-	for cart: Cart in [run.player, run.rival]:
+	for cart: Cart in [run.blue, run.red]:
 		cart.chunk_lost.connect(_add_chunk)
 		cart.arm_torn.connect(func(arm: LooseArm) -> void: add_limb(arm, "arm_" + arm.side))
 		cart.rider_lost.connect(func(_cart: Cart, _is_little: bool, ragdoll: Ragdoll) -> void: watch(ragdoll))

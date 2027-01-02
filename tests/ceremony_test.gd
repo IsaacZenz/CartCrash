@@ -121,7 +121,7 @@ func _check_test_game() -> void:
 func _win_against(number: int) -> void:
 	_game.duel.go_to(number)
 	_game.begin_run()
-	for part: CartPart in _game.run.rival.parts:
+	for part: CartPart in _game.run.red.parts:
 		if part.is_little_guy():
 			part.attached = false
 	_game.run.decided.emit(true)

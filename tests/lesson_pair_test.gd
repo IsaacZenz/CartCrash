@@ -27,7 +27,7 @@ func _init(game: Node) -> void:
 
 func follow(run: CrashRun) -> void:
 	if not _is_friend:
-		run.player_pilot = AimingPilot.new(run.rival, 0.0)
+		run.pilots.blue = AimingPilot.new(run.red, 0.0)
 
 
 func _ready() -> void:

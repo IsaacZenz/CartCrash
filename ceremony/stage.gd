@@ -23,16 +23,16 @@ var party := Party.new()
 
 func _init(setup: RunSetup) -> void:
 	position = Hill.on_ground(0, Workshop.place_z())
-	winners = Winner.of(setup.cast)
+	winners = Winner.of(setup.casts.blue)
 	for i in winners.size():
 		_add_block(winners[i])
-		var person := Cheerer.winner(winners[i].seat, setup.cast, i)
+		var person := Cheerer.winner(winners[i].seat, setup.casts.blue, i)
 		person.position = winners[i].spot
 		add_child(person)
 	add_child(Meshes.box(Vector3(1.7, 0.05, 9.0), CARPET, Vector3(0, 0.06, -5.2), "fabric", 0.01))
 	add_child(Meshes.box(Vector3(winners.size() * Winner.WIDE + 1.0, 0.24, Winner.DEEP + 1.2), WOOD, Vector3(0, 0.02, 0),
 		"wood"))
-	_add_cart(setup.player_plan)
+	_add_cart(setup.blue_plan)
 	_add_cup()
 	_add_crowd()
 	add_child(Banner.new(maxf(winners.size() * Winner.WIDE + 1.6, 5.4)))

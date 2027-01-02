@@ -73,7 +73,7 @@ func _be_friend() -> void:
 
 
 func _knock_off_their_little_guy() -> void:
-	var rival: Cart = _game.run.rival
+	var rival: Cart = _game.run.red
 	for part in rival.parts:
 		if part.is_little_guy():
 			part.detach()

@@ -291,6 +291,20 @@ long the delay is.
 To try it on one computer, open the game twice, pick "No internet? Host for your home only" in one and
 join `127.0.0.1` in the other.
 
+## Versus: battle a friend
+
+One friend drives the other cart. Pick "Versus: battle a friend" in the menu and send them the code. They pick "Join a
+game" as usual. The first to win 3 rounds wins the duel.
+
+- B picks another cart: Battering Ram, Brick, Lancer or Rocket. The Rocket has a booster on the 1 key.
+- It starts when both of you pressed Space.
+- You win a round by knocking out your friend's Little Guy and keeping yours.
+- If both Little Guys held on, the same carts go again, dents and all. After any other round both are whole.
+- Rails guide both carts together in the valley, so that you meet.
+
+This is a first version, to find out whether it is fun. There is no building, no scrap and no prize in it yet, and it
+doesn't touch your saved games.
+
 ## How a duel goes
 
 - Hits wear parts down, and worn-out parts fall off. Broken parts are gone for good.

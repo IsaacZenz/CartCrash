@@ -19,6 +19,9 @@ func update() -> void:
 		if _game.build.is_open():
 			_game.build.change_crew(cast)
 		return
+	if _game.versus.is_on():
+		_game.versus.change_crew()
+		return
 	# There is no run yet when the game starts up and finds who you played last time.
 	if not _game.run or _game.run is ReplayRun or cast == _game.duel.cast:
 		return

@@ -1,6 +1,6 @@
 class_name Roster
 extends RefCounted
-## Who plays which person, and which seat they have. The host keeps the real list, and friends get
+## Who plays which person, on which team, and which seat they have. The host keeps the real list, and friends get
 ## a copy. You keep your seat for as long as you are in, also when someone else leaves.
 
 ## The host's computer always has this number.
@@ -8,6 +8,7 @@ const HOST := 1
 
 
 class Player:
+	var team := Teams.BLUE
 	## Its place in Crew.SEATS.
 	var seat: int
 	var person: String
@@ -15,6 +16,9 @@ class Player:
 	## leave nothing to choose from.
 	var has_chosen := false
 
+
+## Friends who join play against the host instead of along. The versus mode sets it on the host.
+var is_versus := false
 
 ## {computer's number: Player}
 var _players := {}
@@ -31,26 +35,28 @@ func join(id: int) -> void:
 		return
 	var player := Player.new()
 	player.person = Crew.PLAYABLE.keys().filter(is_free)[0]
-	while _players.values().any(func(other: Player) -> bool: return other.seat == player.seat):
+	player.team = Teams.RED if is_versus and id != HOST else Teams.BLUE
+	while _players.values().any(func(other: Player) -> bool:
+			return other.team == player.team and other.seat == player.seat):
 		player.seat += 1
 	_players[id] = player
 
 
 ## Someone always has to drive, so the host takes over from a driver who leaves.
 func leave(id: int) -> void:
-	var was_driver := seat_of(id) == Crew.DRIVER
+	var was_driver := seat_of(id) == Crew.DRIVER and team_of(id) == team_of(HOST)
 	_players.erase(id)
 	if was_driver and _players.has(HOST):
 		take_seat(HOST, Crew.DRIVER)
 
 
-## Gives someone this seat. Whoever had it gets theirs.
+## Gives someone this seat on their own cart. Whoever had it gets theirs.
 func take_seat(id: int, seat: String) -> void:
 	var wanted := Crew.SEATS.find(seat)
 	if not _players.has(id) or wanted < 0:
 		return
 	for other: Player in _players.values():
-		if other.seat == wanted:
+		if other.seat == wanted and other.team == _players[id].team:
 			other.seat = _players[id].seat
 	_players[id].seat = wanted
 
@@ -59,6 +65,7 @@ func take_seat(id: int, seat: String) -> void:
 func reset(person: String) -> void:
 	_players = {HOST: _players[HOST] if _players.has(HOST) else Player.new()}
 	_players[HOST].seat = 0
+	_players[HOST].team = Teams.BLUE
 	_players[HOST].person = person
 	_players[HOST].has_chosen = true
 
@@ -110,18 +117,25 @@ func seat_of(id: int) -> String:
 	return Crew.SEATS[_players[id].seat] if _players.has(id) else ""
 
 
+## "" for someone who isn't in.
+func team_of(id: int) -> String:
+	return _players[id].team if _players.has(id) else ""
+
+
 ## The number of the computer that has this seat, or 0.
-func sitter_of(seat: String) -> int:
+func sitter_of(seat: String, team := Teams.BLUE) -> int:
 	for id: int in _players:
-		if seat_of(id) == seat:
+		if seat_of(id) == seat and team_of(id) == team:
 			return id
 	return 0
 
 
-## Who plays each seat. See Crew.cast.
-func cast() -> Array[String]:
+## Who plays each seat on this team's cart. See Crew.casts.
+func cast(team := Teams.BLUE) -> Array[String]:
 	var people: Array[String] = []
 	for player: Player in _players.values():
+		if player.team != team:
+			continue
 		if people.size() <= player.seat:
 			people.resize(player.seat + 1)
 		people[player.seat] = player.person
@@ -131,7 +145,7 @@ func cast() -> Array[String]:
 func pack() -> Dictionary:
 	var packed := {}
 	for id: int in _players:
-		packed[id] = [_players[id].seat, _players[id].person, _players[id].has_chosen]
+		packed[id] = [_players[id].seat, _players[id].person, _players[id].has_chosen, _players[id].team]
 	return packed
 
 
@@ -142,4 +156,5 @@ func unpack(packed: Dictionary) -> void:
 		player.seat = packed[id][0]
 		player.person = packed[id][1]
 		player.has_chosen = packed[id][2]
+		player.team = packed[id][3]
 		_players[id] = player

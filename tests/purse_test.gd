@@ -16,7 +16,7 @@ static func from_command_line(game: Node) -> PurseTest:
 
 func follow(run: CrashRun) -> void:
 	_run = run
-	run.player_pilot = AimingPilot.new(run.rival, 0.0)
+	run.pilots.blue = AimingPilot.new(run.red, 0.0)
 
 
 func _ready() -> void:
@@ -62,7 +62,7 @@ func _check_rival_parts() -> void:
 
 
 func _check_losing_him_early() -> void:
-	_run.purse._on_rider_lost(_run.player, true, null)
+	_run.purse._on_rider_lost(_run.blue, true, null)
 	_expect(_run.purse.lost == 0 and _cash() == CASH, "nothing falls out before the crash")
 	_expect(Purse.at_stake(3) == 0, "and there is no such thing as a quarter of $3")
 
@@ -74,8 +74,8 @@ func _check_crash() -> void:
 	_game.start_ride()
 	while _run.phase == CrashRun.Phase.RIDE:
 		await _wait(1)
-	var guy := _run.player.parts.find_custom(func(p: CartPart) -> bool: return p.is_little_guy())
-	_run.player.breakage.break_off(guy, _run.player.linear_velocity, 4.0)
+	var guy := _run.blue.parts.find_custom(func(p: CartPart) -> bool: return p.is_little_guy())
+	_run.blue.breakage.break_off(guy, _run.blue.linear_velocity, 4.0)
 	await _wait(12)
 	await _shoot("cash_out")
 	_expect(spills.size() == 1, "knocking him off spills cash once")

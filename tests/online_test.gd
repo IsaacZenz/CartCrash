@@ -89,19 +89,19 @@ func follow(run: CrashRun) -> void:
 		if not _game.pause.menu.visible or get_tree().paused:
 			print("ERROR: the pause menu stopped the game, or closed by itself")
 		_game.pause.close())
-	run.player.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
-	run.rival.sawed.connect(func(at: Vector3) -> void: print("SAWED ", at.snapped(Vector3.ONE * 0.1)))
-	run.finished.connect(func(_crashed: bool) -> void: _print_platform(run.player))
-	run.finished.connect(func(_crashed: bool) -> void: OnlineCart.print_arm(run.player))
+	run.blue.fired.connect(func(number: int, part: CartPart) -> void: print("FIRED %d %s" % [number, part.type]))
+	run.red.sawed.connect(func(at: Vector3) -> void: print("SAWED ", at.snapped(Vector3.ONE * 0.1)))
+	run.finished.connect(func(_crashed: bool) -> void: _print_platform(run.blue))
+	run.finished.connect(func(_crashed: bool) -> void: OnlineCart.print_arm(run.blue))
 	OnlineRivals.watch(run, not _join_address)
 	OnlineCart.watch_for_tipping(run, FIRE_AT + 0.5)
 	if not _join_address:
 		# Not every run ends with a saw in someone's cart, or with cash on the road.
 		run.started.connect(func() -> void:
-			run.rival.sawed.emit(run.rival.global_position)
-			run.passenger_pilot = SwingPilot.new(run)
-			run.purse.spill(run.player.global_position))
-		run.player_pilot = AimingPilot.new(run.rival, 0.0)
+			run.red.sawed.emit(run.red.global_position)
+			run.helpers.blue = SwingPilot.new(run)
+			run.purse.spill(run.blue.global_position))
+		run.pilots.blue = AimingPilot.new(run.red, 0.0)
 		run.scavenge_time = SCAVENGE_TIME
 		run.scavenge.bots = ["driver"]
 
@@ -114,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		if _run.phase == CrashRun.Phase.RIDE and _run.clock > FIRE_AT and Engine.get_physics_frames() % 30 == 0:
 			_game._triggers.press(1)
 			_game._triggers.press(2)
-			_game._triggers.press(_run.player.triggers.loaded_gun(_run.my_seat))
+			_game._triggers.press(_run.blue.triggers.loaded_gun(_run.my_seat))
 		if _run.phase == CrashRun.Phase.RIDE and _done + 1 == _quits_in and _run.clock > FIRE_AT * 2.0:
 			get_tree().quit()
 	elif _is_full() or _friends > 1:
@@ -193,7 +193,8 @@ func _print_platform(cart: Cart) -> void:
 
 func _on_finished(_crashed: bool) -> void:
 	_done += 1
-	print("RESULT %d %s scrap %d dropped $%d owns %s deals %s cast %s" % [_done, _run.outcome(), _run.cargo.spilled,
-		_run.purse.lost, Materials.words(_game.duel.shop.pile), _game.duel.shop.deals, ",".join(_run.setup.cast)])
+	print("RESULT %d %s scrap %d dropped $%d owns %s deals %s cast %s" % [_done, Standings.outcome(_run),
+		_run.cargo.spilled, _run.purse.lost,
+		Materials.words(_game.duel.shop.pile), _game.duel.shop.deals, ",".join(_run.setup.casts.blue)])
 	if _join_address:
 		print("SMOOTH ", _watch.describe())

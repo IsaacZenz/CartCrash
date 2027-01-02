@@ -38,6 +38,7 @@
 | `obstacles` | Things on the road that you can hit, and traps: `data` has the numbers, `looks` the models | `course.gd` |
 | `camera` | One file per view, and `camera_rig.gd` picks between them. `mouse_look.gd` adds up what the mouse did | `camera_rig.gd` |
 | `effects` | Sounds, puffs and slow motion | `crash_effects.gd` |
+| `versus` | A duel against a friend: its carts, rails, rounds and words | `bout.gd` |
 | `online` | Hosting, joining, and showing a friend the same crash | `online.gd` |
 | `screens` | Words and boxes on the screen | `hud.gd` |
 | `hats` | Fortune teller, tokens, and everything you can wear for looks | `vanity.gd` |
@@ -555,6 +556,36 @@ high to aim, because the player only turns left and right.
 - `CraneBall` works out its own swing, and hits both carts and everyone on them.
 
 Only the host decides what gets hit. A friend's computer draws the shots, the ropes and the chains.
+
+## The two teams
+
+Every run has a `blue` and a `red` cart, and the same rules for both. `Teams` has the names. What belongs to a
+side is a dictionary by team, such as `run.pilots`, `run.helpers`, `run.feet` and `Crew.casts`.
+`run.cart_of(team)` finds a cart.
+
+- In the normal game blue is the players and red is the computer. Ask `Crew.is_computer(team)` rather than
+  assuming that red is.
+- `Teams.mine` is the side that this computer plays, and `run.mine()` and `run.theirs()` are its carts. Use them only
+  for what someone sees or hears. Whoever decides something uses the team, because the host decides for both.
+- Still only for blue: the purse that falls out. Obstacles on red's side still keep out of the way.
+
+## How a versus duel works
+
+"Versus: battle a friend" hosts a game where one friend gets the red cart. `Bout` is for it what `Duel` is for the
+normal game: it remembers the score and the carts, and makes the next run with `RunSetup.versus` filled in. Both
+computers tell by that whether a run is one. `VersusGame` connects it to the keys and the screen. The first to
+`Bout.WINS` rounds wins. Scavenging, the shop, tokens and saved games are left out for now.
+
+- Two people miss each other more often than not, so `Marshal` helps both alike, on the host: whoever is behind catches
+  up, and near the valley it turns a cart back before it leaves the `Funnel`. `Rails` draws that as rails.
+- After a round where both Little Guys held on, the same dented carts go again. Otherwise about half of all rounds
+  would change nothing.
+- The carts are in `ReadyCarts`. All have the same steering wheel.
+
+`-- --versus-rides=16 --drivers=good,beginner --cart=0 --red-cart=1` plays rounds between two pretend people and
+says how often they met and who won. `HumanPilot.KINDS` has the drivers, and `--no-marshal` leaves the help out.
+`-- --versus-host=24730` and `-- --versus-join=127.0.0.1:24730`, started together, play a round between two copies.
+`-- --versus-pictures --shots=/tmp/pictures` takes pictures of both sides.
 
 ## How online play works
 

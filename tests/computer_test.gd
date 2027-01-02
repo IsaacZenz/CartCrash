@@ -116,7 +116,7 @@ func _check_computer() -> void:
 		var trick: String = _game.duel.trick
 		_expect(computer.screen._icon._trick == trick, "it warns about: " + trick)
 		var shown: Array = computer.screen.stage._table.get_children().filter(func(n: Node) -> bool: return n is Cart)
-		_expect(shown.size() == 1 and shown[0].parts.size() == _game.run.setup.rival_plan.size(), "and shows their cart")
+		_expect(shown.size() == 1 and shown[0].parts.size() == _game.run.setup.red_plan.size(), "and shows their cart")
 		await _shoot("screen_%d" % beaten)
 		await _key(KEY_E)
 		await _wait(30)

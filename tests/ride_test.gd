@@ -85,7 +85,7 @@ func _add(title: String, extras: Array, roll := 0.0) -> void:
 
 
 func _put_on_hill(title: String, plan: Array[PlannedPart], roll := 0.0) -> void:
-	var cart := Cart.new(plan, "blue", CrashRun.PLAYER_TRIM)
+	var cart := Cart.new(plan, "blue", Teams.BLUE_TRIM)
 	# Out of each other's way, but all on the same road.
 	cart.collision_layer = 0
 	cart.collision_mask = Layers.GROUND

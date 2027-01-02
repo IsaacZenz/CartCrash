@@ -51,4 +51,4 @@ func is_new() -> bool:
 
 func dress_crew() -> void:
 	_worn = _workshop.shop.gear.duplicate()
-	Crew.gear = {"blue": GearTrade.by_seat(_workshop.shop, Crew.cast)}
+	Crew.gear = {Teams.mine: GearTrade.by_seat(_workshop.shop, Crew.cast)}

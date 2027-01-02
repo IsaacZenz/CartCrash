@@ -68,7 +68,7 @@ func _add_boosters() -> void:
 func _show_ride() -> void:
 	await _wait(20)
 	await _shoot("4_ready")
-	_game.run.player_pilot = AimingPilot.new(_game.run.rival, 0.0)
+	_game.run.pilots.blue = AimingPilot.new(_game.run.red, 0.0)
 	_game.start_ride()
 	await _wait(150)
 	await _key(KEY_1)

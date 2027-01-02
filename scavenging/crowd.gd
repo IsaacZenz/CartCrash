@@ -37,8 +37,8 @@ var shots := ShotField.new()
 var spoils := Spoils.new()
 ## Seconds until everyone goes back up the hill.
 var time_left := 0.0
-## What your team collected in this run.
-var earned := {}
+## What each team collected in this run.
+var earned := {Teams.BLUE: {}, Teams.RED: {}}
 
 var _run: CrashRun
 ## Floppy bodies from the crash, by the part they came from.
@@ -49,10 +49,10 @@ func _init(run: CrashRun) -> void:
 	_run = run
 	add_child(shots)
 	add_child(spoils)
-	for team in ["blue", "red"]:
+	for team in [Teams.BLUE, Teams.RED]:
 		bins[team] = ScrapBin.new(team)
 		add_child(bins[team])
-	for cart: Cart in [run.player, run.rival]:
+	for cart: Cart in [run.blue, run.red]:
 		cart.rider_lost.connect(func(_cart: Cart, _is_little: bool, ragdoll: Ragdoll) -> void:
 			_thrown[ragdoll.part] = ragdoll)
 
@@ -60,7 +60,7 @@ func _init(run: CrashRun) -> void:
 ## Puts everyone from the carts on their feet. Rows come from starting_rows().
 func assemble(rows: Array) -> void:
 	for row: Array in rows:
-		var cart: Cart = [_run.player, _run.rival][row[0]]
+		var cart: Cart = [_run.blue, _run.red][row[0]]
 		var part := cart.parts[row[1]]
 		var missing: Array[String] = []
 		missing.assign(row[4])
@@ -80,7 +80,7 @@ func assemble(rows: Array) -> void:
 
 
 func starting_rows() -> Array:
-	return StartingSpots.rows([_run.player, _run.rival], _thrown)
+	return StartingSpots.rows([_run.blue, _run.red], _thrown)
 
 
 func find(team: String, type: String) -> Walker:
@@ -164,8 +164,7 @@ func rise(who: int, at: Vector3, yaw: float) -> void:
 func bank(team: String, bodies: Array, amount: Dictionary, perfect: String) -> void:
 	for body: RigidBody3D in bodies:
 		Loot.vanish(body)
-	if team == "blue":
-		Materials.add(earned, amount)
+	Materials.add(earned[team], amount)
 	banked.emit(team, bodies, amount, perfect)
 
 

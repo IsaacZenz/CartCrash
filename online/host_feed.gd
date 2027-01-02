@@ -36,14 +36,15 @@ func follow(run: CrashRun, duel: Duel, roster: Roster) -> void:
 	_happenings = Happenings.new(run, _movers)
 	_sent.clear()
 	_count = 0
-	var seats := {}
+	var seats := {Teams.BLUE: {}, Teams.RED: {}}
 	for friend in _connection.friends():
-		seats[roster.seat_of(friend)] = friend
-		run.feet[roster.seat_of(friend)] = _line.feet_of(friend)
+		seats[roster.team_of(friend)][roster.seat_of(friend)] = friend
+		run.feet[roster.team_of(friend)][roster.seat_of(friend)] = _line.feet_of(friend)
 	if run.my_seat != Crew.DRIVER:
 		# A friend has the wheel, so your keys do what they do in your seat.
-		run.player_pilot = KeyboardPilot.new(run.my_seat)
-	run.passenger_pilot = FriendPilot.new(_line, seats)
+		run.pilots.blue = KeyboardPilot.new(run.my_seat)
+	for team: String in seats:
+		run.helpers[team] = FriendPilot.new(_line, seats[team])
 	_told.clear()
 	set_process(true)
 	catch_up(run, duel)

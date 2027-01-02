@@ -22,7 +22,7 @@ static func board(duel: Duel) -> void:
 static func watch(run: CrashRun, is_host: bool) -> void:
 	var crowd := run.crowd
 	run.started.connect(func() -> void: print("TRICK ", run.setup.trick))
-	run.rival.fired.connect(func(_number: int, part: CartPart) -> void: print("FIRED rival ", part.type))
+	run.red.fired.connect(func(_number: int, part: CartPart) -> void: print("FIRED rival ", part.type))
 	crowd.assembled.connect(func(_rows: Array) -> void:
 		var who := crowd.walkers.map(func(walker: Walker) -> String: return walker.member + ":" + walker.weapon)
 		print("CREW ", " ".join(who)))

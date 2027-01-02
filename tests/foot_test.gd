@@ -15,7 +15,7 @@ static func from_command_line(game: Node) -> FootTest:
 
 func follow(run: CrashRun) -> void:
 	_run = run
-	run.player_pilot = AimingPilot.new(run.rival, 0.0)
+	run.pilots.blue = AimingPilot.new(run.red, 0.0)
 
 
 func _ready() -> void:

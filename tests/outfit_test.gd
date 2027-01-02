@@ -5,9 +5,10 @@ extends PretendPlayer
 ## The host gets --outfits-host=24650, the friend gets --outfits-join=127.0.0.1:24650
 
 const FRIEND_PLAYS := "dolores"
-const PATIENCE := 15.0
 const PRIZE := {"bone": 4}
 
+## Seconds to wait for something before giving up on it.
+var _patience := 15.0
 var _address := ""
 var _is_friend := false
 
@@ -79,6 +80,6 @@ func _until(is_so: Callable, what: String) -> void:
 	if _failed:
 		return
 	var started := Time.get_ticks_msec()
-	while not is_so.call() and Time.get_ticks_msec() - started < PATIENCE * 1000.0:
+	while not is_so.call() and Time.get_ticks_msec() - started < _patience * 1000.0:
 		await get_tree().process_frame
 	_expect(is_so.call(), what)

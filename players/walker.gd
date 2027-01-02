@@ -22,7 +22,7 @@ var input := FootInput.new()
 var body: WalkerBody
 ## A name from fighting/weapons, or "" for bare hands. Set it with arm().
 var weapon := ""
-## What kind of rival this is, such as "granny/3". "" for your team. See RivalKind.
+## What kind of rival this is, such as "granny/3". "" for someone that a person plays. See RivalKind.
 var member := ""
 var has_hat := true
 ## Knocked out. Their floppy body takes over until they get up.
@@ -53,7 +53,7 @@ func _init(team_name: String, seat: String, lost: Array[String]) -> void:
 	body = WalkerBody.new(def, team, lost)
 	add_child(body)
 	lose(lost)
-	if not is_mine():
+	if Crew.is_computer(team):
 		member = Crew.rival_in(seat)
 		arm(RivalKind.of(member).weapon_of(RivalKind.number_of(member)))
 
@@ -69,8 +69,14 @@ func arm(with: String) -> void:
 	body.model.hold(with)
 
 
+## Whether the computer thinks for them.
+func is_rival() -> bool:
+	return member != ""
+
+
+## On your side, as this computer sees it.
 func is_mine() -> bool:
-	return team == "blue"
+	return team == Teams.mine
 
 
 func lose(limbs: Array[String]) -> void:

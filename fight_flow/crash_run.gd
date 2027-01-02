@@ -12,8 +12,6 @@ signal finished(crashed: bool)
 enum Phase { READY, RIDE, CRASH, SCAVENGE, RESULT }
 
 const START_SPEED := 6.0
-const PLAYER_TRIM := Color("a8713f")
-const RIVAL_TRIM := Color("7d6f78")
 ## A cart starts with its lowest point this far above the road.
 const DROP := 0.13
 ## Seconds before a ride counts as missed, for each metre of slope.
@@ -31,8 +29,8 @@ const PATIENCE := 2.0
 var phase := Phase.READY
 ## Seconds since this phase began.
 var clock := 0.0
-var player: Cart
-var rival: Cart
+var blue: Cart
+var red: Cart
 ## Scrap the rival is carrying.
 var cargo: CargoLoad
 ## Cash your Little Guy may drop.
@@ -51,14 +49,14 @@ var scavenge: Scavenge
 var scavenge_time := SCAVENGE_TIME
 ## What this run was built from.
 var setup: RunSetup
-var player_pilot: Pilot
-## Your friends, also when one of them drives. Null when you have none.
-var passenger_pilot: Pilot
-var rival_pilot: Pilot
+## Who steers each cart, by team: someone at this computer, or the computer itself. May be null.
+var pilots := {Teams.BLUE: null, Teams.RED: null}
+## The friends on each cart, also when one of them drives. Null when there are none.
+var helpers := {Teams.BLUE: null, Teams.RED: null}
 ## The seat this computer plays. See Crew.SEATS.
 var my_seat := "driver"
-## The FootInput of each seat on your cart that a person plays.
-var feet := {}
+## The FootInput of everyone a person plays, by team and then by seat.
+var feet := {Teams.BLUE: {}, Teams.RED: {}}
 
 var _still_for := 0.0
 
@@ -67,23 +65,24 @@ func _init(from: RunSetup) -> void:
 	setup = from
 	# Steering has to be decided before the carts move in the same step.
 	process_physics_priority = -2
-	Crew.cast = setup.cast
+	Crew.casts = setup.casts.duplicate()
 	Crew.gear = setup.gear.duplicate(true)
 	Crew.rivals = setup.rivals
 	# Everything below needs the ground to stand on.
 	Hill.use(Level.new(setup.beaten))
-	player = Cart.new(setup.player_plan, "blue", PLAYER_TRIM)
-	rival = Cart.new(setup.rival_plan, "red", RIVAL_TRIM)
-	rival.driver_skill = RivalCarts.DRIVER_SKILL
-	_place(player, setup.player_plan, 0.0, Hill.start_z(), 0.0)
-	_place(rival, setup.rival_plan, setup.rival_x, -Hill.start_z(), PI)
-	cargo = CargoLoad.new(rival, setup.cargo_size, setup.cargo_seed)
+	blue = Cart.new(setup.blue_plan, Teams.BLUE, Teams.BLUE_TRIM)
+	red = Cart.new(setup.red_plan, Teams.RED, Teams.RED_TRIM)
+	if Crew.is_computer(Teams.RED):
+		red.driver_skill = RivalCarts.DRIVER_SKILL
+	_place(blue, setup.blue_plan, 0.0, Hill.start_z(), 0.0)
+	_place(red, setup.red_plan, setup.red_x, -Hill.start_z(), PI)
+	cargo = CargoLoad.new(red, setup.cargo_size, setup.cargo_seed)
 	cargo.electrical = setup.electrical
 	purse = Purse.new(self)
 	add_child(purse)
 	coop = Coop.new(self)
 	add_child(coop)
-	guns = Guns.new([player, rival])
+	guns = Guns.new([blue, red])
 	add_child(guns)
 	course = Course.new(self, Hill.level)
 	add_child(course)
@@ -94,39 +93,36 @@ func _init(from: RunSetup) -> void:
 
 func start_ride() -> void:
 	_enter(Phase.RIDE)
-	for cart: Cart in [player, rival]:
+	for cart: Cart in [blue, red]:
 		cart.freeze = false
 		cart.launch(START_SPEED)
 	started.emit()
 
 
-## Someone on your cart fires something. False when that does nothing. `who` is their seat, from Crew.SEATS.
-func fire(who: String, number: int) -> bool:
-	var all := player.triggers.all()
+## The cart of whoever sits at this computer.
+func mine() -> Cart:
+	return cart_of(Teams.mine)
+
+
+func theirs() -> Cart:
+	return cart_of(Teams.other(Teams.mine))
+
+
+func cart_of(team: String) -> Cart:
+	return blue if team == Teams.BLUE else red
+
+
+## Someone fires something on their cart. False when that does nothing. `who` is their seat, from Crew.SEATS.
+func fire(team: String, who: String, number: int) -> bool:
+	var cart := cart_of(team)
+	var all := cart.triggers.all()
 	var is_on := phase in [Phase.RIDE, Phase.CRASH] and number > 0 and number <= all.size()
-	return is_on and player.triggers.who_fires(all[number - 1]) == who and player.triggers.pull(number)
+	return is_on and cart.triggers.who_fires(all[number - 1]) == who and cart.triggers.pull(number)
 
 
-## Losing both Little Guys counts for nobody, and is run again.
+## Whether your side won.
 func is_won() -> bool:
-	return player.has_little_guy() and not rival.has_little_guy()
-
-
-## The part of yours that pays for coming through the crash whole, or null. Only the one that pays
-## best counts, or a cart full of gnomes would beat winning.
-func survivor() -> CartPart:
-	var best: CartPart = null
-	for part in player.parts:
-		if part.attached and part.def.survival_bonus > (best.def.survival_bonus if best else 0):
-			best = part
-	return best
-
-
-## Who is still aboard and how many parts are left, in a few words.
-func outcome() -> String:
-	return "yours: %s %d parts, theirs: %s %d parts, got %s" % [
-		"in" if player.has_little_guy() else "out", player.attached_count(),
-		"in" if rival.has_little_guy() else "out", rival.attached_count(), Materials.words(crowd.earned)]
+	return Standings.winner(self) == Teams.mine
 
 
 func _place(cart: Cart, plan: Array[PlannedPart], x: float, z: float, facing: float) -> void:
@@ -153,10 +149,10 @@ func _physics_process(delta: float) -> void:
 	clock += delta
 	if phase not in [Phase.RIDE, Phase.CRASH]:
 		return
-	player_pilot.drive(player)
-	if passenger_pilot:
-		passenger_pilot.drive(player)
-	rival_pilot.drive(rival)
+	for team: String in pilots:
+		for pilot: Pilot in [pilots[team], helpers[team]]:
+			if pilot:
+				pilot.drive(cart_of(team))
 	if phase == Phase.RIDE and (clock > RIDE_LIMIT * Hill.level.length or _is_stuck(delta)):
 		_end_without_crash()
 	elif phase == Phase.CRASH and clock > CRASH_TIME:
@@ -165,25 +161,29 @@ func _physics_process(delta: float) -> void:
 
 ## Both carts came to a stop without meeting.
 func _is_stuck(delta: float) -> bool:
-	var is_still := maxf(player.linear_velocity.length(), rival.linear_velocity.length()) < STILL
+	var is_still := maxf(blue.linear_velocity.length(), red.linear_velocity.length()) < STILL
 	_still_for = _still_for + delta if is_still else 0.0
 	return _still_for > PATIENCE
 
 
 ## The road can throw someone off too, and that counts like a crash.
 func _end_without_crash() -> void:
-	if player.has_little_guy() and rival.has_little_guy():
+	if blue.has_little_guy() and red.has_little_guy():
 		decided.emit(false)
 		finish(false)
 	else:
 		start_scavenge()
 
 
-## From here on nothing changes who won.
+## From here on nothing changes who won. In a versus duel there is nothing to grab yet.
 func start_scavenge() -> void:
+	blue.park()
+	red.park()
+	if setup.versus:
+		decided.emit(true)
+		finish(true)
+		return
 	_enter(Phase.SCAVENGE)
-	player.park()
-	rival.park()
 	if scavenge:
 		scavenge.start(scavenge_time, feet)
 	decided.emit(true)

@@ -114,7 +114,7 @@ func _check_prize() -> void:
 	var before: int = _game.duel.shop.pile.get("cash", 0)
 	_game.run.decided.emit(true)
 	_expect(_game.duel.shop.pile.get("cash", 0) == before, "no prize while their Little Guy sits")
-	var rival: Cart = _game.run.rival
+	var rival: Cart = _game.run.red
 	for part in rival.parts.filter(func(p: CartPart) -> bool: return p.is_little_guy()):
 		part.detach()
 	_game.run.decided.emit(true)

@@ -41,7 +41,7 @@ static func add_gadgets(workshop: Workshop, runs: int, cart_name: String) -> voi
 static func watch_for_tipping(run: CrashRun, after: float) -> void:
 	run.started.connect(func() -> void:
 		await run.get_tree().create_timer(after).timeout
-		if not run.player.parts.any(func(p: CartPart) -> bool: return p.attached and Crew.is_passenger(p.type)):
+		if not run.blue.parts.any(func(p: CartPart) -> bool: return p.attached and Crew.is_passenger(p.type)):
 			print("TIPPED"))
 
 

@@ -20,20 +20,20 @@ func _init(run: CrashRun, duel: Duel) -> void:
 	_duel = duel
 	run.crowd.knocked.connect(func(_who: int, _ragdoll: Ragdoll) -> void: knockouts += 1)
 	run.guns.struck.connect(func(_at: Vector3, _size: float) -> void: _blows += 1)
-	run.rival.sawed.connect(func(_at: Vector3) -> void: _sawed += 1)
+	run.red.sawed.connect(func(_at: Vector3) -> void: _sawed += 1)
 
 
 func note_speed() -> void:
-	_top_speed = maxf(_top_speed, _run.player.linear_velocity.length())
+	_top_speed = maxf(_top_speed, _run.blue.linear_velocity.length())
 
 
 func note_tipping() -> void:
-	_tipped = minf(_tipped, _run.rival.global_basis.y.y)
+	_tipped = minf(_tipped, _run.red.global_basis.y.y)
 
 
 func line(crashed: bool) -> String:
-	var mine := _run.player
-	var theirs := _run.rival
+	var mine := _run.blue
+	var theirs := _run.red
 	return " ".join([
 		"ROUND run=%d arms/legs lost=%s" % [_duel.run_number, _limbs_lost()],
 		"cond=%.2f/%.2f" % [mine.condition(), theirs.condition()],
@@ -43,7 +43,7 @@ func line(crashed: bool) -> String:
 		"lost=%d/%d %d/%d" % [_lost(mine), mine.parts.size(), _lost(theirs), theirs.parts.size()],
 		"little=%s/%s" % [mine.has_little_guy(), theirs.has_little_guy()],
 		"cargo=%d beaten=%d dropped=%d" % [_run.cargo.spilled, _duel.rivals_beaten, _run.purse.lost],
-		"home=(%s) knockouts=%d" % [Materials.words(_run.crowd.earned), knockouts],
+		"home=(%s) knockouts=%d" % [Materials.words(_run.crowd.earned.blue), knockouts],
 		"driver=%s/%s" % [mine.has_driver(), theirs.has_driver()],
 		"at=%s,%s" % [_place(mine), _place(theirs)],
 		"tipped=%.2f sawed=%d blows=%d" % [_tipped, _sawed, _blows],
@@ -61,10 +61,10 @@ func _place(cart: Cart) -> Vector3:
 
 ## Such as "1/0 2/1": first your side, then the rival's.
 func _limbs_lost() -> String:
-	var lost := {_run.player: [_run.player.arms_off.size(), 0], _run.rival: [_run.rival.arms_off.size(), 0]}
+	var lost := {_run.blue: [_run.blue.arms_off.size(), 0], _run.red: [_run.red.arms_off.size(), 0]}
 	for node in _run.get_children():
 		if node is Ragdoll:
-			var whose: Array = lost[_run.player if node.is_mine() else _run.rival]
+			var whose: Array = lost[_run.blue if node.is_mine() else _run.red]
 			for limb: String in node.popped:
 				whose[int(limb.begins_with("leg"))] += 1
 	return " ".join(lost.values().map(func(pair: Array) -> String: return "%d/%d" % pair))

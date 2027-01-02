@@ -64,7 +64,7 @@ func update(delta: float) -> void:
 
 ## How hard they hit compared to you.
 func might() -> float:
-	return 1.0 if _me.walker.is_mine() else RIVAL_POWER
+	return RIVAL_POWER if _me.walker.is_rival() else 1.0
 
 
 ## `push` is how hard and which way they are sent, in m/s. One of `limbs` comes off if this knocks

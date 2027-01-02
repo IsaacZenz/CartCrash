@@ -189,7 +189,7 @@ func _check_done() -> void:
 	await _wait(60)
 	await _shoot("counting_in_shop")
 	await _wait(125)
-	_expect(not _game.build.is_open() and _game.run.player.parts.size() == size, "the countdown puts the cart on the hill")
+	_expect(not _game.build.is_open() and _game.run.blue.parts.size() == size, "the countdown puts the cart on the hill")
 	_expect(_game.run.phase == CrashRun.Phase.READY, "you get a moment to look")
 	await _shoot("ready")
 	await _wait(250)

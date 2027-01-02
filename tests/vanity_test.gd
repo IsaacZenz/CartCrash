@@ -94,7 +94,7 @@ func _check_token() -> void:
 	var mine := Wardrobe.mine
 	mine.unpack({})
 	var run: CrashRun = _game.run
-	var guy := run.rival.parts.filter(func(part: CartPart) -> bool: return part.type == "little_guy")
+	var guy := run.red.parts.filter(func(part: CartPart) -> bool: return part.type == "little_guy")
 	guy[0].attached = false
 	_expect(run.is_won(), "the rival's Little Guy is out")
 	run.decided.emit(true)

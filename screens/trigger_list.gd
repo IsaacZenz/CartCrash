@@ -24,9 +24,9 @@ func follow(run: CrashRun) -> void:
 	_run = run
 	for row in _rows.get_children():
 		row.queue_free()
-	var parts := run.player.triggers.all()
+	var parts := run.mine().triggers.all()
 	for i in parts.size():
-		var is_gunner := run.player.swivel.gunner_of(parts[i]) == run.my_seat and parts[i].def.shot != ""
+		var is_gunner := run.mine().swivel.gunner_of(parts[i]) == run.my_seat and parts[i].def.shot != ""
 		var row := TriggerRow.new("Space" if is_gunner else str(i + 1), parts[i].def)
 		row.custom_minimum_size.x = WIDTH
 		_rows.add_child(row)
@@ -36,11 +36,11 @@ func _process(_delta: float) -> void:
 	# In the crash itself nothing may be in the way of the view. The keys still work.
 	var is_on := _run.phase in [CrashRun.Phase.READY, CrashRun.Phase.RIDE]
 	# The cart is hidden while you build.
-	visible = is_on and _run.player.visible
+	visible = is_on and _run.mine().visible
 	if not visible:
 		return
-	var parts := _run.player.triggers.all()
+	var parts := _run.mine().triggers.all()
 	var rows := _rows.get_children().filter(func(row: Node) -> bool: return not row.is_queued_for_deletion())
 	for i in parts.size():
-		rows[i].visible = _run.player.triggers.who_fires(parts[i]) == _run.my_seat
-		rows[i].show_state(_run.player.triggers.state(parts[i]), _run.player.triggers.share_left(parts[i]))
+		rows[i].visible = _run.mine().triggers.who_fires(parts[i]) == _run.my_seat
+		rows[i].show_state(_run.mine().triggers.state(parts[i]), _run.mine().triggers.share_left(parts[i]))

@@ -15,13 +15,13 @@ var _known_health: Array = []
 func _init(run: CrashRun, movers: Movers) -> void:
 	_run = run
 	_movers = movers
-	_carts = [run.player, run.rival]
+	_carts = [run.blue, run.red]
 	run.started.connect(func() -> void: _note("go", []))
 	run.finished.connect(_on_finished)
 	run.cargo.opened.connect(_on_cargo_opened)
 	run.purse.spilled.connect(_on_cash_spilled)
-	run.course.struck.connect(func(number: int, at: Vector3, is_mine: bool) -> void:
-		_note("struck", [number, at, is_mine]))
+	run.course.struck.connect(func(number: int, at: Vector3, team: String) -> void:
+		_note("struck", [number, at, team]))
 	run.guns.launched.connect(func(shell: Shell) -> void: _movers.add([shell]))
 	run.guns.struck.connect(func(at: Vector3, size: float) -> void: _note("blow", [at, size]))
 	run.coop.let_out.connect(_on_chicken_out)
@@ -103,4 +103,4 @@ func _on_cash_spilled(at: Vector3, _amount: int, wads: Array[LooseScrap]) -> voi
 ## The result goes along so the friend's computer can check that it agrees.
 func _on_finished(crashed: bool) -> void:
 	_note_wear()
-	_note("finish", [crashed, _run.outcome()])
+	_note("finish", [crashed, Standings.outcome(_run)])

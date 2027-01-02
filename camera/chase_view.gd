@@ -12,7 +12,7 @@ func _init(look: MouseLook) -> void:
 
 
 func move(camera: Camera3D, run: CrashRun, delta: float, snap: bool) -> void:
-	var cart := run.player.global_transform if snap else run.player.get_global_transform_interpolated()
+	var cart := run.mine().global_transform if snap else run.mine().get_global_transform_interpolated()
 	var ahead := -cart.basis.z
 	ahead.y *= 0.6
 	var want := cart.origin - ahead.normalized() * 6.4 + Vector3.UP * 3.3

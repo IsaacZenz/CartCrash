@@ -42,7 +42,7 @@ func show_pose(who: int, seat: String, pose: BuilderPose) -> void:
 	if number < 0 or number >= Crew.cast.size() or not Crew.cast[number]:
 		# They only just joined, and the list of who plays whom is still on its way.
 		return
-	var looks := [Crew.cast[number], seat, Crew.gear.get("blue", {}).get(seat, "")]
+	var looks := [Crew.cast[number], seat, Crew.gear.get(Teams.mine, {}).get(seat, "")]
 	if not _others.has(who) or _others[who].looks != looks:
 		forget(who)
 		_others[who] = FellowBuilder.new(looks)

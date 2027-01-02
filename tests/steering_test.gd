@@ -78,7 +78,7 @@ func _roll(parts: Array) -> Cart:
 			part.type = parts[0]
 		elif part.def().role == PartDef.Role.WHEEL:
 			part.type = parts[1]
-	var cart := Cart.new(plan, "blue", CrashRun.PLAYER_TRIM)
+	var cart := Cart.new(plan, "blue", Teams.BLUE_TRIM)
 	cart.collision_layer = 0
 	cart.collision_mask = Layers.GROUND
 	var z := Hill.start_z()

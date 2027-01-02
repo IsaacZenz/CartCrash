@@ -1,6 +1,6 @@
 class_name Earnings
 extends RefCounted
-## Gives your team what a run brings in: whatever reaches your bin, and the prize for winning. Takes
+## Gives the team of this computer what a run brings in: whatever reaches your bin, and the prize for winning. Takes
 ## the cash that falls out when your Little Guy is knocked off.
 ## A friend's computer does the same with its copy of the shop.
 
@@ -19,7 +19,7 @@ func _init(run: CrashRun, shop: Shop, progress: Progress) -> void:
 
 
 func _on_banked(team: String, _bodies: Array, amount: Dictionary, perfect: String) -> void:
-	if team == "blue":
+	if team == Teams.mine:
 		_earn(amount, perfect)
 
 
@@ -29,16 +29,17 @@ func _on_cash_spilled(_at: Vector3, amount: int, _wads: Array[LooseScrap]) -> vo
 
 
 ## Some things on the road belong to someone.
-func _on_struck(number: int, _at: Vector3, is_mine: bool, course: Course) -> void:
+func _on_struck(number: int, _at: Vector3, team: String, course: Course) -> void:
 	var bill := course.obstacle(number).def.bill
-	if is_mine and bill:
+	if team == Teams.mine and bill:
 		_shop.lose_cash(bill)
 		_save()
 
 
 func _on_decided(crashed: bool, run: CrashRun) -> void:
-	if crashed and run.survivor():
-		_earn({"cash": run.survivor().def.survival_bonus}, "")
+	var survivor := Standings.survivor(run.mine())
+	if crashed and survivor:
+		_earn({"cash": survivor.def.survival_bonus}, "")
 	if run.is_won():
 		_earn({"cash": run.setup.prize}, "")
 		# On a friend's computer too: everyone gets a token of their own.

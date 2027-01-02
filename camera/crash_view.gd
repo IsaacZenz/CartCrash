@@ -42,8 +42,8 @@ func move(camera: Camera3D, run: CrashRun, delta: float, _snap: bool) -> void:
 	if _is_new:
 		_take_over(camera)
 	var is_circling := not _look.has_turned()
-	var mine := run.player.get_global_transform_interpolated().origin
-	var theirs := run.rival.get_global_transform_interpolated().origin
+	var mine := run.mine().get_global_transform_interpolated().origin
+	var theirs := run.theirs().get_global_transform_interpolated().origin
 	var apart := mine.distance_to(theirs)
 	var target := mine.lerp(theirs, 0.5) if apart < 14.0 else mine
 	var back := clampf(5.0 + apart * 0.45, 6.5, 10.0)

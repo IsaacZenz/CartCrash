@@ -4,7 +4,7 @@ extends RefCounted
 
 
 static func make(plan: Array[PlannedPart], height: float) -> Cart:
-	var cart := Cart.new(plan, "blue", CrashRun.PLAYER_TRIM)
+	var cart := Cart.new(plan, Teams.mine, Teams.BLUE_TRIM)
 	cart.freeze = true
 	cart.contact_monitor = false
 	cart.position.y = height

@@ -11,6 +11,7 @@ var build := BuildTime.new(online, duel.shop)
 var door := FrontDoor.new(online)
 var pause := PauseSwitch.new(online)
 var ceremony := Ceremony.new(duel, build)
+var versus: VersusGame
 
 var _controls := Controls.new()
 var _effects := CrashEffects.new()
@@ -27,15 +28,16 @@ var _test: Node
 
 
 func _ready() -> void:
+	versus = VersusGame.new(self, _controls, _hud)
 	PeopleShelf.fill()
 	duel.rng.randomize()
 	var screens: Array[Node] = [_hud, _scavenge_hud, _triggers, _teacher, door, pause]
-	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build, ceremony]:
+	for node: Node in [surroundings, camera, _effects, _feet, online, _controls] + screens + [build, ceremony, versus]:
 		add_child(node)
 	build.changed.connect(progress.save)
 	build.finished.connect(_on_built)
 	build.opened.connect(func() -> void:
-		run.player.visible = false
+		run.blue.visible = false
 		build.workshop.computer.show_rival(run.setup)
 		_hud.visible = false)
 	_controls.pause_pressed.connect(pause.open)
@@ -67,6 +69,7 @@ func start_over() -> void:
 ## Back to the start menu, with your last saved game behind it.
 func go_home(news := "") -> void:
 	build.close()
+	versus.stop()
 	duel.cast = online.casting.roster.cast()
 	progress.reload()
 	begin_run()
@@ -76,20 +79,6 @@ func go_home(news := "") -> void:
 ## Opens the workshop for the cart you will ride next.
 func open_build() -> void:
 	build.open(duel.player_plan)
-
-
-## Gives up on this cart, and goes back to the first rival of this place.
-func give_up() -> void:
-	duel.give_up()
-	progress.save_journey()
-	begin_run()
-
-
-## Straight to the next place, to try it out.
-func skip_place() -> void:
-	duel.skip_place(progress.is_test())
-	progress.save_journey()
-	begin_run()
 
 
 func next_run() -> void:
@@ -102,11 +91,6 @@ func start_ride() -> void:
 	run.start_ride()
 
 
-func switch_rival_rule() -> void:
-	duel.rival_keeps_damage = not duel.rival_keeps_damage
-	_hud.show_rival_rule(duel.rival_keeps_damage)
-
-
 func _connect_online() -> void:
 	online.show.feet = _feet.input
 	_controls.online_pressed.connect(door.panel.toggle)
@@ -117,6 +101,9 @@ func _connect_online() -> void:
 	online.casting.changed.connect(_crew.update)
 	door.switched.connect(_on_door_switched)
 	door.game_chosen.connect(_on_game_chosen)
+	door.versus_chosen.connect(func() -> void:
+		versus.start()
+		begin_run())
 	door.entered.connect(_on_entered)
 	online.run_ready.connect(_on_friends_run)
 	online.went_home.connect(go_home)
@@ -126,7 +113,7 @@ func _connect_online() -> void:
 
 ## Another trip with the carts as they are now.
 func begin_run() -> void:
-	_show(duel.make_run())
+	_show(versus.bout.make_run() if versus.bout.is_on else duel.make_run())
 	online.share(run, duel)
 
 
@@ -141,12 +128,14 @@ func _show(next: CrashRun) -> void:
 	add_child(run)
 	run.started.connect(camera.snap)
 	run.my_seat = online.casting.my_seat()
-	run.feet[run.my_seat] = _feet.input
-	_earnings = Earnings.new(run, duel.shop, null if online.is_guest() else progress)
+	run.feet[Teams.mine][run.my_seat] = _feet.input
+	# A versus duel is over nothing but honor, for now.
+	_earnings = null if run.setup.versus else Earnings.new(run, duel.shop, null if online.is_guest() else progress)
 	_scavenge_hud.follow(run, duel.shop, online.is_guest())
 	for each: Node in [_feet, _effects, _triggers, _teacher, camera]:
 		each.follow(run)
 	camera.take_over()
+	versus.follow(run)
 	_hud.follow(run, duel, online.is_guest())
 	if ceremony.follow(run, online.is_guest()):
 		_hud.visible = false
@@ -175,13 +164,15 @@ func _on_pause_switched(is_open: bool) -> void:
 
 
 func _on_game_chosen(slot: SaveSlot, is_new: bool) -> void:
+	versus.stop()
 	progress.begin(slot, is_new)
 	begin_run()
 
 
 func _on_entered() -> void:
 	if not online.is_guest():
-		open_build()
+		if not versus.is_on():
+			open_build()
 	elif run is not ReplayRun:
 		_hud.wait_for_host()
 
@@ -191,7 +182,8 @@ func _on_exit() -> void:
 	online.leave()
 	# A guest is sent home by leaving.
 	if not was_guest:
-		progress.save_after(run)
+		if not versus.is_on():
+			progress.save_after(run)
 		go_home()
 
 

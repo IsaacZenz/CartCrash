@@ -101,7 +101,7 @@ func _check_dents() -> void:
 	_game.build.finish()
 	_game.start_ride()
 	await get_tree().physics_frame
-	_game.run.player.parts[0].health = 0.5
+	_game.run.blue.parts[0].health = 0.5
 	_game.run.start_scavenge()
 	_game._on_exit()
 	var health: float = _game.duel.player_plan[0].health

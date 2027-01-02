@@ -52,6 +52,11 @@ func my_seat() -> String:
 	return roster.seat_of(_my_number())
 
 
+## The side this computer plays. See Teams.
+func my_team() -> String:
+	return roster.team_of(_my_number())
+
+
 ## Who else plays this person: "", "the host" or "a friend".
 func taken_by(person: String) -> String:
 	var owner := roster.taker_of(person, _my_number())
@@ -63,16 +68,21 @@ func taken_by(person: String) -> String:
 ## For when the line to the others is closed.
 func be_alone() -> void:
 	roster.reset(_mine)
-	changed.emit()
+	_tell()
 
 
 func _my_number() -> int:
 	return _connection.multiplayer.get_unique_id() if _connection.is_guest() else Roster.HOST
 
 
+func _tell() -> void:
+	Teams.mine = my_team()
+	changed.emit()
+
+
 func _share() -> void:
 	_line.tell_roster(_connection.friends(), roster.pack())
-	changed.emit()
+	_tell()
 
 
 func _on_asked(who: int, person: String) -> void:
@@ -84,4 +94,4 @@ func _on_asked(who: int, person: String) -> void:
 func _on_told(picks: Dictionary) -> void:
 	roster.unpack(picks)
 	_mine = my_person()
-	changed.emit()
+	_tell()

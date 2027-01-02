@@ -50,9 +50,9 @@ func _be_host() -> void:
 	_hold_key(KEY_D, true)
 	var run: CrashRun = _game.run
 	_expect(run.my_seat == "passenger", "the host sits beside the driver")
-	await _until(func() -> bool: return run.player.steer == -1.0, "the friend steers to the left")
-	_expect(run.player.lean_of("passenger") == 1.0, "while the host leans to the right")
-	await _until(func() -> bool: return run.player.braking, "the friend brakes")
+	await _until(func() -> bool: return run.blue.steer == -1.0, "the friend steers to the left")
+	_expect(run.blue.lean_of("passenger") == 1.0, "while the host leans to the right")
+	await _until(func() -> bool: return run.blue.braking, "the friend brakes")
 	_hold_key(KEY_D, false)
 	# The rest of the ride takes long, and other tests do that.
 	run.start_scavenge()
@@ -102,10 +102,10 @@ func _be_friend() -> void:
 
 ## Whoever drove gets up as the driver, and both walk themselves.
 func _check_feet(run: CrashRun) -> void:
-	_expect(run.feet["passenger"] == _game._feet.input, "the host walks as the one beside the driver")
+	_expect(run.feet.blue["passenger"] == _game._feet.input, "the host walks as the one beside the driver")
 	var friend: int = _game.online.connection.friends()[0]
-	_expect(run.feet[Crew.DRIVER] == _game.online._line.feet_of(friend), "and the friend as the driver")
-	await _until(func() -> bool: return run.feet[Crew.DRIVER].jumps > 0, "whose keys arrive")
+	_expect(run.feet.blue[Crew.DRIVER] == _game.online._line.feet_of(friend), "and the friend as the driver")
+	await _until(func() -> bool: return run.feet.blue[Crew.DRIVER].jumps > 0, "whose keys arrive")
 
 
 ## What sticking the steering wheel on this friend's seat asks for.
